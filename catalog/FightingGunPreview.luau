@@ -24,6 +24,26 @@ function Combat.cooldown(metadata,key,tool,character,kind)
 end
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
+function Combat.guitarModel(source)
+    local weapon=Sword.model(source)
+    for _,node in ipairs(weapon.model:GetDescendants())do
+        if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then node.Enabled=false end
+    end
+    return weapon
+end
+function Combat.guitarMotor(model,body)
+    local name="SkullGuitar_WeaponWeldRightEquipped"
+    local motor=body:FindFirstChild(name)
+    if motor and motor:IsA("Motor6D")and motor.Part0==body and motor.Part1 then return motor end
+    local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.one*.01
+    handle.Transparency=1;handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true
+    handle.Parent=model
+    motor=Instance.new("Motor6D");motor.Name=name;motor.Part0=body;motor.Part1=handle;motor.C0=gunGrip;motor.Parent=body
+    return motor
+end
+function Combat.guitarFrame(body,motor)
+    return body.CFrame*motor.C0*motor.Transform*motor.C1:Inverse()
+end
 function Combat.new(player,sourceFor,notify,syncBody,archive)
     local storage=game.ReplicatedStorage
     local run=game:GetService("RunService")
@@ -98,6 +118,10 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not a.tool or not a.tool.Parent then return end
         local held=a.tool.Parent==player.Character
         if held and not a.render then a:visual()end
+        if held and self.weapon then
+            local hand=a.render:FindFirstChild("RightHand")or a.render:FindFirstChild("Right Arm")
+            if hand then self.gunMotor=Combat.guitarMotor(a.render,hand)end
+        end
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
             local velocity=player.Character.HumanoidRootPart.AssemblyLinearVelocity
@@ -123,8 +147,8 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         local body=model:FindFirstChild(held and "RightHand"or "UpperTorso")or model:FindFirstChild(held and "Right Arm"or "Torso")
         if not body then self.weapon.model.Parent=nil;return end
         self.weapon.model.Parent=workspace.CurrentCamera
-        local offset=held and gunGrip or gunBack
-        for _,entry in ipairs(self.weapon.parts)do entry.part.CFrame=body.CFrame*offset*entry.offset end
+        local frame=held and self.gunMotor and Combat.guitarFrame(body,self.gunMotor)or body.CFrame*gunBack
+        for _,entry in ipairs(self.weapon.parts)do entry.part.CFrame=frame*entry.offset end
         for _,display in ipairs({player.Character,model})do
             local roots=display:GetChildren();local worn=display:FindFirstChild("WornItems")
             if worn then for _,node in ipairs(worn:GetChildren())do table.insert(roots,node)end end
@@ -146,7 +170,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         driver.gunNames={}
         for name,definition in pairs(definitions)do if type(name)=="string"and type(definition)=="table"and definition.WeaponType=="Gun"then driver.gunNames[name:gsub("%s",""):lower()]=true end end
         local weapon
-        if driver.gun then weapon=Sword.model(gunSource());weapon.model.Name="BloxCatalogSkullGuitarVisual"end
+        if driver.gun then weapon=Combat.guitarModel(gunSource());weapon.model.Name="BloxCatalogSkullGuitarVisual"end
         local ok,message=pcall(function()
             baseAttach(self,tool,metadata)
             driver.weapon=weapon
@@ -164,6 +188,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     end
     function actor:detach()
         run:UnbindFromRenderStep(renderName);baseDetach(self)
+        driver.gunMotor=nil
         if driver.weapon then driver.weapon.model:Destroy();driver.weapon=nil end
         self.comboIndex=0;self.lastM1=-math.huge
     end

@@ -100,17 +100,7 @@ function States.savedDracoEntry(item,metadata)
     local version=item:GetAttribute("RaceVersion")or metadata and metadata.version or 1
     return {body=body,handle=handle,c0=c0,c1=c1,version=version==4 and 4 or 1}
 end
-function States.colorDraco(model,palette)
-    for name,definition in pairs(palette)do
-        local part=model:FindFirstChild(name,true)
-        if part and part:IsA("BasePart")then
-            for key,value in pairs(definition.Properties or {})do if key=="Color"or key=="Material"then part[key]=value end end
-            local surface=part:FindFirstChildOfClass("SurfaceAppearance")
-            local tint=definition.Children and definition.Children.SurfaceAppearance
-            if surface and tint and tint.Properties.Color then surface.Color=tint.Properties.Color end
-        end
-    end
-end
+States.colorDraco=PortableModels.colorDraco
 function States.hornAttachment(copy,head,factor)
     local handle=assert(copy:FindFirstChild("Handle"),"Draco horns have no handle")
     handle.Size*=factor

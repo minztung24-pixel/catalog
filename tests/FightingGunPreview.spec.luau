@@ -12,6 +12,20 @@ return function(Combat)
     assert(Combat.cooldown(native,"M1",tool,character,"Gun")==1.5)
     native.Cooldown.Z=0/0
     assert(not pcall(Combat.cooldown,native,"Z",tool,character,"Gun"),"Invalid cooldowns cannot strand a hotbar ability")
+    local hand=Instance.new("Part",character);hand.Name="RightHand";hand.CFrame=CFrame.new(5,3,-2)
+    local motor=Combat.guitarMotor(character,hand)
+    assert(Combat.guitarMotor(character,hand)==motor,"Reuse one animated guitar joint")
+    local rest=Combat.guitarFrame(hand,motor)
+    motor.Transform=CFrame.new(0,2,0)*CFrame.Angles(0,.8,0)
+    assert((Combat.guitarFrame(hand,motor).Position-rest.Position).Magnitude>1.9,"The native animated weapon joint must affect the rendered grip")
+    local template=Instance.new("Model");local right=Instance.new("Folder",template);right.Name="Right"
+    local handle=Instance.new("Part",right);handle.Name="Handle"
+    local emitter=Instance.new("ParticleEmitter",handle);emitter.Enabled=true
+    local beam=Instance.new("Beam",handle);beam.Enabled=true
+    local visual=Combat.guitarModel(template)
+    assert(not visual.model.Right.Handle.ParticleEmitter.Enabled and not visual.model.Right.Handle.Beam.Enabled,"Template effects stay off while the real guitar is idle")
+    assert(emitter.Enabled and beam.Enabled,"Preparing a preview must not change the native model or skill templates")
+    visual.model:Destroy();template:Destroy()
     tool:Destroy();character:Destroy()
     return true
 end

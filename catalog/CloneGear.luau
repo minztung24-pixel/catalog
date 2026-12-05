@@ -3,7 +3,7 @@ local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local Gear={}
 function Gear.pick(random)
-    return {race=random:NextInteger(1,2)==1 and "Draco"or "Shark",
+    return {race="Draco",wingColor="Green",
         sword=random:NextInteger(1,2)==1 and "Dark Blade V1"or "Midnight Blade",gun="Skull Guitar"}
 end
 function Gear.new(model,random)
@@ -12,10 +12,11 @@ function Gear.new(model,random)
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
         AvatarWearables.stripRaceAccessories(model)
-        model:SetAttribute("Race",choice.race);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
-        local race=PortableModels.load(choice.race=="Draco"and "draco"or "shark")
+        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.wingColor);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        local race=PortableModels.load("draco")
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
+            if item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
             local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")

@@ -1,0 +1,94 @@
+{
+  "version": "12.68",
+  "date": "2026-12-05",
+  "buildTests": 9,
+  "moduleTests": {
+    "CloneGear": {
+      "ok": true,
+      "result": "true"
+    },
+    "PortableModels": {
+      "ok": true,
+      "result": "true"
+    },
+    "FightingGunPreview": {
+      "ok": true,
+      "result": "true"
+    }
+  },
+  "nativeHoldComparison": [
+    {
+      "animated": true,
+      "distance": 0.0007918398478068411,
+      "time": 0.1,
+      "angle": 0
+    },
+    {
+      "animated": true,
+      "distance": 0.0014304850483313203,
+      "time": 0.5,
+      "angle": 0
+    },
+    {
+      "animated": true,
+      "distance": 0.0008278110763058066,
+      "time": 1,
+      "angle": 0
+    }
+  ],
+  "nativeIdleEffects": {
+    "particleEmitters": false,
+    "beams": false,
+    "trails": false
+  },
+  "uiEquip": {
+    "identity": 2,
+    "fallbackMotor": true,
+    "samples": [
+      {
+        "distance": 0.008130285888910294,
+        "animated": true,
+        "angle": 0.0034526714589446783
+      },
+      {
+        "distance": 0.005126953125,
+        "animated": true,
+        "angle": 0.0009765625
+      },
+      {
+        "distance": 0.0023032180033624172,
+        "animated": true,
+        "angle": 0.004085256718099117
+      },
+      {
+        "distance": 0.003936649300158024,
+        "animated": true,
+        "angle": 0.004632246680557728
+      }
+    ],
+    "runtimeErrors": 0
+  },
+  "cloneLoadouts": [
+    {
+      "color": "Green",
+      "sword": "Dark Blade V1",
+      "race": "Draco"
+    },
+    {
+      "color": "Green",
+      "sword": "Midnight Blade",
+      "race": "Draco"
+    }
+  ],
+  "clonePalette": "native DracoWings.Green",
+  "localSkillChecks": [
+    "M1",
+    "Z",
+    "X"
+  ],
+  "skillImplementationChanged": false,
+  "notVerified": [
+    "second physical machine",
+    "full Clone Spawn walk-to-chair route"
+  ]
+}

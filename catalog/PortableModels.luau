@@ -53,4 +53,15 @@ function Models.load(key,ops)
     end
     return model
 end
+function Models.colorDraco(model,palette)
+    for name,definition in pairs(palette)do
+        local part=model:FindFirstChild(name,true)
+        if part and part:IsA("BasePart")then
+            for key,value in pairs(definition.Properties or {})do if key=="Color"or key=="Material"then part[key]=value end end
+            local surface=part:FindFirstChildOfClass("SurfaceAppearance")
+            local tint=definition.Children and definition.Children.SurfaceAppearance
+            if surface and tint and tint.Properties.Color then surface.Color=tint.Properties.Color end
+        end
+    end
+end
 return Models

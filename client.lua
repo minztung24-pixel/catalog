@@ -1,4 +1,4 @@
--- Catalog v12.67 simulator. Snapshot place version 4632.
+-- Catalog v12.68 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -2809,6 +2809,17 @@ function Models.load(key,ops)
     end
     return model
 end
+function Models.colorDraco(model,palette)
+    for name,definition in pairs(palette)do
+        local part=model:FindFirstChild(name,true)
+        if part and part:IsA("BasePart")then
+            for key,value in pairs(definition.Properties or {})do if key=="Color"or key=="Material"then part[key]=value end end
+            local surface=part:FindFirstChildOfClass("SurfaceAppearance")
+            local tint=definition.Children and definition.Children.SurfaceAppearance
+            if surface and tint and tint.Properties.Color then surface.Color=tint.Properties.Color end
+        end
+    end
+end
 return Models
 
 end)()
@@ -4511,6 +4522,26 @@ function Combat.cooldown(metadata,key,tool,character,kind)
 end
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
+function Combat.guitarModel(source)
+    local weapon=Sword.model(source)
+    for _,node in ipairs(weapon.model:GetDescendants())do
+        if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then node.Enabled=false end
+    end
+    return weapon
+end
+function Combat.guitarMotor(model,body)
+    local name="SkullGuitar_WeaponWeldRightEquipped"
+    local motor=body:FindFirstChild(name)
+    if motor and motor:IsA("Motor6D")and motor.Part0==body and motor.Part1 then return motor end
+    local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.one*.01
+    handle.Transparency=1;handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true
+    handle.Parent=model
+    motor=Instance.new("Motor6D");motor.Name=name;motor.Part0=body;motor.Part1=handle;motor.C0=gunGrip;motor.Parent=body
+    return motor
+end
+function Combat.guitarFrame(body,motor)
+    return body.CFrame*motor.C0*motor.Transform*motor.C1:Inverse()
+end
 function Combat.new(player,sourceFor,notify,syncBody,archive)
     local storage=game.ReplicatedStorage
     local run=game:GetService("RunService")
@@ -4585,6 +4616,10 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not a.tool or not a.tool.Parent then return end
         local held=a.tool.Parent==player.Character
         if held and not a.render then a:visual()end
+        if held and self.weapon then
+            local hand=a.render:FindFirstChild("RightHand")or a.render:FindFirstChild("Right Arm")
+            if hand then self.gunMotor=Combat.guitarMotor(a.render,hand)end
+        end
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
             local velocity=player.Character.HumanoidRootPart.AssemblyLinearVelocity
@@ -4610,8 +4645,8 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         local body=model:FindFirstChild(held and "RightHand"or "UpperTorso")or model:FindFirstChild(held and "Right Arm"or "Torso")
         if not body then self.weapon.model.Parent=nil;return end
         self.weapon.model.Parent=workspace.CurrentCamera
-        local offset=held and gunGrip or gunBack
-        for _,entry in ipairs(self.weapon.parts)do entry.part.CFrame=body.CFrame*offset*entry.offset end
+        local frame=held and self.gunMotor and Combat.guitarFrame(body,self.gunMotor)or body.CFrame*gunBack
+        for _,entry in ipairs(self.weapon.parts)do entry.part.CFrame=frame*entry.offset end
         for _,display in ipairs({player.Character,model})do
             local roots=display:GetChildren();local worn=display:FindFirstChild("WornItems")
             if worn then for _,node in ipairs(worn:GetChildren())do table.insert(roots,node)end end
@@ -4633,7 +4668,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         driver.gunNames={}
         for name,definition in pairs(definitions)do if type(name)=="string"and type(definition)=="table"and definition.WeaponType=="Gun"then driver.gunNames[name:gsub("%s",""):lower()]=true end end
         local weapon
-        if driver.gun then weapon=Sword.model(gunSource());weapon.model.Name="BloxCatalogSkullGuitarVisual"end
+        if driver.gun then weapon=Combat.guitarModel(gunSource());weapon.model.Name="BloxCatalogSkullGuitarVisual"end
         local ok,message=pcall(function()
             baseAttach(self,tool,metadata)
             driver.weapon=weapon
@@ -4651,6 +4686,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     end
     function actor:detach()
         run:UnbindFromRenderStep(renderName);baseDetach(self)
+        driver.gunMotor=nil
         if driver.weapon then driver.weapon.model:Destroy();driver.weapon=nil end
         self.comboIndex=0;self.lastM1=-math.huge
     end
@@ -10668,7 +10704,7 @@ local DarkBladePreview = DarkBladePreview
 local AvatarWearables = AvatarWearables
 local Gear={}
 function Gear.pick(random)
-    return {race=random:NextInteger(1,2)==1 and "Draco"or "Shark",
+    return {race="Draco",wingColor="Green",
         sword=random:NextInteger(1,2)==1 and "Dark Blade V1"or "Midnight Blade",gun="Skull Guitar"}
 end
 function Gear.new(model,random)
@@ -10677,10 +10713,11 @@ function Gear.new(model,random)
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
         AvatarWearables.stripRaceAccessories(model)
-        model:SetAttribute("Race",choice.race);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
-        local race=PortableModels.load(choice.race=="Draco"and "draco"or "shark")
+        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.wingColor);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        local race=PortableModels.load("draco")
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
+            if item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
             local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")
@@ -13698,17 +13735,7 @@ function States.savedDracoEntry(item,metadata)
     local version=item:GetAttribute("RaceVersion")or metadata and metadata.version or 1
     return {body=body,handle=handle,c0=c0,c1=c1,version=version==4 and 4 or 1}
 end
-function States.colorDraco(model,palette)
-    for name,definition in pairs(palette)do
-        local part=model:FindFirstChild(name,true)
-        if part and part:IsA("BasePart")then
-            for key,value in pairs(definition.Properties or {})do if key=="Color"or key=="Material"then part[key]=value end end
-            local surface=part:FindFirstChildOfClass("SurfaceAppearance")
-            local tint=definition.Children and definition.Children.SurfaceAppearance
-            if surface and tint and tint.Properties.Color then surface.Color=tint.Properties.Color end
-        end
-    end
-end
+States.colorDraco=PortableModels.colorDraco
 function States.hornAttachment(copy,head,factor)
     local handle=assert(copy:FindFirstChild("Handle"),"Draco horns have no handle")
     handle.Size*=factor
@@ -17220,8 +17247,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.67", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.67");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.68", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.68");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
