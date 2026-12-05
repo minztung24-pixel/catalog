@@ -163,6 +163,13 @@ function States.new(player)
         end
     end
     readTemplates()
+    if not self.templates.Shark then
+        local ok,shark=pcall(PortableModels.load,"shark")
+        if ok then
+            for _,item in ipairs(shark:GetChildren())do item.Parent=templateCache end
+            shark:Destroy();readTemplates()
+        end
+    end
     local function loadSavedDraco()
         local hasHorns=false
         for _,entry in ipairs(self.templates.Draco or {})do if entry.copy.Name=="DracoAccessory"then hasHorns=true end end
@@ -371,13 +378,26 @@ function States.new(player)
         if player.Character and actual and native then States.pruneRace(player.Character,native.name)end
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
-    function self:hideRaceItem(item)
-        if not States.isRaceAccessory(item)or item:GetAttribute("BloxCatalogOwned")then return end
+    function self:hideRaceItem(item,copy)
+        if not States.isRaceAccessory(item)or not copy and item:GetAttribute("BloxCatalogOwned")then return end
         if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
         item:SetAttribute("BloxCatalogVisualHidden",true)
         for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
             if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
             part.LocalTransparencyModifier=1
+        end end
+    end
+    function self:hideRaceCopies()
+        if not self.selected then return end
+        local sources={}
+        local body=self.bodySource and self.bodySource()
+        if body and body~=player.Character then table.insert(sources,body)end
+        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat})do
+            if combat.render then table.insert(sources,combat.render)end
+        end
+        for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
+            local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
+            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)end
         end end
     end
     function self:setDracoColor(color)
@@ -498,6 +518,7 @@ function States.new(player)
             assert(character.UpperTorso:FindFirstChild("WingV2"),"Game chưa tải xong bộ cánh Draco")
         end
         self.selected=race
+        self:hideRaceCopies()
         if actual and actual.Value~=race.legacy then
             -- Preview state must not trigger the game's real race accessory controller.
             self.raceProjection={node=actual,original=actual.Value,written=actual.Value}
@@ -606,6 +627,7 @@ function States.new(player)
             if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil;game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         end
         for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
+        self:hideRaceCopies()
         if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
     end))
     function self:close()

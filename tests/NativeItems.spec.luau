@@ -4,7 +4,7 @@ return function(NativeItems)
     local nativeCaller, failEquip, holdEquip, equipStarted, lastUnequip, lastVariant
     local failKey, ignoreKey, coerceOnce, coerceFieldOnce, failAfterWrite
     local service = {IS_CLIENT = true, IsInitialized = true, KEYS = {
-        QUANTITY = "Quantity", MASTERY = "Mastery", IS_OWNED = "IsOwned", IS_STOCKED = "IsStocked", IS_EQUIPPED = "IsEquipped", IS_FAVORITED = "IsFavorited",
+        QUANTITY = "Quantity", MASTERY = "Mastery", UPGRADE_COUNT="Upgrade", IS_OWNED = "IsOwned", IS_STOCKED = "IsStocked", IS_EQUIPPED = "IsEquipped", IS_FAVORITED = "IsFavorited",
     }}
     function service:GetItems(key)
         assert(self == service)
@@ -21,7 +21,7 @@ return function(NativeItems)
     end
     function service:WriteTempItem(key, id, uid, value)
         assert(self == service and typeof(key) == "string" and typeof(id) == "number" and uid == nil)
-        assert(key == "Quantity" or key == "Mastery" or key == "IsFavorited" or key=="IsOwned"or key=="IsEquipped", "Unexpected temporary field")
+        assert(key == "Quantity" or key == "Mastery" or key=="Upgrade" or key == "IsFavorited" or key=="IsOwned"or key=="IsEquipped", "Unexpected temporary field")
         writes += 1
         if key == failKey then error("fixture write failed") end
         if key == ignoreKey then return false end
@@ -58,6 +58,12 @@ return function(NativeItems)
         equipped += 1; return true
     end,nil,favoriteAction,config,player,shop,function()released+=1 end)
     local item = {id = "1393", name = "Buddha", category = "Fruits"}
+    local blade={id="1250",name="Dark Blade",category="Swords"}
+    values[1250]={Mastery=42,Upgrade=2}
+    assert(bridge:sync(blade,1,false,false))
+    assert(values[1250].Mastery==563 and values[1250].Upgrade==1,"Inventory projects mastery and one star")
+    assert(bridge:restore(blade))
+    assert(values[1250].Mastery==42 and values[1250].Upgrade==2,"Clearing restores actual sword progression")
     assert(bridge:sync(item, 2, false, false) and values[1393].Quantity == 5, "Add must reach the observed native quantity field")
     local response = remote.invokeAction(equipAction, 1393)
     assert(response.original and equipped == 0 and forwarded == 1, "Stock that existed before the panel must keep the game's normal Equip path")

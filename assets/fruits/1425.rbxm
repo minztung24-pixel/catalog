@@ -1,0 +1,2029 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Tool" referent="RBX1">
+<Properties>
+<bool name="CanBeDropped">false</bool>
+<token name="ModelStreamingMode">1</token>
+<string name="Name">Eagle</string>
+<string name="ToolTip">Fruits</string>
+</Properties>
+<Item class="Model" referent="RBX2">
+<Properties>
+<token name="ModelStreamingMode">2</token>
+<string name="Name">Fruit</string>
+<Ref name="PrimaryPart">RBX3</Ref>
+</Properties>
+<Item class="AnimationController" referent="RBX4">
+<Properties>
+</Properties>
+<Item class="Animator" referent="RBX5">
+<Properties>
+</Properties>
+</Item>
+</Item>
+<Item class="Animation" referent="RBX6">
+<Properties>
+<Content name="AnimationId"><url>rbxassetid://77885466312115</url></Content>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX7">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-5302.555175781250</X>
+<Y>311.431976318359</Y>
+<Z>-3362.427490234375</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Feathers</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.049999952316</X>
+<Y>1.049999952316</Y>
+<Z>1.049999952316</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX8">
+<Properties>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX9">
+<Properties>
+<float name="Brightness">5.199999809265</float>
+<bool name="Enabled">false</bool>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.2 </NumberRange>
+<string name="Name">Glow</string>
+<float name="Rate">5.000000000000</float>
+<NumberSequence name="Size">0 2.82023 0 1 4.1013 0 </NumberSequence>
+<NumberRange name="Speed">0.00160919 0.00160919 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://11995386251</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.246032 0.96875 0 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX10">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<float name="Drag">10.000000000000</float>
+<bool name="Enabled">false</bool>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">ImpactShardTransparent</string>
+<token name="Orientation">3</token>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 1.55797 0.0996562 0.205614 2.14317 0.18309 0.449614 2.68226 0.203433 0.707614 3.01043 0.223776 1 3.11313 0.325281 </NumberSequence>
+<NumberRange name="Speed">0.000738255 0.000738255 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://94533953199958</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.37619 0.9625 0.0125 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX11">
+<Properties>
+<float name="Brightness">0.000000000000</float>
+<float name="Drag">12.000000000000</float>
+<bool name="Enabled">false</bool>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">Impacts</string>
+<token name="Orientation">3</token>
+<float name="Rate">4.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0.387769 0.331142 0.125144 1.32938 0.189141 0.459242 1.99407 0.130034 1 2.31312 0.0765032 </NumberSequence>
+<NumberRange name="Speed">0.0546435 0.0546435 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://16725595658</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.349206 0.95 0.025 1 1 0 </NumberSequence>
+<float name="ZOffset">0.306511640549</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX12">
+<Properties>
+<float name="Brightness">4.105000019073</float>
+<float name="Drag">12.000000000000</float>
+<bool name="Enabled">false</bool>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">Impacts</string>
+<token name="Orientation">3</token>
+<float name="Rate">4.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0.459361 0.392279 0.125144 1.57481 0.224061 0.459242 2.36222 0.154042 1 2.83047 0.0906275 </NumberSequence>
+<NumberRange name="Speed">0.064732 0.064732 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://16725595658</url></Content>
+<NumberSequence name="Transparency">0 0.98125 0 0.187302 0.925 0.04375 1 1 0 </NumberSequence>
+<float name="ZOffset">0.613023281097</float>
+</Properties>
+</Item>
+</Item>
+<Item class="ParticleEmitter" referent="RBX13">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>-10.500000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+<float name="Brightness">1.945000052452</float>
+<ColorSequence name="Color">0 0.309804 0.184314 0.145098 0 1 0.309804 0.184314 0.145098 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="EmissionDirection">5</token>
+<bool name="Enabled">false</bool>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.6 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Feather</string>
+<float name="Rate">7.000000000000</float>
+<NumberRange name="RotSpeed">-180 180 </NumberRange>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0 0 0.158385 0.20082 0.0732583 0.300812 0.274225 0.1302 0.618012 0.172131 0.0751804 1 0 0 </NumberSequence>
+<NumberRange name="Speed">5.25 15.75 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<NumberSequence name="Squash">0 0.6 0.225 1 0.6 0.225 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://17737739756</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.180952 0 0 0.887302 0 0 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX14">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>-10.500000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+<float name="Brightness">1.945000052452</float>
+<ColorSequence name="Color">0 0.309804 0.184314 0.145098 0 1 0.309804 0.184314 0.145098 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="EmissionDirection">5</token>
+<bool name="Enabled">false</bool>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.6 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Feather</string>
+<float name="Rate">7.000000000000</float>
+<NumberRange name="RotSpeed">-180 180 </NumberRange>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0 0 0.158385 0.20082 0.0732583 0.300812 0.274225 0.1302 0.618012 0.172131 0.0751804 1 0 0 </NumberSequence>
+<NumberRange name="Speed">5.25 15.75 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<NumberSequence name="Squash">0 0.6 0.225 1 0.6 0.225 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://17737732292</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.180952 0 0 0.887302 0 0 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX15">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>-10.500000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+<float name="Brightness">1.945000052452</float>
+<ColorSequence name="Color">0 0.309804 0.184314 0.145098 0 1 0.309804 0.184314 0.145098 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="EmissionDirection">5</token>
+<bool name="Enabled">false</bool>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.6 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Feather</string>
+<float name="Rate">12.000000000000</float>
+<NumberRange name="RotSpeed">-180 180 </NumberRange>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0 0 0.158385 0.20082 0.0732583 0.300812 0.274225 0.1302 0.618012 0.172131 0.0751804 1 0 0 </NumberSequence>
+<NumberRange name="Speed">5.25 15.75 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<NumberSequence name="Squash">0 0.6 0.225 1 0.6 0.225 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://17737733481</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.180952 0 0 0.887302 0 0 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX16">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.550000011921</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX7</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX17">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-5302.555664062500</X>
+<Y>310.881988525391</Y>
+<Z>-3362.425781250000</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Flap</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>3.149999856949</X>
+<Y>0.524999976158</Y>
+<Z>3.149999856949</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX18">
+<Properties>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX19">
+<Properties>
+<float name="Brightness">5.199999809265</float>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.2 </NumberRange>
+<string name="Name">Glow</string>
+<float name="Rate">5.000000000000</float>
+<NumberSequence name="Size">0 2.82023 0 1 4.1013 0 </NumberSequence>
+<NumberRange name="Speed">0.00160919 0.00160919 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>0.000099999997</X>
+<Y>0.000099999997</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://11995386251</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.246032 0.96875 0 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX20">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<float name="Drag">10.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">ImpactShardTransparent</string>
+<token name="Orientation">3</token>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 1.55797 0.0996562 0.205614 2.14317 0.18309 0.449614 2.68226 0.203433 0.707614 3.01043 0.223776 1 3.11313 0.325281 </NumberSequence>
+<NumberRange name="Speed">0.000738255 0.000738255 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>30.000000000000</X>
+<Y>30.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://94533953199958</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.37619 0.9625 0.0125 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX21">
+<Properties>
+<float name="Brightness">0.000000000000</float>
+<float name="Drag">12.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">Impacts</string>
+<token name="Orientation">3</token>
+<float name="Rate">4.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0.387769 0.331142 0.125144 1.32938 0.189141 0.459242 1.99407 0.130034 1 2.31312 0.0765032 </NumberSequence>
+<NumberRange name="Speed">0.0546435 0.0546435 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>10.000000000000</X>
+<Y>10.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://16725595658</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.349206 0.95 0.025 1 1 0 </NumberSequence>
+<float name="ZOffset">0.306511640549</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX22">
+<Properties>
+<float name="Brightness">4.105000019073</float>
+<float name="Drag">12.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.2 0.4 </NumberRange>
+<string name="Name">Impacts</string>
+<token name="Orientation">3</token>
+<float name="Rate">4.000000000000</float>
+<NumberRange name="Rotation">0 360 </NumberRange>
+<NumberSequence name="Size">0 0.459361 0.392279 0.125144 1.57481 0.224061 0.459242 2.36222 0.154042 1 2.83047 0.0906275 </NumberSequence>
+<NumberRange name="Speed">0.064732 0.064732 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>20.000000000000</X>
+<Y>20.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://16725595658</url></Content>
+<NumberSequence name="Transparency">0 0.98125 0 0.187302 0.925 0.04375 1 1 0 </NumberSequence>
+<float name="ZOffset">0.613023281097</float>
+</Properties>
+</Item>
+</Item>
+<Item class="ParticleEmitter" referent="RBX23">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>33.246025085449</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+<float name="Brightness">5.284999847412</float>
+<float name="Drag">12.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.08 0.15 </NumberRange>
+<string name="Name">LightDisolve</string>
+<token name="Orientation">2</token>
+<float name="Rate">60.000000000000</float>
+<token name="Shape">3</token>
+<float name="ShapePartial">0.600000023842</float>
+<NumberSequence name="Size">0 0 0 0.23693 0.685699 0.2807 1 1.14283 0.249345 </NumberSequence>
+<NumberRange name="Speed">2.17679 21.7679 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>20.000000000000</X>
+<Y>20.000000000000</Y>
+</Vector2>
+<NumberSequence name="Squash">0 -0.2625 0.225 1 -0.6375 0.45 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://114741355700935</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.153968 0.8 0.03125 0.369841 0.90625 0.03125 1 1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX24">
+<Properties>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX17</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX3">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-5302.555664062500</X>
+<Y>310.881988525391</Y>
+<Z>-3362.425781250000</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">RootPart</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.049999952316</X>
+<Y>1.049999952316</Y>
+<Z>0.524999976158</Z>
+</Vector3>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Bone" referent="RBX25">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>-0.192440032959</Y>
+<Z>-0.000000093877</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body1</string>
+</Properties>
+<Item class="Bone" referent="RBX26">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.387835204601</Y>
+<Z>-0.000000000602</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body2</string>
+</Properties>
+<Item class="Bone" referent="RBX27">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.448511570692</X>
+<Y>0.449329346418</Y>
+<Z>-0.531462609768</Z>
+<R00>-0.373427510262</R00>
+<R01>-0.926960349083</R01>
+<R02>-0.036006446928</R02>
+<R10>0.927657365799</R10>
+<R11>-0.373063087463</R11>
+<R12>-0.016609469429</R12>
+<R20>0.001963641495</R20>
+<R21>-0.039604075253</R21>
+<R22>0.999213635921</R22>
+</CoordinateFrame>
+<string name="Name">Eyebrow1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX28">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000093877</X>
+<Y>0.266757279634</Y>
+<Z>0.000000062585</Z>
+<R00>0.921978294849</R00>
+<R01>-0.386915564537</R01>
+<R02>-0.015884879977</R02>
+<R10>0.387027025223</R10>
+<R11>0.922057151794</R11>
+<R12>0.004550206475</R12>
+<R20>0.012886220589</R20>
+<R21>-0.010343069211</R21>
+<R22>0.999863445759</R22>
+</CoordinateFrame>
+<string name="Name">Eyebrow2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX29">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.579551219940</X>
+<Y>0.175995677710</Y>
+<Z>-0.503648638725</Z>
+<R00>0.373429238796</R00>
+<R01>0.913289189339</R01>
+<R02>0.162645027041</R02>
+<R10>-0.927653908730</R10>
+<R11>0.368205606937</R11>
+<R12>0.062312852591</R12>
+<R20>-0.002977147698</R20>
+<R21>-0.174147725105</R21>
+<R22>0.984715044498</R22>
+</CoordinateFrame>
+<string name="Name">FFurA1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX30">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000039116</X>
+<Y>0.069427028298</Y>
+<Z>0.000000187755</Z>
+<R00>0.995839953423</R00>
+<R01>0.089730247855</R01>
+<R02>0.015858177096</R02>
+<R10>-0.087683305144</R10>
+<R11>0.990999341011</R11>
+<R12>-0.101152934134</R12>
+<R20>-0.024791922420</R20>
+<R21>0.099341616035</R21>
+<R22>0.994744598866</R22>
+</CoordinateFrame>
+<string name="Name">FFurA2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX31">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.560898244381</X>
+<Y>0.043769609183</Y>
+<Z>-0.505192160606</Z>
+<R00>0.687677264214</R00>
+<R01>0.714082539082</R01>
+<R02>0.131096169353</R02>
+<R10>-0.725965738297</R10>
+<R11>0.678463637829</R11>
+<R12>0.112520992756</R12>
+<R20>-0.008594699204</R20>
+<R21>-0.172549426556</R21>
+<R22>0.984963536263</R22>
+</CoordinateFrame>
+<string name="Name">FFurB1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX32">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000046939</X>
+<Y>0.061131466180</Y>
+<Z>0.000000125170</Z>
+<R00>0.937046170235</R00>
+<R01>0.348382741213</R01>
+<R02>0.023957412690</R02>
+<R10>-0.344325423241</R10>
+<R11>0.933203518391</R11>
+<R12>-0.102816157043</R12>
+<R20>-0.058176521212</R20>
+<R21>0.088094338775</R21>
+<R22>0.994411826134</R22>
+</CoordinateFrame>
+<string name="Name">FFurB2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX33">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.587526440620</X>
+<Y>0.162206187844</Y>
+<Z>-0.000000041334</Z>
+<R00>-0.000610232411</R00>
+<R01>-0.999999880791</R01>
+<R02>0.000000000000</R02>
+<R10>0.999999880791</R10>
+<R11>-0.000610232411</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Wing1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX34">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000062585</X>
+<Y>0.256900697947</Y>
+<Z>0.000000000005</Z>
+<R00>0.999291777611</R00>
+<R01>0.037629734725</R01>
+<R02>0.000000000000</R02>
+<R10>-0.037629734725</R10>
+<R11>0.999291777611</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Wing2.L</string>
+</Properties>
+<Item class="Bone" referent="RBX35">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000062585</X>
+<Y>0.410364151001</Y>
+<Z>-0.000000010685</Z>
+<R00>0.999738335609</R00>
+<R01>-0.022873841226</R01>
+<R02>0.000000000000</R02>
+<R10>0.022873841226</R10>
+<R11>0.999738335609</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">Wing3.L</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX36">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.429316341877</Y>
+<Z>-0.000000007360</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body3</string>
+</Properties>
+<Item class="Bone" referent="RBX37">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.291189402342</X>
+<Y>0.200936630368</Y>
+<Z>-0.401795148849</Z>
+<R00>0.999697029591</R00>
+<R01>0.014111244120</R01>
+<R02>0.020168630406</R02>
+<R10>-0.014027548954</R10>
+<R11>0.999892413616</R11>
+<R12>-0.004285242409</R12>
+<R20>-0.020226931199</R20>
+<R21>0.004001027439</R21>
+<R22>0.999787449837</R22>
+</CoordinateFrame>
+<string name="Name">TopFurA1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX38">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000031292</X>
+<Y>0.043846901506</Y>
+<Z>0.000000062585</Z>
+<R00>0.998860776424</R00>
+<R01>0.041945986450</R01>
+<R02>0.022752217948</R02>
+<R10>-0.016526736319</R10>
+<R11>0.751370012760</R11>
+<R12>-0.659674108028</R12>
+<R20>-0.044766016304</R20>
+<R21>0.658546626568</R21>
+<R22>0.751207232475</R22>
+</CoordinateFrame>
+<string name="Name">TopFurA2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX39">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.305214315653</X>
+<Y>0.211091339588</Y>
+<Z>0.310812324286</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.362673223019</R11>
+<R12>-0.931916356087</R12>
+<R20>0.000000000000</R20>
+<R21>0.931916356087</R21>
+<R22>0.362673223019</R22>
+</CoordinateFrame>
+<string name="Name">BTopFurA1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX40">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000062585</X>
+<Y>0.131725639105</Y>
+<Z>0.000000187755</Z>
+<R00>1.000000000000</R00>
+<R01>-0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.997662961483</R11>
+<R12>0.068327076733</R12>
+<R20>0.000000000000</R20>
+<R21>-0.068327076733</R21>
+<R22>0.997662961483</R22>
+</CoordinateFrame>
+<string name="Name">BTopFurA2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX41">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.498574078083</X>
+<Y>0.148970469832</Y>
+<Z>-0.358207136393</Z>
+<R00>0.999423742294</R00>
+<R01>-0.027786361054</R01>
+<R02>0.019496943802</R02>
+<R10>0.028811523691</R10>
+<R11>0.998101592064</R11>
+<R12>-0.054434608668</R12>
+<R20>-0.017947390676</R20>
+<R21>0.054964974523</R21>
+<R22>0.998326957226</R22>
+</CoordinateFrame>
+<string name="Name">TopFurB1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX42">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.057626523077</Y>
+<Z>0.000000000000</Z>
+<R00>0.999779284000</R00>
+<R01>0.020798686892</R01>
+<R02>0.002971447073</R02>
+<R10>-0.015754980966</R10>
+<R11>0.835749268532</R11>
+<R12>-0.548885166645</R12>
+<R20>-0.013899475336</R20>
+<R21>0.548717200756</R21>
+<R22>0.835892498493</R22>
+</CoordinateFrame>
+<string name="Name">TopFurB2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX43">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.305214405060</X>
+<Y>0.211091339588</Y>
+<Z>0.310812175274</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.362673223019</R11>
+<R12>-0.931916356087</R12>
+<R20>0.000000000000</R20>
+<R21>0.931916356087</R21>
+<R22>0.362673223019</R22>
+</CoordinateFrame>
+<string name="Name">BTopFurA1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX44">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000031292</X>
+<Y>0.131725639105</Y>
+<Z>0.000000187755</Z>
+<R00>1.000000000000</R00>
+<R01>-0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.997662961483</R11>
+<R12>0.068327076733</R12>
+<R20>0.000000000000</R20>
+<R21>-0.068327076733</R21>
+<R22>0.997662961483</R22>
+</CoordinateFrame>
+<string name="Name">BTopFurA2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX45">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000068383</X>
+<Y>0.211693584919</Y>
+<Z>0.286817252636</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.686296045780</R11>
+<R12>-0.727322280407</R12>
+<R20>0.000000000000</R20>
+<R21>0.727322280407</R21>
+<R22>0.686296045780</R22>
+</CoordinateFrame>
+<string name="Name">BTopFur1</string>
+</Properties>
+<Item class="Bone" referent="RBX46">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.119191639125</Y>
+<Z>0.000000125170</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.909739792347</R11>
+<R12>-0.415178894997</R12>
+<R20>0.000000000000</R20>
+<R21>0.415178894997</R21>
+<R22>0.909739792347</R22>
+</CoordinateFrame>
+<string name="Name">BTopFur2</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX47">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.498573929071</X>
+<Y>0.148970469832</Y>
+<Z>-0.358207374811</Z>
+<R00>0.999423742294</R00>
+<R01>0.027786361054</R01>
+<R02>-0.019496943802</R02>
+<R10>-0.028811523691</R10>
+<R11>0.998101592064</R11>
+<R12>-0.054434608668</R12>
+<R20>0.017947390676</R20>
+<R21>0.054964974523</R21>
+<R22>0.998326957226</R22>
+</CoordinateFrame>
+<string name="Name">TopFurB1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX48">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000062585</X>
+<Y>0.057626463473</Y>
+<Z>0.000000156462</Z>
+<R00>0.999779284000</R00>
+<R01>-0.020798686892</R01>
+<R02>-0.002971447073</R02>
+<R10>0.015754980966</R10>
+<R11>0.835749268532</R11>
+<R12>-0.548885166645</R12>
+<R20>0.013899475336</R20>
+<R21>0.548717200756</R21>
+<R22>0.835892498493</R22>
+</CoordinateFrame>
+<string name="Name">TopFurB2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX49">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.207084521651</Y>
+<Z>-0.000000002446</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem1</string>
+</Properties>
+<Item class="Bone" referent="RBX50">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.109434157610</Y>
+<Z>0.000000013463</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem2</string>
+</Properties>
+<Item class="Bone" referent="RBX51">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000001024</X>
+<Y>0.121152922511</Y>
+<Z>-0.000000004092</Z>
+<R00>0.024145960808</R00>
+<R01>-0.999708473682</R01>
+<R02>0.000000000000</R02>
+<R10>0.999708473682</R10>
+<R11>0.024145960808</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX52">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.148437887430</Y>
+<Z>-0.000000000102</Z>
+<R00>0.980067372322</R00>
+<R01>0.198665365577</R01>
+<R02>0.000000000000</R02>
+<R10>-0.198665365577</R10>
+<R11>0.980067372322</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem2.L</string>
+</Properties>
+<Item class="Bone" referent="RBX53">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000187755</X>
+<Y>0.183819949627</Y>
+<Z>-0.000000001167</Z>
+<R00>0.977177500725</R00>
+<R01>0.212424501777</R01>
+<R02>0.000000000000</R02>
+<R10>-0.212424501777</R10>
+<R11>0.977177500725</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem3.L</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX54">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000001024</X>
+<Y>0.121152922511</Y>
+<Z>-0.000000004092</Z>
+<R00>0.024145960808</R00>
+<R01>0.999708473682</R01>
+<R02>0.000000000000</R02>
+<R10>-0.999708473682</R10>
+<R11>0.024145960808</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX55">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.148437887430</Y>
+<Z>-0.000000000102</Z>
+<R00>0.980067372322</R00>
+<R01>-0.198665365577</R01>
+<R02>0.000000000000</R02>
+<R10>0.198665365577</R10>
+<R11>0.980067372322</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem2.R</string>
+</Properties>
+<Item class="Bone" referent="RBX56">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000187755</X>
+<Y>0.183819949627</Y>
+<Z>-0.000000001167</Z>
+<R00>0.977177500725</R00>
+<R01>-0.212424501777</R01>
+<R02>0.000000000000</R02>
+<R10>0.212424501777</R10>
+<R11>0.977177500725</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Stem3.R</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX57">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000086558</X>
+<Y>0.219976127148</Y>
+<Z>-0.363049536943</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.952089130878</R11>
+<R12>-0.305820643902</R12>
+<R20>0.000000000000</R20>
+<R21>0.305820643902</R21>
+<R22>0.952089130878</R22>
+</CoordinateFrame>
+<string name="Name">FTopFur1</string>
+</Properties>
+<Item class="Bone" referent="RBX58">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.074792489409</Y>
+<Z>0.000000062585</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.966490626335</R11>
+<R12>-0.256701827049</R12>
+<R20>0.000000000000</R20>
+<R21>0.256701827049</R21>
+<R22>0.966490626335</R22>
+</CoordinateFrame>
+<string name="Name">FTopFur2</string>
+</Properties>
+<Item class="Bone" referent="RBX59">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.094053484499</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.952329337597</R11>
+<R12>-0.305071800947</R12>
+<R20>0.000000000000</R20>
+<R21>0.305071800947</R21>
+<R22>0.952329337597</R22>
+</CoordinateFrame>
+<string name="Name">FTopFur3</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX60">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.291189193726</X>
+<Y>0.200936630368</Y>
+<Z>-0.401795297861</Z>
+<R00>0.999697029591</R00>
+<R01>-0.014111244120</R01>
+<R02>-0.020168630406</R02>
+<R10>0.014027548954</R10>
+<R11>0.999892413616</R11>
+<R12>-0.004285242409</R12>
+<R20>0.020226931199</R20>
+<R21>0.004001027439</R21>
+<R22>0.999787449837</R22>
+</CoordinateFrame>
+<string name="Name">TopFurA1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX61">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000031292</X>
+<Y>0.043846901506</Y>
+<Z>0.000000093877</Z>
+<R00>0.998860776424</R00>
+<R01>-0.041945986450</R01>
+<R02>-0.022752217948</R02>
+<R10>0.016526736319</R10>
+<R11>0.751370012760</R11>
+<R12>-0.659674108028</R12>
+<R20>0.044766016304</R20>
+<R21>0.658546626568</R21>
+<R22>0.751207232475</R22>
+</CoordinateFrame>
+<string name="Name">TopFurA2.L</string>
+</Properties>
+<Item class="Bone" referent="RBX62">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000031292</X>
+<Y>0.069152876735</Y>
+<Z>-0.000000125170</Z>
+<R00>0.996297240257</R00>
+<R01>-0.083494141698</R01>
+<R02>0.020511608571</R02>
+<R10>0.085691437125</R10>
+<R11>0.983737468719</R11>
+<R12>-0.157852962613</R12>
+<R20>-0.006998241879</R20>
+<R21>0.159026116133</R21>
+<R22>0.987249612808</R22>
+</CoordinateFrame>
+<string name="Name">TopFurA3.L</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX63">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.587526440620</X>
+<Y>0.162206158042</Y>
+<Z>0.000000238820</Z>
+<R00>-0.000610232411</R00>
+<R01>0.999999880791</R01>
+<R02>0.000000000000</R02>
+<R10>-0.999999880791</R10>
+<R11>-0.000610232411</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Wing1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX64">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000093877</X>
+<Y>0.256900697947</Y>
+<Z>0.000000000005</Z>
+<R00>0.999291777611</R00>
+<R01>-0.037629734725</R01>
+<R02>0.000000000000</R02>
+<R10>0.037629734725</R10>
+<R11>0.999291777611</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Wing2.R</string>
+</Properties>
+<Item class="Bone" referent="RBX65">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000062585</X>
+<Y>0.410364151001</Y>
+<Z>-0.000000010685</Z>
+<R00>0.999738335609</R00>
+<R01>0.022873841226</R01>
+<R02>0.000000000000</R02>
+<R10>-0.022873841226</R10>
+<R11>0.999738335609</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">Wing3.R</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX66">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.560897946358</X>
+<Y>0.043769575655</Y>
+<Z>-0.505192399025</Z>
+<R00>0.687677264214</R00>
+<R01>-0.714082539082</R01>
+<R02>-0.131096169353</R02>
+<R10>0.725965738297</R10>
+<R11>0.678463637829</R11>
+<R12>0.112520992756</R12>
+<R20>0.008594699204</R20>
+<R21>-0.172549426556</R21>
+<R22>0.984963536263</R22>
+</CoordinateFrame>
+<string name="Name">FFurB1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX67">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000046939</X>
+<Y>0.061131652445</Y>
+<Z>0.000000031292</Z>
+<R00>0.937046170235</R00>
+<R01>-0.348382741213</R01>
+<R02>-0.023957412690</R02>
+<R10>0.344325423241</R10>
+<R11>0.933203518391</R11>
+<R12>-0.102816157043</R12>
+<R20>0.058176521212</R20>
+<R21>0.088094338775</R21>
+<R22>0.994411826134</R22>
+</CoordinateFrame>
+<string name="Name">FFurB2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX68">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.579551279545</X>
+<Y>0.175995826721</Y>
+<Z>0.503623783588</Z>
+<R00>0.366324305534</R00>
+<R01>-0.916445374489</R01>
+<R02>0.161041632295</R02>
+<R10>0.928636550903</R10>
+<R11>0.370989084244</R11>
+<R12>-0.001185197383</R12>
+<R20>-0.058658514172</R20>
+<R21>0.149983286858</R21>
+<R22>0.986946940422</R22>
+</CoordinateFrame>
+<string name="Name">BFurA1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX69">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000101700</X>
+<Y>0.068908572197</Y>
+<Z>0.000000000000</Z>
+<R00>0.996127367020</R00>
+<R01>-0.087683312595</R01>
+<R02>0.006477395073</R02>
+<R10>0.087127253413</R10>
+<R11>0.994322657585</R11>
+<R12>0.061084203422</R12>
+<R20>-0.011796686798</R20>
+<R21>-0.060283288360</R21>
+<R22>0.998111605644</R22>
+</CoordinateFrame>
+<string name="Name">BFurA2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX70">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.560898184776</X>
+<Y>0.043769653887</Y>
+<Z>0.508103251457</Z>
+<R00>0.682173073292</R00>
+<R01>-0.723079562187</R01>
+<R02>0.108608961105</R02>
+<R10>0.729623734951</R10>
+<R11>0.682879328728</R11>
+<R12>-0.036401350051</R12>
+<R20>-0.047845751047</R20>
+<R21>0.104075685143</R21>
+<R22>0.993417918682</R22>
+</CoordinateFrame>
+<string name="Name">BFurB1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX71">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000046939</X>
+<Y>0.060737118125</Y>
+<Z>0.000000031292</Z>
+<R00>0.937877237797</R00>
+<R01>-0.345239281654</R01>
+<R02>0.034585341811</R02>
+<R10>0.343955546618</R10>
+<R11>0.938210904598</R11>
+<R12>0.038143053651</R12>
+<R20>-0.045616824180</R20>
+<R21>-0.023877682164</R21>
+<R22>0.998673558235</R22>
+</CoordinateFrame>
+<string name="Name">BFurB2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX72">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.579550921917</X>
+<Y>0.175995677710</Y>
+<Z>-0.503648817539</Z>
+<R00>0.373429238796</R00>
+<R01>-0.913289189339</R01>
+<R02>-0.162645027041</R02>
+<R10>0.927653908730</R10>
+<R11>0.368205606937</R11>
+<R12>0.062312852591</R12>
+<R20>0.002977147698</R20>
+<R21>-0.174147725105</R21>
+<R22>0.984715044498</R22>
+</CoordinateFrame>
+<string name="Name">FFurA1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX73">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000078231</X>
+<Y>0.069427028298</Y>
+<Z>0.000000093877</Z>
+<R00>0.995839953423</R00>
+<R01>-0.089730247855</R01>
+<R02>-0.015858177096</R02>
+<R10>0.087683305144</R10>
+<R11>0.990999341011</R11>
+<R12>-0.101152934134</R12>
+<R20>0.024791922420</R20>
+<R21>0.099341616035</R21>
+<R22>0.994744598866</R22>
+</CoordinateFrame>
+<string name="Name">FFurA2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX74">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.448511362076</X>
+<Y>0.449329346418</Y>
+<Z>-0.531462788582</Z>
+<R00>-0.373427510262</R00>
+<R01>0.926960349083</R01>
+<R02>0.036006446928</R02>
+<R10>-0.927657365799</R10>
+<R11>-0.373063087463</R11>
+<R12>-0.016609469429</R12>
+<R20>-0.001963641495</R20>
+<R21>-0.039604075253</R21>
+<R22>0.999213635921</R22>
+</CoordinateFrame>
+<string name="Name">Eyebrow1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX75">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000031292</X>
+<Y>0.266757279634</Y>
+<Z>-0.000000062585</Z>
+<R00>0.921978294849</R00>
+<R01>0.386915564537</R01>
+<R02>0.015884879977</R02>
+<R10>-0.387027025223</R10>
+<R11>0.922057151794</R11>
+<R12>0.004550206475</R12>
+<R20>-0.012886220589</R20>
+<R21>-0.010343069211</R21>
+<R22>0.999863445759</R22>
+</CoordinateFrame>
+<string name="Name">Eyebrow2.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX76">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000123691</X>
+<Y>0.071021281183</Y>
+<Z>-0.518796443939</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Beak</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX77">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000999450684</X>
+<Y>-0.024569869041</Y>
+<Z>-0.571136474609</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeControl</string>
+</Properties>
+<Item class="Bone" referent="RBX78">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.074708387256</X>
+<Y>0.172464132309</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeCorner.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX79">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.299817115068</X>
+<Y>0.156540036201</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower2.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX80">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.314293533564</X>
+<Y>0.325190663338</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper2.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX81">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.432276606560</X>
+<Y>0.381648778915</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper3.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX82">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.386675775051</X>
+<Y>0.241951122880</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower3.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX83">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.076339408755</X>
+<Y>0.172464132309</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeCorner.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX84">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.212958440185</X>
+<Y>0.119625106454</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower1.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX85">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.188469633460</X>
+<Y>0.272423028946</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper1.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX86">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.560897827148</X>
+<Y>0.043769653887</Y>
+<Z>0.508103549480</Z>
+<R00>0.682173073292</R00>
+<R01>0.723079562187</R01>
+<R02>-0.108608961105</R02>
+<R10>-0.729623734951</R10>
+<R11>0.682879328728</R11>
+<R12>-0.036401350051</R12>
+<R20>0.047845751047</R20>
+<R21>0.104075685143</R21>
+<R22>0.993417918682</R22>
+</CoordinateFrame>
+<string name="Name">BFurB1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX87">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000078231</X>
+<Y>0.060737244785</Y>
+<Z>0.000000031292</Z>
+<R00>0.937877237797</R00>
+<R01>0.345239281654</R01>
+<R02>-0.034585341811</R02>
+<R10>-0.343955546618</R10>
+<R11>0.938210904598</R11>
+<R12>0.038143053651</R12>
+<R20>0.045616824180</R20>
+<R21>-0.023877682164</R21>
+<R22>0.998673558235</R22>
+</CoordinateFrame>
+<string name="Name">BFurB2.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX88">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.579550981522</X>
+<Y>0.175995796919</Y>
+<Z>0.503624022007</Z>
+<R00>0.366324305534</R00>
+<R01>0.916445374489</R01>
+<R02>-0.161041632295</R02>
+<R10>-0.928636550903</R10>
+<R11>0.370989084244</R11>
+<R12>-0.001185197383</R12>
+<R20>0.058658514172</R20>
+<R21>0.149983286858</R21>
+<R22>0.986946940422</R22>
+</CoordinateFrame>
+<string name="Name">BFurA1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX89">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000078231</X>
+<Y>0.068908765912</Y>
+<Z>0.000000031292</Z>
+<R00>0.996127367020</R00>
+<R01>0.087683312595</R01>
+<R02>-0.006477395073</R02>
+<R10>-0.087127253413</R10>
+<R11>0.994322657585</R11>
+<R12>0.061084203422</R12>
+<R20>0.011796686798</R20>
+<R21>-0.060283288360</R21>
+<R22>0.998111605644</R22>
+</CoordinateFrame>
+<string name="Name">BFurA2.R</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX90">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.555048167706</Y>
+<Z>-0.531673491001</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Cosmetic Adjustment</string>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX91">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-5302.013671875000</X>
+<Y>311.324676513672</Y>
+<Z>-3362.277099609375</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>1.650497436523</X>
+<Y>0.502588808537</Y>
+<Z>0.000000119209</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://95430871974078</url></Content>
+<string name="Name">Eye</string>
+<SharedString name="PhysicalConfigData">OEMzMzc5RUI2MkZFNkRGQg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>0.017156329006</Y>
+<Z>0.562155842781</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>0.866511106491</X>
+<Y>0.263859122992</Y>
+<Z>0.001000000047</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX92">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.442646175623</Y>
+<Z>-0.562155842781</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">EyeMotor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX91</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX93">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://124872139190628</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://87842176953447</url></Content>
+<Content name="TexturePack"><url>rbxassetid://101177499640426</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX94">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-5302.459960937500</X>
+<Y>311.324493408203</Y>
+<Z>-3362.400634765625</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>2.735038280487</X>
+<Y>2.427364826202</Y>
+<Z>2.487528324127</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://128089773105475</url></Content>
+<string name="Name">Falcon</string>
+<SharedString name="PhysicalConfigData">QjIwRDA4MTk0Q0FBRTQyNw==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-0.041701585054</Y>
+<Z>0.098913110793</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.435895085335</X>
+<Y>1.274366497993</Y>
+<Z>1.305952310562</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX95">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.442486882210</Y>
+<Z>-0.098913110793</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">FalconMotor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX94</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX96">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://86756845489251</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://87842176953447</url></Content>
+<Content name="TexturePack"><url>rbxassetid://98118557472655</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX97">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-5302.318359375000</X>
+<Y>311.505004882812</Y>
+<Z>-3362.362060546875</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>6.398056030273</X>
+<Y>2.482330799103</Y>
+<Z>1.143263578415</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://97865119140018</url></Content>
+<string name="Name">Wings</string>
+<SharedString name="PhysicalConfigData">Q0NDOUY5RkEwNTA2NUZCQg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-0.222207561135</Y>
+<Z>0.245740681887</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>3.358979225159</X>
+<Y>1.303223609924</Y>
+<Z>0.600213348866</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX98">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.622992873192</Y>
+<Z>-0.245740681887</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">WingsMotor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX97</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX99">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://98006583040187</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://87842176953447</url></Content>
+<Content name="TexturePack"><url>rbxassetid://83195585722200</url></Content>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX100">
+<Properties>
+<string name="Name">Welded</string>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX101">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-5303.037109375000</X>
+<Y>311.182434082031</Y>
+<Z>-3362.560546875000</Z>
+<R00>-0.266709625721</R00>
+<R01>0.000758410897</R01>
+<R02>-0.963776648045</R02>
+<R10>0.003117958782</R10>
+<R11>0.999995172024</R11>
+<R12>-0.000075932927</R12>
+<R20>0.963771879673</R20>
+<R21>-0.003025267739</R21>
+<R22>-0.266710698605</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.388235300779</R>
+<G>0.372549027205</G>
+<B>0.384313732386</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<float name="Reflectance">0.400000005960</float>
+<int name="RootPriority">-127</int>
+<Vector3 name="Size">
+<X>2.250000000000</X>
+<Y>2.250000000000</Y>
+<Z>2.250000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Weld" referent="RBX102">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.000000000000</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-1.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<CoordinateFrame name="C1">
+<X>-0.000572204590</X>
+<Y>0.300483703613</Y>
+<Z>0.499717712402</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-1.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX101</Ref>
+<Ref name="Part1">RBX3</Ref>
+</Properties>
+</Item>
+</Item>
+</Item>
+<SharedStrings>
+<SharedString md5="Q0NDOUY5RkEwNTA2NUZCQg==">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</SharedString>
+<SharedString md5="OEMzMzc5RUI2MkZFNkRGQg==">Q1NHUEhTBwAAAAKaig4zAAAAAF/Bcz1i0jKzG+rFL83MTJXv7m4KWY68MSXglyT77MgxEAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAACAPx4AAAAEAAAAgENTP6ipgD4AAAC0GoQ8P3obZLwAAAAADkERP9y6Mb4AAAAAV17QPqqpgL4AAAAAgENTv6ipgD4AAAC0EXwZP0gnGj4AAAAAV17QvqqpgL4AAAAAGoQ8v3obZLwAAAAAEXwZv0gnGj4AAAAADkERv9y6Mb4AAAAAMAAAAAAAAAABAAAAAgAAAAAAAAACAAAAAwAAAAAAAAADAAAABgAAAAAAAAAGAAAABAAAAAAAAAAEAAAACAAAAAAAAAAIAAAABQAAAAAAAAAFAAAAAQAAAAEAAAAFAAAACAAAAAEAAAAIAAAABwAAAAEAAAAHAAAACQAAAAEAAAAJAAAABgAAAAEAAAAGAAAAAwAAAAEAAAADAAAAAgAAAAQAAAAHAAAACAAAAAQAAAAGAAAACQAAAAQAAAAJAAAABwAAAA==</SharedString>
+<SharedString md5="QjIwRDA4MTk0Q0FBRTQyNw==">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</SharedString>
+</SharedStrings>
+</roblox>

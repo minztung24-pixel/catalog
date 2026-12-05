@@ -1,3 +1,4 @@
+local VisualizerSettings = require(script.Parent.VisualizerSettings)
 -- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = require(script.Parent.GiftMask)
 local MotionPacks = require(script.Parent.MotionPacks)
@@ -84,158 +85,7 @@ end
 -- RunService is not needed.
 
 local createDeveloperNameplate=AvatarTitles
-local function createVisualizerSettings(api)
-    local file="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
-    local function companionDefaults()
-        return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
-            adminShine="white",developerShine="white",creatorShine="white",direction="right",height=0.75,size=1}
-    end
-    local data={version=1,hideRoom=true,username="",avatar="",weapon="",
-        pack="",customBundle="",developer=false,developerMode="developer",developerColor="blue",
-        developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
-        developerOwnerShine="white",developerAdminShine="white",
-        developerDeveloperShine="white",developerCreatorShine="white",
-        cloneTitleMode="follow",cloneRole="follow",
-        companionTitles={companionDefaults(),companionDefaults()},
-        companionUsernames={"",""},companionPacks={"default","default"},
-        developerShineDirection="right",developerHeight=0.75,developerSize=1,
-        page="avatar",collapsed=false,
-        autoExecute=true}
-    local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
-    local raw
-    if disk then
-        local ok,value=pcall(api.readfile,file)
-        if ok and type(value)=="string" then raw=value end
-    end
-    if not raw and disk and game.GameId==994732206 then
-        local ok,previous=pcall(api.readfile,"THT_Item_Visualizer_"..tostring(api.placeId)..".json")
-        if ok and type(previous)=="string"then
-            local decoded,value=pcall(function()return api.http:JSONDecode(previous)end)
-            if decoded and type(value)=="table"then
-                value.weapon="";value.autoExecute=true
-                local encoded,text=pcall(function()return api.http:JSONEncode(value)end)
-                if encoded then raw=text end
-            end
-        end
-    end
-    if not raw and api.env then raw=api.env.__BloxCatalogVisualizerSettings end
-    if type(raw)=="string" then
-        local ok,value=pcall(function() return api.http:JSONDecode(raw) end)
-        if ok and type(value)=="table" and value.version==1 then
-            if type(value.hideRoom)=="boolean" then data.hideRoom=value.hideRoom end
-            if type(value.username)=="string" and #value.username<=40
-                and (value.username=="" or value.username:match("^[%w_]+$")) then data.username=value.username end
-            if type(value.avatar)=="string" and #value.avatar<=40
-                and (value.avatar=="" or value.avatar:match("^[%w_]+$")) then data.avatar=value.avatar end
-            if type(value.weapon)=="string" and #value.weapon<=40
-                and value.weapon:match("^[%w_]*$") then data.weapon=value.weapon end
-            if value.pack=="community" or value.pack=="aura" then data.pack=value.pack end
-            if type(value.customBundle)=="string" and #value.customBundle<=16 and value.customBundle:match("^%d+$") then data.customBundle=value.customBundle end
-            if value.pack=="custom" and data.customBundle~="" then data.pack="custom" end
-            if type(value.developer)=="boolean" then data.developer=value.developer end
-            if value.developerMode=="developer" or value.developerMode=="creator"
-                or value.developerMode=="owner" or value.developerMode=="admin"
-                or value.developerMode=="display" then data.developerMode=value.developerMode end
-            if value.developerRole=="off" or value.developerRole=="owner"
-                or value.developerRole=="admin" or value.developerRole=="developer"
-                or value.developerRole=="creator" then
-                data.developerRole=value.developerRole end
-            if value.cloneTitleMode=="follow" or value.cloneTitleMode=="off"
-                or value.cloneTitleMode=="developer" or value.cloneTitleMode=="creator"
-                or value.cloneTitleMode=="owner" or value.cloneTitleMode=="admin"
-                or value.cloneTitleMode=="display" then data.cloneTitleMode=value.cloneTitleMode end
-            if value.cloneRole=="follow" or value.cloneRole=="off"
-                or value.cloneRole=="owner" or value.cloneRole=="admin"
-                or value.cloneRole=="developer" or value.cloneRole=="creator" then data.cloneRole=value.cloneRole end
-            if type(value.companionTitles)=="table" then
-                for index=1,2 do
-                    local saved=value.companionTitles[index]
-                    if type(saved)=="table" then
-                        local style=data.companionTitles[index]
-                        if saved.mode=="off" or saved.mode=="developer" or saved.mode=="creator"
-                            or saved.mode=="owner" or saved.mode=="admin"
-                            or saved.mode=="display" then style.mode=saved.mode end
-                        if saved.role=="off" or saved.role=="owner" or saved.role=="admin"
-                            or saved.role=="developer" or saved.role=="creator" then style.role=saved.role end
-                        if saved.color=="blue" or saved.color=="sky" or saved.color=="navy" or saved.color=="red"
-                            or saved.color=="yellow" then style.color=saved.color end
-                        if saved.roleColor=="blue" or saved.roleColor=="sky" or saved.roleColor=="navy"
-                            or saved.roleColor=="red" or saved.roleColor=="yellow" then
-                            style.roleColor=saved.roleColor end
-                        for _,field in ipairs({"ownerShine","adminShine","developerShine","creatorShine"}) do
-                            if saved[field]=="white" or saved[field]=="yellow" or saved[field]=="red" then
-                                style[field]=saved[field]
-                            end
-                        end
-                        if saved.direction=="right" or saved.direction=="left" then
-                            style.direction=saved.direction end
-                        if type(saved.height)=="number" and saved.height==saved.height then
-                            style.height=math.clamp(saved.height,0,3) end
-                        if type(saved.size)=="number" and saved.size==saved.size then
-                            style.size=math.clamp(saved.size,0.7,1.6) end
-                    end
-                end
-            end
-            if type(value.companionUsernames)=="table" then
-                for index=1,2 do
-                    local name=value.companionUsernames[index]
-                    if type(name)=="string" and (name==""
-                        or (#name>=3 and #name<=20 and name:match("^[%w_]+$"))) then
-                        data.companionUsernames[index]=name
-                    end
-                end
-            end
-            if type(value.companionPacks)=="table" then
-                for index=1,2 do
-                    local pack=value.companionPacks[index]
-                    if pack=="default" or pack=="community" or pack=="aura" then
-                        data.companionPacks[index]=pack
-                    end
-                end
-            end
-            if value.developerRoleShine=="white" or value.developerRoleShine=="yellow"
-                or value.developerRoleShine=="red" then
-                data.developerOwnerShine=value.developerRoleShine
-                data.developerAdminShine=value.developerRoleShine
-            end
-            for _,entry in ipairs({{"developerOwnerShine","owner"},
-                {"developerAdminShine","admin"},{"developerDeveloperShine","developer"},
-                {"developerCreatorShine","creator"}}) do
-                local selected=value[entry[1]]
-                if selected=="white" or selected=="yellow" or selected=="red" then
-                    data[entry[1]]=selected
-                end
-            end
-            if value.developerColor=="blue" or value.developerColor=="sky" or value.developerColor=="navy" or value.developerColor=="red"
-                or value.developerColor=="yellow" then data.developerColor=value.developerColor end
-            if type(value.developerRoleColors)=="table" then
-                for _,role in ipairs({"owner","admin","developer","creator"}) do
-                    local selected=value.developerRoleColors[role]
-                    if selected=="blue" or selected=="sky" or selected=="navy" or selected=="red"
-                        or selected=="yellow" then data.developerRoleColors[role]=selected end
-                end
-            end
-            if value.developerShineDirection=="right" or value.developerShineDirection=="left" then
-                data.developerShineDirection=value.developerShineDirection end
-            if type(value.developerHeight)=="number" and value.developerHeight==value.developerHeight then
-                data.developerHeight=math.clamp(value.developerHeight,0,3) end
-            if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
-                data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
-            if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
-            if type(value.autoExecute)=="boolean" then data.autoExecute=value.autoExecute end
-        end
-    end
-    local function save()
-        local ok,encoded=pcall(function() return api.http:JSONEncode(data) end)
-        if not ok then return false end
-        if api.env then api.env.__BloxCatalogVisualizerSettings=encoded end
-        if not disk then return false end
-        local written=pcall(api.writefile,file,encoded)
-        return written
-    end
-    return data,save,disk,file
-end
+local createVisualizerSettings=VisualizerSettings.new
 
 local settings,saveSettings,settingsPersistent=createVisualizerSettings({
     http=game:GetService("HttpService"),placeId=game.PlaceId,
@@ -355,7 +205,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     if id=="effects" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,1410)
+        page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
     elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
@@ -409,7 +259,15 @@ if options.states then
         end
     end
     local function perform(callback)
-        local ok,value=pcall(callback);result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
+        local ok,value=pcall(callback)
+        if ok then
+            settings.race=controller.selected and controller.selected.name or ""
+            settings.dracoColor=controller.dracoColor;settings.controls={};settings.stateSlots={}
+            for key in pairs(controller.added)do settings.controls[key]=true end
+            for slot in pairs(controller.stateSlots)do settings.stateSlots[tostring(slot)]=true end
+            saveSettings()
+        end
+        result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
     end
     on(addControls.MouseButton1Click,function()perform(function()return "Đã thêm "..controller:addMissing().." ô hiển thị"end)end)
     on(refresh.MouseButton1Click,function()perform(function()controller:scanRaces();return "Đã quét mẫu tộc và các ô gốc"end)end)
@@ -555,7 +413,7 @@ sizeValue.TextXAlignment=Enum.TextXAlignment.Center
 local sizeUpButton=makeButton(developerCard,"+",258,722,70,32,theme.card)
 makeText(developerCard,"Hiện trên người thật và bản sao • chỉ máy bạn",12,762,316,18,10,theme.muted)
 section(effectsPage,"TRẠNG THÁI",1220)
-local automationCard=surface(effectsPage,1247,137)
+local automationCard=surface(effectsPage,1247,297)
 local autoExecuteButton=makeButton(automationCard,"Auto Execute",12,10,316,37,theme.card)
 autoExecuteButton.Name="Automation_autoExecute"
 autoExecuteButton.TextXAlignment=Enum.TextXAlignment.Left
@@ -565,6 +423,13 @@ autoExecuteLinkButton.Name="AutoExecuteInstallLink"
 autoExecuteLinkButton.TextSize=10
 makeText(automationCard,"Mỗi máy cài file autoexec một lần.",12,91,316,17,10,theme.muted)
 makeText(automationCard,"Bật ở đây cho game đang chơi.",12,109,316,17,10,theme.muted)
+local configBox=Instance.new("TextBox",automationCard)
+configBox.Name="PortableSettingsCode";configBox.PlaceholderText="Dán mã cấu hình từ máy cũ";configBox.Text=""
+configBox.ClearTextOnFocus=false;configBox.MultiLine=false;configBox.TextSize=10;configBox.TextColor3=theme.text
+configBox.BackgroundColor3=theme.card;configBox.Position=UDim2.fromOffset(12,139);configBox.Size=UDim2.fromOffset(316,56)
+local exportSettingsButton=makeButton(automationCard,"Xuất mã",12,205,150,32,theme.card)
+local importSettingsButton=makeButton(automationCard,"Nhập mã",178,205,150,32,theme.card)
+makeText(automationCard,"Nhập mã rồi chạy lại script để áp dụng.",12,249,316,28,10,theme.muted)
 local woodButton=makeButton(weaponPage,"Tắt vũ khí / khôi phục",0,364,340,30,theme.card)
 local statusBar=Instance.new("Frame"); statusBar.Name="StatusBar"
 statusBar.BackgroundColor3=Color3.fromRGB(27,29,40); statusBar.BorderSizePixel=0
@@ -846,6 +711,26 @@ for key,button in pairs(developerColors) do
             ..": "..developerColorLabels[key])
     end)
 end
+on(exportSettingsButton.MouseButton1Click,function()
+    local ok,message=pcall(function()
+        assert(saveSettings(),"Không lưu được cài đặt")
+        configBox.Text="CATALOG1:"..game:GetService("HttpService"):JSONEncode(settings)
+        if type(setclipboard)=="function"then setclipboard(configBox.Text)end
+    end)
+    setStatus(ok and "Đã xuất mã cấu hình; sao chép sang máy mới."or tostring(message))
+end)
+on(importSettingsButton.MouseButton1Click,function()
+    local ok,message=pcall(function()
+        local decoded=VisualizerSettings.decode(configBox.Text,game:GetService("HttpService"))
+        local previous=table.clone(settings)
+        for key,value in pairs(decoded)do settings[key]=value end
+        if not saveSettings()then
+            for key,value in pairs(previous)do settings[key]=value end
+            saveSettings();error("Không lưu được mã; đã giữ cài đặt cũ")
+        end
+    end)
+    setStatus(ok and "Đã nhập mã. Chạy lại script để áp dụng."or tostring(message))
+end)
 local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/potassium_autoexec.luau"
 local function paintAutoExecute()
     autoExecuteButton.Text="   Auto Execute  •  "..(settings.autoExecute and "BẬT" or "TẮT")
@@ -2939,8 +2824,22 @@ end
 
 on(closeButton.MouseButton1Click, function() if options.onCatalog then options.onCatalog()else state.stop(false)end end)
 local initialWeapon=settings.weapon
-task.delay(2,function()
+task.defer(function()
+    local character=localPlayer.Character or localPlayer.CharacterAdded:Wait()
+    if not character:FindFirstChildOfClass("Humanoid")then character:WaitForChild("Humanoid",15)end
     if not state.alive then return end
+    if options.states then
+        local controller=options.states
+        task.spawn(function()
+            local ok,message=pcall(function()
+                if settings.dracoColor~="Black"then controller:setDracoColor(settings.dracoColor)end
+                if settings.race~=""then controller:selectRace(settings.race)end
+                for _,def in ipairs(CharacterStates.controls)do if settings.controls[def.key]then controller:addControl(def)end end
+                for slot in pairs(settings.stateSlots)do controller:addState(tonumber(slot))end
+            end)
+            if not ok and state.alive then setStatus("Khôi phục tộc/ô: "..tostring(message))end
+        end)
+    end
     if settings.pack=="custom"and settings.customBundle~=""then extras:EnableBundle(settings.customBundle)
     elseif settings.pack~=""then extras:Enable(settings.pack)end
     if initialWeapon~=""and settings.weapon==initialWeapon and not weaponVisual.mode and not weaponVisual.pendingToken then

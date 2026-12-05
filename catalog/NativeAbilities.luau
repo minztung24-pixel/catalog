@@ -37,7 +37,7 @@ function NativeAbilities.unlockedMastery(metadata)
         if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or 1,value)end
     end
     -- The native skill UI caps mastery at 600, separately from skill thresholds.
-    return mastery and (metadata.id==1250 and mastery or 600)
+    return mastery and (metadata.id==1250 and 563 or 600)
 end
 
 local function connect(player)

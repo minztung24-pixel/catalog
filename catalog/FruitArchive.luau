@@ -1,4 +1,5 @@
 local FruitVisuals = require(script.Parent.FruitVisuals)
+local PortableFruits = require(script.Parent.PortableFruits)
 local Http=game:GetService("HttpService")
 local FruitArchive={}
 local indexPath="blox-catalog-captured-fruits-v1.json"
@@ -13,6 +14,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=67")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path,Decompile=false,ShowStatus=false})
@@ -37,9 +39,11 @@ function FruitArchive.new(ops,onResult)
     function archive:available(item)
         if not enabled or self.closed or not physical(item)or self.errors[item.id]then return false end
         local entry=self.entries[item.id]
-        if not validEntry(item.id,entry)then return false end
+        if not validEntry(item.id,entry)then
+            return PortableFruits[item.id]~=nil and type(ops.fetch)=="function"and type(ops.write)=="function"
+        end
         local ok,exists=pcall(function()return ops.exists(entry.file)and ops.exists(entry.metadata)end)
-        return ok and exists or false
+        return ok and exists or PortableFruits[item.id]~=nil and type(ops.fetch)=="function"and type(ops.write)=="function"
     end
     local function readModel(item,entry,metadata)
         local objects,model
@@ -50,7 +54,12 @@ function FruitArchive.new(ops,onResult)
                 local json=ops.read(entry.metadata);assert(#json<=2*1024*1024,"Capture metadata too large")
                 metadata=Http:JSONDecode(json)
             end
-            objects=ops.objects(ops.uri(entry.file))
+            local identity=type(getthreadidentity)=="function"and getthreadidentity()
+            local scoped=identity and type(setthreadidentity)=="function"
+            if scoped then setthreadidentity(8)end
+            local loaded,result=pcall(function()return ops.objects(ops.uri(entry.file))end)
+            if scoped then setthreadidentity(identity)end
+            assert(loaded,result);objects=result
             assert(type(objects)=="table"and #objects==1 and typeof(objects[1])=="Instance"and objects[1]:IsA("Tool"),"Expected one captured Tool")
             model=objects[1]
             assert(not model:FindFirstChildWhichIsA("LuaSourceContainer",true)
@@ -68,7 +77,28 @@ function FruitArchive.new(ops,onResult)
     end
     function archive:load(item)
         if not self:available(item)then return nil end
-        local model,message=readModel(item,self.entries[item.id])
+        local entry=self.entries[item.id]
+        local checked,present=pcall(function()return entry and validEntry(item.id,entry)and ops.exists(entry.file)and ops.exists(entry.metadata)end)
+        if not checked then return nil,tostring(present)end
+        if not present then
+            local bundle=PortableFruits[item.id]
+            if not bundle then return nil end
+            local file="blox-catalog-captured-fruit-"..item.id.."-67.rbxm"
+            entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
+            local ok,message=pcall(function()
+                local cached=ops.exists(file)and ops.exists(entry.metadata)
+                    and #ops.read(file)==bundle.modelSize and #ops.read(entry.metadata)==bundle.metadataSize
+                if not cached then
+                    local bytes=ops.fetch(item.id..".rbxm");local json=ops.fetch(item.id..".json")
+                    assert(type(bytes)=="string"and #bytes==bundle.modelSize and #bytes<=8*1024*1024,"Portable fruit download incomplete")
+                    assert(type(json)=="string"and #json==bundle.metadataSize and #json<=2*1024*1024,"Portable fruit metadata incomplete")
+                    assert(not self.closed,"Fruit archive closed")
+                    ops.write(file,bytes);ops.write(entry.metadata,json)
+                end
+            end)
+            if not ok then return nil,tostring(message)end
+        end
+        local model,message=readModel(item,entry)
         if not model then self.errors[item.id]=message end
         return model,message
     end

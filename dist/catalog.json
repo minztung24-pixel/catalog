@@ -345,7 +345,9 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "272",
-        "isDefaultSkin": true
+        "isDefaultSkin": true,
+        "baseFruitId": "1447",
+        "baseFruitName": "Dragon"
       },
       {
         "id": "884",

@@ -241,6 +241,20 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
+        if id==1250 then
+            local updated,message=pcall(function()
+                flag(entry,id,"MASTERY",563)
+                flag(entry,id,"UPGRADE_COUNT",1)
+            end)
+            if not updated then
+                local restored=pcall(function()
+                    restoreFields(entry)
+                    if read(id)==desired then write(id,attempt.before)end
+                end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        end
         if item.category=="Swords"or item.category=="Guns"or item.category=="Wardrobe"then
             local owned,message=pcall(flag,entry,id,"IS_OWNED",true)
             if not owned then

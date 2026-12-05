@@ -11,15 +11,16 @@ return function(Wearables)
     local displayTorso=Instance.new("Part",source);displayTorso.Name="UpperTorso"
     local clone=Instance.new("Model")
     local copyTorso=Instance.new("Part",clone);copyTorso.Name="UpperTorso";copyTorso.CFrame=CFrame.new(20,2,0)
-    local function item(offset)
+    local function item(offset,kind)
         local m=Instance.new("Model",real);m.Name="UnequippedWeapon";m.Archivable=false
-        local p=Instance.new("Part",m);p.Name="Handle";p.CFrame=torso.CFrame*CFrame.new(0,0,offset);p.Archivable=false
+        local p=Instance.new(kind or "Part",m);p.Name="Handle";p.CFrame=torso.CFrame*CFrame.new(0,0,offset);p.Archivable=false
         local weld=Instance.new("Weld",p);weld.Part0=torso;weld.Part1=p
         Instance.new("LocalScript",m).Name="DoNotRun"
         Instance.new("Sound",m)
         return m,p
     end
-    local first,part=item(1)
+    local first,part=item(1,"MeshPart")
+    local surface=Instance.new("SurfaceAppearance",part)
     local second=item(-1)
     local controller=Wearables.new(real,source,clone)
     local ok,why=pcall(function()
@@ -34,6 +35,7 @@ return function(Wearables)
         assert(controller.entries[first]and controller.entries[second],"Keep distinct worn models even with identical names")
         local mirror=controller.entries[first].copy
         local handle=assert(mirror:FindFirstChild("Handle"))
+        assert(handle:FindFirstChildOfClass("SurfaceAppearance").ColorMapContent==surface.ColorMapContent)
         assert((handle.Position-Vector3.new(20,2,1)).Magnitude<.0001)
         assert(not mirror:FindFirstChildWhichIsA("LuaSourceContainer",true)and not mirror:FindFirstChildWhichIsA("Sound",true))
         assert(not mirror:FindFirstChildWhichIsA("JointInstance",true),"Do not retain weld references into the real character")

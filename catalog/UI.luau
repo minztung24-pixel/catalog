@@ -98,8 +98,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.66", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.66");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.67", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.67");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -168,6 +168,7 @@ function UI.start()
         return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model,not(visualizer and visualizer.avatarBusy)
     end
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
+    state.previewStates.bodySource=sourceForBody
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
     local function syncBody()
         local snapshot=visualizer and visualizer.originalAppearance

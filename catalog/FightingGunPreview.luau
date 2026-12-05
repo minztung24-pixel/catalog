@@ -101,14 +101,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
             local velocity=player.Character.HumanoidRootPart.AssemblyLinearVelocity
-            if Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
+            if not self.gun and Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
                 local animator=player.Character.Humanoid:FindFirstChildOfClass("Animator")
                 for _,track in ipairs(animator and animator:GetPlayingAnimationTracks()or {})do
                     if track.Priority.Value<=Enum.AnimationPriority.Movement.Value and track.WeightCurrent>.5 then idle=track.Animation.AnimationId end
                 end
             end
             if not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped then
-                if a.idleName~=idle then a.idleName=idle;a:playVisual(idle,true)end
+                if a.idleName~=idle then
+                    a.idleName=idle
+                    local track=a:playVisual(idle,true)
+                    -- Keep the guitar hold above custom avatar locomotion on the upper body.
+                    if self.gun then track.Priority=Enum.AnimationPriority.Action end
+                end
                 a.activeUntil=math.huge
             end
         end

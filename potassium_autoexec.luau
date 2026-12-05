@@ -19,7 +19,7 @@ if env.__BloxCatalogAutoStarting or player.PlayerGui:FindFirstChild("BloxCatalog
 env.__BloxCatalogAutoStarting = true
 env.__BloxCatalogVisualizerAutoStarted = true
 local ok, problem = pcall(function()
-    assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua")))()
+    assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua")))()
 end)
 env.__BloxCatalogAutoStarting = nil
 if not ok then env.__BloxCatalogVisualizerAutoStarted = nil; warn("[Catalog] " .. tostring(problem)) end

@@ -69,7 +69,7 @@ local function signature(model)
             table.insert(values,v.ClassName..":"..v.Name..(v:IsA("MeshPart")and (":"..v.MeshId..":"..v.TextureID)or ""))
         elseif v:IsA("SpecialMesh")then table.insert(values,v.MeshId..":"..v.TextureId)
         elseif v:IsA("Decal")then table.insert(values,v.Texture)
-        elseif v:IsA("SurfaceAppearance")then table.insert(values,v.ColorMap..":"..v.NormalMap..":"..v.MetalnessMap..":"..v.RoughnessMap)end
+        elseif v:IsA("SurfaceAppearance")then table.insert(values,tostring(v.ColorMapContent)..":"..tostring(v.NormalMapContent)..":"..tostring(v.MetalnessMapContent)..":"..tostring(v.RoughnessMapContent))end
     end
     return table.concat(values,"|"),parts
 end

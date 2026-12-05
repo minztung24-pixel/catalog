@@ -1,6 +1,6 @@
-local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
 local CloneMovement = require(script.Parent.CloneMovement)
+local CloneGear = require(script.Parent.CloneGear)
 local Actor={}
 
 function Actor.opposite(own)
@@ -162,7 +162,8 @@ function Actor.new(api,identity,onReady,onStop)
     self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false))
     local wander=CloneMovement.wander(api,character,model,root,groundOffset)
     local connection,driver
-    local worn=AvatarWearables.new(character,model,model,true)
+    local prepared,worn=pcall(CloneGear.new,model)
+    if not prepared then wander:Destroy();model:Destroy();return nil,tostring(worn)end
     function self:Destroy(reason)
         if self.closed then return end
         self.closed=true;self.phase="Closed"

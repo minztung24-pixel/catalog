@@ -88,7 +88,7 @@ class BuildCatalogTests(unittest.TestCase):
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
                    for name in ("Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
-        for name in ("PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
+        for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
@@ -126,7 +126,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertTrue(variant["isPhysicalFruit"])
         self.assertEqual(variant["baseFruitId"], "1423")
 
-    def test_east_dragon_is_listed_as_a_fruit_skin(self):
+    def test_east_dragon_is_listed_as_a_fruit(self):
         configs = [{"Index": {"ItemId": item_id, "IdType": "PhysicalMoveset", "StorageKey": name},
                     "Display": {"Name": name, "Category": "Blox Fruit"}}
                    for item_id, name in [(1447, "Dragon"), (885, "Dragon (East)"), (884, "Dragon (West)")]]
@@ -135,8 +135,8 @@ class BuildCatalogTests(unittest.TestCase):
             item = self.module.normalize(config)
             groups[item["category"]].append(item)
         self.module.classify_fruit_skins(groups, configs)
-        self.assertEqual([item["id"] for item in groups["Fruits"]], ["1447", "884"])
-        east = next(item for item in groups["Fruit Skins"] if item["id"] == "885")
+        self.assertEqual([item["id"] for item in groups["Fruits"]], ["1447", "885", "884"])
+        east = next(item for item in groups["Fruits"] if item["id"] == "885")
         self.assertEqual(east["baseFruitId"], "1447")
         self.assertTrue(east["isPhysicalFruit"])
 

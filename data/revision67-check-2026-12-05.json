@@ -1,0 +1,118 @@
+{
+  "version": "12.67",
+  "date": "2026-12-05",
+  "buildTests": 9,
+  "portableModels": 49,
+  "portableColdCache": "all passed",
+  "portableWarmCache": "no refetch",
+  "cloneGearCombinations": [
+    {
+      "ok": true,
+      "race": 1,
+      "sword": 1
+    },
+    {
+      "ok": true,
+      "race": 1,
+      "sword": 2
+    },
+    {
+      "ok": true,
+      "race": 2,
+      "sword": 1
+    },
+    {
+      "ok": true,
+      "race": 2,
+      "sword": 2
+    }
+  ],
+  "moduleTests": {
+    "VisualizerSettings": {
+      "ok": true,
+      "result": "true"
+    },
+    "TradeActor": {
+      "ok": true,
+      "result": "Shared head anchor, readable faction names, collapsed title row, delayed sitting and native seat timing passed"
+    },
+    "CharacterStates": {
+      "ok": true,
+      "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+    },
+    "CloneGear": {
+      "ok": true,
+      "result": "true"
+    },
+    "PortableModels": {
+      "ok": true,
+      "result": "true"
+    },
+    "FightingGunPreview": {
+      "ok": true,
+      "result": "true"
+    },
+    "FruitArchive": {
+      "ok": true,
+      "result": "Fruit archive persistence assertions passed"
+    },
+    "NativeItems": {
+      "ok": true,
+      "result": "NativeItems assertions passed: native quantity, Future<Result>, local Equip, action guard, external updates, rollback, restore"
+    }
+  },
+  "nativeAbilitiesFixture": "passed after isolating fixture ItemId from live inventory",
+  "unitTests": {
+    "VisualizerSettings": {
+      "ok": true,
+      "result": "true"
+    },
+    "AvatarWearables": {
+      "ok": true,
+      "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+    },
+    "Loader": {
+      "ok": true,
+      "result": "true"
+    }
+  },
+  "ui": {
+    "equips": [
+      {
+        "id": "1250",
+        "level": 563,
+        "stage": 3,
+        "iteration": 1
+      },
+      {
+        "id": "1250",
+        "level": 563,
+        "stage": 1,
+        "iteration": 2
+      },
+      {
+        "id": "1238",
+        "level": 600,
+        "iteration": 1
+      },
+      {
+        "id": "1238",
+        "level": 600,
+        "iteration": 2
+      }
+    ],
+    "sharkToDraco": true,
+    "settingsRoundTrip": true,
+    "guitarAnimation": "rbxassetid://130371931911016",
+    "runtimeErrors": 0
+  },
+  "notVerified": [
+    "second physical machine",
+    "autoexec after a fresh login",
+    "full clone route to Trade chair"
+  ],
+  "missingModels": [
+    "Magnet (base)",
+    "Dragon (East)"
+  ]
+}

@@ -1,0 +1,2111 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Tool" referent="RBX1">
+<Properties>
+<bool name="CanBeDropped">false</bool>
+<token name="ModelStreamingMode">1</token>
+<string name="Name">Rubber</string>
+<string name="ToolTip">Fruits</string>
+</Properties>
+<Item class="Model" referent="RBX2">
+<Properties>
+<token name="ModelStreamingMode">2</token>
+<string name="Name">Fruit</string>
+<Ref name="PrimaryPart">RBX3</Ref>
+</Properties>
+<Item class="AnimationController" referent="RBX4">
+<Properties>
+</Properties>
+<Item class="Animator" referent="RBX5">
+<Properties>
+</Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX6">
+<Properties>
+<string name="Name">InitialPoses</string>
+</Properties>
+</Item>
+<Item class="Animation" referent="RBX7">
+<Properties>
+<Content name="AnimationId"><url>rbxassetid://15123668008</url></Content>
+<string name="Name">Idle</string>
+</Properties>
+</Item>
+<Item class="MeshPart" referent="RBX8">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-16716.982421875000</X>
+<Y>545.178588867188</Y>
+<Z>532.289123535156</Z>
+<R00>0.128891229630</R00>
+<R01>-0.020569283515</R01>
+<R02>0.991445422173</R02>
+<R10>0.023530967534</R10>
+<R11>0.999566793442</R11>
+<R12>0.017678672448</R12>
+<R20>-0.991379499435</R20>
+<R21>0.021051043645</R21>
+<R22>0.129319414496</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>1.415540337563</X>
+<Y>0.371389061213</Y>
+<Z>0.022000193596</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<token name="Material">288</token>
+<Content name="MeshId"><url>rbxassetid://15104817760</url></Content>
+<string name="Name">Fruit</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-0.196099400520</Y>
+<Z>0.912362515926</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.061655282974</X>
+<Y>0.278541803360</Y>
+<Z>0.016500145197</Z>
+</Vector3>
+<Vector3 name="Velocity">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX9">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.196099489927</Y>
+<Z>-0.912362515926</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Cube.002Motor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX8</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX10">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-16716.101562500000</X>
+<Y>545.975891113281</Y>
+<Z>532.486083984375</Z>
+<R00>0.128891229630</R00>
+<R01>-0.020569283515</R01>
+<R02>0.991445422173</R02>
+<R10>0.023530967534</R10>
+<R11>0.999566793442</R11>
+<R12>0.017678672448</R12>
+<R20>-0.991379499435</R20>
+<R21>0.021051043645</R21>
+<R22>0.129319414496</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.172549024224</R>
+<G>0.396078437567</G>
+<B>0.113725490868</B>
+</Color3>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>0.912467479706</X>
+<Y>0.672819197178</Y>
+<Z>0.243007689714</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<Content name="MeshId"><url>rbxassetid://15104817762</url></Content>
+<string name="Name">Cube.001</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.063080921769</X>
+<Y>-0.182241618633</Y>
+<Z>0.000000010390</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>0.684350609779</X>
+<Y>0.504614412785</Y>
+<Z>0.182255774736</Z>
+</Vector3>
+<Vector3 name="Velocity">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX11">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.063080921769</X>
+<Y>0.979092121124</Y>
+<Z>-0.000000111759</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Cube.001Motor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX10</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX12">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-16716.074218750000</X>
+<Y>544.998718261719</Y>
+<Z>532.402954101562</Z>
+<R00>0.128891229630</R00>
+<R01>-0.020569283515</R01>
+<R02>0.991445422173</R02>
+<R10>0.023530967534</R10>
+<R11>0.999566793442</R11>
+<R12>0.017678672448</R12>
+<R20>-0.991379499435</R20>
+<R21>0.021051043645</R21>
+<R22>0.129319414496</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>2.170174598694</X>
+<Y>2.003011703491</Y>
+<Z>2.170174598694</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://15104817738</url></Content>
+<string name="Name">Cube.003</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.627630949020</X>
+<Y>1.502258777618</Y>
+<Z>1.627630949020</Z>
+</Vector3>
+<Vector3 name="Velocity">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX13">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.000000089407</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Cube.003Motor6D</string>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX12</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX14">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://15104817884</url></Content>
+<Content name="MetalnessMap"><url>rbxassetid://15104817767</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://15104817772</url></Content>
+<Content name="TexturePack"><url>rbxassetid://15104818001</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX3">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-16716.074218750000</X>
+<Y>544.998718261719</Y>
+<Z>532.402954101562</Z>
+<R00>0.128891229630</R00>
+<R01>-0.020569283515</R01>
+<R02>0.991445422173</R02>
+<R10>0.023530967534</R10>
+<R11>0.999566793442</R11>
+<R12>0.017678672448</R12>
+<R20>-0.991379499435</R20>
+<R21>0.021051043645</R21>
+<R22>0.129319414496</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">RootPart</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.500000000000</X>
+<Y>1.500000000000</Y>
+<Z>0.750000000000</Z>
+</Vector3>
+<float name="Transparency">1.000000000000</float>
+<Vector3 name="Velocity">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+</Properties>
+<Item class="Bone" referent="RBX15">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>-0.234888345003</Y>
+<Z>0.408047229052</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Center</string>
+</Properties>
+<Item class="Bone" referent="RBX16">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.194854587317</Y>
+<Z>-0.408047258854</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.001</string>
+</Properties>
+<Item class="Bone" referent="RBX17">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.367594569921</Y>
+<Z>0.000000029518</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.003</string>
+</Properties>
+<Item class="Bone" referent="RBX18">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.414765059948</X>
+<Y>-0.178274467587</Y>
+<Z>-0.903375327587</Z>
+<R00>0.997519195080</R00>
+<R01>0.070395082235</R01>
+<R02>0.000000000000</R02>
+<R10>-0.070395082235</R10>
+<R11>0.997519195080</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.020</string>
+</Properties>
+<Item class="Bone" referent="RBX19">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.117793768644</X>
+<Y>0.018827810884</Y>
+<Z>0.000000000000</Z>
+<R00>-0.044539451599</R00>
+<R01>-0.999007582664</R01>
+<R02>0.000000000000</R02>
+<R10>0.999007582664</R10>
+<R11>-0.044539451599</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.012</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX20">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.104553043842</X>
+<Y>-0.021747015417</Y>
+<Z>0.000000000000</Z>
+<R00>-0.485701799393</R00>
+<R01>-0.874124526978</R01>
+<R02>0.000000000000</R02>
+<R10>0.874124526978</R10>
+<R11>-0.485701799393</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.011</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX21">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.081693649292</X>
+<Y>-0.056824989617</Y>
+<Z>0.000000089407</Z>
+<R00>-0.788522481918</R00>
+<R01>-0.615006029606</R01>
+<R02>0.000000000000</R02>
+<R10>0.615006029606</R10>
+<R11>-0.788522481918</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.010</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX22">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.047128379345</X>
+<Y>-0.079217195511</Y>
+<Z>0.000000000000</Z>
+<R00>-0.966535329819</R00>
+<R01>-0.256533563137</R01>
+<R02>0.000000000000</R02>
+<R10>0.256533563137</R10>
+<R11>-0.966535329819</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.009</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX23">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.008419588208</X>
+<Y>-0.092051461339</Y>
+<Z>-0.000000178814</Z>
+<R00>-0.999370694160</R00>
+<R01>-0.035472761840</R01>
+<R02>0.000000000000</R02>
+<R10>0.035472761840</R10>
+<R11>-0.999370694160</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.008</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX24">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.029326334596</X>
+<Y>-0.091240853071</Y>
+<Z>-0.000000268221</Z>
+<R00>-0.977306485176</R00>
+<R01>0.211830601096</R01>
+<R02>0.000000000000</R02>
+<R10>-0.211830601096</R10>
+<R11>-0.977306485176</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.007</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX25">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.065901093185</X>
+<Y>-0.073835119605</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.694109976292</R00>
+<R01>0.719868957996</R01>
+<R02>0.000000000000</R02>
+<R10>-0.719868957996</R10>
+<R11>-0.694109976292</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.006</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX26">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.091030888259</X>
+<Y>-0.041300341487</Y>
+<Z>-0.000000447035</Z>
+<R00>0.127954423428</R00>
+<R01>0.991780102253</R01>
+<R02>0.000000000000</R02>
+<R10>-0.991780102253</R10>
+<R11>0.127954423428</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.005</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX27">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.075894266367</X>
+<Y>-0.000118196011</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.135235190392</R00>
+<R01>0.990813553333</R01>
+<R02>0.000000000000</R02>
+<R10>-0.990813553333</R10>
+<R11>-0.135235190392</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.004</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX28">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.081613093615</X>
+<Y>0.034382287413</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.261699110270</R00>
+<R01>0.965149581432</R01>
+<R02>0.000000000000</R02>
+<R10>-0.965149581432</R10>
+<R11>-0.261699110270</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.003</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX29">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.128210395575</X>
+<Y>0.067320078611</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.107082843781</R00>
+<R01>0.994250118732</R01>
+<R02>0.000000000000</R02>
+<R10>-0.994250118732</R10>
+<R11>-0.107082843781</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.002</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX30">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.092023551464</X>
+<Y>0.149452701211</Y>
+<Z>-0.000000268221</Z>
+<R00>0.811549782753</R00>
+<R01>0.584283292294</R01>
+<R02>0.000000000000</R02>
+<R10>-0.584283292294</R10>
+<R11>0.811549782753</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX31">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.017215311527</X>
+<Y>0.184230491519</Y>
+<Z>0.000000000000</Z>
+<R00>0.997519195080</R00>
+<R01>-0.070395082235</R01>
+<R02>0.000000000000</R02>
+<R10>0.070395082235</R10>
+<R11>0.997519195080</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX32">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.117467522621</X>
+<Y>0.061472039670</Y>
+<Z>0.000000089407</Z>
+<R00>0.236096501350</R00>
+<R01>-0.971729636192</R01>
+<R02>0.000000000000</R02>
+<R10>0.971729636192</R10>
+<R11>0.236096501350</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.013</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX33">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.116622827947</X>
+<Y>0.115979939699</Y>
+<Z>-0.000000447035</Z>
+<R00>0.552784204483</R00>
+<R01>0.833324491978</R01>
+<R02>0.000000000000</R02>
+<R10>-0.833324491978</R10>
+<R11>0.552784204483</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.019</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX34">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.056924007833</X>
+<Y>0.175255328417</Y>
+<Z>-0.000000268221</Z>
+<R00>0.951068401337</R00>
+<R01>0.308980464935</R01>
+<R02>0.000000000000</R02>
+<R10>-0.308980464935</R10>
+<R11>0.951068401337</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.018</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX35">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.023307278752</X>
+<Y>0.187707781792</Y>
+<Z>-0.000000178814</Z>
+<R00>0.991695106030</R00>
+<R01>0.128610923886</R01>
+<R02>0.000000000000</R02>
+<R10>-0.128610923886</R10>
+<R11>0.991695106030</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.017</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX36">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.055636167526</X>
+<Y>0.167384803295</Y>
+<Z>-0.000000089407</Z>
+<R00>0.764523565769</R00>
+<R01>-0.644595861435</R01>
+<R02>0.000000000000</R02>
+<R10>0.644595861435</R10>
+<R11>0.764523565769</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.016</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX37">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.082631617785</X>
+<Y>0.140277728438</Y>
+<Z>-0.000000178814</Z>
+<R00>0.653336763382</R00>
+<R01>-0.757067501545</R01>
+<R02>0.000000000000</R02>
+<R10>0.757067501545</R10>
+<R11>0.653336763382</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.015</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX38">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.105947792530</X>
+<Y>0.103052988648</Y>
+<Z>0.000000089407</Z>
+<R00>0.384220957756</R00>
+<R01>-0.923241138458</R01>
+<R02>0.000000000000</R02>
+<R10>0.923241138458</R10>
+<R11>0.384220957756</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.L.014</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX39">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.397543370724</Y>
+<Z>-0.000000165864</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.005</string>
+</Properties>
+<Item class="Bone" referent="RBX40">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.112164974213</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.006</string>
+</Properties>
+<Item class="Bone" referent="RBX41">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.063475102186</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.035</string>
+</Properties>
+<Item class="Bone" referent="RBX42">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.063475191593</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.007</string>
+</Properties>
+<Item class="Bone" referent="RBX43">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000011176</X>
+<Y>0.043236941099</Y>
+<Z>-0.000000000000</Z>
+<R00>0.331104964018</R00>
+<R01>-0.943593919277</R01>
+<R02>0.000000000000</R02>
+<R10>0.943593919277</R10>
+<R11>0.331104964018</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.021</string>
+</Properties>
+<Item class="Bone" referent="RBX44">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.001024514437</X>
+<Y>0.083484672010</Y>
+<Z>0.000000000108</Z>
+<R00>0.991717338562</R00>
+<R01>-0.128439337015</R01>
+<R02>0.000000000000</R02>
+<R10>0.128439337015</R10>
+<R11>0.991717338562</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">Bone.022</string>
+</Properties>
+<Item class="Bone" referent="RBX45">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000842392445</X>
+<Y>0.106080159545</Y>
+<Z>0.000000000070</Z>
+<R00>0.943824350834</R00>
+<R01>-0.330447584391</R01>
+<R02>0.000000000000</R02>
+<R10>0.330447584391</R10>
+<R11>0.943824350834</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.023</string>
+</Properties>
+<Item class="Bone" referent="RBX46">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000445604324</X>
+<Y>0.089912265539</Y>
+<Z>0.000000000054</Z>
+<R00>0.903131365776</R00>
+<R01>-0.429364293814</R01>
+<R02>0.000000000000</R02>
+<R10>0.429364293814</R10>
+<R11>0.903131365776</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.024</string>
+</Properties>
+<Item class="Bone" referent="RBX47">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.001479864120</X>
+<Y>0.082190640271</Y>
+<Z>0.000000000214</Z>
+<R00>0.713311314583</R00>
+<R01>-0.700847387314</R01>
+<R02>0.000000000000</R02>
+<R10>0.700847387314</R10>
+<R11>0.713311314583</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Bone.025</string>
+</Properties>
+<Item class="Bone" referent="RBX48">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000561252236</X>
+<Y>0.064261347055</Y>
+<Z>0.000000000180</Z>
+<R00>0.940149426460</R00>
+<R01>-0.340762555599</R01>
+<R02>0.000000000000</R02>
+<R10>0.340762555599</R10>
+<R11>0.940149426460</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Bone.026</string>
+</Properties>
+<Item class="Bone" referent="RBX49">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000285677612</X>
+<Y>0.056595325470</Y>
+<Z>-0.000000000050</Z>
+<R00>0.802052974701</R00>
+<R01>-0.597252964973</R01>
+<R02>0.000000000000</R02>
+<R10>0.597252964973</R10>
+<R11>0.802052974701</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.027</string>
+</Properties>
+<Item class="Bone" referent="RBX50">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.001504451036</X>
+<Y>0.075441598892</Y>
+<Z>-0.000000000055</Z>
+<R00>0.795150279999</R00>
+<R01>-0.606412470341</R01>
+<R02>0.000000000000</R02>
+<R10>0.606412470341</R10>
+<R11>0.795150279999</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.028</string>
+</Properties>
+<Item class="Bone" referent="RBX51">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000258743763</X>
+<Y>0.043712854385</Y>
+<Z>-0.000000000011</Z>
+<R00>0.818011820316</R00>
+<R01>-0.575201451778</R01>
+<R02>0.000000000000</R02>
+<R10>0.575201451778</R10>
+<R11>0.818011820316</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.029</string>
+</Properties>
+<Item class="Bone" referent="RBX52">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000637739897</X>
+<Y>0.040732629597</Y>
+<Z>-0.000000000043</Z>
+<R00>0.950797975063</R00>
+<R01>-0.309811651707</R01>
+<R02>0.000000000000</R02>
+<R10>0.309811651707</R10>
+<R11>0.950797975063</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.030</string>
+</Properties>
+<Item class="Bone" referent="RBX53">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000829696655</X>
+<Y>0.041643485427</Y>
+<Z>-0.000000000038</Z>
+<R00>0.858532547951</R00>
+<R01>-0.512759089470</R01>
+<R02>0.000000000000</R02>
+<R10>0.512759089470</R10>
+<R11>0.858532547951</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.031</string>
+</Properties>
+<Item class="Bone" referent="RBX54">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000382527709</X>
+<Y>0.038161039352</Y>
+<Z>-0.000000000000</Z>
+<R00>0.885030865669</R00>
+<R01>-0.465532332659</R01>
+<R02>0.000000000000</R02>
+<R10>0.465532332659</R10>
+<R11>0.885030865669</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.032</string>
+</Properties>
+<Item class="Bone" referent="RBX55">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000385645777</X>
+<Y>0.043508291245</Y>
+<Z>-0.000000000014</Z>
+<R00>0.451805472374</R00>
+<R01>-0.892116546631</R01>
+<R02>0.000000000000</R02>
+<R10>0.892116546631</R10>
+<R11>0.451805472374</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Bone.033</string>
+</Properties>
+<Item class="Bone" referent="RBX56">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000363707542</X>
+<Y>0.039715424180</Y>
+<Z>-0.000000000055</Z>
+<R00>0.705943942070</R00>
+<R01>-0.708267807961</R01>
+<R02>0.000000000000</R02>
+<R10>0.708267807961</R10>
+<R11>0.705943942070</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Bone.034</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX57">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000033528</X>
+<Y>0.043237030506</Y>
+<Z>-0.000000000000</Z>
+<R00>-0.205929040909</R00>
+<R01>0.978566944599</R01>
+<R02>0.000000000000</R02>
+<R10>-0.978566944599</R10>
+<R11>-0.205929040909</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.008</string>
+</Properties>
+<Item class="Bone" referent="RBX58">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000659555197</X>
+<Y>0.083528861403</Y>
+<Z>-0.000000000024</Z>
+<R00>0.975830316544</R00>
+<R01>-0.218529641628</R01>
+<R02>0.000000000000</R02>
+<R10>0.218529641628</R10>
+<R11>0.975830316544</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.009</string>
+</Properties>
+<Item class="Bone" referent="RBX59">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000037550926</X>
+<Y>0.074519969523</Y>
+<Z>0.000000000001</Z>
+<R00>0.854974925518</R00>
+<R01>-0.518669307232</R01>
+<R02>0.000000000000</R02>
+<R10>0.518669307232</R10>
+<R11>0.854974925518</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.010</string>
+</Properties>
+<Item class="Bone" referent="RBX60">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.001238644123</X>
+<Y>0.069721743464</Y>
+<Z>-0.000000000237</Z>
+<R00>0.853857040405</R00>
+<R01>-0.520507633686</R01>
+<R02>0.000000000000</R02>
+<R10>0.520507633686</R10>
+<R11>0.853857040405</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.011</string>
+</Properties>
+<Item class="Bone" referent="RBX61">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.001125320792</X>
+<Y>0.069529563189</Y>
+<Z>-0.000000000166</Z>
+<R00>0.924352347851</R00>
+<R01>-0.381539970636</R01>
+<R02>0.000000000000</R02>
+<R10>0.381539970636</R10>
+<R11>0.924352347851</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.012</string>
+</Properties>
+<Item class="Bone" referent="RBX62">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000143498182</X>
+<Y>0.047977656126</Y>
+<Z>-0.000000000005</Z>
+<R00>0.747215032578</R00>
+<R01>-0.664582371712</R01>
+<R02>0.000000000000</R02>
+<R10>0.664582371712</R10>
+<R11>0.747215032578</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.013</string>
+</Properties>
+<Item class="Bone" referent="RBX63">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.001228719950</X>
+<Y>0.063489720225</Y>
+<Z>-0.000000000207</Z>
+<R00>0.862317860126</R00>
+<R01>-0.506367385387</R01>
+<R02>0.000000000000</R02>
+<R10>0.506367385387</R10>
+<R11>0.862317860126</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.014</string>
+</Properties>
+<Item class="Bone" referent="RBX64">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000624150038</X>
+<Y>0.045437000692</Y>
+<Z>-0.000000000000</Z>
+<R00>0.918989002705</R00>
+<R01>-0.394283145666</R01>
+<R02>0.000000000000</R02>
+<R10>0.394283145666</R10>
+<R11>0.918989002705</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.015</string>
+</Properties>
+<Item class="Bone" referent="RBX65">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000037461519</X>
+<Y>0.051524307579</Y>
+<Z>0.000000000007</Z>
+<R00>0.790203213692</R00>
+<R01>-0.612844884396</R01>
+<R02>0.000000000000</R02>
+<R10>0.612844884396</R10>
+<R11>0.790203213692</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.016</string>
+</Properties>
+<Item class="Bone" referent="RBX66">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000699520111</X>
+<Y>0.036058723927</Y>
+<Z>0.000000000325</Z>
+<R00>0.977288007736</R00>
+<R01>-0.211915448308</R01>
+<R02>0.000000000000</R02>
+<R10>0.211915448308</R10>
+<R11>0.977288007736</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.017</string>
+</Properties>
+<Item class="Bone" referent="RBX67">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000587761402</X>
+<Y>0.030029565096</Y>
+<Z>0.000000000332</Z>
+<R00>0.795592010021</R00>
+<R01>-0.605832874775</R01>
+<R02>0.000000000000</R02>
+<R10>0.605832874775</R10>
+<R11>0.795592010021</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">Bone.018</string>
+</Properties>
+<Item class="Bone" referent="RBX68">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000036153942</X>
+<Y>0.031290739775</Y>
+<Z>0.000000000023</Z>
+<R00>0.920510649681</R00>
+<R01>-0.390717506409</R01>
+<R02>0.000000000000</R02>
+<R10>0.390717506409</R10>
+<R11>0.920510649681</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.019</string>
+</Properties>
+<Item class="Bone" referent="RBX69">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000368401408</X>
+<Y>0.026817977428</Y>
+<Z>-0.000000000188</Z>
+<R00>0.833798110485</R00>
+<R01>-0.552069485188</R01>
+<R02>0.000000000000</R02>
+<R10>0.552069485188</R10>
+<R11>0.833798110485</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.020</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX70">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000044703</X>
+<Y>0.367594480515</Y>
+<Z>-0.000000104085</Z>
+<R00>-0.558876037598</R00>
+<R01>0.709492862225</R01>
+<R02>0.429275512695</R02>
+<R10>-0.644773185253</R10>
+<R11>-0.046262301505</R11>
+<R12>-0.762972712517</R12>
+<R20>-0.521464407444</R20>
+<R21>-0.703192472458</R21>
+<R22>0.483316868544</R22>
+</CoordinateFrame>
+<string name="Name">Bone.003.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX71">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.367594540119</Y>
+<Z>-0.000000150011</Z>
+<R00>0.483789682388</R00>
+<R01>0.712996542454</R01>
+<R02>-0.507526874542</R02>
+<R10>-0.700811922550</R10>
+<R11>-0.031750418246</R11>
+<R12>-0.712639212608</R12>
+<R20>-0.524223446846</R20>
+<R21>0.700448334217</R21>
+<R22>0.484315931797</R22>
+</CoordinateFrame>
+<string name="Name">Bone.002.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX72">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000044703</X>
+<Y>0.367594480515</Y>
+<Z>-0.000000104085</Z>
+<R00>-0.558876037598</R00>
+<R01>-0.709492862225</R01>
+<R02>-0.429275512695</R02>
+<R10>0.644773185253</R10>
+<R11>-0.046262301505</R11>
+<R12>-0.762972712517</R12>
+<R20>0.521464407444</R20>
+<R21>-0.703192472458</R21>
+<R22>0.483316868544</R22>
+</CoordinateFrame>
+<string name="Name">Bone.003.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX73">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>0.367594540119</Y>
+<Z>-0.000000150011</Z>
+<R00>0.483789682388</R00>
+<R01>-0.712996542454</R01>
+<R02>0.507526874542</R02>
+<R10>0.700811922550</R10>
+<R11>-0.031750418246</R11>
+<R12>-0.712639212608</R12>
+<R20>0.524223446846</R20>
+<R21>0.700448334217</R21>
+<R22>0.484315931797</R22>
+</CoordinateFrame>
+<string name="Name">Bone.002.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX74">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.414765059948</X>
+<Y>-0.178274467587</Y>
+<Z>-0.903375327587</Z>
+<R00>0.997519195080</R00>
+<R01>-0.070395082235</R01>
+<R02>0.000000000000</R02>
+<R10>0.070395082235</R10>
+<R11>0.997519195080</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.020</string>
+</Properties>
+<Item class="Bone" referent="RBX75">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.116622827947</X>
+<Y>0.115979939699</Y>
+<Z>-0.000000447035</Z>
+<R00>0.552784204483</R00>
+<R01>-0.833324491978</R01>
+<R02>0.000000000000</R02>
+<R10>0.833324491978</R10>
+<R11>0.552784204483</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.019</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX76">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.056924007833</X>
+<Y>0.175255328417</Y>
+<Z>-0.000000268221</Z>
+<R00>0.951068401337</R00>
+<R01>-0.308980464935</R01>
+<R02>0.000000000000</R02>
+<R10>0.308980464935</R10>
+<R11>0.951068401337</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.018</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX77">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.023307278752</X>
+<Y>0.187707781792</Y>
+<Z>-0.000000178814</Z>
+<R00>0.991695106030</R00>
+<R01>-0.128610923886</R01>
+<R02>0.000000000000</R02>
+<R10>0.128610923886</R10>
+<R11>0.991695106030</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.017</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX78">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.055636167526</X>
+<Y>0.167384803295</Y>
+<Z>-0.000000089407</Z>
+<R00>0.764523565769</R00>
+<R01>0.644595861435</R01>
+<R02>0.000000000000</R02>
+<R10>-0.644595861435</R10>
+<R11>0.764523565769</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.016</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX79">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.082631617785</X>
+<Y>0.140277728438</Y>
+<Z>-0.000000178814</Z>
+<R00>0.653336763382</R00>
+<R01>0.757067501545</R01>
+<R02>0.000000000000</R02>
+<R10>-0.757067501545</R10>
+<R11>0.653336763382</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.015</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX80">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.105947792530</X>
+<Y>0.103052988648</Y>
+<Z>0.000000089407</Z>
+<R00>0.384220957756</R00>
+<R01>0.923241138458</R01>
+<R02>0.000000000000</R02>
+<R10>-0.923241138458</R10>
+<R11>0.384220957756</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.014</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX81">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.117467522621</X>
+<Y>0.061472039670</Y>
+<Z>0.000000089407</Z>
+<R00>0.236096501350</R00>
+<R01>0.971729636192</R01>
+<R02>0.000000000000</R02>
+<R10>-0.971729636192</R10>
+<R11>0.236096501350</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.013</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX82">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.117793768644</X>
+<Y>0.018827810884</Y>
+<Z>0.000000000000</Z>
+<R00>-0.044539451599</R00>
+<R01>0.999007582664</R01>
+<R02>0.000000000000</R02>
+<R10>-0.999007582664</R10>
+<R11>-0.044539451599</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.012</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX83">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.104553043842</X>
+<Y>-0.021747015417</Y>
+<Z>0.000000000000</Z>
+<R00>-0.485701799393</R00>
+<R01>0.874124526978</R01>
+<R02>0.000000000000</R02>
+<R10>-0.874124526978</R10>
+<R11>-0.485701799393</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.011</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX84">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.081693649292</X>
+<Y>-0.056824989617</Y>
+<Z>0.000000089407</Z>
+<R00>-0.788522481918</R00>
+<R01>0.615006029606</R01>
+<R02>0.000000000000</R02>
+<R10>-0.615006029606</R10>
+<R11>-0.788522481918</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.010</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX85">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.047128379345</X>
+<Y>-0.079217195511</Y>
+<Z>0.000000000000</Z>
+<R00>-0.966535329819</R00>
+<R01>0.256533563137</R01>
+<R02>0.000000000000</R02>
+<R10>-0.256533563137</R10>
+<R11>-0.966535329819</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.009</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX86">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.008419588208</X>
+<Y>-0.092051461339</Y>
+<Z>-0.000000178814</Z>
+<R00>-0.999370694160</R00>
+<R01>0.035472761840</R01>
+<R02>0.000000000000</R02>
+<R10>-0.035472761840</R10>
+<R11>-0.999370694160</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.008</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX87">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.029326334596</X>
+<Y>-0.091240853071</Y>
+<Z>-0.000000268221</Z>
+<R00>-0.977306485176</R00>
+<R01>-0.211830601096</R01>
+<R02>0.000000000000</R02>
+<R10>0.211830601096</R10>
+<R11>-0.977306485176</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.007</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX88">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.065901093185</X>
+<Y>-0.073835119605</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.694109976292</R00>
+<R01>-0.719868957996</R01>
+<R02>0.000000000000</R02>
+<R10>0.719868957996</R10>
+<R11>-0.694109976292</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.006</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX89">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.091030888259</X>
+<Y>-0.041300341487</Y>
+<Z>-0.000000447035</Z>
+<R00>0.127954423428</R00>
+<R01>-0.991780102253</R01>
+<R02>0.000000000000</R02>
+<R10>0.991780102253</R10>
+<R11>0.127954423428</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.005</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX90">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.075894266367</X>
+<Y>-0.000118196011</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.135235190392</R00>
+<R01>-0.990813553333</R01>
+<R02>0.000000000000</R02>
+<R10>0.990813553333</R10>
+<R11>-0.135235190392</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.004</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX91">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.081613093615</X>
+<Y>0.034382287413</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.261699110270</R00>
+<R01>-0.965149581432</R01>
+<R02>0.000000000000</R02>
+<R10>0.965149581432</R10>
+<R11>-0.261699110270</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.003</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX92">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.128210395575</X>
+<Y>0.067320078611</Y>
+<Z>-0.000000357628</Z>
+<R00>-0.107082843781</R00>
+<R01>-0.994250118732</R01>
+<R02>0.000000000000</R02>
+<R10>0.994250118732</R10>
+<R11>-0.107082843781</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.002</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX93">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.092023551464</X>
+<Y>0.149452701211</Y>
+<Z>-0.000000268221</Z>
+<R00>0.811549782753</R00>
+<R01>-0.584283292294</R01>
+<R02>0.000000000000</R02>
+<R10>0.584283292294</R10>
+<R11>0.811549782753</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX94">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.017215311527</X>
+<Y>0.184230491519</Y>
+<Z>0.000000000000</Z>
+<R00>0.997519195080</R00>
+<R01>0.070395082235</R01>
+<R02>0.000000000000</R02>
+<R10>-0.070395082235</R10>
+<R11>0.997519195080</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">eye.R</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX95">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000002648</X>
+<Y>0.096546851099</Y>
+<Z>-0.000000006211</Z>
+<R00>-0.558876037598</R00>
+<R01>0.709492862225</R01>
+<R02>0.429275512695</R02>
+<R10>-0.644773185253</R10>
+<R11>-0.046262301505</R11>
+<R12>-0.762972712517</R12>
+<R20>-0.521464407444</R20>
+<R21>-0.703192472458</R21>
+<R22>0.483316868544</R22>
+</CoordinateFrame>
+<string name="Name">Bone.003.R.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX96">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000001905</X>
+<Y>0.096546940506</Y>
+<Z>-0.000000008697</Z>
+<R00>0.483789682388</R00>
+<R01>0.712996542454</R01>
+<R02>-0.507526874542</R02>
+<R10>-0.700811922550</R10>
+<R11>-0.031750418246</R11>
+<R12>-0.712639212608</R12>
+<R20>-0.524223446846</R20>
+<R21>0.700448334217</R21>
+<R22>0.484315931797</R22>
+</CoordinateFrame>
+<string name="Name">Bone.002.R.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX97">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000002648</X>
+<Y>0.096546851099</Y>
+<Z>-0.000000006211</Z>
+<R00>-0.558876037598</R00>
+<R01>-0.709492862225</R01>
+<R02>-0.429275512695</R02>
+<R10>0.644773185253</R10>
+<R11>-0.046262301505</R11>
+<R12>-0.762972712517</R12>
+<R20>0.521464407444</R20>
+<R21>-0.703192472458</R21>
+<R22>0.483316868544</R22>
+</CoordinateFrame>
+<string name="Name">Bone.003.L.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX98">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000001905</X>
+<Y>0.096546940506</Y>
+<Z>-0.000000008697</Z>
+<R00>0.483789682388</R00>
+<R01>-0.712996542454</R01>
+<R02>0.507526874542</R02>
+<R10>0.700811922550</R10>
+<R11>-0.031750418246</R11>
+<R12>-0.712639212608</R12>
+<R20>0.524223446846</R20>
+<R21>0.700448334217</R21>
+<R22>0.484315931797</R22>
+</CoordinateFrame>
+<string name="Name">Bone.002.L.001</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX99">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000000</X>
+<Y>-0.118150994182</Y>
+<Z>-0.408047258854</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Bone.002</string>
+</Properties>
+<Item class="Bone" referent="RBX100">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>-0.313005685806</Y>
+<Z>-0.000000012814</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+</Properties>
+<Item class="Bone" referent="RBX101">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000010009</X>
+<Y>0.000000000000</Y>
+<Z>-0.000000000584</Z>
+<R00>-0.705713987350</R00>
+<R01>0.701824665070</R01>
+<R02>-0.097004979849</R02>
+<R10>0.092395693064</R10>
+<R11>-0.044581271708</R11>
+<R12>-0.994723916054</R12>
+<R20>-0.702446341515</R20>
+<R21>-0.710953354836</R21>
+<R22>-0.033383950591</R22>
+</CoordinateFrame>
+<string name="Name">Bone.004.R.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX102">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000010009</X>
+<Y>0.000000000000</Y>
+<Z>-0.000000000584</Z>
+<R00>-0.705713987350</R00>
+<R01>-0.701824665070</R01>
+<R02>0.097004979849</R02>
+<R10>-0.092395693064</R10>
+<R11>-0.044581271708</R11>
+<R12>-0.994723916054</R12>
+<R20>0.702446341515</R20>
+<R21>-0.710953354836</R21>
+<R22>-0.033383950591</R22>
+</CoordinateFrame>
+<string name="Name">Bone.004.L.001</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX103">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000000646</X>
+<Y>0.000000000000</Y>
+<Z>-0.000000002683</Z>
+<R00>0.702243387699</R00>
+<R01>0.711107611656</R01>
+<R02>-0.034354988486</R02>
+<R10>0.000014543533</R10>
+<R11>-0.048269987106</R11>
+<R12>-0.998834371567</R12>
+<R20>-0.711936950684</R20>
+<R21>0.701424300671</R21>
+<R22>-0.033907622099</R22>
+</CoordinateFrame>
+<string name="Name">Bone.004.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX104">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000646</X>
+<Y>0.000000000000</Y>
+<Z>-0.000000002683</Z>
+<R00>0.702243387699</R00>
+<R01>-0.711107611656</R01>
+<R02>0.034354988486</R02>
+<R10>-0.000014543533</R10>
+<R11>-0.048269987106</R11>
+<R12>-0.998834371567</R12>
+<R20>0.711936950684</R20>
+<R21>0.701424300671</R21>
+<R22>-0.033907622099</R22>
+</CoordinateFrame>
+<string name="Name">Bone.004.L</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX105">
+<Properties>
+<string name="Name">Welded</string>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX106">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-16715.330078125000</X>
+<Y>545.011962890625</Y>
+<Z>532.499938964844</Z>
+<R00>0.128891229630</R00>
+<R01>-0.020569283515</R01>
+<R02>0.991445422173</R02>
+<R10>0.023530967534</R10>
+<R11>0.999566793442</R11>
+<R12>0.017678672448</R12>
+<R20>-0.991379499435</R20>
+<R21>0.021051043645</R21>
+<R22>0.129319414496</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.388235300779</R>
+<G>0.372549027205</G>
+<B>0.384313732386</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<float name="Reflectance">0.400000005960</float>
+<int name="RootPriority">-127</int>
+<Vector3 name="Size">
+<X>2.250000000000</X>
+<Y>2.250000000000</Y>
+<Z>2.250000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+<Vector3 name="Velocity">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+</Vector3>
+</Properties>
+<Item class="Weld" referent="RBX107">
+<Properties>
+<CoordinateFrame name="C1">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.750000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX106</Ref>
+<Ref name="Part1">RBX3</Ref>
+</Properties>
+</Item>
+</Item>
+</Item>
+<SharedStrings>
+<SharedString md5="RjhBNUU3RDhGNTY0OTg2Rg==">Q1NHUEhTAAAAAEJMT0NL</SharedString>
+</SharedStrings>
+</roblox>

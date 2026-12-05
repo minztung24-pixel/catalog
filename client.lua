@@ -1,4 +1,4 @@
--- Catalog v12.66 simulator. Snapshot place version 4632.
+-- Catalog v12.67 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -48,6 +48,7 @@ return {
 	{["id"] = "1430", ["name"] = "Tiger", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Tiger-Tiger", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://80555823838184", ["title"] = "", ["description"] = "Allows the user to turn into a tiger, granting enhanced agility and powerful melee attacks.", ["missing"] = {}, ["source"] = "ItemConfig:1430", ["iconRectOffset"] = {761, 609}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
 	{["id"] = "1410", ["name"] = "Venom", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Venom-Venom", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Transforms the user into a venomous hydra, granting the user poison-based attacks that damage over time.", ["missing"] = {}, ["source"] = "ItemConfig:1410", ["iconRectOffset"] = {609, 609}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
 	{["id"] = "1424", ["name"] = "Yeti", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Yeti-Yeti", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Allows the user to turn into a hulking snow beast with cold attacks and ground-shaking strength.", ["missing"] = {}, ["source"] = "ItemConfig:1424", ["iconRectOffset"] = {761, 761}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
+	{["id"] = "885", ["name"] = "Dragon (East)", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon (East)-Dragon (East)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:885", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "272", ["isDefaultSkin"] = true, ["baseFruitId"] = "1447", ["baseFruitName"] = "Dragon"},
 }
 
 end)()
@@ -135,7 +136,6 @@ return {
 	{["id"] = "452", ["name"] = "Diamond", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "DIAMONDSKINblue", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Diamond <Diamond>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:452", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1421, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "1048", ["name"] = "Divine", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Divine Portal", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Divine <Portal>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1048", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1049", ["isDefaultSkin"] = false},
 	{["id"] = "1049", ["name"] = "Divine", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "PORTALSKINdivine", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Divine <Portal>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1049", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1048, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
-	{["id"] = "885", ["name"] = "Dragon (East)", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon (East)-Dragon (East)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:885", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "272", ["isDefaultSkin"] = true, ["baseFruitId"] = "1447", ["baseFruitName"] = "Dragon"},
 	{["id"] = "406", ["name"] = "Eagle", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "FALCSKINeagle", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Common", ["icon"] = "rbxassetid://117543571365965", ["title"] = "Eagle <Eagle>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:406", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1425, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "271", ["name"] = "Eclipse", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "WSTDSKINeclipse", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://99780179842020", ["title"] = "Eclipse <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:271", ["iconRectOffset"] = {153, 761}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "281", ["name"] = "Eclipse", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINeclipse", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Eclipse <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:281", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
@@ -500,6 +500,191 @@ return {
 }
 
 end)()
+local VisualizerSettings = (function()
+local Settings={}
+function Settings.new(api)
+    local file="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
+    local function companionDefaults()
+        return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
+            adminShine="white",developerShine="white",creatorShine="white",direction="right",height=0.75,size=1}
+    end
+    local data={version=1,hideRoom=true,username="",avatar="",weapon="",
+        pack="",customBundle="",developer=false,developerMode="developer",developerColor="blue",
+        developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
+        developerOwnerShine="white",developerAdminShine="white",
+        developerDeveloperShine="white",developerCreatorShine="white",
+        cloneTitleMode="follow",cloneRole="follow",
+        companionTitles={companionDefaults(),companionDefaults()},
+        companionUsernames={"",""},companionPacks={"default","default"},
+        developerShineDirection="right",developerHeight=0.75,developerSize=1,
+        page="avatar",collapsed=false,race="",dracoColor="Black",controls={},stateSlots={},
+        autoExecute=true}
+    local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
+    local raw=api.raw
+    if not raw and disk then
+        local ok,value=pcall(api.readfile,file)
+        if ok and type(value)=="string" then
+            local valid,decoded=pcall(function()return api.http:JSONDecode(value)end)
+            if valid and type(decoded)=="table"and decoded.version==1 then raw=value end
+        end
+        if not raw then
+            local backed,previous=pcall(api.readfile,file..".backup")
+            if backed and type(previous)=="string"then raw=previous end
+        end
+    end
+    if not raw and disk and game.GameId==994732206 then
+        local ok,previous=pcall(api.readfile,"THT_Item_Visualizer_"..tostring(api.placeId)..".json")
+        if ok and type(previous)=="string"then
+            local decoded,value=pcall(function()return api.http:JSONDecode(previous)end)
+            if decoded and type(value)=="table"then
+                value.weapon="";value.autoExecute=true
+                local encoded,text=pcall(function()return api.http:JSONEncode(value)end)
+                if encoded then raw=text end
+            end
+        end
+    end
+    if not raw and api.env then raw=api.env.__BloxCatalogVisualizerSettings end
+    if type(raw)=="string" then
+        local ok,value=pcall(function() return api.http:JSONDecode(raw) end)
+        if ok and type(value)=="table" and value.version==1 then
+            if type(value.hideRoom)=="boolean" then data.hideRoom=value.hideRoom end
+            if type(value.username)=="string" and #value.username<=40
+                and (value.username=="" or value.username:match("^[%w_]+$")) then data.username=value.username end
+            if type(value.avatar)=="string" and #value.avatar<=40
+                and (value.avatar=="" or value.avatar:match("^[%w_]+$")) then data.avatar=value.avatar end
+            if type(value.weapon)=="string" and #value.weapon<=40
+                and value.weapon:match("^[%w_]*$") then data.weapon=value.weapon end
+            if value.pack=="community" or value.pack=="aura" then data.pack=value.pack end
+            if type(value.customBundle)=="string" and #value.customBundle<=16 and value.customBundle:match("^%d+$") then data.customBundle=value.customBundle end
+            if value.pack=="custom" and data.customBundle~="" then data.pack="custom" end
+            if type(value.developer)=="boolean" then data.developer=value.developer end
+            if value.developerMode=="developer" or value.developerMode=="creator"
+                or value.developerMode=="owner" or value.developerMode=="admin"
+                or value.developerMode=="display" then data.developerMode=value.developerMode end
+            if value.developerRole=="off" or value.developerRole=="owner"
+                or value.developerRole=="admin" or value.developerRole=="developer"
+                or value.developerRole=="creator" then
+                data.developerRole=value.developerRole end
+            if value.cloneTitleMode=="follow" or value.cloneTitleMode=="off"
+                or value.cloneTitleMode=="developer" or value.cloneTitleMode=="creator"
+                or value.cloneTitleMode=="owner" or value.cloneTitleMode=="admin"
+                or value.cloneTitleMode=="display" then data.cloneTitleMode=value.cloneTitleMode end
+            if value.cloneRole=="follow" or value.cloneRole=="off"
+                or value.cloneRole=="owner" or value.cloneRole=="admin"
+                or value.cloneRole=="developer" or value.cloneRole=="creator" then data.cloneRole=value.cloneRole end
+            if type(value.companionTitles)=="table" then
+                for index=1,2 do
+                    local saved=value.companionTitles[index]
+                    if type(saved)=="table" then
+                        local style=data.companionTitles[index]
+                        if saved.mode=="off" or saved.mode=="developer" or saved.mode=="creator"
+                            or saved.mode=="owner" or saved.mode=="admin"
+                            or saved.mode=="display" then style.mode=saved.mode end
+                        if saved.role=="off" or saved.role=="owner" or saved.role=="admin"
+                            or saved.role=="developer" or saved.role=="creator" then style.role=saved.role end
+                        if saved.color=="blue" or saved.color=="sky" or saved.color=="navy" or saved.color=="red"
+                            or saved.color=="yellow" then style.color=saved.color end
+                        if saved.roleColor=="blue" or saved.roleColor=="sky" or saved.roleColor=="navy"
+                            or saved.roleColor=="red" or saved.roleColor=="yellow" then
+                            style.roleColor=saved.roleColor end
+                        for _,field in ipairs({"ownerShine","adminShine","developerShine","creatorShine"}) do
+                            if saved[field]=="white" or saved[field]=="yellow" or saved[field]=="red" then
+                                style[field]=saved[field]
+                            end
+                        end
+                        if saved.direction=="right" or saved.direction=="left" then
+                            style.direction=saved.direction end
+                        if type(saved.height)=="number" and saved.height==saved.height then
+                            style.height=math.clamp(saved.height,0,3) end
+                        if type(saved.size)=="number" and saved.size==saved.size then
+                            style.size=math.clamp(saved.size,0.7,1.6) end
+                    end
+                end
+            end
+            if type(value.companionUsernames)=="table" then
+                for index=1,2 do
+                    local name=value.companionUsernames[index]
+                    if type(name)=="string" and (name==""
+                        or (#name>=3 and #name<=20 and name:match("^[%w_]+$"))) then
+                        data.companionUsernames[index]=name
+                    end
+                end
+            end
+            if type(value.companionPacks)=="table" then
+                for index=1,2 do
+                    local pack=value.companionPacks[index]
+                    if pack=="default" or pack=="community" or pack=="aura" then
+                        data.companionPacks[index]=pack
+                    end
+                end
+            end
+            if value.developerRoleShine=="white" or value.developerRoleShine=="yellow"
+                or value.developerRoleShine=="red" then
+                data.developerOwnerShine=value.developerRoleShine
+                data.developerAdminShine=value.developerRoleShine
+            end
+            for _,entry in ipairs({{"developerOwnerShine","owner"},
+                {"developerAdminShine","admin"},{"developerDeveloperShine","developer"},
+                {"developerCreatorShine","creator"}}) do
+                local selected=value[entry[1]]
+                if selected=="white" or selected=="yellow" or selected=="red" then
+                    data[entry[1]]=selected
+                end
+            end
+            if value.developerColor=="blue" or value.developerColor=="sky" or value.developerColor=="navy" or value.developerColor=="red"
+                or value.developerColor=="yellow" then data.developerColor=value.developerColor end
+            if type(value.developerRoleColors)=="table" then
+                for _,role in ipairs({"owner","admin","developer","creator"}) do
+                    local selected=value.developerRoleColors[role]
+                    if selected=="blue" or selected=="sky" or selected=="navy" or selected=="red"
+                        or selected=="yellow" then data.developerRoleColors[role]=selected end
+                end
+            end
+            if value.developerShineDirection=="right" or value.developerShineDirection=="left" then
+                data.developerShineDirection=value.developerShineDirection end
+            if type(value.developerHeight)=="number" and value.developerHeight==value.developerHeight then
+                data.developerHeight=math.clamp(value.developerHeight,0,3) end
+            if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
+                data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
+            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
+            if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
+            if type(value.race)=="string"and ({Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true})[value.race]then data.race=value.race end
+            if value.dracoColor=="Black"or value.dracoColor=="Green"then data.dracoColor=value.dracoColor end
+            for _,key in ipairs({"T","J","E","R"})do if type(value.controls)=="table"and value.controls[key]==true then data.controls[key]=true end end
+            for slot=5,7 do if type(value.stateSlots)=="table"and value.stateSlots[tostring(slot)]==true then data.stateSlots[tostring(slot)]=true end end
+            if type(value.autoExecute)=="boolean" then data.autoExecute=value.autoExecute end
+        end
+    end
+    local function save()
+        local ok,encoded=pcall(function() return api.http:JSONEncode(data) end)
+        if not ok then return false end
+        if api.env then api.env.__BloxCatalogVisualizerSettings=encoded end
+        if not disk then return false end
+        local read,previous=pcall(api.readfile,file)
+        local written=pcall(function()
+            if read then
+                local valid,decoded=pcall(function()return api.http:JSONDecode(previous)end)
+                if valid and type(decoded)=="table"and decoded.version==1 then api.writefile(file..".backup",previous)end
+            end
+            api.writefile(file,encoded)
+            assert(api.readfile(file)==encoded,"Settings write failed")
+        end)
+        if not written and read then pcall(api.writefile,file,previous)end
+        return written
+    end
+    return data,save,disk,file
+end
+
+function Settings.decode(raw,http)
+    assert(type(raw)=="string"and #raw<=65536,"Mã cấu hình quá dài")
+    raw=raw:gsub("^CATALOG1:","")
+    local value=http:JSONDecode(raw)
+    assert(type(value)=="table"and value.version==1,"Mã cấu hình không hợp lệ")
+    return Settings.new({http=http,raw=raw})
+end
+return Settings
+
+end)()
 local Catalog = (function()
 local Database = Data
 local Catalog = {byId = {}, byToolName = {}, count = 0, databases = Database, categories = {"Fruits", "Permanent", "Fruit Skins", "Premium", "Swords", "Guns", "Skills", "Wardrobe"}}
@@ -789,6 +974,20 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
+        if id==1250 then
+            local updated,message=pcall(function()
+                flag(entry,id,"MASTERY",563)
+                flag(entry,id,"UPGRADE_COUNT",1)
+            end)
+            if not updated then
+                local restored=pcall(function()
+                    restoreFields(entry)
+                    if read(id)==desired then write(id,attempt.before)end
+                end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        end
         if item.category=="Swords"or item.category=="Guns"or item.category=="Wardrobe"then
             local owned,message=pcall(flag,entry,id,"IS_OWNED",true)
             if not owned then
@@ -1215,11 +1414,1353 @@ local PortableSwordEnd = PortableSwordEnd
 return PortableSwordStart..PortableSwordEnd
 
 end)()
+local PortableMidnight = (function()
+return [=[
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Model" referent="RBX1">
+<Properties>
+<token name="ModelStreamingMode">2</token>
+<string name="Name">TemplateWeapon</string>
+</Properties>
+<Item class="Folder" referent="RBX2">
+<Properties>
+<string name="Name">Right</string>
+</Properties>
+<Item class="MeshPart" referent="RBX3">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>89.995697021484</X>
+<Y>9.319844245911</Y>
+<Z>10.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.149019613862</R>
+<G>0.333333343267</G>
+<B>0.611764729023</B>
+</Color3>
+<Vector3 name="InitialSize">
+<X>1.824096679688</X>
+<Y>3.042672157288</Y>
+<Z>2.858439445496</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<token name="Material">288</token>
+<Content name="MeshId"><url>rbxassetid://111864054934940</url></Content>
+<string name="Name">Meshes/midnight fixed proportions_Plane.001 (2)</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<Vector3 name="Size">
+<X>0.288381963968</X>
+<Y>0.481033593416</Y>
+<Z>0.451907187700</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="MeshPart" referent="RBX4">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>89.995697021484</X>
+<Y>9.323701858521</Y>
+<Z>10.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.180392161012</R>
+<G>0.262745112181</G>
+<B>0.737254917622</B>
+</Color3>
+<Vector3 name="InitialSize">
+<X>2.412453651428</X>
+<Y>3.978414535522</Y>
+<Z>2.407780647278</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<token name="Material">288</token>
+<Content name="MeshId"><url>rbxassetid://77533651520789</url></Content>
+<string name="Name">Meshes/midnight fixed proportions_Plane.002 (2)</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<Vector3 name="Size">
+<X>0.381398737431</X>
+<Y>0.628970563412</Y>
+<Z>0.380659967661</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="MeshPart" referent="RBX5">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>89.995697021484</X>
+<Y>9.261255264282</Y>
+<Z>10.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Vector3 name="InitialSize">
+<X>17.452772140503</X>
+<Y>8.919311523438</Y>
+<Z>1.915300846100</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://118304395832775</url></Content>
+<string name="Name">Meshes/midnight fixed proportions_Plane.037 (4)</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<Vector3 name="Size">
+<X>2.759209632874</X>
+<Y>1.410105466843</Y>
+<Z>0.302800953388</Z>
+</Vector3>
+<Content name="TextureID"><url>rbxassetid://89180781771101</url></Content>
+</Properties>
+<Item class="SurfaceAppearance" referent="RBX6">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://104315263331710</url></Content>
+<Content name="MetalnessMap"><url>rbxassetid://94468922702221</url></Content>
+<Content name="NormalMap"><url>rbxassetid://83212091268480</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://108302311953179</url></Content>
+<Content name="TexturePack"><url>rbxassetid://133649597639616</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX7">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>89.995697021484</X>
+<Y>7.524288654327</Y>
+<Z>10.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Vector3 name="InitialSize">
+<X>3.185702800751</X>
+<Y>14.767413139343</Y>
+<Z>1.710322380066</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://126261964190522</url></Content>
+<string name="Name">Meshes/midnight fixed proportions_Plane.038 (4)</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<Vector3 name="Size">
+<X>0.503646135330</X>
+<Y>2.334665536880</Y>
+<Z>0.270394742489</Z>
+</Vector3>
+<Content name="TextureID"><url>rbxassetid://104680916065250</url></Content>
+</Properties>
+<Item class="SurfaceAppearance" referent="RBX8">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://78259896163218</url></Content>
+<Content name="MetalnessMap"><url>rbxassetid://114875603762889</url></Content>
+<Content name="NormalMap"><url>rbxassetid://105192080050288</url></Content>
+<Content name="TexturePack"><url>rbxassetid://82965512542432</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX9">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>90.000000000000</X>
+<Y>10.000000000000</Y>
+<Z>10.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.854901969433</R>
+<G>0.521568655968</G>
+<B>0.254901975393</B>
+</Color3>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">Handle</string>
+<Vector3 name="Size">
+<X>2.696274757385</X>
+<Y>7.736787319183</Y>
+<Z>0.441599696875</Z>
+</Vector3>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX10">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>-0.599999904633</Y>
+<Z>0.000000000000</Z>
+<R00>-1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment0</string>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX11">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>4.186153411865</Y>
+<Z>0.000000000000</Z>
+<R00>-1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment1</string>
+</Properties>
+</Item>
+<Item class="Trail" referent="RBX12">
+<Properties>
+<Ref name="Attachment0">RBX10</Ref>
+<Ref name="Attachment1">RBX11</Ref>
+<ColorSequence name="Color">0 0 0 0 0 1 0 0 0 0 </ColorSequence>
+<bool name="Enabled">false</bool>
+<float name="Lifetime">0.065999999642</float>
+<float name="LightEmission">0.300000011921</float>
+<NumberSequence name="Transparency">0 0.5 0 1 1 0 </NumberSequence>
+<NumberSequence name="WidthScale">0 1 0 0.666667 1 0 1 0.666667 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX13">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>4.186153411865</Y>
+<Z>0.333333343267</Z>
+<R00>-1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment3</string>
+</Properties>
+</Item>
+<Item class="Trail" referent="RBX14">
+<Properties>
+<Ref name="Attachment0">RBX13</Ref>
+<Ref name="Attachment1">RBX11</Ref>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0 0 0 0 1 0 0 0 0 </ColorSequence>
+<bool name="Enabled">false</bool>
+<bool name="FaceCamera">true</bool>
+<float name="Lifetime">0.065999999642</float>
+<string name="Name">TrailTop</string>
+<NumberSequence name="Transparency">0 0 0 1 0 0 </NumberSequence>
+<NumberSequence name="WidthScale">0 1 0 1 0 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX15">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.004302978516</X>
+<Y>-0.680155754089</Y>
+<Z>0.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX3</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX16">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.004302978516</X>
+<Y>-0.676298141479</Y>
+<Z>0.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX4</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX17">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.004302978516</X>
+<Y>-0.738744735718</Y>
+<Z>0.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX5</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX18">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.004302978516</X>
+<Y>-2.475711345673</Y>
+<Z>0.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX7</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX19">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.004302978516</X>
+<Y>1.910987854004</Y>
+<Z>0.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX20</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX21">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000839233398</X>
+<Y>-0.691960334778</Y>
+<Z>-0.004731178284</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX22</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX23">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000839233398</X>
+<Y>-0.691960334778</Y>
+<Z>-0.004731178284</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX24</Ref>
+</Properties>
+</Item>
+<Item class="Weld" referent="RBX25">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000778198242</X>
+<Y>-0.691960334778</Y>
+<Z>-0.004731178284</Z>
+<R00>-1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX9</Ref>
+<Ref name="Part1">RBX26</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX20">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>89.995697021484</X>
+<Y>11.910987854004</Y>
+<Z>10.002158164978</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Vector3 name="InitialSize">
+<X>4.743725776672</X>
+<Y>29.738388061523</Y>
+<Z>0.940813422203</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://118384706684019</url></Content>
+<string name="Name">Blade</string>
+<SharedString name="PhysicalConfigData">RjhBNUU3RDhGNTY0OTg2Rg==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<Vector3 name="Size">
+<X>0.749963045120</X>
+<Y>4.701513767242</Y>
+<Z>0.148738622665</Z>
+</Vector3>
+<Content name="TextureID"><url>rbxassetid://137459642439876</url></Content>
+</Properties>
+<Item class="SurfaceAppearance" referent="RBX27">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://108292863452156</url></Content>
+<Content name="MetalnessMap"><url>rbxassetid://71780949080453</url></Content>
+<Content name="NormalMap"><url>rbxassetid://127556599530733</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://92047761684099</url></Content>
+<Content name="TexturePack"><url>rbxassetid://113459543440352</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX28">
+<Properties>
+<string name="Name">AuraModel</string>
+<Ref name="PrimaryPart">RBX22</Ref>
+</Properties>
+<Item class="Part" referent="RBX22">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>90.000839233398</X>
+<Y>9.308039665222</Y>
+<Z>9.995268821716</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.839215695858</R>
+<G>0.427450984716</G>
+<B>0.152941182256</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">Aura</string>
+<Vector3 name="Size">
+<X>1.000000000000</X>
+<Y>1.500000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX29">
+<Properties>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX30">
+<Properties>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0.117647 0.160784 1 0 1 0.117647 0.160784 1 0 </ColorSequence>
+<float name="Drag">5.000000000000</float>
+<NumberRange name="Lifetime">0.15 0.15 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_3</string>
+<float name="Rate">15.000000000000</float>
+<float name="ShapePartial">0.349999994040</float>
+<NumberSequence name="Size">0 0.448967 0 1 0.804601 0 </NumberSequence>
+<NumberRange name="Speed">0 0 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<NumberSequence name="Squash">0 -0.25 0 1 -0.25 0 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://11503727043</url></Content>
+<NumberSequence name="Transparency">0 0.575 0 1 1 0 </NumberSequence>
+<float name="ZOffset">2.099999904633</float>
+</Properties>
+</Item>
+</Item>
+<Item class="ParticleEmitter" referent="RBX31">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 0.321569 0.388235 1 0 1 0.321569 0.388235 1 0 </ColorSequence>
+<float name="Drag">5.000000000000</float>
+<token name="EmissionDirection">0</token>
+<NumberRange name="Lifetime">0.35 0.7 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_1</string>
+<float name="Rate">25.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<token name="Shape">1</token>
+<token name="ShapeInOut">1</token>
+<token name="ShapeStyle">1</token>
+<NumberSequence name="Size">0 0 0 0.102244 0.065625 0.0241993 0.568868 0.0132704 0.00437497 0.687422 0.0809375 0 1 0 0 </NumberSequence>
+<NumberRange name="Speed">1 1 </NumberRange>
+<Content name="Texture"><url>rbxassetid://13387960381</url></Content>
+<NumberSequence name="Transparency">0 -1 0 1 -1 0 </NumberSequence>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX32">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.150000005960</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment2</string>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX33">
+<Properties>
+<ColorSequence name="Color">0 0.117647 0.160784 1 0 1 0.117647 0.160784 1 0 </ColorSequence>
+<float name="Drag">10.000000000000</float>
+<token name="EmissionDirection">5</token>
+<NumberRange name="FlipbookFramerate">30 30 </NumberRange>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.35 0.35 </NumberRange>
+<float name="LightEmission">1.000000000000</float>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_2</string>
+<token name="Orientation">3</token>
+<float name="Rate">5.000000000000</float>
+<NumberRange name="Rotation">90 90 </NumberRange>
+<NumberSequence name="Size">0 0.25 0 1 0.25 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://76805884930923</url></Content>
+<float name="ZOffset">0.100000001490</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX34">
+<Properties>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0.152941 0.239216 1 0 1 0.152941 0.239216 1 0 </ColorSequence>
+<token name="EmissionDirection">5</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.25 0.5 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_3</string>
+<token name="Orientation">3</token>
+<float name="Rate">25.000000000000</float>
+<NumberRange name="RotSpeed">300 700 </NumberRange>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 0.17625 0 0.302615 0.201035 0 1 0.202412 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://13395479051</url></Content>
+<float name="ZOffset">0.200000002980</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX35">
+<Properties>
+<float name="Brightness">10.000000000000</float>
+<ColorSequence name="Color">0 0.2 0.478431 1 0 1 0.2 0.478431 1 0 </ColorSequence>
+<token name="EmissionDirection">5</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.1 0.35 </NumberRange>
+<float name="LightEmission">1.000000000000</float>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_5</string>
+<token name="Orientation">3</token>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 0.132406 0 0.320704 0.242108 0 1 0.268611 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://13125377120</url></Content>
+<float name="ZOffset">0.200000002980</float>
+</Properties>
+</Item>
+</Item>
+<Item class="Attachment" referent="RBX36">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>-0.150000005960</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment2</string>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX37">
+<Properties>
+<ColorSequence name="Color">0 0.117647 0.160784 1 0 1 0.117647 0.160784 1 0 </ColorSequence>
+<float name="Drag">10.000000000000</float>
+<token name="EmissionDirection">5</token>
+<NumberRange name="FlipbookFramerate">30 30 </NumberRange>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.35 0.35 </NumberRange>
+<float name="LightEmission">1.000000000000</float>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_2</string>
+<token name="Orientation">3</token>
+<float name="Rate">5.000000000000</float>
+<NumberRange name="Rotation">90 90 </NumberRange>
+<NumberSequence name="Size">0 0.25 0 1 0.25 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://76805884930923</url></Content>
+<float name="ZOffset">0.100000001490</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX38">
+<Properties>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0.152941 0.239216 1 0 1 0.152941 0.239216 1 0 </ColorSequence>
+<token name="EmissionDirection">5</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.25 0.5 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_3</string>
+<token name="Orientation">3</token>
+<float name="Rate">25.000000000000</float>
+<NumberRange name="RotSpeed">300 700 </NumberRange>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 0.17625 0 0.302615 0.201035 0 1 0.202412 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://13395479051</url></Content>
+<float name="ZOffset">0.200000002980</float>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX39">
+<Properties>
+<float name="Brightness">10.000000000000</float>
+<ColorSequence name="Color">0 0.2 0.478431 1 0 1 0.2 0.478431 1 0 </ColorSequence>
+<token name="EmissionDirection">5</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.1 0.35 </NumberRange>
+<float name="LightEmission">1.000000000000</float>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_5</string>
+<token name="Orientation">3</token>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 0.132406 0 0.320704 0.242108 0 1 0.268611 0 </NumberSequence>
+<NumberRange name="Speed">0.001 0.001 </NumberRange>
+<Content name="Texture"><url>rbxassetid://13125377120</url></Content>
+<float name="ZOffset">0.200000002980</float>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Part" referent="RBX24">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>90.000839233398</X>
+<Y>9.308039665222</Y>
+<Z>9.995268821716</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.839215695858</R>
+<G>0.427450984716</G>
+<B>0.152941182256</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">AuraBeam</string>
+<Vector3 name="Size">
+<X>1.000000000000</X>
+<Y>1.500000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX40">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000061035156</X>
+<Y>-0.499877929688</Y>
+<Z>0.100000001490</Z>
+<R00>0.000000000000</R00>
+<R01>1.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment0</string>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX41">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.500183105469</Y>
+<Z>0.100000001490</Z>
+<R00>0.000000000000</R00>
+<R01>1.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment1</string>
+</Properties>
+<Item class="Beam" referent="RBX42">
+<Properties>
+<Ref name="Attachment0">RBX40</Ref>
+<Ref name="Attachment1">RBX41</Ref>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0.258824 0.294118 1 0 1 0.258824 0.294118 1 0 </ColorSequence>
+<float name="CurveSize0">0.100000001490</float>
+<float name="CurveSize1">-0.100000001490</float>
+<Content name="Texture"><url>rbxassetid://109288504958819</url></Content>
+<float name="TextureSpeed">0.000000000000</float>
+<NumberSequence name="Transparency">0 0 0 1 0 0 </NumberSequence>
+<float name="ZOffset">0.100000001490</float>
+</Properties>
+</Item>
+<Item class="Beam" referent="RBX43">
+<Properties>
+<Ref name="Attachment0">RBX40</Ref>
+<Ref name="Attachment1">RBX41</Ref>
+<float name="Brightness">0.000000000000</float>
+<ColorSequence name="Color">0 0.258824 0.294118 1 0 1 0.258824 0.294118 1 0 </ColorSequence>
+<float name="CurveSize0">0.100000001490</float>
+<float name="CurveSize1">-0.100000001490</float>
+<string name="Name">Beam2</string>
+<Content name="Texture"><url>rbxassetid://109288504958819</url></Content>
+<float name="TextureSpeed">0.000000000000</float>
+<NumberSequence name="Transparency">0 0 0 1 0 0 </NumberSequence>
+<float name="Width0">0.800000011921</float>
+<float name="Width1">0.899999976158</float>
+<float name="ZOffset">0.119999997318</float>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Part" referent="RBX26">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>90.000778198242</X>
+<Y>9.308039665222</Y>
+<Z>9.995268821716</Z>
+<R00>-1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-1.000000000000</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.839215695858</R>
+<G>0.427450984716</G>
+<B>0.152941182256</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">AuraBeam</string>
+<Vector3 name="Size">
+<X>1.000000000000</X>
+<Y>1.500000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Attachment" referent="RBX44">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000061035156</X>
+<Y>-0.499877929688</Y>
+<Z>0.100000001490</Z>
+<R00>0.000000000000</R00>
+<R01>1.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment0</string>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX45">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.500183105469</Y>
+<Z>0.100000001490</Z>
+<R00>0.000000000000</R00>
+<R01>1.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>1.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment1</string>
+</Properties>
+<Item class="Beam" referent="RBX46">
+<Properties>
+<Ref name="Attachment0">RBX44</Ref>
+<Ref name="Attachment1">RBX45</Ref>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 0.258824 0.294118 1 0 1 0.258824 0.294118 1 0 </ColorSequence>
+<float name="CurveSize0">0.100000001490</float>
+<float name="CurveSize1">-0.100000001490</float>
+<Content name="Texture"><url>rbxassetid://109288504958819</url></Content>
+<float name="TextureSpeed">0.000000000000</float>
+<NumberSequence name="Transparency">0 0 0 1 0 0 </NumberSequence>
+<float name="ZOffset">0.100000001490</float>
+</Properties>
+</Item>
+<Item class="Beam" referent="RBX47">
+<Properties>
+<Ref name="Attachment0">RBX44</Ref>
+<Ref name="Attachment1">RBX45</Ref>
+<float name="Brightness">0.000000000000</float>
+<ColorSequence name="Color">0 0.258824 0.294118 1 0 1 0.258824 0.294118 1 0 </ColorSequence>
+<float name="CurveSize0">0.100000001490</float>
+<float name="CurveSize1">-0.100000001490</float>
+<string name="Name">Beam2</string>
+<Content name="Texture"><url>rbxassetid://109288504958819</url></Content>
+<float name="TextureSpeed">0.000000000000</float>
+<NumberSequence name="Transparency">0 0 0 1 0 0 </NumberSequence>
+<float name="Width0">0.800000011921</float>
+<float name="Width1">0.899999976158</float>
+<float name="ZOffset">0.119999997318</float>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<SharedStrings>
+<SharedString md5="RjhBNUU3RDhGNTY0OTg2Rg==">Q1NHUEhTAAAAAEJMT0NL</SharedString>
+</SharedStrings>
+</roblox>]=]
+
+end)()
+local PortableShark = (function()
+return [=[
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Model" referent="RBX1">
+<Properties>
+<string name="Name">CatalogShark</string>
+</Properties>
+<Item class="Accessory" referent="RBX2">
+<Properties>
+<CoordinateFrame name="AttachmentPoint">
+<X>0.000000000000</X>
+<Y>-1.000000000000</Y>
+<Z>-0.251007080078</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">FishmanAccessory1</string>
+</Properties>
+<Item class="Part" referent="RBX3">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-12563.206054687500</X>
+<Y>337.233886718750</Y>
+<Z>-7555.172851562500</Z>
+<R00>-0.013505268842</R00>
+<R01>0.014412689023</R01>
+<R02>-0.999804913998</R02>
+<R10>-0.009834797122</R10>
+<R11>0.999845802784</R11>
+<R12>0.014546126127</R12>
+<R20>0.999860405922</R20>
+<R21>0.010029328987</R21>
+<R22>-0.013361442834</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<Color3 name="Color">
+<R>0.431372553110</R>
+<G>0.600000023842</G>
+<B>0.792156875134</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<Vector3 name="RotVelocity">
+<X>0.000000806119</X>
+<Y>0.000000000000</Y>
+<Z>0.000001500887</Z>
+</Vector3>
+<Vector3 name="Size">
+<X>0.334434837103</X>
+<Y>1.228800415993</Y>
+<Z>0.848716080189</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<Vector3 name="Velocity">
+<X>-0.000000416929</X>
+<Y>0.002495761728</Y>
+<Z>0.000000223930</Z>
+</Vector3>
+</Properties>
+<Item class="SpecialMesh" referent="RBX4">
+<Properties>
+<Content name="MeshId"><url>rbxassetid://10345865597</url></Content>
+<token name="MeshType">5</token>
+<string name="Name">SpecialMesh</string>
+<Vector3 name="Scale">
+<X>0.913756370544</X>
+<Y>1.227572441101</Y>
+<Z>0.900017023087</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="StringValue" referent="RBX5">
+<Properties>
+<string name="Name">AvatarPartScaleType</string>
+<string name="Value">Classic</string>
+</Properties>
+</Item>
+<Item class="Vector3Value" referent="RBX6">
+<Properties>
+<string name="Name">OriginalSize</string>
+<Vector3 name="Value">
+<X>0.369399964809</X>
+<Y>1.010298848152</Y>
+<Z>0.951759994030</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX7">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>-0.268599063158</Y>
+<Z>-0.351912468672</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">BodyBackAttachment</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Accessory" referent="RBX8">
+<Properties>
+<CoordinateFrame name="AttachmentPoint">
+<X>0.000000000000</X>
+<Y>-0.393997192383</Y>
+<Z>-0.350997924805</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">FishmanAccessory2</string>
+</Properties>
+<Item class="Part" referent="RBX9">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-12562.607421875000</X>
+<Y>336.936004638672</Y>
+<Z>-7552.915039062500</Z>
+<R00>-0.981911003590</R00>
+<R01>0.171214789152</R01>
+<R02>-0.080846890807</R02>
+<R10>-0.174505293369</R10>
+<R11>-0.984015822411</R11>
+<R12>0.035507205874</R12>
+<R20>-0.073475271463</R20>
+<R21>0.048973124474</R21>
+<R22>0.996093869209</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<Color3 name="Color">
+<R>0.431372553110</R>
+<G>0.600000023842</G>
+<B>0.792156875134</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<Vector3 name="RotVelocity">
+<X>0.000000806119</X>
+<Y>0.000000000000</Y>
+<Z>0.000001500887</Z>
+</Vector3>
+<Vector3 name="Size">
+<X>0.350026994944</X>
+<Y>1.197951793671</Y>
+<Z>0.916464507580</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<Vector3 name="Velocity">
+<X>0.000000030159</X>
+<Y>0.002494840184</Y>
+<Z>-0.000000016198</Z>
+</Vector3>
+</Properties>
+<Item class="SpecialMesh" referent="RBX10">
+<Properties>
+<Content name="MeshId"><url>rbxassetid://4876132413</url></Content>
+<token name="MeshType">5</token>
+<string name="Name">SpecialMesh</string>
+<Vector3 name="Scale">
+<X>0.956357896328</X>
+<Y>1.196754693985</Y>
+<Z>0.971860527992</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="StringValue" referent="RBX11">
+<Properties>
+<string name="Name">AvatarPartScaleType</string>
+<string name="Value">Classic</string>
+</Properties>
+</Item>
+<Item class="Vector3Value" referent="RBX12">
+<Properties>
+<string name="Name">OriginalSize</string>
+<Vector3 name="Value">
+<X>0.369399964809</X>
+<Y>1.010298848152</Y>
+<Z>0.951759994030</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX13">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.030601235107</X>
+<Y>0.834167540073</Y>
+<Z>-0.796932756901</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>1.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>-1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">RightWristRigAttachment</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Accessory" referent="RBX14">
+<Properties>
+<CoordinateFrame name="AttachmentPoint">
+<X>0.000000000000</X>
+<Y>-0.393997192383</Y>
+<Z>-0.350997924805</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">FishmanAccessory3</string>
+</Properties>
+<Item class="Part" referent="RBX15">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-12562.273437500000</X>
+<Y>337.032714843750</Y>
+<Z>-7557.483398437500</Z>
+<R00>0.987440526485</R00>
+<R01>0.122790053487</R01>
+<R02>0.099417969584</R02>
+<R10>0.113839261234</R10>
+<R11>-0.989304125309</R11>
+<R12>0.091202989221</R12>
+<R20>0.109553441405</R20>
+<R21>-0.078739851713</R21>
+<R22>-0.990857303143</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<Color3 name="Color">
+<R>0.431372553110</R>
+<G>0.600000023842</G>
+<B>0.792156875134</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<Vector3 name="RotVelocity">
+<X>0.000000806119</X>
+<Y>0.000000000000</Y>
+<Z>0.000001500887</Z>
+</Vector3>
+<Vector3 name="Size">
+<X>0.350026994944</X>
+<Y>1.197951793671</Y>
+<Z>0.916464507580</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<Vector3 name="Velocity">
+<X>-0.000000114993</X>
+<Y>0.002499023918</Y>
+<Z>0.000000061762</Z>
+</Vector3>
+</Properties>
+<Item class="SpecialMesh" referent="RBX16">
+<Properties>
+<Content name="MeshId"><url>rbxassetid://4876132413</url></Content>
+<token name="MeshType">5</token>
+<string name="Name">SpecialMesh</string>
+<Vector3 name="Scale">
+<X>0.956357836723</X>
+<Y>1.196754574776</Y>
+<Z>0.971860468388</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="StringValue" referent="RBX17">
+<Properties>
+<string name="Name">AvatarPartScaleType</string>
+<string name="Value">Classic</string>
+</Properties>
+</Item>
+<Item class="Vector3Value" referent="RBX18">
+<Properties>
+<string name="Name">OriginalSize</string>
+<Vector3 name="Value">
+<X>0.369399964809</X>
+<Y>1.010298848152</Y>
+<Z>0.951759994030</Z>
+</Vector3>
+</Properties>
+</Item>
+<Item class="Attachment" referent="RBX19">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.834676444530</Y>
+<Z>-0.830592811108</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-1.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>-1.000000000000</R11>
+<R12>-0.000000000000</R12>
+<R20>-1.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>-0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">LeftWristRigAttachment</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<SharedStrings>
+</SharedStrings>
+</roblox>]=]
+
+end)()
+local SharkAttachments = (function()
+return {{["handle"] = "Handle", ["c0"] = {-5.4194501331039646e-08, -0.24428166449069977, 0.4477807879447937, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, -0.2685990631580353, -0.3519124686717987, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["body"] = "UpperTorso"}, {["handle"] = "Handle", ["c0"] = {3.403270625312871e-07, 0.1489078849554062, 5.764063715218981e-08, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {-0.03060123510658741, 0.8341675400733948, -0.7969327569007874, 0, 0, 1, 0, -1, 0, 1, 0, 0}, ["body"] = "RightHand"}, {["handle"] = "Handle", ["c0"] = {0.0004558113869279623, 0.1489078849554062, 5.764063715218981e-08, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, 0.8346764445304871, -0.8305928111076355, 0, 0, -1, 0, -1, 0, -1, 0, 0}, ["body"] = "LeftHand"}}
+
+end)()
 local PortableModels = (function()
+local PortableMidnight = PortableMidnight
+local PortableShark = PortableShark
+local SharkAttachments = SharkAttachments
 local PortableDraco = PortableDraco
 local PortableGuitar = PortableGuitar
 local PortableSword = PortableSword
-local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword}
+local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword,midnight=PortableMidnight,shark=PortableShark}
 local Models={}
 function Models.load(key,ops)
     local xml=assert(PortableModelData[key],"Unknown bundled visual model")
@@ -1255,6 +2796,15 @@ function Models.load(key,ops)
                 item:SetAttribute("RaceC0",entry.c0);item:SetAttribute("RaceC1",entry.c1)
                 item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
             end
+        end
+    end
+    if key=="shark"then
+        for index,entry in ipairs(SharkAttachments)do
+            local item=assert(model:FindFirstChild("FishmanAccessory"..index))
+            item.Name="FishmanAccessory"
+            item:SetAttribute("RaceBody",entry.body);item:SetAttribute("RaceHandle",entry.handle)
+            item:SetAttribute("RaceC0",CFrame.new(table.unpack(entry.c0)));item:SetAttribute("RaceC1",CFrame.new(table.unpack(entry.c1)))
+            item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
         end
     end
     return model
@@ -1384,7 +2934,7 @@ local function signature(model)
             table.insert(values,v.ClassName..":"..v.Name..(v:IsA("MeshPart")and (":"..v.MeshId..":"..v.TextureID)or ""))
         elseif v:IsA("SpecialMesh")then table.insert(values,v.MeshId..":"..v.TextureId)
         elseif v:IsA("Decal")then table.insert(values,v.Texture)
-        elseif v:IsA("SurfaceAppearance")then table.insert(values,v.ColorMap..":"..v.NormalMap..":"..v.MetalnessMap..":"..v.RoughnessMap)end
+        elseif v:IsA("SurfaceAppearance")then table.insert(values,tostring(v.ColorMapContent)..":"..tostring(v.NormalMapContent)..":"..tostring(v.MetalnessMapContent)..":"..tostring(v.RoughnessMapContent))end
     end
     return table.concat(values,"|"),parts
 end
@@ -3038,14 +4588,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
             local velocity=player.Character.HumanoidRootPart.AssemblyLinearVelocity
-            if Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
+            if not self.gun and Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
                 local animator=player.Character.Humanoid:FindFirstChildOfClass("Animator")
                 for _,track in ipairs(animator and animator:GetPlayingAnimationTracks()or {})do
                     if track.Priority.Value<=Enum.AnimationPriority.Movement.Value and track.WeightCurrent>.5 then idle=track.Animation.AnimationId end
                 end
             end
             if not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped then
-                if a.idleName~=idle then a.idleName=idle;a:playVisual(idle,true)end
+                if a.idleName~=idle then
+                    a.idleName=idle
+                    local track=a:playVisual(idle,true)
+                    -- Keep the guitar hold above custom avatar locomotion on the upper body.
+                    if self.gun then track.Priority=Enum.AnimationPriority.Action end
+                end
                 a.activeUntil=math.huge
             end
         end
@@ -3235,7 +4790,7 @@ function NativeAbilities.unlockedMastery(metadata)
         if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or 1,value)end
     end
     -- The native skill UI caps mastery at 600, separately from skill thresholds.
-    return mastery and (metadata.id==1250 and mastery or 600)
+    return mastery and (metadata.id==1250 and 563 or 600)
 end
 
 local function connect(player)
@@ -4571,8 +6126,64 @@ end
 return FruitVisuals
 
 end)()
+local PortableFruits = (function()
+-- Sanitized physical snapshots; downloaded per item.
+return {
+    ["1042"]={modelSize=72016,metadataSize=37413},
+    ["1047"]={modelSize=92763,metadataSize=60890},
+    ["1060"]={modelSize=100781,metadataSize=33315},
+    ["1389"]={modelSize=37021,metadataSize=21229},
+    ["1390"]={modelSize=53389,metadataSize=30769},
+    ["1391"]={modelSize=52313,metadataSize=34287},
+    ["1392"]={modelSize=24157,metadataSize=16456},
+    ["1393"]={modelSize=48092,metadataSize=23317},
+    ["1394"]={modelSize=216677,metadataSize=40677},
+    ["1395"]={modelSize=47386,metadataSize=16524},
+    ["1396"]={modelSize=52959,metadataSize=27648},
+    ["1397"]={modelSize=52319,metadataSize=30131},
+    ["1398"]={modelSize=83340,metadataSize=48282},
+    ["1399"]={modelSize=17867,metadataSize=7467},
+    ["1400"]={modelSize=90115,metadataSize=42515},
+    ["1401"]={modelSize=100982,metadataSize=41753},
+    ["1402"]={modelSize=35249,metadataSize=14067},
+    ["1403"]={modelSize=73499,metadataSize=35654},
+    ["1404"]={modelSize=84636,metadataSize=49556},
+    ["1405"]={modelSize=201343,metadataSize=15269},
+    ["1406"]={modelSize=38542,metadataSize=16637},
+    ["1407"]={modelSize=45599,metadataSize=20452},
+    ["1408"]={modelSize=42921,metadataSize=20223},
+    ["1409"]={modelSize=129888,metadataSize=109712},
+    ["1410"]={modelSize=61704,metadataSize=32372},
+    ["1411"]={modelSize=19825,metadataSize=9764},
+    ["1412"]={modelSize=54300,metadataSize=33136},
+    ["1413"]={modelSize=65878,metadataSize=34878},
+    ["1414"]={modelSize=50327,metadataSize=21071},
+    ["1415"]={modelSize=41699,metadataSize=15006},
+    ["1416"]={modelSize=43650,metadataSize=24087},
+    ["1417"]={modelSize=75572,metadataSize=45775},
+    ["1418"]={modelSize=40953,metadataSize=17295},
+    ["1419"]={modelSize=31168,metadataSize=19113},
+    ["1420"]={modelSize=28320,metadataSize=15477},
+    ["1421"]={modelSize=18158,metadataSize=8763},
+    ["1422"]={modelSize=90692,metadataSize=57338},
+    ["1423"]={modelSize=90442,metadataSize=49821},
+    ["1424"]={modelSize=193770,metadataSize=48513},
+    ["1425"]={modelSize=154972,metadataSize=40756},
+    ["1426"]={modelSize=691418,metadataSize=53717},
+    ["1427"]={modelSize=41008,metadataSize=21216},
+    ["1430"]={modelSize=34873,metadataSize=16609},
+    ["1431"]={modelSize=27442,metadataSize=14441},
+    ["1447"]={modelSize=94530,metadataSize=60923},
+    ["1523"]={modelSize=36900,metadataSize=18332},
+    ["1525"]={modelSize=113194,metadataSize=89688},
+    ["814"]={modelSize=150454,metadataSize=15346},
+    ["884"]={modelSize=248789,metadataSize=102829},
+}
+
+end)()
 local FruitArchive = (function()
 local FruitVisuals = FruitVisuals
+local PortableFruits = PortableFruits
 local Http=game:GetService("HttpService")
 local FruitArchive={}
 local indexPath="blox-catalog-captured-fruits-v1.json"
@@ -4587,6 +6198,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=67")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path,Decompile=false,ShowStatus=false})
@@ -4611,9 +6223,11 @@ function FruitArchive.new(ops,onResult)
     function archive:available(item)
         if not enabled or self.closed or not physical(item)or self.errors[item.id]then return false end
         local entry=self.entries[item.id]
-        if not validEntry(item.id,entry)then return false end
+        if not validEntry(item.id,entry)then
+            return PortableFruits[item.id]~=nil and type(ops.fetch)=="function"and type(ops.write)=="function"
+        end
         local ok,exists=pcall(function()return ops.exists(entry.file)and ops.exists(entry.metadata)end)
-        return ok and exists or false
+        return ok and exists or PortableFruits[item.id]~=nil and type(ops.fetch)=="function"and type(ops.write)=="function"
     end
     local function readModel(item,entry,metadata)
         local objects,model
@@ -4624,7 +6238,12 @@ function FruitArchive.new(ops,onResult)
                 local json=ops.read(entry.metadata);assert(#json<=2*1024*1024,"Capture metadata too large")
                 metadata=Http:JSONDecode(json)
             end
-            objects=ops.objects(ops.uri(entry.file))
+            local identity=type(getthreadidentity)=="function"and getthreadidentity()
+            local scoped=identity and type(setthreadidentity)=="function"
+            if scoped then setthreadidentity(8)end
+            local loaded,result=pcall(function()return ops.objects(ops.uri(entry.file))end)
+            if scoped then setthreadidentity(identity)end
+            assert(loaded,result);objects=result
             assert(type(objects)=="table"and #objects==1 and typeof(objects[1])=="Instance"and objects[1]:IsA("Tool"),"Expected one captured Tool")
             model=objects[1]
             assert(not model:FindFirstChildWhichIsA("LuaSourceContainer",true)
@@ -4642,7 +6261,28 @@ function FruitArchive.new(ops,onResult)
     end
     function archive:load(item)
         if not self:available(item)then return nil end
-        local model,message=readModel(item,self.entries[item.id])
+        local entry=self.entries[item.id]
+        local checked,present=pcall(function()return entry and validEntry(item.id,entry)and ops.exists(entry.file)and ops.exists(entry.metadata)end)
+        if not checked then return nil,tostring(present)end
+        if not present then
+            local bundle=PortableFruits[item.id]
+            if not bundle then return nil end
+            local file="blox-catalog-captured-fruit-"..item.id.."-67.rbxm"
+            entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
+            local ok,message=pcall(function()
+                local cached=ops.exists(file)and ops.exists(entry.metadata)
+                    and #ops.read(file)==bundle.modelSize and #ops.read(entry.metadata)==bundle.metadataSize
+                if not cached then
+                    local bytes=ops.fetch(item.id..".rbxm");local json=ops.fetch(item.id..".json")
+                    assert(type(bytes)=="string"and #bytes==bundle.modelSize and #bytes<=8*1024*1024,"Portable fruit download incomplete")
+                    assert(type(json)=="string"and #json==bundle.metadataSize and #json<=2*1024*1024,"Portable fruit metadata incomplete")
+                    assert(not self.closed,"Fruit archive closed")
+                    ops.write(file,bytes);ops.write(entry.metadata,json)
+                end
+            end)
+            if not ok then return nil,tostring(message)end
+        end
+        local model,message=readModel(item,entry)
         if not model then self.errors[item.id]=message end
         return model,message
     end
@@ -9022,10 +10662,67 @@ end
 return Chat
 
 end)()
-local TradeActor = (function()
+local CloneGear = (function()
+local PortableModels = PortableModels
+local DarkBladePreview = DarkBladePreview
 local AvatarWearables = AvatarWearables
+local Gear={}
+function Gear.pick(random)
+    return {race=random:NextInteger(1,2)==1 and "Draco"or "Shark",
+        sword=random:NextInteger(1,2)==1 and "Dark Blade V1"or "Midnight Blade",gun="Skull Guitar"}
+end
+function Gear.new(model,random)
+    local choice=Gear.pick(random or Random.new())
+    local self={entries={}}
+    local folder=Instance.new("Folder");folder.Name="CloneEquipment"
+    local ok,message=pcall(function()
+        AvatarWearables.stripRaceAccessories(model)
+        model:SetAttribute("Race",choice.race);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        local race=PortableModels.load(choice.race=="Draco"and "draco"or "shark")
+        race.Parent=folder
+        for _,item in ipairs(race:GetChildren())do
+            local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
+            local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
+            assert(body and handle,"Clone race attachment unavailable")
+            local frame=item:GetAttribute("RaceC0")*item:GetAttribute("RaceC1"):Inverse()
+            for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
+                part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
+                table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame)})
+            end end
+            local idle=item:FindFirstChild("Idle",true);local controller=item:FindFirstChildOfClass("AnimationController")
+            if idle and controller then
+                local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
+                local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
+            end
+        end
+        local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
+        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or "midnight"})do
+            local source=PortableModels.load(key)
+            local weapon=DarkBladePreview.model(source);source:Destroy();weapon.model.Parent=folder
+            local frame
+            if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
+            elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
+            else frame=DarkBladePreview.backPose(body,weapon.centerToHandle)end
+            for _,entry in ipairs(weapon.parts)do table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+        end
+        folder.Parent=model
+    end)
+    if not ok then folder:Destroy();error(message)end
+    function self:refresh()end
+    function self:sync()
+        for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then entry.part.CFrame=entry.body.CFrame*entry.frame end end
+    end
+    function self:close()folder:Destroy()end
+    self:sync()
+    return self
+end
+return Gear
+
+end)()
+local TradeActor = (function()
 local AvatarBody = AvatarBody
 local CloneMovement = CloneMovement
+local CloneGear = CloneGear
 local Actor={}
 
 function Actor.opposite(own)
@@ -9187,7 +10884,8 @@ function Actor.new(api,identity,onReady,onStop)
     self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false))
     local wander=CloneMovement.wander(api,character,model,root,groundOffset)
     local connection,driver
-    local worn=AvatarWearables.new(character,model,model,true)
+    local prepared,worn=pcall(CloneGear.new,model)
+    if not prepared then wander:Destroy();model:Destroy();return nil,tostring(worn)end
     function self:Destroy(reason)
         if self.closed then return end
         self.closed=true;self.phase="Closed"
@@ -12063,6 +13761,13 @@ function States.new(player)
         end
     end
     readTemplates()
+    if not self.templates.Shark then
+        local ok,shark=pcall(PortableModels.load,"shark")
+        if ok then
+            for _,item in ipairs(shark:GetChildren())do item.Parent=templateCache end
+            shark:Destroy();readTemplates()
+        end
+    end
     local function loadSavedDraco()
         local hasHorns=false
         for _,entry in ipairs(self.templates.Draco or {})do if entry.copy.Name=="DracoAccessory"then hasHorns=true end end
@@ -12271,13 +13976,26 @@ function States.new(player)
         if player.Character and actual and native then States.pruneRace(player.Character,native.name)end
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
-    function self:hideRaceItem(item)
-        if not States.isRaceAccessory(item)or item:GetAttribute("BloxCatalogOwned")then return end
+    function self:hideRaceItem(item,copy)
+        if not States.isRaceAccessory(item)or not copy and item:GetAttribute("BloxCatalogOwned")then return end
         if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
         item:SetAttribute("BloxCatalogVisualHidden",true)
         for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
             if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
             part.LocalTransparencyModifier=1
+        end end
+    end
+    function self:hideRaceCopies()
+        if not self.selected then return end
+        local sources={}
+        local body=self.bodySource and self.bodySource()
+        if body and body~=player.Character then table.insert(sources,body)end
+        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat})do
+            if combat.render then table.insert(sources,combat.render)end
+        end
+        for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
+            local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
+            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)end
         end end
     end
     function self:setDracoColor(color)
@@ -12398,6 +14116,7 @@ function States.new(player)
             assert(character.UpperTorso:FindFirstChild("WingV2"),"Game chưa tải xong bộ cánh Draco")
         end
         self.selected=race
+        self:hideRaceCopies()
         if actual and actual.Value~=race.legacy then
             -- Preview state must not trigger the game's real race accessory controller.
             self.raceProjection={node=actual,original=actual.Value,written=actual.Value}
@@ -12506,6 +14225,7 @@ function States.new(player)
             if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil;game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         end
         for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
+        self:hideRaceCopies()
         if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
     end))
     function self:close()
@@ -12526,6 +14246,7 @@ return States
 
 end)()
 local AvatarVisualizer = (function()
+local VisualizerSettings = VisualizerSettings
 -- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = GiftMask
 local MotionPacks = MotionPacks
@@ -12612,158 +14333,7 @@ end
 -- RunService is not needed.
 
 local createDeveloperNameplate=AvatarTitles
-local function createVisualizerSettings(api)
-    local file="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
-    local function companionDefaults()
-        return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
-            adminShine="white",developerShine="white",creatorShine="white",direction="right",height=0.75,size=1}
-    end
-    local data={version=1,hideRoom=true,username="",avatar="",weapon="",
-        pack="",customBundle="",developer=false,developerMode="developer",developerColor="blue",
-        developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
-        developerOwnerShine="white",developerAdminShine="white",
-        developerDeveloperShine="white",developerCreatorShine="white",
-        cloneTitleMode="follow",cloneRole="follow",
-        companionTitles={companionDefaults(),companionDefaults()},
-        companionUsernames={"",""},companionPacks={"default","default"},
-        developerShineDirection="right",developerHeight=0.75,developerSize=1,
-        page="avatar",collapsed=false,
-        autoExecute=true}
-    local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
-    local raw
-    if disk then
-        local ok,value=pcall(api.readfile,file)
-        if ok and type(value)=="string" then raw=value end
-    end
-    if not raw and disk and game.GameId==994732206 then
-        local ok,previous=pcall(api.readfile,"THT_Item_Visualizer_"..tostring(api.placeId)..".json")
-        if ok and type(previous)=="string"then
-            local decoded,value=pcall(function()return api.http:JSONDecode(previous)end)
-            if decoded and type(value)=="table"then
-                value.weapon="";value.autoExecute=true
-                local encoded,text=pcall(function()return api.http:JSONEncode(value)end)
-                if encoded then raw=text end
-            end
-        end
-    end
-    if not raw and api.env then raw=api.env.__BloxCatalogVisualizerSettings end
-    if type(raw)=="string" then
-        local ok,value=pcall(function() return api.http:JSONDecode(raw) end)
-        if ok and type(value)=="table" and value.version==1 then
-            if type(value.hideRoom)=="boolean" then data.hideRoom=value.hideRoom end
-            if type(value.username)=="string" and #value.username<=40
-                and (value.username=="" or value.username:match("^[%w_]+$")) then data.username=value.username end
-            if type(value.avatar)=="string" and #value.avatar<=40
-                and (value.avatar=="" or value.avatar:match("^[%w_]+$")) then data.avatar=value.avatar end
-            if type(value.weapon)=="string" and #value.weapon<=40
-                and value.weapon:match("^[%w_]*$") then data.weapon=value.weapon end
-            if value.pack=="community" or value.pack=="aura" then data.pack=value.pack end
-            if type(value.customBundle)=="string" and #value.customBundle<=16 and value.customBundle:match("^%d+$") then data.customBundle=value.customBundle end
-            if value.pack=="custom" and data.customBundle~="" then data.pack="custom" end
-            if type(value.developer)=="boolean" then data.developer=value.developer end
-            if value.developerMode=="developer" or value.developerMode=="creator"
-                or value.developerMode=="owner" or value.developerMode=="admin"
-                or value.developerMode=="display" then data.developerMode=value.developerMode end
-            if value.developerRole=="off" or value.developerRole=="owner"
-                or value.developerRole=="admin" or value.developerRole=="developer"
-                or value.developerRole=="creator" then
-                data.developerRole=value.developerRole end
-            if value.cloneTitleMode=="follow" or value.cloneTitleMode=="off"
-                or value.cloneTitleMode=="developer" or value.cloneTitleMode=="creator"
-                or value.cloneTitleMode=="owner" or value.cloneTitleMode=="admin"
-                or value.cloneTitleMode=="display" then data.cloneTitleMode=value.cloneTitleMode end
-            if value.cloneRole=="follow" or value.cloneRole=="off"
-                or value.cloneRole=="owner" or value.cloneRole=="admin"
-                or value.cloneRole=="developer" or value.cloneRole=="creator" then data.cloneRole=value.cloneRole end
-            if type(value.companionTitles)=="table" then
-                for index=1,2 do
-                    local saved=value.companionTitles[index]
-                    if type(saved)=="table" then
-                        local style=data.companionTitles[index]
-                        if saved.mode=="off" or saved.mode=="developer" or saved.mode=="creator"
-                            or saved.mode=="owner" or saved.mode=="admin"
-                            or saved.mode=="display" then style.mode=saved.mode end
-                        if saved.role=="off" or saved.role=="owner" or saved.role=="admin"
-                            or saved.role=="developer" or saved.role=="creator" then style.role=saved.role end
-                        if saved.color=="blue" or saved.color=="sky" or saved.color=="navy" or saved.color=="red"
-                            or saved.color=="yellow" then style.color=saved.color end
-                        if saved.roleColor=="blue" or saved.roleColor=="sky" or saved.roleColor=="navy"
-                            or saved.roleColor=="red" or saved.roleColor=="yellow" then
-                            style.roleColor=saved.roleColor end
-                        for _,field in ipairs({"ownerShine","adminShine","developerShine","creatorShine"}) do
-                            if saved[field]=="white" or saved[field]=="yellow" or saved[field]=="red" then
-                                style[field]=saved[field]
-                            end
-                        end
-                        if saved.direction=="right" or saved.direction=="left" then
-                            style.direction=saved.direction end
-                        if type(saved.height)=="number" and saved.height==saved.height then
-                            style.height=math.clamp(saved.height,0,3) end
-                        if type(saved.size)=="number" and saved.size==saved.size then
-                            style.size=math.clamp(saved.size,0.7,1.6) end
-                    end
-                end
-            end
-            if type(value.companionUsernames)=="table" then
-                for index=1,2 do
-                    local name=value.companionUsernames[index]
-                    if type(name)=="string" and (name==""
-                        or (#name>=3 and #name<=20 and name:match("^[%w_]+$"))) then
-                        data.companionUsernames[index]=name
-                    end
-                end
-            end
-            if type(value.companionPacks)=="table" then
-                for index=1,2 do
-                    local pack=value.companionPacks[index]
-                    if pack=="default" or pack=="community" or pack=="aura" then
-                        data.companionPacks[index]=pack
-                    end
-                end
-            end
-            if value.developerRoleShine=="white" or value.developerRoleShine=="yellow"
-                or value.developerRoleShine=="red" then
-                data.developerOwnerShine=value.developerRoleShine
-                data.developerAdminShine=value.developerRoleShine
-            end
-            for _,entry in ipairs({{"developerOwnerShine","owner"},
-                {"developerAdminShine","admin"},{"developerDeveloperShine","developer"},
-                {"developerCreatorShine","creator"}}) do
-                local selected=value[entry[1]]
-                if selected=="white" or selected=="yellow" or selected=="red" then
-                    data[entry[1]]=selected
-                end
-            end
-            if value.developerColor=="blue" or value.developerColor=="sky" or value.developerColor=="navy" or value.developerColor=="red"
-                or value.developerColor=="yellow" then data.developerColor=value.developerColor end
-            if type(value.developerRoleColors)=="table" then
-                for _,role in ipairs({"owner","admin","developer","creator"}) do
-                    local selected=value.developerRoleColors[role]
-                    if selected=="blue" or selected=="sky" or selected=="navy" or selected=="red"
-                        or selected=="yellow" then data.developerRoleColors[role]=selected end
-                end
-            end
-            if value.developerShineDirection=="right" or value.developerShineDirection=="left" then
-                data.developerShineDirection=value.developerShineDirection end
-            if type(value.developerHeight)=="number" and value.developerHeight==value.developerHeight then
-                data.developerHeight=math.clamp(value.developerHeight,0,3) end
-            if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
-                data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
-            if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
-            if type(value.autoExecute)=="boolean" then data.autoExecute=value.autoExecute end
-        end
-    end
-    local function save()
-        local ok,encoded=pcall(function() return api.http:JSONEncode(data) end)
-        if not ok then return false end
-        if api.env then api.env.__BloxCatalogVisualizerSettings=encoded end
-        if not disk then return false end
-        local written=pcall(api.writefile,file,encoded)
-        return written
-    end
-    return data,save,disk,file
-end
+local createVisualizerSettings=VisualizerSettings.new
 
 local settings,saveSettings,settingsPersistent=createVisualizerSettings({
     http=game:GetService("HttpService"),placeId=game.PlaceId,
@@ -12883,7 +14453,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     if id=="effects" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,1410)
+        page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
     elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
@@ -12937,7 +14507,15 @@ if options.states then
         end
     end
     local function perform(callback)
-        local ok,value=pcall(callback);result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
+        local ok,value=pcall(callback)
+        if ok then
+            settings.race=controller.selected and controller.selected.name or ""
+            settings.dracoColor=controller.dracoColor;settings.controls={};settings.stateSlots={}
+            for key in pairs(controller.added)do settings.controls[key]=true end
+            for slot in pairs(controller.stateSlots)do settings.stateSlots[tostring(slot)]=true end
+            saveSettings()
+        end
+        result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
     end
     on(addControls.MouseButton1Click,function()perform(function()return "Đã thêm "..controller:addMissing().." ô hiển thị"end)end)
     on(refresh.MouseButton1Click,function()perform(function()controller:scanRaces();return "Đã quét mẫu tộc và các ô gốc"end)end)
@@ -13083,7 +14661,7 @@ sizeValue.TextXAlignment=Enum.TextXAlignment.Center
 local sizeUpButton=makeButton(developerCard,"+",258,722,70,32,theme.card)
 makeText(developerCard,"Hiện trên người thật và bản sao • chỉ máy bạn",12,762,316,18,10,theme.muted)
 section(effectsPage,"TRẠNG THÁI",1220)
-local automationCard=surface(effectsPage,1247,137)
+local automationCard=surface(effectsPage,1247,297)
 local autoExecuteButton=makeButton(automationCard,"Auto Execute",12,10,316,37,theme.card)
 autoExecuteButton.Name="Automation_autoExecute"
 autoExecuteButton.TextXAlignment=Enum.TextXAlignment.Left
@@ -13093,6 +14671,13 @@ autoExecuteLinkButton.Name="AutoExecuteInstallLink"
 autoExecuteLinkButton.TextSize=10
 makeText(automationCard,"Mỗi máy cài file autoexec một lần.",12,91,316,17,10,theme.muted)
 makeText(automationCard,"Bật ở đây cho game đang chơi.",12,109,316,17,10,theme.muted)
+local configBox=Instance.new("TextBox",automationCard)
+configBox.Name="PortableSettingsCode";configBox.PlaceholderText="Dán mã cấu hình từ máy cũ";configBox.Text=""
+configBox.ClearTextOnFocus=false;configBox.MultiLine=false;configBox.TextSize=10;configBox.TextColor3=theme.text
+configBox.BackgroundColor3=theme.card;configBox.Position=UDim2.fromOffset(12,139);configBox.Size=UDim2.fromOffset(316,56)
+local exportSettingsButton=makeButton(automationCard,"Xuất mã",12,205,150,32,theme.card)
+local importSettingsButton=makeButton(automationCard,"Nhập mã",178,205,150,32,theme.card)
+makeText(automationCard,"Nhập mã rồi chạy lại script để áp dụng.",12,249,316,28,10,theme.muted)
 local woodButton=makeButton(weaponPage,"Tắt vũ khí / khôi phục",0,364,340,30,theme.card)
 local statusBar=Instance.new("Frame"); statusBar.Name="StatusBar"
 statusBar.BackgroundColor3=Color3.fromRGB(27,29,40); statusBar.BorderSizePixel=0
@@ -13374,6 +14959,26 @@ for key,button in pairs(developerColors) do
             ..": "..developerColorLabels[key])
     end)
 end
+on(exportSettingsButton.MouseButton1Click,function()
+    local ok,message=pcall(function()
+        assert(saveSettings(),"Không lưu được cài đặt")
+        configBox.Text="CATALOG1:"..game:GetService("HttpService"):JSONEncode(settings)
+        if type(setclipboard)=="function"then setclipboard(configBox.Text)end
+    end)
+    setStatus(ok and "Đã xuất mã cấu hình; sao chép sang máy mới."or tostring(message))
+end)
+on(importSettingsButton.MouseButton1Click,function()
+    local ok,message=pcall(function()
+        local decoded=VisualizerSettings.decode(configBox.Text,game:GetService("HttpService"))
+        local previous=table.clone(settings)
+        for key,value in pairs(decoded)do settings[key]=value end
+        if not saveSettings()then
+            for key,value in pairs(previous)do settings[key]=value end
+            saveSettings();error("Không lưu được mã; đã giữ cài đặt cũ")
+        end
+    end)
+    setStatus(ok and "Đã nhập mã. Chạy lại script để áp dụng."or tostring(message))
+end)
 local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/potassium_autoexec.luau"
 local function paintAutoExecute()
     autoExecuteButton.Text="   Auto Execute  •  "..(settings.autoExecute and "BẬT" or "TẮT")
@@ -15467,8 +17072,22 @@ end
 
 on(closeButton.MouseButton1Click, function() if options.onCatalog then options.onCatalog()else state.stop(false)end end)
 local initialWeapon=settings.weapon
-task.delay(2,function()
+task.defer(function()
+    local character=localPlayer.Character or localPlayer.CharacterAdded:Wait()
+    if not character:FindFirstChildOfClass("Humanoid")then character:WaitForChild("Humanoid",15)end
     if not state.alive then return end
+    if options.states then
+        local controller=options.states
+        task.spawn(function()
+            local ok,message=pcall(function()
+                if settings.dracoColor~="Black"then controller:setDracoColor(settings.dracoColor)end
+                if settings.race~=""then controller:selectRace(settings.race)end
+                for _,def in ipairs(CharacterStates.controls)do if settings.controls[def.key]then controller:addControl(def)end end
+                for slot in pairs(settings.stateSlots)do controller:addState(tonumber(slot))end
+            end)
+            if not ok and state.alive then setStatus("Khôi phục tộc/ô: "..tostring(message))end
+        end)
+    end
     if settings.pack=="custom"and settings.customBundle~=""then extras:EnableBundle(settings.customBundle)
     elseif settings.pack~=""then extras:Enable(settings.pack)end
     if initialWeapon~=""and settings.weapon==initialWeapon and not weaponVisual.mode and not weaponVisual.pendingToken then
@@ -15601,8 +17220,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.66", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.66");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.67", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.67");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -15671,6 +17290,7 @@ function UI.start()
         return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model,not(visualizer and visualizer.avatarBusy)
     end
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
+    state.previewStates.bodySource=sourceForBody
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
     local function syncBody()
         local snapshot=visualizer and visualizer.originalAppearance

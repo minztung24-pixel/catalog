@@ -1,7 +1,10 @@
+local PortableMidnight = require(script.Parent.PortableMidnight)
+local PortableShark = require(script.Parent.PortableShark)
+local SharkAttachments = require(script.Parent.SharkAttachments)
 local PortableDraco = require(script.Parent.PortableDraco)
 local PortableGuitar = require(script.Parent.PortableGuitar)
 local PortableSword = require(script.Parent.PortableSword)
-local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword}
+local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword,midnight=PortableMidnight,shark=PortableShark}
 local Models={}
 function Models.load(key,ops)
     local xml=assert(PortableModelData[key],"Unknown bundled visual model")
@@ -37,6 +40,15 @@ function Models.load(key,ops)
                 item:SetAttribute("RaceC0",entry.c0);item:SetAttribute("RaceC1",entry.c1)
                 item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
             end
+        end
+    end
+    if key=="shark"then
+        for index,entry in ipairs(SharkAttachments)do
+            local item=assert(model:FindFirstChild("FishmanAccessory"..index))
+            item.Name="FishmanAccessory"
+            item:SetAttribute("RaceBody",entry.body);item:SetAttribute("RaceHandle",entry.handle)
+            item:SetAttribute("RaceC0",CFrame.new(table.unpack(entry.c0)));item:SetAttribute("RaceC1",CFrame.new(table.unpack(entry.c1)))
+            item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
         end
     end
     return model

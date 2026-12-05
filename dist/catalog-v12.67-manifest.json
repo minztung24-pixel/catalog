@@ -1,0 +1,969 @@
+{
+  "version": "12.67",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "8239aa5e6b8ba977a23aa8d102dce257509bd08acff277f8f0f2315d8e14eee9"
+    },
+    {
+      "path": "assets/fruits/1042.json",
+      "sha256": "053cec9cfbd25e9e2bb3ec9e5c097e7117c48a1e4915fc920976e1c4400b5d90"
+    },
+    {
+      "path": "assets/fruits/1042.rbxm",
+      "sha256": "347e10399b170df94e58ba79f2abdb81c11683f52bb5b22c38976e1bb11dd498"
+    },
+    {
+      "path": "assets/fruits/1047.json",
+      "sha256": "8a1ca6b174bcd11312f24b5368391a6f0c361680a98d574f2e33742d6beecddc"
+    },
+    {
+      "path": "assets/fruits/1047.rbxm",
+      "sha256": "5983144db416288e15ba0015a48110b3d528d1482ad6aab493420f676bffa4b2"
+    },
+    {
+      "path": "assets/fruits/1060.json",
+      "sha256": "02a0641062fab0d04e441e062acfae261cc8699fab99ece0200c499224a51d2b"
+    },
+    {
+      "path": "assets/fruits/1060.rbxm",
+      "sha256": "7f2b8ad461ceb2da12d0207f736f3893cbb6497921c5d15e5928ad34de601892"
+    },
+    {
+      "path": "assets/fruits/1389.json",
+      "sha256": "d2c44c964d22a16c82cd90c6cea8bf5005df27008c6993253a344f9eb5ea3b5d"
+    },
+    {
+      "path": "assets/fruits/1389.rbxm",
+      "sha256": "168a9f210c84a90daae3ae3ab510a638c986275df3b0e1cf07dce27bcad65807"
+    },
+    {
+      "path": "assets/fruits/1390.json",
+      "sha256": "48637db626fe2a4008edead080935b4fb7152f69d92e50c16dec77165e3942da"
+    },
+    {
+      "path": "assets/fruits/1390.rbxm",
+      "sha256": "c19a97ffb3e0fb14d939a5a625e6b4c384b45dffb9889e65028c2af5fa6d2eec"
+    },
+    {
+      "path": "assets/fruits/1391.json",
+      "sha256": "4729abc37675ad60f51b6bb9bf7f7b696efabfc2069eb9a5623f63d44e1951cc"
+    },
+    {
+      "path": "assets/fruits/1391.rbxm",
+      "sha256": "1d978b06f03e19d06a610bc42baa5e5549f7a1048c97c45abf73982572ca0e34"
+    },
+    {
+      "path": "assets/fruits/1392.json",
+      "sha256": "a59742024e32976d954c8c2414c007cdc12587e080ee7289a9a0b8b1c5aca24b"
+    },
+    {
+      "path": "assets/fruits/1392.rbxm",
+      "sha256": "5771fdc85efde5d110213b5576c4cce81be10b1ff98eea6821ea7aed0f938cb9"
+    },
+    {
+      "path": "assets/fruits/1393.json",
+      "sha256": "dc529f1636b02681e0411069bcc298b4604b68eb5e9577bdebbe7fe47d59f762"
+    },
+    {
+      "path": "assets/fruits/1393.rbxm",
+      "sha256": "5de5ffb60c26d228146fd8f3574a81b5c4e4a74ccf6c89a461990d9bcf191fec"
+    },
+    {
+      "path": "assets/fruits/1394.json",
+      "sha256": "742d3fc1a78e8b42fea9539791d350428b435f6acea5f9df3a9ba45e065f2cae"
+    },
+    {
+      "path": "assets/fruits/1394.rbxm",
+      "sha256": "42bd03fc6df485de3b585949390278ff18a9b8275dd3253c05d7a9a3f90f2437"
+    },
+    {
+      "path": "assets/fruits/1395.json",
+      "sha256": "595cda4cd686158381f0d2a9f1649287567a993b23fd9c2d44343f9493bb4a1d"
+    },
+    {
+      "path": "assets/fruits/1395.rbxm",
+      "sha256": "8c0671aaf8fe3af97adc7b3e85b1ef1b566813eae37fcd741ccfbe4969919632"
+    },
+    {
+      "path": "assets/fruits/1396.json",
+      "sha256": "e7b1c101071e7cec5f8ff957c8f6b61db0c67add5238b49c5deaa0d0abd687b4"
+    },
+    {
+      "path": "assets/fruits/1396.rbxm",
+      "sha256": "6a5f606124d4f6f2bef197e397bf413bfc88cc8e154c30bcc0d79a21711557b3"
+    },
+    {
+      "path": "assets/fruits/1397.json",
+      "sha256": "bb15404c96927db2aa80b125af7afc1d6564792d3c52e565bfca39ead68a0f35"
+    },
+    {
+      "path": "assets/fruits/1397.rbxm",
+      "sha256": "47d1f117f4265f1672ce75fa3e385f15354490b19b9432fd5aa9c9aa96020a0d"
+    },
+    {
+      "path": "assets/fruits/1398.json",
+      "sha256": "86125c392004a32e8ebee1ef139034e467d4e83deb1fe990d5572d411b18da97"
+    },
+    {
+      "path": "assets/fruits/1398.rbxm",
+      "sha256": "b302b618e66f50e93181724cf13a935287cf9e7662caeac09853e596e455b10d"
+    },
+    {
+      "path": "assets/fruits/1399.json",
+      "sha256": "bdce86a8f239e345d2ef8276d9c71e2c690b9a3b90eb9e3c12c53b5483a2794c"
+    },
+    {
+      "path": "assets/fruits/1399.rbxm",
+      "sha256": "b12095c8218457aef1d20509a6e2dfcb380b56db5d7a9f51f9eeae13c73ff464"
+    },
+    {
+      "path": "assets/fruits/1400.json",
+      "sha256": "35335e2bea9ef95091a307f9d9df3fbd9598d26bc80c6e9434f91b0fa166efa5"
+    },
+    {
+      "path": "assets/fruits/1400.rbxm",
+      "sha256": "b1e56a60212880ebfe615131f6adfec9cd0ffbb202be35bb3c1a5db345d8a83d"
+    },
+    {
+      "path": "assets/fruits/1401.json",
+      "sha256": "169f8e32da6e713668f0ddbced0be5a24af5de299a0c048c404c5cfd5432af15"
+    },
+    {
+      "path": "assets/fruits/1401.rbxm",
+      "sha256": "962cae7bc4391a971c19578907db0a14535a2fc2013769ace7900b0b88ba047d"
+    },
+    {
+      "path": "assets/fruits/1402.json",
+      "sha256": "e1f5c8b2b86a38d2c31a73aab24fd54a06257913760979fecc9ed7e441d56092"
+    },
+    {
+      "path": "assets/fruits/1402.rbxm",
+      "sha256": "0d11d20a288b13bcdb8de3ea9ddfd74c9bfbfd01054e73254c2791475acab18e"
+    },
+    {
+      "path": "assets/fruits/1403.json",
+      "sha256": "d4650c19399544ce5215bfa59323e1f3ddcfe861cd0706710ac03a65f03115ba"
+    },
+    {
+      "path": "assets/fruits/1403.rbxm",
+      "sha256": "a971ca9fcdd87d0449f63d6349eabe7dca390491eaad030aa897b810254b3b95"
+    },
+    {
+      "path": "assets/fruits/1404.json",
+      "sha256": "033eec6e13bf2089c7dc01157ee80bcc65cedc8a507b8a76ea2cf664099ae968"
+    },
+    {
+      "path": "assets/fruits/1404.rbxm",
+      "sha256": "c9115e2417da161054cd5587d369f18834d648679c476163e52765145781d620"
+    },
+    {
+      "path": "assets/fruits/1405.json",
+      "sha256": "bfc5698bc6e2e8d1b81f4653520a8a08cf79cc9db4ad8bd5f6a101dea351f894"
+    },
+    {
+      "path": "assets/fruits/1405.rbxm",
+      "sha256": "b244b3140ab5df8aedd62f24650ae8efbfde210e7d72faf4fb94db79bbce7061"
+    },
+    {
+      "path": "assets/fruits/1406.json",
+      "sha256": "78bb8d0cdc4a2ba8423a3f7b228c1e4800d65fe3817cca297761529fc2142da6"
+    },
+    {
+      "path": "assets/fruits/1406.rbxm",
+      "sha256": "ece40028dfa1e2bfdaaea383c206b929c44ec64af888bab16ccc4fd599a6f29f"
+    },
+    {
+      "path": "assets/fruits/1407.json",
+      "sha256": "087b77365b2cabf2a3d441371378cb6eb30a153657362800453b1c341eeac13f"
+    },
+    {
+      "path": "assets/fruits/1407.rbxm",
+      "sha256": "2a1f4e0ac30fad694621b7c9f7ce90606e12293b64c6f3c4bd5366d69286dae0"
+    },
+    {
+      "path": "assets/fruits/1408.json",
+      "sha256": "c85bf57d4bb48459003e2637e995d1af27218dd5ee44ca37f8706f07da9ced6b"
+    },
+    {
+      "path": "assets/fruits/1408.rbxm",
+      "sha256": "c7728f30a08230a74cdbb0c6e99e6296d8a2e917e1c7d8c4ed1843d724458919"
+    },
+    {
+      "path": "assets/fruits/1409.json",
+      "sha256": "ecb9bd85efde57b8679d99e56852d56c897c96c342c05bb9d8d6c9868c394ae2"
+    },
+    {
+      "path": "assets/fruits/1409.rbxm",
+      "sha256": "5beba81550810f4df9c70b2c298630968dadc83a6c5b2ba926a136cb10d82977"
+    },
+    {
+      "path": "assets/fruits/1410.json",
+      "sha256": "3f02032e3e9b6233e41c91223d015fdb42e6921c08ff1793e368ca2eb4d230d4"
+    },
+    {
+      "path": "assets/fruits/1410.rbxm",
+      "sha256": "b25df461b7b4adb7206e4d5cee50407c4781365e09cacab1278acdb8f26f8801"
+    },
+    {
+      "path": "assets/fruits/1411.json",
+      "sha256": "e48ea19e399be76ed0e9be167b9bc9301411bac664324398a0029a164088fb4e"
+    },
+    {
+      "path": "assets/fruits/1411.rbxm",
+      "sha256": "e5e4c998eca1a9bcc156820f247da3080c796f7865a0caf453cb1aea7007f80d"
+    },
+    {
+      "path": "assets/fruits/1412.json",
+      "sha256": "8acb423bfd08405e39d87ac6c4c574ff24ed56867fd1e5670b84a5a5ce101e5d"
+    },
+    {
+      "path": "assets/fruits/1412.rbxm",
+      "sha256": "a8bdf5489e3a56c4874d2d9447c4ef3dd5af19b4c80558e5bc42464d8657176e"
+    },
+    {
+      "path": "assets/fruits/1413.json",
+      "sha256": "410b5234a57b080a795de74eb44bfaf861f29e53bead4761f2fbff66e7b02164"
+    },
+    {
+      "path": "assets/fruits/1413.rbxm",
+      "sha256": "5166c5670339913b86ac3427bd37735086af0d2eb4ff1771e77fd7cc99718851"
+    },
+    {
+      "path": "assets/fruits/1414.json",
+      "sha256": "92d875b2e072f89c3c21b3ba36d91dd9ee02b7c1724e9e23a40270344f5f0f8f"
+    },
+    {
+      "path": "assets/fruits/1414.rbxm",
+      "sha256": "cf9e829cdfb3c5e8c086ecea9cc368f93cc3382f8f4c0b326df94a84bbe61f7e"
+    },
+    {
+      "path": "assets/fruits/1415.json",
+      "sha256": "ab4643736133ffc0d7ffbb83c496108ce52feb47a74b47b28d56424ce9d3dc40"
+    },
+    {
+      "path": "assets/fruits/1415.rbxm",
+      "sha256": "0ec1a17f88b237863ab04bba3108787af3327aa83ee3996a8a62b164a11e3b73"
+    },
+    {
+      "path": "assets/fruits/1416.json",
+      "sha256": "85402d230f68fb06596ed9174c8a6a436b182761f06ce85795529dbecaa165f8"
+    },
+    {
+      "path": "assets/fruits/1416.rbxm",
+      "sha256": "b6826755a931045da4a5392ef8878949a07fea38c094feee5c4eae54513a670e"
+    },
+    {
+      "path": "assets/fruits/1417.json",
+      "sha256": "a734f2ba3e368c8f9d7ef34e197c6dfc9ffad536e802a239957a4a7764ab05c1"
+    },
+    {
+      "path": "assets/fruits/1417.rbxm",
+      "sha256": "dc14a146ea99c51ef14c7694c407e3980fdc960495c71f58f16f3a863f7caad1"
+    },
+    {
+      "path": "assets/fruits/1418.json",
+      "sha256": "d6e83e3acbcc58bdc07bcb2934f8dc149303eb7681eddaf42e6ac2c8469eb1ad"
+    },
+    {
+      "path": "assets/fruits/1418.rbxm",
+      "sha256": "dd4b9de1b756707250de043b3ac8c13930df16d9344dd92d24a73b2d65e0b39b"
+    },
+    {
+      "path": "assets/fruits/1419.json",
+      "sha256": "f441f0c9a3065d2db5f30907dc80897bd1a0ee9abde61427f890f5e73c74eb41"
+    },
+    {
+      "path": "assets/fruits/1419.rbxm",
+      "sha256": "1f36051fa2d63ebfcb67b58c3e537a70722d190572477d12d089bdcbdd649f8a"
+    },
+    {
+      "path": "assets/fruits/1420.json",
+      "sha256": "1c43d9eb52ee8570b26baf1e015998c030a3fbbc53668abf74240fe89e7090a9"
+    },
+    {
+      "path": "assets/fruits/1420.rbxm",
+      "sha256": "f5e37ebfd05b9572281194f876388de1a1bbc80f7eb1be6a4dad1b36796ec997"
+    },
+    {
+      "path": "assets/fruits/1421.json",
+      "sha256": "9299afcb4c4dec6fcedb44d467679047df87d97d4e4b36d110475b931c6bacbd"
+    },
+    {
+      "path": "assets/fruits/1421.rbxm",
+      "sha256": "ef5732dc8682a7fdbe10d43c19e029bf832c3203ec9dd84545c4877abce658f4"
+    },
+    {
+      "path": "assets/fruits/1422.json",
+      "sha256": "8e27329024c68079680670feff20929a7f8ca7158a0f01c70249fcb9932e7abb"
+    },
+    {
+      "path": "assets/fruits/1422.rbxm",
+      "sha256": "579d4ede8213c444bc268f0a19ae45faa8aeaca37f8438c5868cdc687d9fc3dc"
+    },
+    {
+      "path": "assets/fruits/1423.json",
+      "sha256": "7ebe8fb735f46b3d67cddfb62c5cdb765833297e7ee1361de197a6e49ef1e58d"
+    },
+    {
+      "path": "assets/fruits/1423.rbxm",
+      "sha256": "e4bc7e34b81451a305091d55f76ffd969434eaa36ed972391c89b6e855e8e16a"
+    },
+    {
+      "path": "assets/fruits/1424.json",
+      "sha256": "8584cd8deb74bfb67449e38465d03ed3f26bcb0d28fda7d415c318b756ad1b57"
+    },
+    {
+      "path": "assets/fruits/1424.rbxm",
+      "sha256": "6d463f09315a62f0a1048e00f8361dc77785b0d4ab3b00de328126665d86e1ca"
+    },
+    {
+      "path": "assets/fruits/1425.json",
+      "sha256": "61c1e2d97812167185322ac6c33e968a68a466f08b2dca71472b91242cda5052"
+    },
+    {
+      "path": "assets/fruits/1425.rbxm",
+      "sha256": "d3ecdbdde0e4a6ca94480fac9d3a14a291826e0580c4368a9ed5d5f7df766a46"
+    },
+    {
+      "path": "assets/fruits/1426.json",
+      "sha256": "ee4dbfafa7d7d7e8a5fd02a759efbef501b9fcd1e1183a5b3c6d05765cad21c0"
+    },
+    {
+      "path": "assets/fruits/1426.rbxm",
+      "sha256": "d3b137d83411bcf2b37411d061ab3d3cdaef53df57103b54eb95661a3c24d438"
+    },
+    {
+      "path": "assets/fruits/1427.json",
+      "sha256": "e23c16f3d1bb3368eed93af48836179442726833d4a4626074dfed8d0a90fb74"
+    },
+    {
+      "path": "assets/fruits/1427.rbxm",
+      "sha256": "26f3ad430f2ebfc9adae606f38c9c764a6d0917ddf9d9c6d791d1f464dda460f"
+    },
+    {
+      "path": "assets/fruits/1430.json",
+      "sha256": "7be8310403aaf112bde80a53f11a5e822216a1bcd5a467a866e45079d90429cc"
+    },
+    {
+      "path": "assets/fruits/1430.rbxm",
+      "sha256": "a8a2118471b4467d0a15be87817f9ce241524bbc305c408abcd1f949488b473e"
+    },
+    {
+      "path": "assets/fruits/1431.json",
+      "sha256": "64e233fb22c7c8d22ee91562c9487886e2f8f3c6469b077e9c171eaada4c9b28"
+    },
+    {
+      "path": "assets/fruits/1431.rbxm",
+      "sha256": "cc34f14ccca0687f5bc5d3a07aa4c47996def5bb8726142f7363b35d5ce56c3d"
+    },
+    {
+      "path": "assets/fruits/1447.json",
+      "sha256": "f56d18ca7a935dd6e6819033d156bee486baabd5d8c9e16fd19581defc89aefb"
+    },
+    {
+      "path": "assets/fruits/1447.rbxm",
+      "sha256": "17a76ff8f875547cfb41128548cf450b03149e038b4692d84d42b2c69433c7c3"
+    },
+    {
+      "path": "assets/fruits/1523.json",
+      "sha256": "29abac48bfe3e05aae44856c5f8f027fdf0d2905aed464801eeba9a088353d60"
+    },
+    {
+      "path": "assets/fruits/1523.rbxm",
+      "sha256": "47d523e3b148a6b11221cf8076036e22aff407610b8e710716910a5c934dfceb"
+    },
+    {
+      "path": "assets/fruits/1525.json",
+      "sha256": "14bcd48e35944b5dccbed5a3a879d49ac86837d00326dc9c31b05540e5d26c59"
+    },
+    {
+      "path": "assets/fruits/1525.rbxm",
+      "sha256": "8a34c492dcd93324a37369de0ce9635c1fd50251aa8e87496b60175c14362309"
+    },
+    {
+      "path": "assets/fruits/814.json",
+      "sha256": "2cf269bd78890e430d651099f46923dbd25a1f73cea54fbddd3df423b9a557d2"
+    },
+    {
+      "path": "assets/fruits/814.rbxm",
+      "sha256": "4fa427d7506e6243e7c18234db8f84e90eb623a3233a083ef12b6af03b7480d8"
+    },
+    {
+      "path": "assets/fruits/884.json",
+      "sha256": "769cac8c3b81d2fa04773c4b30c71567d08ca51c385eb4e54cd48b5bf3d44900"
+    },
+    {
+      "path": "assets/fruits/884.rbxm",
+      "sha256": "f28e0e5e237e212081221d3b7ead4bac9368b3be0613b8241645d75ba9a369ea"
+    },
+    {
+      "path": "catalog/AvatarBody.luau",
+      "sha256": "0aef16c06d7b8af2a51b26bdc11ecf112e7206f9a3c87055cca6870cd625739b"
+    },
+    {
+      "path": "catalog/AvatarClones.luau",
+      "sha256": "266918e141fe4b61fc494fb4d553e995d5c66dd0344606f9dc73ca0345752e8c"
+    },
+    {
+      "path": "catalog/AvatarTitles.luau",
+      "sha256": "88fefdda63381e4a55728690a8fae4d7e4b6af103161b40eb6dab179a1b21f4c"
+    },
+    {
+      "path": "catalog/AvatarVisualizer.luau",
+      "sha256": "267e7aacd33722c28b9b2e8d38200b15dba643a18e2b8a7adf0d18b5cee6e6e1"
+    },
+    {
+      "path": "catalog/AvatarWearables.luau",
+      "sha256": "56eabecd598d24d554ecfad94a68be6e5b52ffde47882af1b2c0f7f66674fa5a"
+    },
+    {
+      "path": "catalog/Catalog.luau",
+      "sha256": "d24a82eb0669d6475968827b4af41157ee64a3e8e02a2d1c846c6ab8c4050926"
+    },
+    {
+      "path": "catalog/CharacterControls.luau",
+      "sha256": "9e9d512999e1363a3f0c61536eb1f9444152246853f8e188470f52de2f7b3440"
+    },
+    {
+      "path": "catalog/CharacterStates.luau",
+      "sha256": "451566c322a65ab5c8095dd0a151f759393e147db99300cdd8b325de0b30c52e"
+    },
+    {
+      "path": "catalog/CloneChat.luau",
+      "sha256": "bbb88e412edf3e6ef4b0c9ecf1d636baf810e5027dd504b691f114ea3c5380f9"
+    },
+    {
+      "path": "catalog/CloneGear.luau",
+      "sha256": "36bfe8921bf0a39b9100d9426407c48a9bfe8af3bf6f98a1814befc06e276a82"
+    },
+    {
+      "path": "catalog/CloneMovement.luau",
+      "sha256": "78b4493e9233af36037423f4261d86214f9c2bf2f42f98ec9025d591dd21f8b3"
+    },
+    {
+      "path": "catalog/DarkBladePreview.luau",
+      "sha256": "24c73160e878855a9789e0753523cc9ed61563f603ad1b1974ee462bb9cf1fe7"
+    },
+    {
+      "path": "catalog/Data/FruitSkins.luau",
+      "sha256": "d8fa23a01d9d71026c7bdb8acb7aa2e2ac3eb48c1683aeb4a4fb870329df2c66"
+    },
+    {
+      "path": "catalog/Data/Fruits.luau",
+      "sha256": "180870a73aa3fcf2567921297630233ba5a2edb61700aeb1762513f1ac14bb66"
+    },
+    {
+      "path": "catalog/Data/Guns.luau",
+      "sha256": "1f7fbd012166db13fb00d4a6880caab9240551e771cec4b9b7e1cb6c5babfa4f"
+    },
+    {
+      "path": "catalog/Data/Permanent.luau",
+      "sha256": "e6823c2052fe48a2b51f55fb0f589fabd6c5a72153ecbd17906d93a585e934e6"
+    },
+    {
+      "path": "catalog/Data/Premium.luau",
+      "sha256": "f273c0898a0382dcca2ffdc47f3b1c8662642c20256c93f4d8a1d23d73a671b9"
+    },
+    {
+      "path": "catalog/Data/Skills.luau",
+      "sha256": "48e99a83d6333c1aba6c6d366a04fedc4d8caf23385f6fb0fefb38e8c0c3eb83"
+    },
+    {
+      "path": "catalog/Data/Swords.luau",
+      "sha256": "516a1e554d71d540939b258a162c52907aeb56517e9626bcca157cb31b2fce30"
+    },
+    {
+      "path": "catalog/Data/Wardrobe.luau",
+      "sha256": "85565b632ced04eccf037fd383a7525033877d80ba7ca514b7d9af741a0a280e"
+    },
+    {
+      "path": "catalog/Data/init.luau",
+      "sha256": "c801ed22e2151ff7907da9d6289ec11171cfb78605712ddb6c38c9dddcd5fd90"
+    },
+    {
+      "path": "catalog/Equipment.luau",
+      "sha256": "012306be810a9d42ad290482af7b34c73f993d8d40147b7024a6f8cb17b45d2e"
+    },
+    {
+      "path": "catalog/FightingGunPreview.luau",
+      "sha256": "06e0dab586ab41e90824b902e8533a546e0dc104f6779bcbc2475fcdd6545872"
+    },
+    {
+      "path": "catalog/FruitAnimations.luau",
+      "sha256": "cb8d4cb280c3f38fc6ecf1465ef4a0bfd7b22b74a4e538d7aa351272bedd9a90"
+    },
+    {
+      "path": "catalog/FruitArchive.luau",
+      "sha256": "4aaf9e9d119c304db6ec7a1b2a2d661ee82032556e846bb4468e408ad9d79f38"
+    },
+    {
+      "path": "catalog/FruitModels.luau",
+      "sha256": "f12663dd2eb8904c1556f1f1bfdda0598cf8d5d7338f19b3bfa5cb59b7863220"
+    },
+    {
+      "path": "catalog/FruitVisuals.luau",
+      "sha256": "85aaaab541599a29733f2e7f519cd8a23b4b2d1dad5e68f9a8cc800ea188e470"
+    },
+    {
+      "path": "catalog/GiftMask.luau",
+      "sha256": "5c78d59e95439faf94c22b16af53d687b356bbeba55c0a14419da39a7ce588e5"
+    },
+    {
+      "path": "catalog/Inventory.luau",
+      "sha256": "7db8e9ba5ebb67864a6f82332c129d64e9185ba9dc5aabcd2eec9f2a81f9e351"
+    },
+    {
+      "path": "catalog/KitsunePreview.luau",
+      "sha256": "2e2f810d4f64a0d7fbed703d6354467b1e164b73b737e9ccc599dd6db1dcc2ec"
+    },
+    {
+      "path": "catalog/KitsuneSkin.luau",
+      "sha256": "cd0270184e5705b70f1ab0f4feb31e2dd39767b85145036285911332b31508ed"
+    },
+    {
+      "path": "catalog/MagnetPreview.luau",
+      "sha256": "9fa22849defdfab17c222c25efda5b818faf4eb4ff39550dff610e6b9836da7d"
+    },
+    {
+      "path": "catalog/Main.client.luau",
+      "sha256": "e01304c61fc55244702c3f63c74e39a4f3be753b389fa1838d61057aea930dd0"
+    },
+    {
+      "path": "catalog/MotionPacks.luau",
+      "sha256": "90569d717b854c3daec4487ad82eb9d8ac682ee969388b95d4f5a05a2afcebaa"
+    },
+    {
+      "path": "catalog/NativeAbilities.luau",
+      "sha256": "201c9e0b33c36c1820dea0f38644d6f03e4771b5d736618b9fbfef8156783e37"
+    },
+    {
+      "path": "catalog/NativeDialogue.luau",
+      "sha256": "888107f215cfb4ffee23e5f9482b28564bfd676b22d3e2ed7d05c191305e34d9"
+    },
+    {
+      "path": "catalog/NativeEquip.luau",
+      "sha256": "3073d88d9b2aa2aa5ee1dd15220546c4b6b1b58be78c68cdb091c91988d5d133"
+    },
+    {
+      "path": "catalog/NativeItems.luau",
+      "sha256": "fda9d5a601a5388269742bd503c85d0f2fedfcd439f81fcdc45b9e7d7ee4ff20"
+    },
+    {
+      "path": "catalog/NativeShop.luau",
+      "sha256": "6aa8be769c3c58af8fcabceadbbd98e14e9d09ccef2c590db95941c220fdfca0"
+    },
+    {
+      "path": "catalog/NativeTrade.luau",
+      "sha256": "4590c0ec9ee5e8808f8204917b994a887a446f4298b934a1a8658439dcfde049"
+    },
+    {
+      "path": "catalog/PortableDraco.luau",
+      "sha256": "43c4d539f2da84d75f39d477ed85057fe232ab502e7f41e09dcd6eddb5ee9add"
+    },
+    {
+      "path": "catalog/PortableFruits.luau",
+      "sha256": "2775673df8405449e7a61a365465e192dce94ef0da7091f153b1abdeb5401e53"
+    },
+    {
+      "path": "catalog/PortableGuitar.luau",
+      "sha256": "bed98b686380d4f9830a312732ffe52e1bc6a67c283fc9280e64fa86713f60b4"
+    },
+    {
+      "path": "catalog/PortableMidnight.luau",
+      "sha256": "dcf13ae44d17eab367d0e99f13e73e548163b9889a8a71568704efdad7c400d9"
+    },
+    {
+      "path": "catalog/PortableModels.luau",
+      "sha256": "a0c6b960abe3d0f520980384cd9b6c5524cdac5d2ef2833cfac6e892c773add2"
+    },
+    {
+      "path": "catalog/PortableShark.luau",
+      "sha256": "2111afd39e2de391392cb29ef11d3d6b385e4b7fa8611858f2b5e93babc08c7d"
+    },
+    {
+      "path": "catalog/PortableSword.luau",
+      "sha256": "6a93228d1aaf9ceb70a003a9584eade2273bdf7f7ff27a85f8fd8e068fc28d1f"
+    },
+    {
+      "path": "catalog/PortableSwordEnd.luau",
+      "sha256": "34241757a6e7cd413a0243a9432a42f200e096ea429d7d96fc15b243cb586b24"
+    },
+    {
+      "path": "catalog/PortableSwordStart.luau",
+      "sha256": "c9e7c6e22659cb6eb698bceced7092678eeb1072b2defd55f2cacd58dac5db6f"
+    },
+    {
+      "path": "catalog/README.md",
+      "sha256": "7dccdb22180cfb4a00790ca173bb0878408af29b7a37ee2e0260a955efa11b3e"
+    },
+    {
+      "path": "catalog/RobloxPrompt.luau",
+      "sha256": "d19a35bf9d5eafc3932d625b69e05310627352b64cc2dcd96f3350ae25f1746a"
+    },
+    {
+      "path": "catalog/SharkAttachments.luau",
+      "sha256": "fe4cb64cb1e797e2f5f6e5e3606876f8c67899b1557983126c04e7adf622beb0"
+    },
+    {
+      "path": "catalog/TradeActor.luau",
+      "sha256": "46806c1969db1da2c78834e85ad4492e421299b58a230a37fed1e1fae6996ec6"
+    },
+    {
+      "path": "catalog/TradeIdentity.luau",
+      "sha256": "ddc27e176de7ee62460dfdf624213714f1d79534240425e8f8e60efe605c4da6"
+    },
+    {
+      "path": "catalog/TradeLayout.luau",
+      "sha256": "282d1ee89318d1100bc4d66bb58b9d28c8a35855eaac125eda3b85dd92ad9aad"
+    },
+    {
+      "path": "catalog/UI.luau",
+      "sha256": "9b2ccb3a830c9c72b0672c1c3df5c84ba1826c8c30c6d510126d71e447c9d936"
+    },
+    {
+      "path": "catalog/VisualWeapons.luau",
+      "sha256": "776e5ae46a9798fbaf1060264b9f81989cf1542bafff6b02cc4f6ffe95d3b467"
+    },
+    {
+      "path": "catalog/VisualizerSettings.luau",
+      "sha256": "1d85f523c84f0fa743fb8c8e347524d09c86bde9d4b7469a83afce03f9a5b8c9"
+    },
+    {
+      "path": "catalog/WeaponArchive.luau",
+      "sha256": "8dac5892e73ecdc70d696e2b5cb17ba66db6d450fe239a89ee387d30402f8437"
+    },
+    {
+      "path": "catalog/WeaponMotion.luau",
+      "sha256": "7c05ae4fd82ed8724ae409389a9d2cf97d1b706d327e504afa0a0a1aab0ded21"
+    },
+    {
+      "path": "client.lua",
+      "sha256": "8ebcb818580933bfc7e794d1c00f7ad059faea78937a73af1883db87a9ab7f90"
+    },
+    {
+      "path": "data/revision67-check-2026-12-05.json",
+      "sha256": "45bcabf8a4aae38992d9488a7570b5876be2215cee463f919eef28b3393f94c3"
+    },
+    {
+      "path": "dist/BloxCatalog.rbxmx",
+      "sha256": "575dd6cf0db44a705608c227afb358d92cb9b4d5fa9613087c8f945b26ce327d"
+    },
+    {
+      "path": "dist/catalog.json",
+      "sha256": "97bb1b02887b53a0f62924c49670c1ba6b6037ace50e4cd0e067e5a93f33c6a7"
+    },
+    {
+      "path": "docs/RELEASE-v12.67.md",
+      "sha256": "3aec5c2f0cbac33109a755ec5c5321cb27d6e710ada8e7aea5d8fbe876629413"
+    },
+    {
+      "path": "load.lua",
+      "sha256": "e43ddbd0abcafcb246bd8791c5119a6b3f6b963d07a0e3fe6f89938931b3d298"
+    },
+    {
+      "path": "potassium_autoexec.luau",
+      "sha256": "e65224ba72c6efc1bced66738ad1162f74bc9c991af933dc2b947013fbff918e"
+    },
+    {
+      "path": "tests/AllShop.spec.luau",
+      "sha256": "74dafd9700020c28386b18162272bd9273b9b59115730b231d204c0ce861d618"
+    },
+    {
+      "path": "tests/AnimationLoading.spec.luau",
+      "sha256": "60d8f88caa58e4c9926accf45c6caaf898cddf7da76e2cb983fd3882bd1cd66b"
+    },
+    {
+      "path": "tests/Autoexec.spec.luau",
+      "sha256": "abe18bce869405b8ca47fda9017f241bd1c9e49346c64f9ad9608efe61a190a2"
+    },
+    {
+      "path": "tests/AvatarBody.spec.luau",
+      "sha256": "481a0ba974682a1e5ad46b301329a2958fa58fd17955839843668377c7a90802"
+    },
+    {
+      "path": "tests/AvatarWearables.spec.luau",
+      "sha256": "deefff3f9d076ff16f1cdfca85b9ba8a1c716546b28b0ee9e7a73c155f50797f"
+    },
+    {
+      "path": "tests/CatalogExport.spec.luau",
+      "sha256": "8b49c89a8b30c448af9d7cdf3224f9da984ee59fea82719a8600bf185781e232"
+    },
+    {
+      "path": "tests/CharacterStates.spec.luau",
+      "sha256": "2499d964252660cbcbffbf0b4c98c56347b753f51e0f1cf704ae79642fc6839f"
+    },
+    {
+      "path": "tests/CheckAllFruitAnimations.spec.luau",
+      "sha256": "9de188ae5ce142757741feb7c4756ff97462b5163be8685eed0a87fa67263232"
+    },
+    {
+      "path": "tests/CloneChat.spec.luau",
+      "sha256": "9190e5c628967105981627ea713dd78991f08506ddd5064e5baf724af0ab01bc"
+    },
+    {
+      "path": "tests/CloneGear.spec.luau",
+      "sha256": "fb6502eea3f8622b24a2c244835e7f6ec506e5d8148ec2f16a45d2d8a8106b3f"
+    },
+    {
+      "path": "tests/CloneMovement.spec.luau",
+      "sha256": "4543057d70e58cd3704e9773fe868fa7b7e8d2fb9254b395201de63ebabd9371"
+    },
+    {
+      "path": "tests/ColdBoot.spec.luau",
+      "sha256": "4e77f3353019703bd6ef677afe886a901141156fca0620c906c3c6f846d265aa"
+    },
+    {
+      "path": "tests/ColdBootFixture.luau",
+      "sha256": "0ae7506b38e7bd280bbb501c156251b8886fd80f7afe0583182d9db3d7fdd27a"
+    },
+    {
+      "path": "tests/CompareFruitVisuals.spec.luau",
+      "sha256": "869bc141c6c8e121aeded1fdd72c5dac30ed11920e31d8175948109401fe6644"
+    },
+    {
+      "path": "tests/Core.spec.luau",
+      "sha256": "d191d652b690c0375e56c3663474870fccaa1bc38e453d17c4361601f14a27c7"
+    },
+    {
+      "path": "tests/DarkBladePreview.spec.luau",
+      "sha256": "c5bc5169af981c259b3002a06cea20f3ee5085b3693d198079cbc3e0efff8824"
+    },
+    {
+      "path": "tests/DropObserverStartup.spec.luau",
+      "sha256": "be6c9b002a8fa950c4720d665c4be39726b2b3427d65e90524e64c41d8da02fd"
+    },
+    {
+      "path": "tests/DropPickupPhysics.spec.luau",
+      "sha256": "b0b6f5d5383ce65530ecf7a964c8f0772de3ca33555de9cf0e95360d98238ed9"
+    },
+    {
+      "path": "tests/EagleArchiveFX.spec.luau",
+      "sha256": "de9590758a47d7190ed3e055841070572dc4cd03cdfffca506ff1de179337326"
+    },
+    {
+      "path": "tests/Equipment.spec.luau",
+      "sha256": "bd97faf2df3c060de679cd508d193cb8a6b7f4d7c86c4a1c25e6ab5d3709702f"
+    },
+    {
+      "path": "tests/EquipmentActions.spec.luau",
+      "sha256": "1b78b00691d032c74a71871ed5156b6db4acd314f2a924d0bc0a8692ba406958"
+    },
+    {
+      "path": "tests/FightingGunPreview.spec.luau",
+      "sha256": "ae3410e03528cce32858183b612d3fa3ada262bb9ffdfdf5b33eba7d1d4851e3"
+    },
+    {
+      "path": "tests/FruitActions.spec.luau",
+      "sha256": "84136d03e01a113fe9be7c21d6fcb2536ca58605153a8769af3fcc882f3626a5"
+    },
+    {
+      "path": "tests/FruitAnimationImport.spec.luau",
+      "sha256": "51f7f49db3c5ed82d791139544ffa47767c24729b8dbcc5a09a7ad37c7a2b685"
+    },
+    {
+      "path": "tests/FruitAnimations.spec.luau",
+      "sha256": "f2427ffada225188152d790b710b712f2bbe221910c72433120f476121e8d3fc"
+    },
+    {
+      "path": "tests/FruitArchive.spec.luau",
+      "sha256": "ed010f28366dfc66512f433ca9f08842951d07b419b76ee306b987303036fb4d"
+    },
+    {
+      "path": "tests/FruitConsumption.spec.luau",
+      "sha256": "e448c79cf193a4357db724e7240e902f8afc6532d538f094db7bc511b2231f51"
+    },
+    {
+      "path": "tests/FruitEatAnimation.spec.luau",
+      "sha256": "5a456ef58d87c940731a046bf2055a6afd774af22e6d3879fe059e33b471e8d9"
+    },
+    {
+      "path": "tests/FruitFeedback.spec.luau",
+      "sha256": "05d11d7348a9ffb9bc019faf173e601dd7736b753231a660986e4d4d87241034"
+    },
+    {
+      "path": "tests/FruitHotbarOnly.spec.luau",
+      "sha256": "89123c6371bc8c88c8863a03f8c6c15e50956026884ccb64ade2e43d5d803ddb"
+    },
+    {
+      "path": "tests/FruitMarkerFX.spec.luau",
+      "sha256": "c0826b159f0f95b1c0a70351e1dcf464a2ce8a7fa016cf0f9b6c7e7971babe21"
+    },
+    {
+      "path": "tests/FruitModelWorker.spec.luau",
+      "sha256": "ebb05a73882db3d942b8b1eaf5802e99f3c5a9111ec9d335870504bf6b05dbc5"
+    },
+    {
+      "path": "tests/FruitModels.spec.luau",
+      "sha256": "07aec5e679707a09dbf77d8046a910075f4c2fbf009bc9fd5e6a7cf2e6d5df01"
+    },
+    {
+      "path": "tests/FruitMotion.spec.luau",
+      "sha256": "f7ea83337e59d1370cbc43dcd70521aac0091959403f819235f5d38f90d92bfe"
+    },
+    {
+      "path": "tests/FruitOtherCharacter.spec.luau",
+      "sha256": "ae205e42d29841b2c3fe3599f20732184a5475fa8cbdb5e2eb5405b66d5294a1"
+    },
+    {
+      "path": "tests/FruitPreviewModels.spec.luau",
+      "sha256": "f79a7a7258fc277dadb4b032b9c1429765fdcdc5d18a61ce27e0001cacc70e78"
+    },
+    {
+      "path": "tests/FruitPreviewScan.spec.luau",
+      "sha256": "4df14e43a52b86e498f7c50a3121a0c10354a90aa7490b9d5dc2903b863775a5"
+    },
+    {
+      "path": "tests/FruitSkinAudit.spec.luau",
+      "sha256": "477b604aed0a5ef164f0ee01dca3843c33f02fc6d0e532600c5a4c9f122ad99f"
+    },
+    {
+      "path": "tests/FruitSourceWatch.spec.luau",
+      "sha256": "dcb1f8b5f2ac29f0938e187b96eaf6cdbc8be9be6f8b33ed4bb170cf79f49e02"
+    },
+    {
+      "path": "tests/FruitSources.spec.luau",
+      "sha256": "67c75c37fd8f15daba47b326eddbab57fff53d1eeec77515c467fb9df10b8105"
+    },
+    {
+      "path": "tests/FruitVisuals.spec.luau",
+      "sha256": "775110a308c395f64628a1760fa3591b51f936f3d87b0787d77a6a183c2fa78a"
+    },
+    {
+      "path": "tests/GiftMask.spec.luau",
+      "sha256": "ac031e8a4d7331f604aeaa7c443b1754d4bca9375ae647520d2e6911231518f0"
+    },
+    {
+      "path": "tests/HeldVisualObserver.spec.luau",
+      "sha256": "96ca32ca4630e9aec47133e7e00d3289d14ea3b7182c59c1792bd75468c0778d"
+    },
+    {
+      "path": "tests/KitsunePreview.spec.luau",
+      "sha256": "7bf42ff439ecd66cf1fd398886413c3f21fead4e4b2d75d2b793d1d01aa57918"
+    },
+    {
+      "path": "tests/KitsuneSkin.spec.luau",
+      "sha256": "079275a67c90a448a766336b655c6b81031f80a84be983e1eb37548504f10caf"
+    },
+    {
+      "path": "tests/LiveScan.spec.luau",
+      "sha256": "ef4c8b03cef63e2aaf6a6ca5cf1d4dfc411e4ec98395235803ed169b4cfb18bf"
+    },
+    {
+      "path": "tests/Loader.spec.luau",
+      "sha256": "39e48aa68b4bcaa6f277ac1e83b84e56c9be91ef495148fef1d42e516140911f"
+    },
+    {
+      "path": "tests/LoaderProbe.spec.luau",
+      "sha256": "ab2356c76b3709a227a154bdeeae9db3dc08b15d2762a7de600e1a2627881cc4"
+    },
+    {
+      "path": "tests/MagnetPreview.spec.luau",
+      "sha256": "2547e00f3b6339820cc8836b5316fa4ec1372516e745edd09957e7df70b106aa"
+    },
+    {
+      "path": "tests/ManualCheckoutObserver.spec.luau",
+      "sha256": "afd7d22e70eed6740725c44649246428c3951393146bbf7d411294bb6b231e17"
+    },
+    {
+      "path": "tests/Metadata.spec.luau",
+      "sha256": "20a006a6b23d2a0e073fc0d5551b842af1584a7e211634b92d6ea28d9ca0dc32"
+    },
+    {
+      "path": "tests/NativeAbilities.spec.luau",
+      "sha256": "83bef68ad896cae9db70c3e7d247dbc1f365237a65a5bf5b1abe78ed63068e87"
+    },
+    {
+      "path": "tests/NativeDialogue.spec.luau",
+      "sha256": "9b1a8b414f77ec6c5203c037c88e8280cdc018cbd4d4476da3f81ed3b2f2deba"
+    },
+    {
+      "path": "tests/NativeEquip.spec.luau",
+      "sha256": "a468983a017a01d330fd61288f38370879a47626abd39091ea5f3eedb1f078db"
+    },
+    {
+      "path": "tests/NativeFruitVisuals.spec.luau",
+      "sha256": "b316ece713a2923a3a74fef85514b95208826131caf6936ce9d3e54a2984adf4"
+    },
+    {
+      "path": "tests/NativeInventory.spec.luau",
+      "sha256": "f8f1d1240342093059d7269fb6ac120687ae1c4f9670f19ba7a6c3b0624cabb8"
+    },
+    {
+      "path": "tests/NativeItems.spec.luau",
+      "sha256": "74090b51cc1534430953028ef08a236c3ef9a2e7668c49ab312c7696ffaa3cf0"
+    },
+    {
+      "path": "tests/NativeServiceContract.spec.luau",
+      "sha256": "329b754b9edbf14f2dffab326715e87362658275832569ba09fae986f528920b"
+    },
+    {
+      "path": "tests/NativeShop.spec.luau",
+      "sha256": "e9d097c1d5e30938285fa08b8b26e0f906b60c242cd7156c7b870e69f7a440de"
+    },
+    {
+      "path": "tests/NativeTrade.spec.luau",
+      "sha256": "20450b2f297d659701d040bda1cb614ca6bb4c06f023a304d5cadf88dc3df466"
+    },
+    {
+      "path": "tests/PermanentIsolation.spec.luau",
+      "sha256": "2bc8acb43388e7fd58971a01628b4a82d56e57ae2a420de36ea1d168e59fc0b9"
+    },
+    {
+      "path": "tests/PortableModels.spec.luau",
+      "sha256": "a5f0e2daf45ea56952a7c55d7b0d44c1dc9e21f974148cdd327540ca9b9345d2"
+    },
+    {
+      "path": "tests/RealShopObserver.spec.luau",
+      "sha256": "bd3c2d62330f2aab46c8eb58a11e1546900f079b576348d0c41e0130386531cf"
+    },
+    {
+      "path": "tests/RobloxPrompt.spec.luau",
+      "sha256": "ac6dc04597e7d0aec3a70173dfccff29e04f3d09eb06f65510f43f379ac013f0"
+    },
+    {
+      "path": "tests/ShopProducts.spec.luau",
+      "sha256": "506c6b654c58d83b95873581134103e1c2ef2a913a6f0e8859f68bdbb14d491b"
+    },
+    {
+      "path": "tests/Simulation.spec.luau",
+      "sha256": "8aa23ceae72a0745118c7adf937ac7ef9f5cad9d1cf50c525743601aca4b5ad5"
+    },
+    {
+      "path": "tests/TradeActor.spec.luau",
+      "sha256": "66e38dd5eeb99fb8490d9a90b52b7acf94a722cf074a9ffed6b215a992245ea4"
+    },
+    {
+      "path": "tests/TradeIdentity.spec.luau",
+      "sha256": "92675e67d8b003866f3bec2ad2d4d4951f600dfbba6c9a854e08f26491300472"
+    },
+    {
+      "path": "tests/TradeLayout.spec.luau",
+      "sha256": "dfa4c2d2bcc0f305d1dc634483638f0f013fb9a554d113acddd908dceedb1ee3"
+    },
+    {
+      "path": "tests/TradePlans.spec.luau",
+      "sha256": "7bb755de666e86c4ff7844c8cf5a2d47178e0d3aa0057fae75f07630aefd0eb9"
+    },
+    {
+      "path": "tests/VisualizerPort.spec.luau",
+      "sha256": "19f5194330911aca28b7243d4151dcca7d8129b93602a739da43360c2bdecd01"
+    },
+    {
+      "path": "tests/VisualizerSettings.spec.luau",
+      "sha256": "cd248ec4e22c380f7cd4771c58280347386b85ce27399c784c11163763804ac5"
+    },
+    {
+      "path": "tests/WeaponVisuals.spec.luau",
+      "sha256": "6446b407094428cc0e963b32356375af1a7a405bb81b03df3d5f9f37e89c7d9e"
+    },
+    {
+      "path": "tests/test_build_catalog.py",
+      "sha256": "02b6128f7b2a9275981ce875158d8d0900d5a3fc902348b1f46922d982540aed"
+    },
+    {
+      "path": "tools/build_catalog.py",
+      "sha256": "1224a3dbfdf952c7218a0db657e1082004da38b46a49eae482c73ede210e6a95"
+    }
+  ]
+}

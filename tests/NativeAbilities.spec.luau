@@ -3,7 +3,7 @@ return function(Abilities)
     assert(Abilities.unlockedMastery({mastery=17,combat={Lvl={Z=1,X=50,C=100,V=300,F=200}}})==600,"Max mastery is distinct from the last skill threshold")
     assert(Abilities.unlockedMastery({mastery=450,combat={Lvl={Z=1,V=300}}})==600,"Permanent previews use the native maximum")
     assert(not Abilities.unlockedMastery({mastery=1}),"Missing skill data cannot claim a full unlock")
-    assert(Abilities.unlockedMastery({id=1250,mastery=600,combat={Lvl={Z=1,X=50}}})==50,"A stale max-mastery preview cannot force Dark Blade to MAX again")
+    assert(Abilities.unlockedMastery({id=1250,mastery=600,combat={Lvl={Z=1,X=50}}})==563,"Dark Blade preview uses mastery 563 in either appearance")
     assert(not Abilities.supports({category="Swords",idType="Tool"}),"Admin Tools must not be advertised as native movesets")
     local root=Instance.new("Folder",workspace)
     local player=assert(game:GetService("Players").LocalPlayer,"Run the ability equip suite in a client playtest")
@@ -28,7 +28,7 @@ return function(Abilities)
         if item.category=="Swords"or item.category=="Guns"then
             return {id=tonumber(item.id),name=item.name,tooltip=item.category=="Swords"and "Sword"or "Gun",mastery=1,exp=0,hotbarOnly=true}
         end
-        return {id=item.category=="Permanent"and 402 or tonumber(item.id),name=item.category=="Permanent"and "Control-Control"or item.name,
+        return {id=item.category=="Permanent"and 900402 or tonumber(item.id),name=item.category=="Permanent"and "Control-Control"or item.name,
             tooltip=item.category=="Permanent"and "Blox Fruit"or "Melee",mastery=17,exp=0,combat=data}
     end
     function api:place(tool,slot)table.insert(calls,{tool=tool,slot=slot});return true end
@@ -55,7 +55,7 @@ return function(Abilities)
         assert(binding:equip(permanent))
         assert(shown=="Control-Control","Permanent state attaches to the selected local preview")
         local fruitProxy=state.items[permanent.id].tool
-        assert(fruitProxy.Name=="Control-Control"and fruitProxy:GetAttribute("ItemId")==402 and fruitProxy.ToolTip=="Blox Fruit")
+        assert(fruitProxy.Name=="Control-Control"and fruitProxy:GetAttribute("ItemId")==900402 and fruitProxy.ToolTip=="Blox Fruit")
         assert(fruitProxy.Level.Value==600 and fruitProxy:GetAttribute("Level")==600,"Direct Permanent Equip also uses max mastery")
         assert(calls[#calls].slot==2 and state.items[second.id].tool.Parent==backpack)
         assert(not binding:equip({id="missing",category="Skills"}),"Unsupported metadata cannot fabricate a moveset")
@@ -66,7 +66,7 @@ return function(Abilities)
         local full=state.items[permanent.id].tool
         assert(full.Level.Value==600 and full:GetAttribute("Level")==600 and not full.Enabled,"Full local skill preview uses max mastery")
         assert(data.Lvl.V==300 and binding:remove(permanent.id)and fruit.Parent==backpack)
-        fruit.Name="Control-Control";fruit:SetAttribute("ItemId",402)
+        fruit.Name="Control-Control";fruit:SetAttribute("ItemId",900402)
         local equipped,_,mode=binding:equip(permanent)
         assert(equipped and mode=="existing"and fruit.Parent==character,"Reuse a matching server-owned Tool so its original skills remain usable")
         assert(fruit.Enabled and not fruit.ManualActivationOnly and not fruit:GetAttribute("BloxCatalogOwned"),"Never replace or disable the genuine skill Tool")
@@ -92,7 +92,7 @@ return function(Abilities)
         local sword={id="1250",name="Dark Blade",category="Swords"}
         state.items[sword.id]={item=sword,count=1}
         assert(binding:equip(sword))
-        assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==50 and calls[#calls].slot==3,"Dark Blade unlocks its last native skill threshold in slot 3 without forcing max mastery")
+        assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==563 and calls[#calls].slot==3,"Dark Blade uses mastery 563 in slot 3")
         local sameSword=state.items[sword.id].tool
         character.Humanoid:UnequipTools();assert(binding:equip(sword)and state.items[sword.id].tool==sameSword and sameSword.Parent==character,"Re-selecting a stowed preview reuses its Tool instead of rebuilding the pose and hotbar")
         assert(binding:equip(sword,"V3")and state.items[sword.id].tool:GetAttribute("BloxCatalogDarkBladeStage")==3,"V3 survives replacement of the local sword proxy")
