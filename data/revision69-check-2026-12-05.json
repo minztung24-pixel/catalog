@@ -1,0 +1,38 @@
+{
+  "heldEffects": {
+    "enabled": 9,
+    "total": 9,
+    "disabled": 0
+  },
+  "source": "portable template",
+  "poseUnchanged": true,
+  "effects": {
+    "enabled": 9,
+    "total": 9,
+    "disabled": 0
+  },
+  "holsteredEffects": {
+    "enabled": 9,
+    "total": 9,
+    "disabled": 0
+  },
+  "complete": true,
+  "equipHolsterCycles": [
+    {
+      "held": true,
+      "animated": true,
+      "effects": 9
+    },
+    {
+      "held": false,
+      "effects": 9
+    },
+    {
+      "held": true,
+      "animated": true,
+      "effects": 9
+    }
+  ],
+  "version": "12.69",
+  "buildTests": 9
+}

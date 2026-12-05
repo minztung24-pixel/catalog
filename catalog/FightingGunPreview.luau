@@ -27,7 +27,7 @@ local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.707
 function Combat.guitarModel(source)
     local weapon=Sword.model(source)
     for _,node in ipairs(weapon.model:GetDescendants())do
-        if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then node.Enabled=false end
+        if node:IsA("ParticleEmitter")or node:IsA("Beam")then node.Enabled=true end
     end
     return weapon
 end

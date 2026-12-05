@@ -22,9 +22,17 @@ return function(Combat)
     local handle=Instance.new("Part",right);handle.Name="Handle"
     local emitter=Instance.new("ParticleEmitter",handle);emitter.Enabled=true
     local beam=Instance.new("Beam",handle);beam.Enabled=true
+    local trail=Instance.new("Trail",handle);trail.Enabled=false
+    local light=Instance.new("PointLight",handle);light.Enabled=true
     local visual=Combat.guitarModel(template)
-    assert(not visual.model.Right.Handle.ParticleEmitter.Enabled and not visual.model.Right.Handle.Beam.Enabled,"Template effects stay off while the real guitar is idle")
+    assert(visual.model.Right.Handle.ParticleEmitter.Enabled and visual.model.Right.Handle.Beam.Enabled,"Held guitar keeps the original particle and lightning effects")
+    assert(not visual.model.Right.Handle.Trail.Enabled and visual.model.Right.Handle.PointLight.Enabled,"Preserve each effect's source state")
     assert(emitter.Enabled and beam.Enabled,"Preparing a preview must not change the native model or skill templates")
+    emitter.Enabled=false;beam.Enabled=false
+    local captured=Combat.guitarModel(template)
+    assert(captured.model.Right.Handle.ParticleEmitter.Enabled and captured.model.Right.Handle.Beam.Enabled,"Old disabled captures regain particles and lightning")
+    assert(not emitter.Enabled and not beam.Enabled,"Restoring preview effects leaves the saved source unchanged")
+    captured.model:Destroy()
     visual.model:Destroy();template:Destroy()
     tool:Destroy();character:Destroy()
     return true

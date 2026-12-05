@@ -1,0 +1,49 @@
+{
+  "version": "12.69",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "f5554832f82bb7020d22af8e3aeaffc4b9d5662c6c7bb09557d60a1d91a82c7d"
+    },
+    {
+      "path": "catalog/README.md",
+      "sha256": "5d10711952df514f8562bde7c2b028b8014d12e62fc470e67d8d2989e779f0c4"
+    },
+    {
+      "path": "catalog/FightingGunPreview.luau",
+      "sha256": "1d2b162186e04d99e89dfd37aba285879faafe668ab4a3cb15cc330507a55cd5"
+    },
+    {
+      "path": "tests/FightingGunPreview.spec.luau",
+      "sha256": "1ca900ff9ac03abc0464ba2a7f80fae1c044d6f6613ff6f96b84ca04a4b1a26f"
+    },
+    {
+      "path": "tools/build_catalog.py",
+      "sha256": "7814d1f9272be08d1579a14b13eedf8bb1dca06f83bda8e49e8278ba9753b496"
+    },
+    {
+      "path": "catalog/UI.luau",
+      "sha256": "7a236a414ec0848b7704583a14e0b0267bc8ab4b328f7a7c57a3f5ee44e28f2b"
+    },
+    {
+      "path": "load.lua",
+      "sha256": "4021df32b7216217649911bfb98cc57f0648c188e3bf44a8a7dfc3ae2fde536f"
+    },
+    {
+      "path": "client.lua",
+      "sha256": "0f124128d45b65783ff30887b043321299b5b840c8081c1463f36c748e8e555e"
+    },
+    {
+      "path": "dist/BloxCatalog.rbxmx",
+      "sha256": "61c45b4e40fccd12ec57e770f20c057a1f47c80ebf733018793c44ecccb9c9f2"
+    },
+    {
+      "path": "docs/RELEASE-v12.69.md",
+      "sha256": "a041bda673fd021510d43a0ddb8427e9bd979a87fd9460aa44a0c49446f5c9ba"
+    },
+    {
+      "path": "data/revision69-check-2026-12-05.json",
+      "sha256": "e18ce02854fce4dee4b8e1a62b7fe0e8a2510ee6f6889ee317e25860d82212ef"
+    }
+  ]
+}
