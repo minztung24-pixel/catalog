@@ -1,7 +1,7 @@
 return function(Sword)
     assert(Sword.keys.M1 and Sword.keys.Z and Sword.keys.X and not Sword.keys.V,"Only Dark Blade inputs are captured")
     assert(Sword.combo(4,.3)==1 and Sword.combo(2,.8)==1 and Sword.combo(1,.3)==2)
-    assert(Sword.auraColor(3,Color3.new(1,0,0))==Color3.new(1,1,1)and Sword.auraColor(1,Color3.new(1,0,0))==Color3.new(1,0,0),"V3 haki remains white while the base sword follows the selected aura")
+    assert(Sword.auraColor(3,Color3.new(1,0,0))==Color3.new(1,0,0)and Sword.auraColor(1,Color3.new(1,0,0))==Color3.new(1,0,0),"Every preview stage follows the selected native aura color")
     local source=Instance.new("Model");local right=Instance.new("Folder",source);right.Name="Right"
     local handle=Instance.new("Part",right);handle.Name="Handle"
     local blade=Instance.new("Part",right);blade.Name="Blade"

@@ -1,6 +1,8 @@
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local Preview=KitsunePreview
+local NativeWeaponPoses = require(script.Parent.NativeWeaponPoses)
 local Sword={keys={M1=true,Z=true,X=true}}
+function Sword.supports(id)return id==1250 or id==1239 or id==1190 end
 function Sword.icon()
     return {icon="rbxassetid://126465832526701",iconRectOffset={153,457},iconRectSize={150,150}}
 end
@@ -10,8 +12,7 @@ function Sword.attackSpeed(move,character,cooldownScale)
 end
 function Sword.trails(model,enabled)
     local count=0
-    local right=model:FindFirstChild("Right");local handle=right and right:FindFirstChild("Handle")
-    for _,node in ipairs(handle and handle:GetChildren()or {})do if node:IsA("Trail")then
+    for _,node in ipairs(model:GetDescendants())do if node:IsA("Trail")and node.Parent.Name=="Handle"then
         if not enabled then node:Clear()end
         node.Enabled=enabled;count+=1
     end end
@@ -45,7 +46,7 @@ function Sword.setHeld(weapon,held)
     end
     if not held then Sword.trails(weapon.model,false)end
 end
-function Sword.auraColor(stage,color)return stage==3 and Color3.new(1,1,1)or color end
+function Sword.auraColor(stage,color)return color end
 function Sword.combat(native)
     if type(native)=="table"and native.Lvl and native.Cooldown and native.Cost and native.Cap then return native end
     -- shortcut: unloaded legacy movesets use local preview timings; prefer streamed data when available.
@@ -78,8 +79,10 @@ function Sword.model(source)
             if hidden then node.Transparency=1 end
             local motor
             for _,joint in ipairs(node:GetChildren())do if joint:IsA("Motor6D")and joint.Part1==node and joint.Part0 and joint.Part0:IsDescendantOf(model)then motor=joint;break end end
-            table.insert(weapon.parts,{part=node,offset=handle.CFrame:ToObjectSpace(node.CFrame),motor=motor,blade=blade,hidden=hidden,
-                rootOffset=motor and handle.CFrame:ToObjectSpace(motor.Part0.CFrame)})
+            local group=node;while group.Parent and group.Parent~=model do group=group.Parent end
+            local groupHandle=group:FindFirstChild("Handle")or handle
+            table.insert(weapon.parts,{part=node,group=group.Name,groupOffset=groupHandle.CFrame:ToObjectSpace(node.CFrame),offset=handle.CFrame:ToObjectSpace(node.CFrame),motor=motor,blade=blade,hidden=hidden,
+                groupRootOffset=motor and groupHandle.CFrame:ToObjectSpace(motor.Part0.CFrame),rootOffset=motor and handle.CFrame:ToObjectSpace(motor.Part0.CFrame)})
         end
     end
     return weapon
@@ -101,6 +104,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         if self.auraCleanup then self.auraCleanup();self.auraCleanup=nil end
         for _,node in ipairs(self.auraNodes or {})do if node.Parent then node:Destroy()end end
         self.auraNodes=nil;self.auraState=nil
+        self.auraRecolor=nil
     end
     function driver:stop(a)
         self:clearAura()
@@ -112,16 +116,22 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local enabled=held and Sword.hasAura(character)
         local value=player:FindFirstChild("BusoColor")
         local color=Sword.auraColor(self.stage,value and value.Value or Color3.new())
-        local state=enabled and tostring(color)or "off"
-        if self.auraState==state then return end
+        local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
+        local enchant=a.tool:GetAttribute("Enchant")or self.weapon.model:GetAttribute("Enchant")or "Base"
+        local state=enabled and tostring(color)..tostring(enchant)or "off"
+        if rainbow then color=Color3.fromHSV(workspace:GetServerTimeNow()*.06%1,1,1)end
+        if self.auraState==state then
+            if rainbow and self.auraRecolor then self.auraRecolor.Value=color end
+            return
+        end
         self:clearAura();self.auraState=state
         a.tool:SetAttribute("BloxCatalogAuraActive",false)
         if not enabled then return end
         local before={};for _,node in ipairs(self.weapon.model:GetDescendants())do before[node]=true end
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:AddTag(entry.part,"Blade")end end
-        local ok,cleanup=pcall(function()
+        local ok,cleanup,recolor=pcall(function()
             local scripts=player:FindFirstChild("PlayerScripts");local visuals=scripts and scripts:FindFirstChild("AuraVisuals")
-            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,"Base")
+            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,enchant,self.weapon.model:GetAttribute("DisableBusoAura")==true)
         end)
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:RemoveTag(entry.part,"Blade")end end
         self.auraNodes={}
@@ -129,7 +139,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             table.insert(self.auraNodes,node)
             if node:IsA("BasePart")then node.CanCollide=false;node.CanTouch=false;node.CanQuery=false end
         end end
-        if ok then self.auraCleanup=cleanup;a.tool:SetAttribute("BloxCatalogAuraError",nil)
+        if ok then self.auraCleanup=cleanup;self.auraRecolor=recolor;a.tool:SetAttribute("BloxCatalogAuraError",nil)
         else a.tool:SetAttribute("BloxCatalogAuraError",tostring(cleanup))end
         a.tool:SetAttribute("BloxCatalogAuraActive",ok);a.tool:SetAttribute("BloxCatalogAuraColor",color)
     end
@@ -140,7 +150,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.weapon.model.Parent=workspace.CurrentCamera
         if self.held~=held then
             self.held=held;Sword.setHeld(self.weapon,held)
-            local sequence=self.definitions.darkblade.EquipAnimation[held and "Equip"or "Unequip"]
+            local sequence=self.definition.EquipAnimation[held and "Equip"or "Unequip"]
             for _,step in ipairs(sequence.AnimationSequence)do if step.Animate then step.Animate(self.weapon.model)end end
         end
         if held then
@@ -149,8 +159,8 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
                 local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
                 local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
-                local name=speed>24 and "NPC_Run_darkblade"or speed>2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade"
-                if a.idleName~=name then a.idleName=name;a:playVisual(name,true)end
+                local name=self.itemId==1250 and (speed>24 and "NPC_Run_darkblade"or speed>2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade")or self.definition.Moveset.Actions.Idle.AnimationId
+                if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then a.idleName=name;a:playVisual(name,true)end
                 a.activeUntil=math.huge
             end
         end
@@ -178,7 +188,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local offset=held and Sword.grip(body,self.grip)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
         for _,entry in ipairs(self.weapon.parts)do
             local motor=entry.motor
-            entry.part.CFrame=body.CFrame*offset*(motor and entry.rootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.offset)
+            local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
+            if self.itemId~=1250 then
+                local groupBody=display:FindFirstChild(held and ({Left="LeftHand",Right="RightHand",Head="Head"})[entry.group]or "UpperTorso")
+                    or display:FindFirstChild(held and ({Left="Left Arm",Right="Right Arm",Head="Head"})[entry.group]or "Torso")or body
+                local groupPose=pose and CFrame.new(table.unpack(pose))or (held and Sword.grip(groupBody)or offset)
+                -- shortcut: an unowned sword without a streamed dummy uses the body grip until its native pose is available.
+                entry.part.CFrame=groupBody.CFrame*groupPose*(motor and entry.groupRootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.groupOffset)
+            else entry.part.CFrame=body.CFrame*offset*(motor and entry.rootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.offset)end
         end
         self:aura(a,held)
     end
@@ -204,10 +221,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     end
     function actor:attach(tool,metadata,originals)
         self:detach()
-        local source=prepare()
+        local source=prepare(tool)
         local weapon=Sword.model(source)
         local ok,message=pcall(function()
-            driver.definitions=require(storage.Modules.WeaponData);driver.moves=driver.definitions.darkblade.Moveset.Basic
+            driver.itemId=tool:GetAttribute("ItemId")
+            driver.label=tool.Name
+            driver.definitions=require(storage.Modules.WeaponData)
+            driver.definition=driver.definitions[({[1250]="darkblade",[1239]="curseddualkatana",[1190]="tripledarkblade"})[driver.itemId]]
+            driver.moves=driver.definition.Moveset.Basic;driver.poses=NativeWeaponPoses[tool.Name]
             assert(#driver.moves==4,"Dark Blade combo changed")
             driver.replaced={};for _,saved in ipairs(originals or {})do driver.replaced[saved.tool.Name]=true end
             driver.grip=nil;driver.back=nil;driver.held=nil
@@ -268,7 +289,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.durations[key]=duration;self.cooldowns[key]=now+duration
         self.busyUntil=now+(key=="M1"and .3 or .65);self.activeUntil=now+1.2
         self:workVisual(function()
-            local _,root=self:visual();driver:update(self)
+            local model,root=self:visual();driver:update(self)
             self.aimRange=key=="M1"and 12 or key=="Z"and 28 or 180;self.aimPlanar=key~="X"
             self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             if key=="M1"then
@@ -290,17 +311,38 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 self:deferVisual(self.comboIndex==4 and math.max(.1,track.Length/(move.SpeedMult or 1)*.7)or .75,function()
                     if self.swingId==swing then Sword.trails(driver.weapon.model,false)end
                 end)
-                self:deferVisual(driver.definitions.darkblade.VFXDelay or move.VFXDelay or .25,function()
+                self:deferVisual(driver.definition.VFXDelay or move.VFXDelay or .25,function()
                     for _,node in ipairs(driver.weapon.model:GetDescendants())do
                         if node:IsA("ParticleEmitter")and node.Name=="HitEffect"then node:Emit(node:GetAttribute("EmitCount")or 1)end
                     end
                 end)
                 self:deferVisual(move.PushDelay or .2,function()
-                    require(storage.Util).Sound:Play(driver.definitions.darkblade.SwingSound or "SwordSwing",root)
+                    require(storage.Util).Sound:Play(driver.definition.SwingSound or "SwordSwing",root)
                     if move.PushForce then
                         driver:push(root.CFrame.LookVector*move.PushForce,.15)
                     end
                 end)
+            elseif driver.itemId==1239 then
+                local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                self:playVisual("CursedDualKatana"..key)
+                local stamp=require(storage.Util).MasterClock:GetTime()
+                driver:emit(self,"CursedDualKatana."..key,{ActionID=1,Root=root,Character=model,Humanoid=player.Character.Humanoid,
+                    HoldValue=hold,MinHoldTime=.25,MaxHoldTime=4,Timestamp=stamp,Player=player})
+                self:chargeVisual(key,held,.25,function()
+                    hold.Value=false
+                    local frame=CFrame.lookAt(root.Position,self.aimGoal)
+                    if key=="Z"then
+                        local position=Instance.new("Vector3Value",self.tool);position.Value=root.Position;self.proxies[position]=true
+                        driver:emit(self,"CursedDualKatana.Z",{ActionID=2,Character=model,DelayUntilSwing=.1,
+                            ProjectileCFrame=frame,PositionObject=position,Timestamp=stamp,Life=.7,Distance=90,Player=player})
+                        game.TweenService:Create(position,TweenInfo.new(.7),{Value=self.aimGoal}):Play()
+                        self:deferVisual(1,function()position:Destroy();self.proxies[position]=nil end)
+                    else
+                        driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=frame,UserRoot=root,Lifetime=.4,Distance=90,Timestamp=stamp,Player=player})
+                        driver:push(frame.LookVector*90,.4)
+                    end
+                end)
+                self:deferVisual(5,function()hold:Destroy()end)
             else
                 local function release()
                     if self.swordHold then self.swordHold.Value=false;self.swordHold=nil end

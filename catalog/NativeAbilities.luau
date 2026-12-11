@@ -2,6 +2,8 @@ local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local NativeCombatData = require(script.Parent.NativeCombatData)
+local LightningPreview = require(script.Parent.LightningPreview)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -154,13 +156,13 @@ local function connect(player)
         local tooltip=({Fruit="Blox Fruit",FightingStyle="Melee",Sword="Sword",Gun="Gun"})[definition.Type]
         assert(tooltip and (weapon or skills[name]and skills[name][1]),"Native skill list unavailable: "..name)
         local id=moveset.Index.ItemId
-        local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)
-        if id==1250 or id==1238 then
+        local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)or NativeCombatData[name]
+        if DarkBladePreview.supports(id)or id==1238 or id==1108 then
             local streamed=pg:FindFirstChild("MovesetModules")
             streamed=streamed and streamed:FindFirstChild(name)
             streamed=streamed and streamed:FindFirstChild("LegacyDataAggregate")
             if not combat and streamed then combat=cached(streamed)end
-            if id==1250 then combat=DarkBladePreview.combat(combat)end
+            if DarkBladePreview.supports(id)then combat=DarkBladePreview.combat(combat or NativeCombatData[name])end
         end
         combat=FightingGunPreview.combat(id,combat)
         local validCombat=type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
@@ -168,7 +170,7 @@ local function connect(player)
         assert(weapon or validCombat,"Native combat data unavailable: "..name)
         local mastery=service:ReadItem(service.KEYS.MASTERY,id,nil)or 1
         assert(type(mastery)=="number"and mastery>=1 and mastery<=600 and mastery%1==0,"Invalid native mastery")
-        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon and id~=1250 and id~=1238,dragonType=dragonType}
+        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon and not DarkBladePreview.supports(id)and id~=1238,dragonType=dragonType}
     end
     function api:close()
         if self.closed then return end
@@ -237,6 +239,7 @@ function NativeAbilities.new(state,player,connector)
         return cleanup
     end
     function binding:removeCategory(item)
+        if self.nativeSkin and item.category=="Permanent"then self:remove(self.nativeSkin.item.id)end
         local entry=self.slots[slots[item.category]]
         if entry then return self:remove(entry.id)end
         return false
@@ -246,23 +249,30 @@ function NativeAbilities.new(state,player,connector)
         return entry and entry.skinId==item.id or false
     end
     function binding:activeSkin(item)
+        if self.nativeSkin and self.nativeSkin.item.id==item.id then return self.nativeSkin.skin end
         local entry=self.slots[2]
         return entry and entry.id==item.id and entry.skin
     end
     function binding:removeSkin(id)
+        if self.nativeSkin and self.nativeSkin.skin.id==id then return self:remove(self.nativeSkin.item.id)end
         local entry=self.slots[2]
         if entry and entry.skinId==id then return self:remove(entry.id)end
         return false
     end
     function binding:remove(id)
+        if self.nativeSkin and self.nativeSkin.item.id==id then
+            self.nativeSkin.cleanup();self.nativeSkin=nil
+            local row=state.items[id];if row then row.equipped=false;row.skinId=nil end
+            return true
+        end
         for slot,entry in pairs(self.slots)do if entry.id==id then
             if state.native and state.native.clearEquipped then
                 local ok,message=state.native:clearEquipped(entry.item);assert(ok,message)
             end
             self.slots[slot]=nil
             if entry.item.category=="Permanent"and state.previewStates then state.previewStates:clearPermanent()end
-            if id=="1250"and state.previewStates and state.previewStates.swordCombat then state.previewStates.swordCombat:detach()end
-            local combat=state.previewStates and (id=="1240"and state.previewStates.meleeCombat or id=="1238"and state.previewStates.gunCombat)
+            if DarkBladePreview.supports(tonumber(id))and state.previewStates and state.previewStates.swordCombat then state.previewStates.swordCombat:detach()end
+            local combat=state.previewStates and ((id=="1240"or id=="1108")and state.previewStates.meleeCombat or id=="1238"and state.previewStates.gunCombat)
             if combat then combat:detach()end
             if entry.hotbarCleanup then entry.hotbarCleanup()end
             api.data[entry.tool]=nil;entry.tool:Destroy()
@@ -280,13 +290,30 @@ function NativeAbilities.new(state,player,connector)
         return false
     end
     function binding:equip(item,variant,skin)
+        if self.closed then return false,"Ability preview closed"end
         if skin then
-            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin))then return false,"Unsupported Permanent skin"end
+            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin)or item.id=="449"and LightningPreview.supports(skin))then return false,"Unsupported Permanent skin"end
             local stock=state.items[skin.id]
             if not stock or stock.count<=0 then return false,"Add the skin to the inventory first"end
         end
         local hotbarOnly,mode
         local ok,message=pcall(function()
+            if self.nativeSkin and item.category=="Permanent"then self:remove(self.nativeSkin.item.id)end
+            if LightningPreview.supports(skin)then
+                local real=realTool(player,{id=448,name="Lightning-Lightning",tooltip="Blox Fruit"})
+                if real then
+                    self:removeCategory(item)
+                    local cleanup=LightningPreview.nativeSkin(player,real)
+                    local iconCleanup
+                    self.nativeSkin={item=item,skin=skin,cleanup=function()if iconCleanup then iconCleanup()end;cleanup()end}
+                    api=api or (connector or connect)(player)
+                    local frame=api:frame(real)
+                    iconCleanup=frame and KitsuneSkin.hotbar(frame,LightningPreview.icon())
+                    player.Character.Humanoid:EquipTool(real)
+                    local row=state.items[item.id];if row then row.equipped=true;row.skinId=skin.id;row.nativeTool=real end
+                    mode="existing";return
+                end
+            end
             if not skin and item.category=="Permanent"and state.native and state.native.ownsPermanent then
                 local owned,native=state.native:ownsPermanent(item)
                 if owned then
@@ -317,14 +344,14 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
-            if (item.category=="Permanent"or item.id=="1250"or FightingGunPreview.supports(metadata.id)or row.unlockAll)and not metadata.hotbarOnly then
+            if (item.category=="Permanent"or DarkBladePreview.supports(metadata.id)or FightingGunPreview.supports(metadata.id)or row.unlockAll)and not metadata.hotbarOnly then
                 metadata=table.clone(metadata)
                 metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
             end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             local entry=self.slots[slot]
-            local combat=state.previewStates and (item.id=="1250"and state.previewStates.swordCombat or item.id=="1240"and state.previewStates.meleeCombat or item.id=="1238"and state.previewStates.gunCombat)
+            local combat=state.previewStates and (DarkBladePreview.supports(metadata.id)and state.previewStates.swordCombat or (item.id=="1240"or item.id=="1108")and state.previewStates.meleeCombat or item.id=="1238"and state.previewStates.gunCombat)
             if entry and entry.id==item.id and entry.tool.Parent and combat and combat.tool==entry.tool
                 and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or 1))then
                 humanoid:EquipTool(entry.tool)
@@ -346,7 +373,7 @@ function NativeAbilities.new(state,player,connector)
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
-            if item.id=="1250"then
+            if DarkBladePreview.supports(metadata.id)then
                 assert(variant==nil or variant=="V1"or variant=="V3","Unknown Dark Blade variant")
                 tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or 1)
             end
@@ -357,7 +384,8 @@ function NativeAbilities.new(state,player,connector)
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
             if skin then
                 tool:SetAttribute("BloxCatalogSkinId",tonumber(skin.skinId))
-                tool:SetAttribute("BloxCatalogDisplayName",KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or "Permanent Arcsteel Magnet")
+                tool:SetAttribute("BloxCatalogSkinItemId",skin.id)
+                tool:SetAttribute("BloxCatalogDisplayName",KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or LightningPreview.supports(skin)and "Permanent Purple Lightning"or "Permanent Arcsteel Magnet")
                 for _,name in ipairs(KitsuneSkin.supports(skin)and {"IsGalaxy","IsRedMutant"}or {})do
                     local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
                 end
@@ -373,7 +401,7 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
-            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or KitsuneSkin.icon)end
+            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or LightningPreview.supports(skin)and LightningPreview.icon()or KitsuneSkin.icon)end
             if item.id=="1250"and variant=="V3"then
                 tool:SetAttribute("BloxCatalogDisplayName","Dark Blade V3")
             end
@@ -388,18 +416,23 @@ function NativeAbilities.new(state,player,connector)
                 if not rendered then tool:SetAttribute("BloxCatalogStateError",tostring(why))end
                 if skin then assert(rendered,why)end
             end
-            if item.id=="1250"then
+            if DarkBladePreview.supports(metadata.id)then
                 assert(state.previewStates and state.previewStates.swordCombat,"Dark Blade preview unavailable"):attach(tool,metadata.combat,entry.originals)
             end
             if FightingGunPreview.supports(metadata.id)then
-                local combat=state.previewStates and (metadata.id==1240 and state.previewStates.meleeCombat or state.previewStates.gunCombat)
+                local combat=state.previewStates and ((metadata.id==1240 or metadata.id==1108)and state.previewStates.meleeCombat or state.previewStates.gunCombat)
                 assert(combat,"Combat preview unavailable"):attach(tool,metadata.combat)
             end
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
+        if mode=="existing"and state.items[item.id]then
+            state.items[item.id].equipped=true;state.items[item.id].nativeTool=player.Character:FindFirstChildOfClass("Tool")
+        end
         return true,nil,mode or (hotbarOnly and "hotbar"or "ability")
     end
     function binding:close(final)
+        if final then self.closed=true end
+        if self.nativeSkin then self:remove(self.nativeSkin.item.id)end
         local ids={}
         for _,entry in pairs(self.slots)do table.insert(ids,entry.id)end
         for _,id in ipairs(ids)do self:remove(id)end

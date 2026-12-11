@@ -2,7 +2,7 @@
 return function(run)
     local function scenario(options)
         local calls, env, warnings = 0, {}, 0
-        local player = {PlayerGui={FindFirstChild=function()return options.existing end}}
+        local player = {UserId=456,PlayerGui={FindFirstChild=function()return options.existing end}}
         local fake = {GameId=options.otherGame and 1 or 994732206,PlaceId=123}
         function fake:IsLoaded()return true end
         function fake:GetService(name)
@@ -10,12 +10,12 @@ return function(run)
             assert(name=="HttpService");return game.HttpService
         end
         function fake:HttpGet(url)
-            assert(url=="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua")
+            assert(url=="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua")
             calls+=1;if options.failure then error("Fixture network failure")end
             return "fixture"
         end
         run(fake,function(path)
-            assert(path=="BloxCatalog_Visualizer_123.json")
+            assert(path=="BloxCatalog_Visualizer_994732206_456.json"or path=="BloxCatalog_Visualizer_123.json")
             if options.settings then return options.settings end
             error("No saved settings")
         end,function()return env end,function(source)

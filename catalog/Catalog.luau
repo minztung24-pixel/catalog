@@ -7,6 +7,7 @@ local function toolName(name, id)
 end
 for _, category in ipairs(Catalog.categories) do
     for _, item in ipairs(Database[category]) do
+        if item.id=="460"then item.baseFruitId="1427"end
         assert(not Catalog.byId[item.id], "Duplicate catalog ID")
         Catalog.byId[item.id] = item
         Catalog.count += 1

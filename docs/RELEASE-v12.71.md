@@ -1,0 +1,16 @@
+# Catalog 12.71 — 2026-12-11
+
+- Save Inventory counts, All Shop, equipped previews, skins, Dark Blade/Dragon variants, the held item, Visual flags and Balance/Plus settings. Load the profile before character/asset setup. Retry equipment that is not ready without overwriting the saved setup. Profiles use game/account keys with a previous-valid-file backup; Avatar settings migrate from the old place key.
+- Remove the Avatar weapon selector and its saved selection. Cache avatar lookup results and apply the name before full body construction, restoring the original name if Apply fails or is cancelled.
+- Restart the Skull Guitar hold after an M1 track finishes, including jump/landing sequences. Existing guitar effects remain enabled while held and holstered.
+- Dark Blade aura uses the selected native Buso color, enchantment and rainbow recoloring. V3 no longer forces white.
+- Galaxy Kitsune waits for native mesh hydration before cloning. Normal M1 and transformed RedM1Combo follow separate branches; the fox rig retains its animated joints after Apply avatar.
+- Bundle the captured Cyborg, Cursed Dual Katana and Triple Dark Blade models. Hide the other race's native/copied accessories when switching Draco/Shark/Cyborg. Clone Spawn retains the previous gold/green Draco setup and effect constructor.
+- Reuse the owned Lightning tool for Purple Lightning, changing its native palette and hotbar appearance with reversible cleanup. Unowned previews use local Lightning2 effects with separate orb/target proxies. Add Sanguine Art and CDK preview moves using captured client data. Triple Dark Blade has its native model, equip animations and M1 clips.
+- Keep checkout in English. Fix the visible X hit target, use a 416×48 Plus row with 16 px icons and balanced padding, use Foundation's large down chevron, reduce unused vertical space, and include the gift recipient in completion text. The local purchase renderer is still a simulator and does not deliver purchases.
+
+Validation: 9 Python build tests; 10 Luau suites in an isolated Studio client (SessionSettings, VisualizerSettings, RobloxPrompt, NativeShop, NativeAbilities, DarkBladePreview, FightingGunPreview, GuitarMotion, PortableModels, Autoexec); one additional Lightning lifecycle/payload suite using isolated FX fixtures. Viewed the collapsed Plus UI in Studio. The Studio fixtures were removed afterward.
+
+Earlier live-client checks in this work passed six race transitions, Galaxy normal/V M1 routing with five hydrated mesh parts after Apply, guitar hold restoration with all nine effects, and owned Purple Lightning palette apply/restore. Sanguine/CDK preview casts were also exercised. Those observations precede the final build and do not constitute a complete live-client regression pass.
+
+Not verified: complete leave/rejoin and script reload on the final build, the final native Lightning effect sequence, a second physical computer, or a continuous manual run/jump/Q sequence. The final Potassium copy/test and installed autoexec update were blocked when automatic approval review exhausted its usage limit. No purchase was made. Triple Dark Blade's exact three-sword grips and native Z/X were not independently captured; its current Z/X use the existing Dark Blade preview path.

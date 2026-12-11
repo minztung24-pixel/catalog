@@ -1,15 +1,17 @@
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local PortableModels = require(script.Parent.PortableModels)
+local NativeCombatData = require(script.Parent.NativeCombatData)
 local Preview,Sword=KitsunePreview,DarkBladePreview
 local Combat={}
-function Combat.supports(id)return id==1240 or id==1238 end
+function Combat.supports(id)return id==1240 or id==1238 or id==1108 end
 function Combat.combat(id,native)
     if type(native)=="table"and type(native.Lvl)=="table"and type(native.Cooldown)=="table"and type(native.Cost)=="table"
         and type(native.Cap)=="number"and type(native.Lvl.Z)=="number"and type(native.Lvl.X)=="number"
         and (id~=1240 or type(native.Lvl.C)=="number")then return native end
     -- Captured from the owned Skull Guitar's COMBAT_DATA; new accounts do not stream this table.
     if id==1238 then return {Lvl={X=300,TAP=1,Z=150},Cap=300,Cooldown={X=9,TAP=1,Z=7},Cost={X=40,TAP=20,Z=20}}end
+    if id==1108 then return NativeCombatData["Sanguine Art"]end
     -- shortcut: unloaded Godhuman uses preview timings until its native moveset is streamed.
     if id==1240 then return {Lvl={Z=125,X=250,C=350},Cooldown={Z=8/1.5,X=10/1.5,C=17/1.5},Cost={Z=30,X=40,C=50},Cap=600}end
     return native
@@ -193,7 +195,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 end
             end
             if not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped then
-                if a.idleName~=idle then
+                if a.idleName~=idle or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then
                     a.idleName=idle
                     local track=a:playVisual(idle,true)
                     -- Match the native hold's priority and blend during movement.
@@ -232,10 +234,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     end
     function actor:attach(tool,metadata)
         self:detach();driver.gun=tool:GetAttribute("ItemId")==1238
-        driver.label=driver.gun and "Skull Guitar"or "Godhuman"
+        driver.sanguine=tool:GetAttribute("ItemId")==1108
+        driver.label=driver.gun and "Skull Guitar"or driver.sanguine and "Sanguine Art"or "Godhuman"
         driver.keys.C=not driver.gun
         local definitions=require(storage.Modules.WeaponData)
-        driver.definition=definitions[driver.gun and "SkullGuitar"or "godhuman"]
+        driver.definition=definitions[driver.gun and "SkullGuitar"or driver.sanguine and "sanguineart"or "godhuman"]
         driver.gunNames={}
         for name,definition in pairs(definitions)do if type(name)=="string"and type(definition)=="table"and definition.WeaponType=="Gun"then driver.gunNames[name:gsub("%s",""):lower()]=true end end
         local weapon
@@ -316,6 +319,23 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                         emit("SoulGuitar.Z",{player=player,origin=root.Position,goalPos=self.aimGoal,beamDissipateAfter=.5,beamExtendsForTime=.35,beamDiameter=8})
                     else emit("SoulGuitar.XBeam",{player=player,origin=self.aimGoal,lastsFor=2})end
                 end)
+            elseif driver.sanguine then
+                local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                if key=="Z"then
+                    self:playVisual("GhoulZCharge")
+                    self:chargeVisual(key,held,.3,function()
+                        hold.Value=false;self:playVisual("GhoulZ"):AdjustSpeed(1.35)
+                        emit("Ghoul.Grab",{Root=root,DashPosition=self.aimGoal})
+                        driver:push(self.aimGoal,.2)
+                    end)
+                else
+                    self:playVisual(key=="X"and "GhoulXCharge"or "TentacleFire")
+                    emit(key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
+                    self:chargeVisual(key,held,.3,function()
+                        hold.Value=false;self:playVisual(key=="X"and "GhoulX"or "TentacleFire")
+                    end)
+                end
+                self:deferVisual(2,function()hold:Destroy()end)
             else
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 local started=os.clock()

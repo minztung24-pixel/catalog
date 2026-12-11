@@ -37,12 +37,25 @@ function Skin.new(storage)
     end)
     if not ok then owner:Destroy();error(message)end
     local self={owner=owner}
+    local template
+    task.spawn(function()template=fx:WaitForChild("RedKitsune").Kitsune end)
     function self:recolor(model)
         util.SetParentOverrideWithColor(model,model.Parent,owner,"KitsuneFruitVFXColor",true)
         util.SyncColorsOnChange(model,owner,"KitsuneFruitVFXColor")
     end
     function self:fox()
-        local model=fx:WaitForChild("RedKitsune").Kitsune:Clone()
+        local source=template or fx:WaitForChild("RedKitsune").Kitsune
+        -- FX returns placeholders before xisd finishes ApplyMesh; cloning drops its hydration tags.
+        local deadline=os.clock()+15
+        repeat
+            local ready=true
+            for _,part in ipairs(source:GetDescendants())do if part:IsA("MeshPart")and part.MeshId==""then ready=false;break end end
+            if ready then break end
+            assert(os.clock()<deadline,"Galaxy fox geometry is still loading; try V again")
+            task.wait(.05)
+        until self.closed
+        assert(not self.closed,"Galaxy preview closed")
+        local model=source:Clone()
         local ok,why=pcall(function()
             local definition=storage.Assets.SkinnedRigs.Transformations["Empyrean (Kitsune)-Empyrean (Kitsune)"]
             for name,rule in pairs(require(definition).Galaxy)do

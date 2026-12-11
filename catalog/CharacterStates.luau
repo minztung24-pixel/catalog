@@ -153,6 +153,13 @@ function States.new(player)
         end
     end
     readTemplates()
+    if not self.templates.Cyborg then
+        local ok,cyborg=pcall(PortableModels.load,"cyborg")
+        if ok then
+            for _,item in ipairs(cyborg:GetChildren())do item.Parent=templateCache end
+            cyborg:Destroy();readTemplates()
+        end
+    end
     if not self.templates.Shark then
         local ok,shark=pcall(PortableModels.load,"shark")
         if ok then
@@ -345,6 +352,8 @@ function States.new(player)
         if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
+        for _,connection in pairs(self.raceVisibility or {})do connection:Disconnect()end
+        self.raceVisibility={}
         local projected=self.raceProjection
         if projected and projected.node.Parent and projected.node.Value==projected.written then projected.node.Value=projected.original end
         self.raceProjection=nil
@@ -369,25 +378,38 @@ function States.new(player)
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
     function self:hideRaceItem(item,copy)
-        if not States.isRaceAccessory(item)or not copy and item:GetAttribute("BloxCatalogOwned")then return end
+        if not States.isRaceAccessory(item)then return end
         if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
         item:SetAttribute("BloxCatalogVisualHidden",true)
         for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
             if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
             part.LocalTransparencyModifier=1
+            self.raceVisibility=self.raceVisibility or {}
+            if not self.raceVisibility[part]then
+                self.raceVisibility[part]=part:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
+                    if self.selected and self.hidden[part]~=nil and part.LocalTransparencyModifier~=1 then part.LocalTransparencyModifier=1 end
+                end)
+            end
         end end
     end
     function self:hideRaceCopies()
         if not self.selected then return end
-        local sources={}
+        local sources={player.Character}
         local body=self.bodySource and self.bodySource()
         if body and body~=player.Character then table.insert(sources,body)end
-        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat})do
+        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat,self.lightningCombat})do
             if combat.render then table.insert(sources,combat.render)end
         end
         for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
             local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
-            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)end
+            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)
+            elseif owner then
+                item:SetAttribute("BloxCatalogVisualHidden",nil)
+                local head=source:FindFirstChild("Head")
+                if head and head.LocalTransparencyModifier<.99 then
+                    for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then part.LocalTransparencyModifier=0 end end
+                end
+            end
         end end
     end
     function self:setDracoColor(color)
@@ -462,7 +484,7 @@ function States.new(player)
         self:restoreRace(true)
         local epoch=self.raceEpoch
         if native and native.name==race.name and race.name~="Draco"then
-            self.selected=race;if self.stateSlots[6]then self:addState(6)end;return true
+            self.selected=race;self:hideRaceCopies();if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
         self.raceOriginalItems={}
@@ -524,7 +546,11 @@ function States.new(player)
             if not self.selected then return end
             local item=node
             while item and item~=character do
-                if States.isRaceAccessory(item)then self:hideRaceItem(item);break end
+                if States.isRaceAccessory(item)then
+                    local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
+                    if owner~=self.selected.name then self:hideRaceItem(item)end
+                    break
+                end
                 item=item.Parent
             end
         end)
@@ -535,12 +561,16 @@ function States.new(player)
         if self.tailSync then self.tailSync:Disconnect();self.tailSync=nil end
         if self.combat then self.combat:detach()end
         if self.magnetCombat then self.magnetCombat:detach()end
+        if self.lightningCombat then self.lightningCombat:detach()end
         if self.embers then self.embers:close();self.embers=nil end
         for _,item in ipairs(self.tails or {})do item:Destroy()end;self.tails=nil
         if self.skin then self.skin:close();self.skin=nil end
     end
     function self:permanent(name,tool,metadata)
         self:clearPermanent()
+        if name=="Lightning-Lightning"and tool then
+            assert(self.lightningCombat,"Lightning preview unavailable"):attach(tool,metadata);return
+        end
         if name=="Magnet-Magnet"and tool and tool:GetAttribute("BloxCatalogSkinId")==1538 then
             assert(self.magnetCombat,"Arcsteel preview unavailable"):attach(tool,metadata);return
         end
@@ -627,6 +657,7 @@ function States.new(player)
         if self.swordCombat then self.swordCombat:close()end
         if self.meleeCombat then self.meleeCombat:close()end
         if self.gunCombat then self.gunCombat:close()end
+        if self.lightningCombat then self.lightningCombat:close()end
         self:clearPermanent()
         self:reset();for _,connection in ipairs(self.connections)do connection:Disconnect()end
         for node,saved in pairs(self.contextSaved)do if node.Parent then node.Visible=saved.visible end end

@@ -88,8 +88,10 @@ local createDeveloperNameplate=AvatarTitles
 local createVisualizerSettings=VisualizerSettings.new
 
 local settings,saveSettings,settingsPersistent=createVisualizerSettings({
-    http=game:GetService("HttpService"),placeId=game.PlaceId,
+    http=game:GetService("HttpService"),placeId=game.PlaceId,gameId=game.GameId,userId=localPlayer.UserId,
     readfile=readfile,writefile=writefile,env=env})
+settings.weapon=""
+if settings.page=="weapons"then settings.page="avatar"end
 local persistSettings
 local state: any = {
     alive = true, hideRoom = settings.hideRoom, connections = {},
@@ -199,6 +201,11 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     local id=entry[1]
     local tab=makeButton(body,entry[2],10+(index-1)*68,8,64,31,theme.card)
     tab.Name="Tab_"..id; tab.TextSize=10; tabs[id]=tab
+    if id=="weapons"then tab.Visible=false
+    else
+        local order=({avatar=0,effects=1,clone=2,states=3})[id]
+        tab.Position=UDim2.fromOffset(10+order*85,8);tab.Size=UDim2.fromOffset(81,31)
+    end
     local page=Instance.new((id=="effects" or id=="clone"or id=="states") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
@@ -326,6 +333,9 @@ section(avatarPage,"VŨ KHÍ",262)
 local weaponPickerButton=makeButton(avatarPage,"Chọn vũ khí…",0,289,340,34,theme.purple)
 local scanWeaponButton=makeButton(avatarPage,"Quét mẫu game",0,348,340,31,theme.card)
 makeText(avatarPage,"Đọc lại các mẫu vũ khí và hiệu ứng đã tải.",0,378,340,16,10,theme.muted)
+for _,node in ipairs(avatarPage:GetChildren())do
+    if node:IsA("GuiObject")and node.Position.Y.Offset>=262 then node.Visible=false end
+end
 section(effectsPage,"GÓI CHUYỂN ĐỘNG",0)
 local communityCard=surface(effectsPage,28,86)
 makeText(communityCard,"COMMUNITY",12,9,310,21,12,theme.text)
@@ -497,7 +507,7 @@ for index=1,2 do
 end
 developerNameplate:SetEnabled(settings.developer)
 local appliedDisplayName=localPlayer.DisplayName
-state.GetDisplayName=function()return state.originalAppearance and appliedDisplayName or localPlayer.DisplayName end
+state.GetDisplayName=function()return (state.originalAppearance or state.avatarBusy)and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
 local hiddenNameHumanoids={}
 local function restoreDefaultNames()
@@ -520,7 +530,7 @@ local function refreshDeveloperReal()
     local visual=display and display:IsA("Model") and display:FindFirstChild("Head")
         and display or nil
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-    local shownName=state.originalAppearance and appliedDisplayName
+    local shownName=(state.originalAppearance or state.avatarBusy)and appliedDisplayName
         or humanoid and humanoid.DisplayName ~= "" and humanoid.DisplayName
         or localPlayer.DisplayName
     developerNameplate:SetDisplayText(shownName)
@@ -2517,13 +2527,21 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
     humanoid.DisplayName = displayName
 end
 
+local function restorePendingName()
+    local pending=state.pendingName;state.pendingName=nil
+    if pending and pending.humanoid.Parent then
+        pending.humanoid.DisplayName=state.originalAppearance and pending.previous or pending.original
+    end
+end
 local function setError(stage, problem)
+    restorePendingName()
     local message = tostring(problem)
     warn("[Gift Player V8] " .. stage .. ": " .. message)
     setStatus(stage .. ": " .. message:sub(1, 65))
 end
 
 local function restoreNow()
+    restorePendingName()
     weaponVisual:Disable()
     usernameBox:ReleaseFocus(false)
     extras:Disable()
@@ -2579,18 +2597,19 @@ local function applyAvatar(rawUsername)
             return state.alive and token == state.avatarToken
                 and localPlayer.Character == character and humanoid.Parent == character
         end
-        local okId, userId = pcall(function() return Players:GetUserIdFromNameAsync(username) end)
+        local cached=settings.cachedAvatarName:lower()==username:lower()and settings.cachedAvatarId>0
+        local okId, userId = pcall(function() return cached and settings.cachedAvatarId or Players:GetUserIdFromNameAsync(username) end)
         if not current() then state.avatarBusy = false; return end
         if not okId or not userId then
             state.avatarBusy = false
             setError("Username lỗi", userId)
             return
         end
-        local targetDisplayName=username
+        local targetDisplayName=cached and settings.cachedDisplayName or username
         local roomPlayer=Players:GetPlayerByUserId(userId)
         if roomPlayer and type(roomPlayer.DisplayName)=="string" and roomPlayer.DisplayName~="" then
             targetDisplayName=roomPlayer.DisplayName
-        else
+        elseif not cached then
             local okUsers,users=pcall(function()
                 return UserService:GetUserInfosByUserIdsAsync({userId})
             end)
@@ -2600,6 +2619,11 @@ local function applyAvatar(rawUsername)
             end
         end
         if not current() then state.avatarBusy=false; return end
+        appliedDisplayName=targetDisplayName
+        state.pendingName={humanoid=humanoid,previous=humanoid.DisplayName,
+            original=state.originalAppearance and state.originalAppearance.displayName or humanoid.DisplayName}
+        humanoid.DisplayName=targetDisplayName
+        refreshDeveloperReal()
         local okInfo, info = pcall(function()
             return Players:GetCharacterAppearanceInfoAsync(userId)
         end)
@@ -2697,6 +2721,7 @@ local function applyAvatar(rawUsername)
             appliedDisplayName=localPlayer.DisplayName
         end
         local snapshot = makeSnapshot(character, humanoid)
+        if state.pendingName then snapshot.displayName=state.pendingName.original end
         state.originalAppearance = snapshot
         local okApply, problem = pcall(function()
             applyCosmetics(model, snapshot, targetDisplayName,
@@ -2715,6 +2740,8 @@ local function applyAvatar(rawUsername)
         end
         state.avatarBusy = false
         appliedDisplayName=targetDisplayName
+        state.pendingName=nil
+        settings.cachedAvatarName=username;settings.cachedAvatarId=userId;settings.cachedDisplayName=targetDisplayName
         weaponVisual:RefreshAvatarDisplay()
         refreshDeveloperReal()
         settings.username=username; settings.avatar=username; persistSettings()
@@ -2801,6 +2828,7 @@ end)
 
 function state.stop(keepGiftHidden)
     if not state.alive then return end
+    restorePendingName()
     if type(state.CloseClone)=="function" then pcall(state.CloseClone); state.CloseClone=nil end
     state.CloneMotion = nil
     state.alive = false

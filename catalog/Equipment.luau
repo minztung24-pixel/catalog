@@ -512,6 +512,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
             end
             local ok, message = pcall(humanoid.EquipTool, humanoid, existing)
             if not ok or existing.Parent ~= character then return false, tostring(message or "Existing Tool did not equip") end
+            if row then row.equipped=true;row.nativeTool=existing end
             return true, nil, "existing"
         end
         if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item,variant)end

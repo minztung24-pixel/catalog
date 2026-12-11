@@ -21,6 +21,8 @@ local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local PortableModels = require(script.Parent.PortableModels)
 local WeaponArchive = require(script.Parent.WeaponArchive)
+local SessionSettings = require(script.Parent.SessionSettings)
+local LightningPreview = require(script.Parent.LightningPreview)
 local UI = {}
 
 function UI.start()
@@ -51,6 +53,16 @@ function UI.start()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
     local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
+    local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
+        env=env,readfile=readfile,writefile=writefile})
+    local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
+    local restoring=#pendingRestore>0
+    local restoreSession,restoreBusy
+    local function saveSession()
+        if restoring then return end
+        local ok,why=session:save(SessionSettings.snapshot(state,flags))
+        if not ok then warn("[Blox Catalog] Settings save: "..tostring(why))end
+    end
     local models, connections, modal, render, refreshModels, updateQuantity = {}, {}, nil, nil, nil, nil
     local fruitModels = FruitModels.new()
     local alive, scanning = true, false
@@ -98,8 +110,9 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.70", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.70");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.71", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.71");gui:SetAttribute("LayoutMode","Compact")
+    gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -170,6 +183,7 @@ function UI.start()
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
     state.previewStates.bodySource=sourceForBody
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
+    state.previewStates.lightningCombat=LightningPreview.new(player,sourceForBody,tell)
     local function syncBody()
         local snapshot=visualizer and visualizer.originalAppearance
         local body=snapshot and snapshot.bodyDisplay
@@ -177,8 +191,15 @@ function UI.start()
     end
     state.previewStates.meleeCombat=FightingGunPreview.new(player,sourceForBody,tell,syncBody,WeaponArchive.new())
     state.previewStates.gunCombat=FightingGunPreview.new(player,sourceForBody,tell,syncBody,WeaponArchive.new())
-    state.previewStates.swordCombat=DarkBladePreview.new(player,sourceForBody,function()
+    state.previewStates.swordCombat=DarkBladePreview.new(player,sourceForBody,function(tool)
+        local id=tool and tool:GetAttribute("ItemId")or 1250
         local cache=playerGui:FindFirstChild("PreviewWeaponAssetCache")
+        if id~=1250 then
+            if not cache then cache=Instance.new("Folder",playerGui);cache.Name="PreviewWeaponAssetCache"end
+            local name=id==1239 and "Cursed Dual Katana"or "Triple Dark Blade"
+            if not cache:FindFirstChild(name)then local model=PortableModels.load(id==1239 and "dual"or "triple");model.Name=name;model.Parent=cache end
+            return cache[name]
+        end
         if not cache or not cache:FindFirstChild("Dark Blade")then
             if not cache then cache=Instance.new("Folder",playerGui);cache.Name="PreviewWeaponAssetCache"end
             local model=PortableModels.load("sword");model.Name="Dark Blade";model.Parent=cache
@@ -237,6 +258,23 @@ function UI.start()
         return ok, err, mode
     end
     local nativeEquip=NativeEquip.new(playerGui,state,equip)
+    restoreSession=function()
+        if restoreBusy or not restoring or not alive or not state.native then return end
+        restoreBusy=true
+        local failed={}
+        for _,saved in ipairs(pendingRestore)do
+            if not alive then break end
+            if state.items[saved.item.id]then
+                local ok,why
+                if saved.skin then ok,why=abilities:equip(saved.item,saved.variant,saved.skin)
+                else ok,why=equipment:equip(saved.item,saved.variant)end
+                if not ok then table.insert(failed,saved);gui:SetAttribute("RestoreError",tostring(why))end
+            end
+        end
+        pendingRestore=failed;restoring=#failed>0;restoreBusy=false
+        gui:SetAttribute("Restoring",restoring)
+        if not restoring then gui:SetAttribute("RestoreError",nil)end
+    end
     local shopGifts
     local function balanceChanged(message,notificationText)
         gui:SetAttribute("VisualRobux",state.balance.robux)
@@ -822,12 +860,12 @@ function UI.start()
             card:SetAttribute("ItemId", item.id); round(card, false)
             local activeSkin=abilities:activeSkin(item)
             local darkV3=item.id=="1250"and stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")==3
-            if flags.Icons then image(card, darkV3 and DarkBladePreview.icon()or activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            if flags.Icons then image(card, darkV3 and DarkBladePreview.icon()or activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or LightningPreview.supports(activeSkin)and LightningPreview.icon()or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
             text(card, "Name", stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)
+                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)or LightningPreview.supports(item)
                 local skinnedBase=activeSkin~=nil and activeSkin~=false
                 if galaxy then
                     card.Metadata.Text..=" • ×"..stock.count
@@ -901,6 +939,7 @@ function UI.start()
                     end
                     if synced then
                         state.native = bridge; state.nativeError = nil
+                        restoreSession()
                         print("[Blox Catalog] Native Items linked locally")
                     else
                         local cleaned = bridge:close()
@@ -1018,6 +1057,7 @@ function UI.start()
     end
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
     gui.Destroying:Connect(function()
+        saveSession()
         alive = false
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
@@ -1044,6 +1084,15 @@ function UI.start()
         if not ok then warn("[Blox Catalog] Fruit capture not saved: "..id.." / "..tostring(message))end
     end)
     resize(); refreshModels()
+    local saveElapsed=0
+    table.insert(connections,game.RunService.Heartbeat:Connect(function(dt)
+        if not alive then return end
+        saveElapsed+=dt
+        if saveElapsed>=.5 then
+            saveElapsed=0
+            if restoring then task.spawn(restoreSession)else saveSession()end
+        end
+    end))
     task.spawn(function()
         local function prepareWeaponHost(tool)
             local selected

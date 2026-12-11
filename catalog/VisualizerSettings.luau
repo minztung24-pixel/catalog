@@ -1,11 +1,13 @@
 local Settings={}
 function Settings.new(api)
-    local file="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
+    local legacy="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
+    local file=api.gameId and api.userId and ("BloxCatalog_Visualizer_"..api.gameId.."_"..api.userId..".json")or legacy
     local function companionDefaults()
         return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
             adminShine="white",developerShine="white",creatorShine="white",direction="right",height=0.75,size=1}
     end
     local data={version=1,hideRoom=true,username="",avatar="",weapon="",
+        cachedAvatarName="",cachedAvatarId=0,cachedDisplayName="",
         pack="",customBundle="",developer=false,developerMode="developer",developerColor="blue",
         developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
         developerOwnerShine="white",developerAdminShine="white",
@@ -19,14 +21,14 @@ function Settings.new(api)
     local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
     local raw=api.raw
     if not raw and disk then
-        local ok,value=pcall(api.readfile,file)
-        if ok and type(value)=="string" then
-            local valid,decoded=pcall(function()return api.http:JSONDecode(value)end)
-            if valid and type(decoded)=="table"and decoded.version==1 then raw=value end
-        end
-        if not raw then
-            local backed,previous=pcall(api.readfile,file..".backup")
-            if backed and type(previous)=="string"then raw=previous end
+        local paths={file,file..".backup"}
+        if file~=legacy then table.insert(paths,legacy);table.insert(paths,legacy..".backup")end
+        for _,path in ipairs(paths)do
+            local ok,value=pcall(api.readfile,path)
+            if ok and type(value)=="string"then
+                local valid,decoded=pcall(api.http.JSONDecode,api.http,value)
+                if valid and type(decoded)=="table"and decoded.version==1 then raw=value;break end
+            end
         end
     end
     if not raw and disk and game.GameId==994732206 then
@@ -44,6 +46,11 @@ function Settings.new(api)
     if type(raw)=="string" then
         local ok,value=pcall(function() return api.http:JSONDecode(raw) end)
         if ok and type(value)=="table" and value.version==1 then
+            if type(value.cachedAvatarName)=="string"and #value.cachedAvatarName<=40 and value.cachedAvatarName:match("^[%w_]*$")
+                and type(value.cachedAvatarId)=="number"and value.cachedAvatarId>0 and value.cachedAvatarId%1==0
+                and type(value.cachedDisplayName)=="string"and #value.cachedDisplayName<=100 then
+                data.cachedAvatarName=value.cachedAvatarName;data.cachedAvatarId=value.cachedAvatarId;data.cachedDisplayName=value.cachedDisplayName
+            end
             if type(value.hideRoom)=="boolean" then data.hideRoom=value.hideRoom end
             if type(value.username)=="string" and #value.username<=40
                 and (value.username=="" or value.username:match("^[%w_]+$")) then data.username=value.username end

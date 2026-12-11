@@ -1,0 +1,165 @@
+{
+  "version": "12.71",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "ec37e9de848b751914c58d51b15695f6179b62955460305493ae5f02704044fc"
+    },
+    {
+      "path": "load.lua",
+      "sha256": "c89650500e9f6ebfe2d5a51546ce2be7a9d7c66da487175d3e1006a4362585c0"
+    },
+    {
+      "path": "potassium_autoexec.luau",
+      "sha256": "54dc3a3ff87d72d8d795b452ea5e209ff1d8468e6247aea5c5ade12b68d46769"
+    },
+    {
+      "path": "catalog/README.md",
+      "sha256": "223ee98021559ec18bb1aae39818f6210d2a539ac873b3728fa8567569547eca"
+    },
+    {
+      "path": "tools/build_catalog.py",
+      "sha256": "9edc661642f89b5ac905001fe97f3c641256876b0a7785610874edbf0273cc81"
+    },
+    {
+      "path": "tests/test_build_catalog.py",
+      "sha256": "b887ef3703a89db7ea5fff3b204e415de7f1c4cef220fc6ab560c5091965f17c"
+    },
+    {
+      "path": "catalog/AvatarVisualizer.luau",
+      "sha256": "2c17f69fc68f4350fc5050b1e8fc4a5fad796f7d0c9ab80e1ae9665e699520ee"
+    },
+    {
+      "path": "catalog/Catalog.luau",
+      "sha256": "bffff9d3e1dd40de4ae728c0d94514d8c68d235657ee32dd7f9fcbc763724976"
+    },
+    {
+      "path": "catalog/CharacterStates.luau",
+      "sha256": "123115e112e702ed7e22ca8f2419ad5ecfbf44a14df7b7df2d7c4ed9690efb4e"
+    },
+    {
+      "path": "catalog/CyborgAttachments.luau",
+      "sha256": "09df5729c4539a1fee506ae08cda50b8eb74b45017938653dfc06939e243d241"
+    },
+    {
+      "path": "catalog/DarkBladePreview.luau",
+      "sha256": "206f0178f65bb75ceca50be47fdc6cb079919f14e4ed6f09c959a9cce5510850"
+    },
+    {
+      "path": "catalog/Equipment.luau",
+      "sha256": "7fd4925bee81623d60aa063f0ed98f0c745e118056b923af292069e88a30080e"
+    },
+    {
+      "path": "catalog/FightingGunPreview.luau",
+      "sha256": "dd8a4e88e831eb61bf1fcf1006a1c1b5d5c770f3717dbabf9163d7a1497933f9"
+    },
+    {
+      "path": "catalog/KitsunePreview.luau",
+      "sha256": "c5fe8f5db26ffc4eff0b315f322a8ec27ea49dd1d5e74ac8d8bdb8d8e0dfcaba"
+    },
+    {
+      "path": "catalog/KitsuneSkin.luau",
+      "sha256": "642f1943abf0876d7073a86b1d123b2823f2a1d4592c3fe8393c3c955c53ccb4"
+    },
+    {
+      "path": "catalog/LightningPreview.luau",
+      "sha256": "41f28224bc21d9060fff3ccea0370133b31cdfc29291b831e574118c86e13e41"
+    },
+    {
+      "path": "catalog/NativeAbilities.luau",
+      "sha256": "fffe3f95994d70e614c8caec607c1353a7d2232c95271b00b941d16047fc09d2"
+    },
+    {
+      "path": "catalog/NativeCombatData.luau",
+      "sha256": "a388c1d37267134fdb1b63a03e84e4e54b0a4bb0b565d5bbe0836c3adacfa1e8"
+    },
+    {
+      "path": "catalog/NativeShop.luau",
+      "sha256": "1dcbe7c076ad6871cbcc1c5f8f06aef2ddd72c97290e87ec0e57ce9f5a6f45fb"
+    },
+    {
+      "path": "catalog/NativeWeaponPoses.luau",
+      "sha256": "21e873a49f6b24f2210f044847828f8e600e07fc4437208748b7f2802f2f847a"
+    },
+    {
+      "path": "catalog/PortableCyborg.luau",
+      "sha256": "27e16773ef8314efb5aad9d40d1620659274d11102e9afea658be95d1a4f0daa"
+    },
+    {
+      "path": "catalog/PortableDual.luau",
+      "sha256": "313e6c677f6eab5673f6617933c8ee8d4e7987fb3d8184e3508bec9cc9dbf882"
+    },
+    {
+      "path": "catalog/PortableModels.luau",
+      "sha256": "887844dd942e462e9545881f1da06f866194b855438c693f1bfc63bbd61be0ab"
+    },
+    {
+      "path": "catalog/PortableTriple.luau",
+      "sha256": "4d14cce76de16b8cf1c92f5e55724449456ab577570a9dde214d683d470aa650"
+    },
+    {
+      "path": "catalog/RobloxPrompt.luau",
+      "sha256": "938d7397f0dcb7ada613d3617910195ccf49806f5810a71d01cbaf4a507bf450"
+    },
+    {
+      "path": "catalog/SessionSettings.luau",
+      "sha256": "c3f85f46be1d8e07c0d9f6cbc17f8fc333c21b4daed66f327daaecdc75515532"
+    },
+    {
+      "path": "catalog/UI.luau",
+      "sha256": "e2a4441be8efc45ad6b4c6e349b0cc4d2bba246455b4d7daec7ee0e9810898e6"
+    },
+    {
+      "path": "catalog/VisualizerSettings.luau",
+      "sha256": "60467384134745dd107937aa5648e42dcb6b24952e2e9f009db80f3dbe1d8d27"
+    },
+    {
+      "path": "tests/Autoexec.spec.luau",
+      "sha256": "0b55a7affe67b7e037afe6c6ade3c0c916180568cd7caf96f49b08b7a8a4be8f"
+    },
+    {
+      "path": "tests/DarkBladePreview.spec.luau",
+      "sha256": "6e24615db2585ecb63dfb0de5cf80e00697c21e43946ffa5d4a31680c592c370"
+    },
+    {
+      "path": "tests/LightningLifecycle.spec.luau",
+      "sha256": "a38376288acf6b93f779133a212d6267969920763344c0d165d709e5af943bf6"
+    },
+    {
+      "path": "tests/NativeShop.spec.luau",
+      "sha256": "3a2152bc423b9008cce0f3d09e2712ae39e07a6eb6ac480ca732996b6415c87c"
+    },
+    {
+      "path": "tests/RobloxPrompt.spec.luau",
+      "sha256": "4b17c224a9267937d56df5cfc1fba7f815ed0f07aa529310963e49d60abe663e"
+    },
+    {
+      "path": "tests/SessionSettings.spec.luau",
+      "sha256": "6e7d5e68bdf00961b3d1da62ef3cd63514eff03eb0750f2e335f0ee9aeb8c58b"
+    },
+    {
+      "path": "client.lua",
+      "sha256": "ebd4962bfc8a65addd733dd8d188aa893ca4a3db799ad26cebd1adef233e2dee"
+    },
+    {
+      "path": "dist/BloxCatalog.rbxmx",
+      "sha256": "28275f73a8e747a87e676e97acfe8644bc66e5398ebf8422c4c01283895f7d47"
+    },
+    {
+      "path": "dist/blox-catalog-sim-v12.lua",
+      "sha256": "ebd4962bfc8a65addd733dd8d188aa893ca4a3db799ad26cebd1adef233e2dee"
+    },
+    {
+      "path": "dist/catalog-v12.71.lua",
+      "sha256": "ebd4962bfc8a65addd733dd8d188aa893ca4a3db799ad26cebd1adef233e2dee"
+    },
+    {
+      "path": "docs/RELEASE-v12.71.md",
+      "sha256": "59d3fbcbbcb8144704db7047b71c449d339ee8ae5b183e09729921611a570e7f"
+    },
+    {
+      "path": "data/revision71-check-2026-12-11.json",
+      "sha256": "f87380ada1c5ee42130030ef7ebbba9f3093f0bf8855dc8211265421a95f0aea"
+    }
+  ]
+}

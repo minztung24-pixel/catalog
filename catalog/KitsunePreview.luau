@@ -219,8 +219,9 @@ function Preview.new(player,sourceFor,notify,driver)
         if driver then driver:effect(name,payload);return end
         if self.skin then
             payload=self.skin:payload(payload,self.tool)
-            if name=="M1Combo"then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
+            if name=="M1Combo"and self.transformed then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
         end
+        if self.tool then self.tool:SetAttribute("BloxCatalogLastLocalEffect",name)end
         local epoch=self.epoch
         task.defer(function()
             local ok,message=pcall(function()
@@ -299,7 +300,7 @@ function Preview.new(player,sourceFor,notify,driver)
             elseif node:IsA("JointInstance")or node:IsA("WeldConstraint")or node:IsA("NoCollisionConstraint")then
                 if not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(model)or not node.Part1:IsDescendantOf(model)then node:Destroy()end
             elseif node:IsA("BasePart")then
-                node.Anchored=self.transformed or node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
+                node.Anchored=node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
                 node.Massless=true;node.LocalTransparencyModifier=0
             end
             local owner=node
@@ -355,6 +356,7 @@ function Preview.new(player,sourceFor,notify,driver)
         hideSource()
     end
     local function play(name,looped)
+        name=name:match("^%s*(.-)%s*$")
         if driver then name=driver:animation(name,self.transformed)end
         if self.skin and self.transformed then
             local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",

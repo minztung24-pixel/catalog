@@ -1,0 +1,199 @@
+{
+  "version": "12.71",
+  "date": "2026-12-11",
+  "buildTests": 9,
+  "studio": {
+    "modules": {
+      "NativeAbilities": {
+        "ok": true,
+        "result": "Native ability slot assertions passed"
+      },
+      "GuitarMotion": {
+        "ok": true,
+        "result": "true"
+      },
+      "DarkBladePreview": {
+        "ok": true,
+        "result": "true"
+      },
+      "SessionSettings": {
+        "ok": true,
+        "result": "true"
+      },
+      "Autoexec": {
+        "ok": true,
+        "result": "Game/settings/duplicate gates, execution and failed-load guard cleanup passed"
+      },
+      "RobloxPrompt": {
+        "ok": true,
+        "result": "Roblox prompt assertions passed: source-timed entry, delayed Quad fill, single activation, animated exit and completion guard"
+      },
+      "PortableModels": {
+        "ok": true,
+        "result": "true"
+      },
+      "NativeShop": {
+        "ok": true,
+        "result": "Native shop assertions passed: native processing, timed Buy guard, delayed single charge, Gift closure, stale selection, cancel/reset and cleanup"
+      },
+      "VisualizerSettings": {
+        "ok": true,
+        "result": "true"
+      },
+      "FightingGunPreview": {
+        "ok": true,
+        "result": "true"
+      }
+    },
+    "lightningLifecycle": {
+      "ok": true,
+      "result": "true"
+    }
+  },
+  "earlierLiveClient": {
+    "errors": [],
+    "checks": {
+      "galaxyForms": {
+        "ok": true,
+        "result": {
+          "normal": "M1Combo",
+          "meshes": [
+            {
+              "id": "rbxassetid://120161229868288",
+              "name": "Body",
+              "size": "34.29846954345703, 19.128726959228516, 35.28849792480469"
+            },
+            {
+              "id": "rbxassetid://113623622575005",
+              "name": "Accessory",
+              "size": "7.797345161437988, 11.121692657470703, 14.959975242614746"
+            },
+            {
+              "id": "rbxassetid://111027576140311",
+              "name": "Mouth",
+              "size": "2.061450481414795, 1.212794303894043, 1.936899185180664"
+            },
+            {
+              "id": "rbxassetid://103954400607135",
+              "name": "Eyes",
+              "size": "2.14901065826416, 0.9170713424682617, 1.3372187614440918"
+            },
+            {
+              "id": "rbxassetid://119247575025445",
+              "name": "Neon",
+              "size": "10.641107559204102, 9.924663543701172, 8.18678092956543"
+            }
+          ],
+          "fox": "RedM1Combo"
+        }
+      },
+      "guitarJumpAfterM1": {
+        "ok": true,
+        "result": [
+          {
+            "id": "rbxassetid://130371931911016",
+            "hold": true,
+            "effects": 9
+          },
+          {
+            "id": "rbxassetid://130371931911016",
+            "hold": true,
+            "effects": 9
+          }
+        ]
+      },
+      "nativeLightningPurple": {
+        "ok": true,
+        "result": {
+          "restored": true,
+          "skin": 464
+        }
+      },
+      "raceCycle": {
+        "ok": true,
+        "result": [
+          {
+            "visible": {
+              "Draco": 5
+            },
+            "race": "Draco"
+          },
+          {
+            "visible": {
+              "Shark": 3
+            },
+            "race": "Shark"
+          },
+          {
+            "visible": {
+              "Cyborg": 2
+            },
+            "race": "Cyborg"
+          },
+          {
+            "visible": {
+              "Shark": 3
+            },
+            "race": "Shark"
+          },
+          {
+            "visible": {
+              "Draco": 5
+            },
+            "race": "Draco"
+          },
+          {
+            "visible": {
+              "Cyborg": 2
+            },
+            "race": "Cyborg"
+          }
+        ]
+      },
+      "removedAvatarWeapons": {
+        "ok": true,
+        "result": true
+      }
+    },
+    "complete": true
+  },
+  "bundledAssets": {
+    "Cyborg": {
+      "instances": 9,
+      "meshParts": 2
+    },
+    "Dual": {
+      "instances": 104,
+      "meshParts": 7
+    },
+    "Triple": {
+      "instances": 277,
+      "meshParts": 27
+    }
+  },
+  "plusGeometry": {
+    "panel": [
+      456,
+      296
+    ],
+    "row": [
+      416,
+      48
+    ],
+    "icons": [
+      16,
+      16
+    ],
+    "rowHorizontalPadding": 16,
+    "buyGap": 20,
+    "disclosure": "chevron-large-down"
+  },
+  "notVerified": [
+    "final-build leave/rejoin and script reload",
+    "final native Lightning FX sequence",
+    "second physical machine",
+    "continuous manual run/jump/Q",
+    "native Triple Dark Blade grips and Z/X"
+  ],
+  "runtimeBlock": "Automatic approval review exhausted its usage limit before the final Potassium copy/test and installed autoexec update."
+}
