@@ -7,6 +7,18 @@ return function(Combat)
     assert(guitar.Lvl.Z==150 and guitar.Lvl.X==300 and guitar.Cooldown.Z==7 and guitar.Cap==300,"A new account uses the exact previously captured Skull Guitar metadata")
     assert(Combat.combat(1238,{}).Lvl.X==300 and Combat.combat(1238,native)==native,"Empty replication data uses the snapshot; valid native data takes precedence")
     local tool=Instance.new("Tool");local character=Instance.new("Model")
+    tool.Name="Skull Guitar"
+    local slots=Instance.new("Folder")
+    local other=Instance.new("Frame",slots);other:SetAttribute("ItemName","Dark Blade")
+    local slot=Instance.new("Frame",slots);slot:SetAttribute("ItemName",tool.Name)
+    local calls=0
+    local controller={PlayCooldownAnimation=function(_,actual,name,key,duration)
+        calls+=1;assert(actual==slot and name==tool.Name and key=="n/a"and duration==1.5)
+    end}
+    assert(Combat.guitarReload(slots,tool,controller,1.5)and calls==0,"Cooldown UI must not delay the projectile")
+    task.wait();assert(calls==1)
+    assert(not Combat.guitarReload(nil,tool,controller,1.5)and calls==1)
+    slots:Destroy()
     character:SetAttribute("GunCooldown",.2);character:SetAttribute("AllCooldown",.1)
     assert(math.abs(Combat.cooldown(native,"Z",tool,character,"Gun")-4.2)<.0001)
     assert(Combat.cooldown(native,"M1",tool,character,"Gun")==1.5)

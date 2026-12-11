@@ -1,0 +1,111 @@
+{
+  "version": "12.70",
+  "date": "2026-12-11",
+  "buildTests": 9,
+  "runtime": {
+    "clones": [
+      {
+        "folders": 1,
+        "race": "Draco",
+        "color": "Green",
+        "sword": 1,
+        "effects": 25
+      },
+      {
+        "folders": 1,
+        "race": "Draco",
+        "color": "Green",
+        "sword": 2,
+        "effects": 37
+      }
+    ],
+    "motion": [
+      {
+        "phase": 0.15,
+        "distance": 0,
+        "clip": "run",
+        "angle": 0.00048828125
+      },
+      {
+        "phase": 0.35,
+        "distance": 0,
+        "clip": "run",
+        "angle": 0.00048828125
+      },
+      {
+        "phase": 0.15,
+        "distance": 0,
+        "clip": "jump",
+        "angle": 0.00048828125
+      },
+      {
+        "phase": 0.35,
+        "distance": 0,
+        "clip": "jump",
+        "angle": 0.00048828125
+      },
+      {
+        "phase": 0.15,
+        "distance": 0,
+        "clip": "Q",
+        "angle": 0.00048828125
+      },
+      {
+        "phase": 0.35,
+        "distance": 0,
+        "clip": "Q",
+        "angle": 0.00048828125
+      }
+    ],
+    "tests": {
+      "CloneGear": {
+        "ok": true,
+        "result": "true"
+      },
+      "GuitarMotion": {
+        "ok": true,
+        "result": "true"
+      },
+      "PortableModels": {
+        "ok": true,
+        "result": "true"
+      },
+      "FightingGunPreview": {
+        "ok": true,
+        "result": "true"
+      }
+    },
+    "complete": true
+  },
+  "equipHolster": {
+    "states": [
+      {
+        "held": true,
+        "effects": 9
+      },
+      {
+        "held": false,
+        "effects": 9
+      },
+      {
+        "held": true,
+        "animated": true,
+        "effects": 9
+      }
+    ],
+    "complete": true
+  },
+  "hotbarM1": {
+    "visible": true,
+    "second": 0.5932271999966664,
+    "ended": true,
+    "returnedIn": 6.180000491440296e-05,
+    "first": 0.8602857999988677,
+    "complete": true
+  },
+  "notVerified": [
+    "second physical machine",
+    "continuous manual run/jump/Q sequence",
+    "full Clone Spawn route"
+  ]
+}

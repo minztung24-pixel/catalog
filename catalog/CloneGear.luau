@@ -1,6 +1,7 @@
 local PortableModels = require(script.Parent.PortableModels)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
+local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local Gear={}
 function Gear.pick(random)
     return {race="Draco",wingColor="Green",
@@ -34,13 +35,16 @@ function Gear.new(model,random)
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
         for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or "midnight"})do
             local source=PortableModels.load(key)
-            local weapon=DarkBladePreview.model(source);source:Destroy();weapon.model.Parent=folder
+            local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
+            source:Destroy();weapon.model.Parent=folder
             local frame
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
             else frame=DarkBladePreview.backPose(body,weapon.centerToHandle)end
             for _,entry in ipairs(weapon.parts)do table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
         end
+        local previous=model:FindFirstChild("CloneEquipment")
+        if previous then previous:Destroy()end
         folder.Parent=model
     end)
     if not ok then folder:Destroy();error(message)end

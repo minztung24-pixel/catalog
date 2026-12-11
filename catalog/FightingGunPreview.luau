@@ -44,6 +44,58 @@ end
 function Combat.guitarFrame(body,motor)
     return body.CFrame*motor.C0*motor.Transform*motor.C1:Inverse()
 end
+function Combat.guitarReload(container,tool,controller,duration)
+    if not container then return false end
+    for _,slot in ipairs(container:GetChildren())do
+        if slot:GetAttribute("ItemName")==tool.Name then
+            task.defer(function()
+                if slot.Parent then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)end
+            end)
+            return true
+        end
+    end
+    return false
+end
+function Combat.guitarMotion(source,target,definition)
+    local self={target=target,tracks={}}
+    local excluded={}
+    local function id(animation)return animation.AnimationId:match("%d+$")or animation.AnimationId end
+    for _,clip in pairs(definition.Moveset)do if type(clip)=="table"and clip.AnimationId then excluded[id(clip)]=true end end
+    local holdId=id(definition.Moveset.OffensiveIdle)
+    local function remove(entry)
+        pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
+    end
+    function self:sync()
+        local seen,hold,override={},nil,0
+        self.hold=nil
+        for _,track in ipairs(source:GetPlayingAnimationTracks())do
+            local clipId=id(track.Animation)
+            if clipId==holdId then hold=track.WeightCurrent;self.hold=track
+            elseif not excluded[clipId]then
+                seen[track]=true
+                local entry=self.tracks[track]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[track]=entry
+                end
+                local copy=entry.track
+                copy.Priority=track.Priority;copy.Looped=track.Looped
+                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
+                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
+                if math.abs(copy.TimePosition-track.TimePosition)>.03 then copy.TimePosition=track.TimePosition end
+                if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value>=Enum.AnimationPriority.Action.Value then override=math.max(override,track.WeightCurrent)end
+            end
+        end
+        for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
+        return math.clamp(hold or 1-override,0,1)
+    end
+    function self:close()
+        for _,entry in pairs(self.tracks)do remove(entry)end;table.clear(self.tracks)
+    end
+    return self
+end
 function Combat.new(player,sourceFor,notify,syncBody,archive)
     local storage=game.ReplicatedStorage
     local run=game:GetService("RunService")
@@ -68,6 +120,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         return a.aimYaw and CFrame.new(frame.Position)*a.aimYaw or frame
     end
     function driver:stop()
+        if self.motion then self.motion:close();self.motion=nil end
         Preview.restoreAppearance(self.hidden)
         for node,saved in pairs(self.suppressed)do if node.Parent then node:SetAttribute("BloxCatalogVisualHidden",saved.value)end end
         table.clear(self.suppressed)
@@ -121,6 +174,14 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if held and self.weapon then
             local hand=a.render:FindFirstChild("RightHand")or a.render:FindFirstChild("Right Arm")
             if hand then self.gunMotor=Combat.guitarMotor(a.render,hand)end
+            if not self.motion or self.motion.target~=a.animator then
+                if self.motion then self.motion:close()end
+                for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
+                    entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
+                end end
+                self.motion=Combat.guitarMotion(player.Character.Humanoid.Animator,a.animator,self.definition)
+            end
+            self.holdWeight=self.motion:sync()
         end
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
@@ -135,8 +196,16 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 if a.idleName~=idle then
                     a.idleName=idle
                     local track=a:playVisual(idle,true)
-                    -- Keep the guitar hold above custom avatar locomotion on the upper body.
+                    -- Match the native hold's priority and blend during movement.
                     if self.gun then track.Priority=Enum.AnimationPriority.Action end
+                end
+                if self.gun and a.activeTrack then
+                    a.activeTrack:AdjustWeight(self.holdWeight or 1,0)
+                    local native=self.motion and self.motion.hold
+                    if native then
+                        a.activeTrack:AdjustSpeed(native.Speed)
+                        if math.abs(a.activeTrack.TimePosition-native.TimePosition)>.03 then a.activeTrack.TimePosition=native.TimePosition end
+                    end
                 end
                 a.activeUntil=math.huge
             end
@@ -208,6 +277,10 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
             if key=="M1"then
                 if driver.gun then
                     self:playVisual(driver.definition.Moveset.Shoot.AnimationId)
+                    local backpack=player.PlayerGui:FindFirstChild("Backpack")
+                    local hotbar=backpack and backpack:FindFirstChild("Hotbar")
+                    Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,
+                        require(storage.Controllers.UI.MobileUIController),cooldown)
                     local projectile=Instance.new("Part");projectile.Name="BloxCatalogGuitarProjectile"
                     projectile.Size=Vector3.one;projectile.Transparency=1;projectile.Anchored=true
                     projectile.CanCollide=false;projectile.CanTouch=false;projectile.CanQuery=false

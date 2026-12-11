@@ -1,0 +1,65 @@
+{
+  "version": "12.70",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "34fdf6d9872b27c085f7a1c7a4a8dd3e007953432a45e4066f236eed8be0f392"
+    },
+    {
+      "path": "catalog/README.md",
+      "sha256": "0aa5c316787bbcc4e458937c4a8daeda7861d6fef7109a98f93c71bf1fa613fd"
+    },
+    {
+      "path": "catalog/FightingGunPreview.luau",
+      "sha256": "d41b138a37aee74faf4ba22c4644aaf439880caee10904f010bd18e249b40c61"
+    },
+    {
+      "path": "catalog/CloneGear.luau",
+      "sha256": "92764b504dcd62004a38c504d7823f1ff1e519211429886ae4d9f4a3b79588da"
+    },
+    {
+      "path": "catalog/UI.luau",
+      "sha256": "0f575ae6f22f1c8ad19ee8e9c5c84fcfbdb386c758b09890f6cb1e054f22f3cf"
+    },
+    {
+      "path": "tests/FightingGunPreview.spec.luau",
+      "sha256": "c89b60a514efe2ba06391880c67d342ecfa8f0726fb5529e6daa4bf458d13e62"
+    },
+    {
+      "path": "tests/GuitarMotion.spec.luau",
+      "sha256": "5f97735262cf80f267ebbc547da96e1e0f21d14a98da2b558ae27be248606691"
+    },
+    {
+      "path": "tools/build_catalog.py",
+      "sha256": "762eeb3614e667ce9481b68f7aa75a5fe9790f189aa825dee62e0d6eaf1b5398"
+    },
+    {
+      "path": "load.lua",
+      "sha256": "76fc8315888795c86c611624d3021c5539f2b1e945747000f346327b3f433938"
+    },
+    {
+      "path": "client.lua",
+      "sha256": "4f5f2ae0d0296c13566af5698e13e4032b06115d0c72b79f835c15d73326fbab"
+    },
+    {
+      "path": "dist/BloxCatalog.rbxmx",
+      "sha256": "2c52bdede03ca47c6d7574d7f81f5eaf0af4250312185c4ab92b04bf58542a06"
+    },
+    {
+      "path": "dist/blox-catalog-sim-v12.lua",
+      "sha256": "4f5f2ae0d0296c13566af5698e13e4032b06115d0c72b79f835c15d73326fbab"
+    },
+    {
+      "path": "dist/catalog-v12.70.lua",
+      "sha256": "4f5f2ae0d0296c13566af5698e13e4032b06115d0c72b79f835c15d73326fbab"
+    },
+    {
+      "path": "docs/RELEASE-v12.70.md",
+      "sha256": "a0a84fdef28bf869a66759932673d5e081eed4ce35565bb8546cb1fa78d7f065"
+    },
+    {
+      "path": "data/revision70-check-2026-12-11.json",
+      "sha256": "aea1e7d1df314893dbe73642a1893c91e3efd7ee483ea92450c9befbe85ca684"
+    }
+  ]
+}
