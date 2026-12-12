@@ -1,0 +1,97 @@
+{
+  "version": "12.74",
+  "files": {
+    "README.md": {
+      "bytes": 6524,
+      "sha256": "c6d86a819326ceb0876d58176c943e47f58169bc1be01cded0b674ae7411c3f1"
+    },
+    "catalog/README.md": {
+      "bytes": 6340,
+      "sha256": "db56de7f47fa1f96bbe3e972dfc23f5e2b2207295733588fc8c29423cffdb46e"
+    },
+    "load.lua": {
+      "bytes": 508,
+      "sha256": "868c5d21bce379fcfb3837e30aca2045b2eb978142e09fbd2ddaaba2f2f63f9c"
+    },
+    "tools/build_catalog.py": {
+      "bytes": 16599,
+      "sha256": "1edc53dbc069a1c8907c449ac8b2f78d00054b3771a60a7973413a01905a1ca4"
+    },
+    "catalog/UI.luau": {
+      "bytes": 74957,
+      "sha256": "170af2f3f327496f2158ca57ad65bfe48b74c581f3eb8dd4d1927524e307db0d"
+    },
+    "catalog/DarkBladePreview.luau": {
+      "bytes": 38873,
+      "sha256": "480552c4ad8c27e16184503b95ec97e96f2059ff07268fed36ee06e0916da4eb"
+    },
+    "catalog/FightingGunPreview.luau": {
+      "bytes": 42194,
+      "sha256": "1fa16939ce437dfc368494635619042bc82d4b4c090142cf85cc60b8e496e134"
+    },
+    "catalog/LightningPreview.luau": {
+      "bytes": 31522,
+      "sha256": "90cd948e36813a5b3d2e1845d07ad8468114ae42cfb51620a66d90e30ba7d59d"
+    },
+    "catalog/NativeAbilities.luau": {
+      "bytes": 26316,
+      "sha256": "229ba6f9b03b0c0d37b609529a322dea251e52aa069c094d22dfbe6960751f51"
+    },
+    "catalog/SessionSettings.luau": {
+      "bytes": 3876,
+      "sha256": "e597d82065dc03be1a41f54268e6bc7c5427a4182d3c7b6e368c169cae3aaeeb"
+    },
+    "tests/DarkBladePreview.spec.luau": {
+      "bytes": 26832,
+      "sha256": "7680aa066c53bd7a73c683503fb10cdf3d1e9ff1833d640474bafaca421f558a"
+    },
+    "tests/FightingGunPreview.spec.luau": {
+      "bytes": 12056,
+      "sha256": "71e9046e0416cf35b3f135a5975bc60e91f27686f1a012b288dfacab08829877"
+    },
+    "tests/LightningLifecycle.spec.luau": {
+      "bytes": 20566,
+      "sha256": "b3a2e35f560c843db18a496c7d9c592d927a3a4695e116ac5082d6a0840c3c78"
+    },
+    "tests/LightningPassive.spec.luau": {
+      "bytes": 2300,
+      "sha256": "130e3d221222fa99c23f9bfa95d44033293a441af14bd591abf19157287930e5"
+    },
+    "tests/SanguineMotion.spec.luau": {
+      "bytes": 13815,
+      "sha256": "3d603920081b94e1e95116f1eb95b87709e90207f04a10109a95110ff663add5"
+    },
+    "tests/NativeAbilities.spec.luau": {
+      "bytes": 11451,
+      "sha256": "78691eebb5f6812b03c391b1cefb88ffb56669d427d048cfa76457fbc198cdb2"
+    },
+    "tests/SessionSettings.spec.luau": {
+      "bytes": 2640,
+      "sha256": "cb76b7524c12f7db11c4f83bd0541f3d784f74f7f5bacfbc50fa14bb671d8b19"
+    },
+    "client.lua": {
+      "bytes": 2484553,
+      "sha256": "9c1996c5a762626505c2ad6df9438425f36c0eae033f1352f44ec54df729fd6d"
+    },
+    "dist/BloxCatalog.rbxmx": {
+      "bytes": 2631186,
+      "sha256": "0c583ee6ad20ccf1e1332bb1a9b5c1e55894db7cfbfd57feda62fe72984748b2"
+    },
+    "dist/blox-catalog-sim-v12.lua": {
+      "bytes": 2484553,
+      "sha256": "9c1996c5a762626505c2ad6df9438425f36c0eae033f1352f44ec54df729fd6d"
+    },
+    "dist/catalog-v12.74.lua": {
+      "bytes": 2484553,
+      "sha256": "9c1996c5a762626505c2ad6df9438425f36c0eae033f1352f44ec54df729fd6d"
+    },
+    "docs/RELEASE-v12.74.md": {
+      "bytes": 3394,
+      "sha256": "e56dfb1d8f737de6342b7e021d4dfe8cc03f2607043d18dc64ec6e6284e3e37b"
+    },
+    "data/revision74-check-2026-12-12.json": {
+      "bytes": 24544,
+      "sha256": "c8dd04f3de93cc381b434da45a0230402a115e02acba4c9ffe934d4dc2de83b5"
+    }
+  }
+}

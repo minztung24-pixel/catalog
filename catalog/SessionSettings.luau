@@ -7,7 +7,7 @@ function Session.snapshot(state,flags)
         local tool=row.tool or row.nativeTool
         data.items[id]={count=row.count,hotbar=tool~=nil and tool.Parent~=nil,equipped=row.equipped==true,
             unlockAll=row.unlockAll==true,skin=tool and tool:GetAttribute("BloxCatalogSkinItemId")or row.skinId,
-            variant=tool and (tool:GetAttribute("BloxCatalogDarkBladeStage")==3 and "V3"or tool:GetAttribute("DragonType"))or row.variant}
+            variant=tool and (tool:GetAttribute("BloxCatalogDarkBladeStage")==3 and "V3"or tool:GetAttribute("BloxCatalogDarkBladeStage")==2 and "V2"or tool:GetAttribute("DragonType"))or row.variant}
         if tool and tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid")then data.held=id end
     end
     return data
@@ -20,7 +20,7 @@ function Session.restore(data,state,catalog,flags)
         if item and type(saved)=="table"and integer(saved.count,9007199254740991)and saved.count>0 then
             state.items[id]={item=item,count=saved.count,unlockAll=saved.unlockAll==true}
             if saved.hotbar or saved.equipped then
-                table.insert(pending,{item=item,variant=(saved.variant=="V3"or saved.variant=="East"or saved.variant=="West")and saved.variant or nil,
+                table.insert(pending,{item=item,variant=(saved.variant=="V2"or saved.variant=="V3"or saved.variant=="East"or saved.variant=="West")and saved.variant or nil,
                     skin=type(saved.skin)=="string"and catalog[saved.skin]or nil,held=data.held==id})
             end
         end

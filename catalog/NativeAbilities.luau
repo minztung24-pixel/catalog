@@ -353,7 +353,7 @@ function NativeAbilities.new(state,player,connector)
             local entry=self.slots[slot]
             local combat=state.previewStates and (DarkBladePreview.supports(metadata.id)and state.previewStates.swordCombat or (item.id=="1240"or item.id=="1108")and state.previewStates.meleeCombat or item.id=="1238"and state.previewStates.gunCombat)
             if entry and entry.id==item.id and entry.tool.Parent and combat and combat.tool==entry.tool
-                and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or 1))then
+                and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or variant=="V2"and 2 or 1))then
                 humanoid:EquipTool(entry.tool)
                 assert(entry.tool.Parent==character,"Local ability Tool did not re-equip")
                 row.equipped=true;return
@@ -374,8 +374,8 @@ function NativeAbilities.new(state,player,connector)
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
             if DarkBladePreview.supports(metadata.id)then
-                assert(variant==nil or variant=="V1"or variant=="V3","Unknown Dark Blade variant")
-                tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or 1)
+                assert(variant==nil or variant=="V1"or variant=="V2"or variant=="V3","Unknown Dark Blade variant")
+                tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or variant=="V2"and 2 or 1)
             end
             if metadata.hotbarOnly then tool:SetAttribute("BloxCatalogHotbarOnly",true)end
             if metadata.dragonType then tool:SetAttribute("DragonType",metadata.dragonType)end
@@ -402,8 +402,8 @@ function NativeAbilities.new(state,player,connector)
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
             if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or LightningPreview.supports(skin)and LightningPreview.icon()or KitsuneSkin.icon)end
-            if item.id=="1250"and variant=="V3"then
-                tool:SetAttribute("BloxCatalogDisplayName","Dark Blade V3")
+            if item.id=="1250"and (variant=="V2"or variant=="V3")then
+                tool:SetAttribute("BloxCatalogDisplayName","Dark Blade "..variant)
             end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")

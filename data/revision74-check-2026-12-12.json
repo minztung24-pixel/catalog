@@ -1,0 +1,1093 @@
+{
+  "version": "12.74",
+  "date": "2026-12-12",
+  "pythonBuildTests": 9,
+  "luauSuites": {
+    "NativeAbilities": true,
+    "RaceV4": true,
+    "RaceVisibilityOverlap": true,
+    "DarkBladePreview": true,
+    "GuitarMotion": true,
+    "SessionSettings": true,
+    "CharacterStates": true,
+    "VisualizerSettings": true,
+    "RobloxPrompt": true,
+    "FightingGunPreview": true,
+    "Autoexec": true,
+    "NativeShop": true,
+    "SanguineMotion": true,
+    "AvatarWearables": true,
+    "LightningPassive": true,
+    "LightningLifecycle": true
+  },
+  "nativeFX": {
+    "lightningCases": [
+      {
+        "palette": "Blue",
+        "key": "M1",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "M1",
+            "stage": 1
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "Z",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "Z",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "X",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 2
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "C",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "XCharged",
+            "scale": 0.7,
+            "height": 200,
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "V",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 0
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "F",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "F",
+            "stage": 1
+          },
+          {
+            "name": "F",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "M1",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "M1",
+            "stage": 1
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "Z",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "Z",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "X",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 2
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "C",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "XCharged",
+            "scale": 0.7,
+            "height": 200,
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "V",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 1
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "F",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "F",
+            "stage": 1
+          },
+          {
+            "name": "F",
+            "stage": 3
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "Z",
+        "ok": true,
+        "mode": "charged",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "C",
+            "stage": 1
+          },
+          {
+            "distance": 38.381919860839844,
+            "name": "C",
+            "stage": 2
+          },
+          {
+            "distance": 38.381919860839844,
+            "name": "C",
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Blue",
+        "key": "V",
+        "ok": true,
+        "mode": "charged",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 4
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "M1",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "M1",
+            "stage": 1
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "Z",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "Z",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "X",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 2
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "C",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "XCharged",
+            "scale": 0.7,
+            "height": 200,
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "V",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 0
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "F",
+        "ok": true,
+        "mode": "tap",
+        "effects": [
+          {
+            "name": "F",
+            "stage": 1
+          },
+          {
+            "name": "F",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "M1",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "M1",
+            "stage": 1
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "Z",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "Z",
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "X",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 2
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 3
+          },
+          {
+            "name": "X",
+            "height": 40,
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "C",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "X",
+            "stage": 1
+          },
+          {
+            "name": "XCharged",
+            "scale": 0.7,
+            "height": 200,
+            "stage": 2
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "V",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 1
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "F",
+        "ok": true,
+        "mode": "hold",
+        "effects": [
+          {
+            "name": "F",
+            "stage": 1
+          },
+          {
+            "name": "F",
+            "stage": 3
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "Z",
+        "ok": true,
+        "mode": "charged",
+        "effects": [
+          {
+            "name": "ZHeld",
+            "stage": 1
+          },
+          {
+            "name": "C",
+            "stage": 1
+          },
+          {
+            "distance": 38.38235092163086,
+            "name": "C",
+            "stage": 2
+          },
+          {
+            "distance": 38.38235092163086,
+            "name": "C",
+            "stage": 4
+          }
+        ]
+      },
+      {
+        "palette": "Purple",
+        "key": "V",
+        "ok": true,
+        "mode": "charged",
+        "effects": [
+          {
+            "name": "V",
+            "scale": 0.85,
+            "stage": 1
+          },
+          {
+            "name": "V",
+            "scale": 0.85,
+            "duration": 5,
+            "stage": 2,
+            "absorbed": 4
+          }
+        ]
+      }
+    ],
+    "persistentPassives": [
+      {
+        "afterApply": false,
+        "unarmed": true,
+        "orbs": 4,
+        "cleared": true,
+        "palette": "Blue",
+        "weaponSwaps": true
+      },
+      {
+        "afterApply": true,
+        "unarmed": true,
+        "orbs": 4,
+        "cleared": true,
+        "palette": "Purple",
+        "weaponSwaps": true
+      }
+    ],
+    "cdk": [
+      {
+        "trails": 4,
+        "key": "M1",
+        "combo": 1
+      },
+      {
+        "trails": 4,
+        "key": "M1",
+        "combo": 2
+      },
+      {
+        "trails": 4,
+        "key": "M1",
+        "combo": 3
+      },
+      {
+        "trails": 4,
+        "key": "M1",
+        "combo": 4
+      },
+      {
+        "ok": true,
+        "mode": "tap",
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "mode": "tap",
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "mode": "hold",
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "mode": "hold",
+        "key": "X"
+      }
+    ],
+    "sanguine": [
+      {
+        "ok": true,
+        "mode": "tap",
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "mode": "tap",
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "mode": "tap",
+        "key": "C"
+      },
+      {
+        "ok": true,
+        "mode": "hold",
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "mode": "hold",
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "mode": "hold",
+        "key": "C"
+      }
+    ],
+    "darkBladeMovement": [
+      {
+        "rootOffset": 0.0001220703125,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V1",
+        "phase": "idle",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.4498494267463684,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012020029"
+        ],
+        "variant": "V1",
+        "phase": "walk",
+        "stage": 1
+      },
+      {
+        "rootOffset": 1.3798859119415283,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154"
+        ],
+        "variant": "V1",
+        "phase": "run",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.6993961930274963,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154",
+          "rbxassetid://15012018860",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.644322395324707,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.31789594888687134,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.09990127384662628,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.11810302734375,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.42864611744880676,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.5541038513183594,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.5841884613037109,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V1",
+        "phase": "Freefall",
+        "stage": 1
+      },
+      {
+        "phase": "stowed",
+        "stage": 1,
+        "variant": "V1"
+      },
+      {
+        "rootOffset": 0,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V1",
+        "phase": "reequipped",
+        "stage": 1
+      },
+      {
+        "rootOffset": 0.00024414248764514923,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V2",
+        "phase": "idle",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.3000656068325043,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012020029"
+        ],
+        "variant": "V2",
+        "phase": "walk",
+        "stage": 2
+      },
+      {
+        "rootOffset": 1.7278388738632202,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154"
+        ],
+        "variant": "V2",
+        "phase": "run",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.6857700347900391,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154",
+          "rbxassetid://15012018860",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.35593798756599426,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012018860",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.19243621826171875,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.031772613525390625,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.19020462036132812,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.42864516377449036,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.7011451721191406,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.7721033096313477,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V2",
+        "phase": "Freefall",
+        "stage": 2
+      },
+      {
+        "phase": "stowed",
+        "stage": 2,
+        "variant": "V2"
+      },
+      {
+        "rootOffset": 0.00012207403779029846,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V2",
+        "phase": "reequipped",
+        "stage": 2
+      },
+      {
+        "rootOffset": 0.000244140625,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V3",
+        "phase": "idle",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.2999906539916992,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012020029"
+        ],
+        "variant": "V3",
+        "phase": "walk",
+        "stage": 3
+      },
+      {
+        "rootOffset": 1.3800839185714722,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154"
+        ],
+        "variant": "V3",
+        "phase": "run",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.7538957595825195,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://15012021154",
+          "rbxassetid://15012018860",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.5358963012695312,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.5177183151245117,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.11068732291460037,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.06360256671905518,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.2816038727760315,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.4996042251586914,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "rootOffset": 0.7176046371459961,
+        "tracks": [
+          "rbxassetid://75129275006901",
+          "rbxassetid://9884586404",
+          "http://www.roblox.com/asset/?id=9811521002"
+        ],
+        "variant": "V3",
+        "phase": "Freefall",
+        "stage": 3
+      },
+      {
+        "phase": "stowed",
+        "stage": 3,
+        "variant": "V3"
+      },
+      {
+        "rootOffset": 0,
+        "tracks": [
+          "rbxassetid://15012018860",
+          "rbxassetid://75129275006901"
+        ],
+        "variant": "V3",
+        "phase": "reequipped",
+        "stage": 3
+      }
+    ],
+    "runtimeErrors": [],
+    "method": "Owned native tools hidden; portable saved previews forced on the same account. Purple checked after Apply."
+  },
+  "capturedContracts": {
+    "longZ": "ZHeld Hidden; C stage1 hold, stage2 dash 180 at 360/s, stage4 miss up to 200 at 800/s",
+    "C": "XCharged stage2 Height200 scale.7 TargetPosition",
+    "V": "stage1 sphere height340 scale.85; stage2 Duration5 Absorbed4 Speed=Range/1000"
+  },
+  "limits": [
+    "No separate fresh unowned-account test in this revision.",
+    "Dark Blade native WeaponDummy/grip unavailable; reference-calibrated fallback is not an exact captured native joint.",
+    "Z timings reproduce a recorded trace; intermediate upgrade release not captured separately.",
+    "V counter pacing and Duration5 outside the captured case remain local approximations.",
+    "Passive orb consumption/recharge and server victim/damage branches are not simulated."
+  ]
+}

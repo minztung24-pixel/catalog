@@ -132,51 +132,131 @@ function Combat.sanguineHold(character,key,bodyMover)
     if not ok then scope:close();error(message)end
     return scope
 end
-function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion)
-    local root=actor.renderRoot
-    actor.sanguineAim=true;actor.sanguineDirection=nil
-    local hold=Instance.new("BoolValue",actor.tool);hold.Value=true;table.insert(actor.holds,hold)
-    local started=os.clock()
-    local ok,track=pcall(actor.playVisual,actor,key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
-    if not ok then
-        actor.sanguineAim=false
-        hold.Value=false;hold:Destroy();table.remove(actor.holds,#actor.holds)
-        if releaseMotion then releaseMotion()end
-        error(track)
+function Combat.stopSanguine(actor)
+    if actor.sanguineCast then actor.sanguineCast:close()end
+end
+function Combat.sanguinePlay(actor,name,source)
+    local entry=actor.tracks[name]
+    if not entry then
+        source=source or game.ReplicatedStorage.Storage.Anims:FindFirstChild(name,true)
+        assert(source and source:IsA("Animation"),"Missing native animation "..name)
+        local animation=source:Clone()
+        local ok,track=pcall(actor.animator.LoadAnimation,actor.animator,animation)
+        if not ok then animation:Destroy();error(track)end
+        -- Native Anims:Get loads the baked loop/priority unchanged. The common visual player
+        -- overwrites both, so capture them before its first Play and reuse one track per Animator.
+        entry={animation=animation,track=track,nativeLooped=track.Looped,nativePriority=track.Priority}
+        actor.tracks[name]=entry
     end
-    if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
-    emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
-    actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
-        hold.Value=false
-        local direction=actor.aimGoal-root.Position
-        actor.sanguineDirection=direction.Magnitude>.001 and direction.Unit or root.CFrame.LookVector
+    local track=actor:playVisual(name,entry.nativeLooped)
+    track.Priority=entry.nativePriority
+    return track
+end
+function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
+    Combat.stopSanguine(actor)
+    local root,tool,epoch=actor.renderRoot,actor.tool,actor.epoch
+    local cast={key=key,tracks={},workers={},deadline=os.clock()+13.5}
+    actor.sanguineCast=cast;actor.sanguineAim=true;actor.sanguineDirection=nil
+    local hold=Instance.new("BoolValue",tool);hold.Value=true;table.insert(actor.holds,hold);cast.hold=hold
+    cast.started=os.clock();local movementReleased=false
+    local function releaseMovement()
+        if movementReleased then return end;movementReleased=true
         if releaseMotion then releaseMotion()end
-        if key=="Z"then
-            actor:playVisual("GhoulZ"):AdjustSpeed(1.35)
-            local goal=Combat.sanguineDashGoal(root,actor.aimGoal,os.clock()-started)
-            actor.sanguineDirection=(goal-root.Position).Unit
-            dash(goal,.2,function(endpoint)emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end)
-            actor:deferVisual(.2,function()
-                -- This local cast has no server-selected victim: follow the native miss branch.
-                emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
-            end)
-        elseif key=="X"then actor:playVisual("GhoulX")
-        else
-            -- Continue the frozen TentacleFire track; restarting it loses the native release pose.
-            track:AdjustSpeed(1)
-            -- C.Shared.GrabDuration is one second; there is no server response in a local preview.
-            actor:deferVisual(1,function()
-                if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
-            end)
+    end
+    function cast:current()
+        return not self.closed and actor.sanguineCast==self and actor.tool==tool
+            and actor.renderRoot==root and actor.epoch==epoch and not actor.closed
+    end
+    function cast:close()
+        if self.closed then return end;self.closed=true
+        hold.Value=false;hold:Destroy()
+        local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+        local ok,message=pcall(releaseMovement)
+        for track in pairs(self.tracks)do
+            pcall(track.Stop,track,.1)
+            if actor.activeTrack==track then actor.activeTrack=nil end
         end
-        -- Start retention after release, including holds longer than two seconds.
-        actor:deferVisual(2,function()
-            local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
-            hold:Destroy()
+        for thread in pairs(self.workers)do
+            if thread~=coroutine.running()then
+                pcall(task.cancel,thread)
+                if actor.workers then actor.workers[thread]=nil end
+            end
+        end
+        table.clear(self.workers)
+        if actor.sanguineCast==self then
+            actor.sanguineCast=nil;actor.sanguineAim=false;actor.sanguineDirection=nil
+            actor.aimYaw=nil;actor.aimGoal=nil
+            if not actor.charge or actor.charge==self.charge then
+                actor.charge=nil;actor.busyUntil=0
+                if actor.cooldowns and actor.cooldowns[key]==math.huge then
+                    actor.cooldowns[key]=os.clock()+(actor.durations[key]or 0)
+                end
+            end
+            if actor.inputHeld then actor.inputHeld[key]=nil end
+        end
+        if not ok then error(message)end
+    end
+    local function guarded(callback)
+        if not cast:current()then return end
+        local ok,message=xpcall(callback,debug.traceback)
+        if not ok then pcall(cast.close,cast);error(message)end
+    end
+    local function later(delay,callback)
+        actor:deferVisual(delay,function()guarded(callback)end)
+    end
+    local function play(name)
+        local track=playNative and playNative(name)or actor:playVisual(name)
+        cast.tracks[track]=true;return track
+    end
+    local ok,message=xpcall(function()
+        local track=play(key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
+        if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
+        emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
+        actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
+            guarded(function()
+                if cast.released then return end
+                cast.released=true;hold.Value=false
+                -- Install cleanup before animation/FX/dash callbacks, which can fail on unloaded assets.
+                later(2,function()
+                    local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+                    hold:Destroy()
+                end)
+                cast.deadline=os.clock()+(key=="X"and 5 or key=="C"and 3 or 1.2)
+                later(key=="X"and 5 or key=="C"and 3 or 1.2,function()cast:close()end)
+                local goal=actor.aimGoal or root.Position+root.CFrame.LookVector
+                local direction=goal-root.Position
+                actor.sanguineDirection=direction.Magnitude>.001 and direction.Unit or root.CFrame.LookVector
+                releaseMovement()
+                if key=="Z"then
+                    track:Stop(.1);play("GhoulZ"):AdjustSpeed(1.35)
+                    local target=Combat.sanguineDashGoal(root,goal,os.clock()-cast.started)
+                    actor.sanguineDirection=(target-root.Position).Unit
+                    dash(target,.2,function(endpoint)
+                        if cast:current()then emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end
+                    end)
+                    later(.2,function()
+                        -- No server-selected victim: complete the native miss branch.
+                        emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
+                    end)
+                elseif key=="X"then track:Stop(.1);play("GhoulX")
+                else
+                    -- Native C resumes the frozen track. Its final speed change follows the server
+                    -- return; one local second uses C.Shared.GrabDuration without inventing a victim.
+                    track:AdjustSpeed(1)
+                    later(1,function()
+                        if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                    end)
+                end
+            end)
         end)
-    end)
+        cast.charge=actor.charge
+        -- Independent watchdog covers a lost input-end or an interrupted common release callback.
+        later(13.5,function()if not cast.released then cast:close()end end)
+    end,debug.traceback)
+    if not ok then pcall(cast.close,cast);error(message)end
     return hold
 end
+
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
 function Combat.guitarModel(source)
@@ -257,7 +337,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     local retained
     local driver={ownedRender=true,label="Combat",keys={M1=true,Z=true,X=true,C=true},effects={},hidden={},suppressed={}}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local baseAttach,baseDetach=actor.attach,actor.detach
+    local baseAttach,baseDetach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
     local renderName="BloxCatalogCombat_"..game.HttpService:GenerateGUID(false)
     function driver:animation(name)return name end
     function driver:updateUI()end
@@ -273,6 +353,9 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         return root.Position+delta
     end
     function driver:frame(a,frame)
+        if self.sanguine and a.sanguineCast and (not a.sanguineCast:current()or os.clock()>=a.sanguineCast.deadline)then
+            Combat.stopSanguine(a)
+        end
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()>=(a.activeUntil or 0))then a.aimYaw=nil end
         if self.sanguine and a.sanguineAim and a.aimYaw and a.aimGoal and a.activeTrack and not a.activeTrack.Looped then
             local delta=a.sanguineDirection or a.aimGoal-frame.Position
@@ -281,6 +364,8 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         return a.aimYaw and CFrame.new(frame.Position)*a.aimYaw or frame
     end
     function driver:stop(a)
+        self.sanguineRequest=nil
+        if a then Combat.stopSanguine(a)end
         if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
         if self.sanguineHold then self.sanguineHold:close();self.sanguineHold=nil end
@@ -316,7 +401,26 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         assert(ok,message)
     end
     local function emit(path,payload)
-        actor:workVisual(function()driver:effect(path,payload)end)
+        if not driver.sanguine then actor:workVisual(function()driver:effect(path,payload)end);return end
+        local cast,epoch,tool,root=actor.sanguineCast,actor.epoch,actor.tool,actor.renderRoot
+        local thread=actor:workVisual(function()
+            local running=coroutine.running()
+            local ok,message=xpcall(function()
+                if actor.epoch~=epoch or actor.tool~=tool or not tool or tool.Parent~=player.Character
+                    or actor.renderRoot~=root or cast and not cast:current()then return end
+                assert(payload.Root==root and root~=player.Character.HumanoidRootPart and actor.render~=player.Character
+                    and actor.render~=sourceFor()and root:IsDescendantOf(actor.render)
+                    and actor.render:GetAttribute("BloxCatalogOwned")==true,
+                    "Sanguine FX requires the independent display root")
+                driver:effect(path,payload)
+            end,debug.traceback)
+            if cast then cast.workers[running]=nil end
+            if not ok then
+                if cast and cast:current()then pcall(cast.close,cast)end
+                error(message)
+            end
+        end)
+        if cast and thread then cast.workers[thread]=true end
     end
     local function gunSource()
         if not retained then retained=archive:loadAll()end
@@ -416,9 +520,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
             end
         end
     end
+    function actor:releaseCharge(key)
+        local request=driver.sanguine and driver.sanguineRequest
+        if request and request.key==key and not request.ready then
+            -- InputEnd can precede the deferred cast worker (or a yielding first-time FX require).
+            -- Remember this edge even if the same key is pressed again before setup completes.
+            request.ended=true;return true
+        end
+        return baseRelease(self,key)
+    end
     function actor:attach(tool,metadata)
         self:detach();driver.gun=tool:GetAttribute("ItemId")==1238
         driver.sanguine=tool:GetAttribute("ItemId")==1108
+        driver.sanguineReady=nil
         driver.label=driver.gun and "Skull Guitar"or driver.sanguine and "Sanguine Art"or "Godhuman"
         driver.keys.C=not driver.gun
         local definitions=require(storage.Modules.WeaponData)
@@ -453,15 +567,28 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
         local now=os.clock()
         if now<(self.busyUntil or 0)or now<(self.cooldowns[key]or 0)then return false end
+        if driver.sanguine then Combat.stopSanguine(self)end
+        local request
+        if driver.sanguine then
+            request={key=key,ready=key=="M1",held=held and self.inputHeld[key]==true}
+            driver.sanguineRequest=request
+        end
         local cooldown=Combat.cooldown(self.metadata,key,self.tool,player.Character,driver.gun and "Gun"or "Melee")
         self.durations[key]=cooldown;self.cooldowns[key]=now+cooldown
         self.tool:SetAttribute("BloxCatalogCombatError",nil)
         self.busyUntil=now+(key=="M1"and .3 or .7);self.activeUntil=now+1
+        local epoch,tool=self.epoch,self.tool
         self:workVisual(function()
+            if driver.sanguine and (self.epoch~=epoch or self.tool~=tool or tool.Parent~=player.Character
+                or driver.sanguineRequest~=request)then return end
             local model,root=self:visual()
             self.aimRange=driver.gun and 400 or driver.sanguine and 120 or 60;self.aimPlanar=not driver.sanguine and key~="X"
             local goal=self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             local humanoid=player.Character.Humanoid
+            if driver.sanguine and not driver.sanguineReady then
+                -- Client73 setup initializes the native Tentacle effect with no character target.
+                driver:effect("Ghoul.Tentacle",{Root=nil});driver.sanguineReady=true
+            end
             if key=="M1"then
                 if driver.gun then
                     self:playVisual(driver.definition.Moveset.Shoot.AnimationId)
@@ -510,12 +637,25 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 end)
             elseif driver.sanguine then
                 if driver.sanguineHold then driver.sanguineHold:close()end
-                driver.sanguineHold=Combat.sanguineHold(player.Character,key,require(storage.Util.BodyMover))
+                local movement=Combat.sanguineHold(player.Character,key,driver.sanguineBodyMover or require(storage.Util.BodyMover))
+                driver.sanguineHold=movement
                 Combat.sanguineSkill(self,key,held,emit,function(target,duration,effect)
                     local endpoint=driver:push(target,duration);effect(endpoint)
                 end,function()
-                    if driver.sanguineHold then driver.sanguineHold:close();driver.sanguineHold=nil end
-                end)
+                    movement:close()
+                    if driver.sanguineHold==movement then driver.sanguineHold=nil end
+                end,function(name)return Combat.sanguinePlay(self,name)end)
+                request.ready=true
+                if request.ended or request.held and self.inputHeld[key]~=true then
+                    local cast=self.sanguineCast
+                    -- Queue after the held FX worker so even an early tap initializes the native
+                    -- charge visuals before Holding becomes false. Never bind to a later press.
+                    self:workVisual(function()
+                        if driver.sanguineRequest==request and self.sanguineCast==cast and cast:current()then
+                            self:releaseCharge(key)
+                        end
+                    end)
+                end
             else
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 local started=os.clock()

@@ -110,8 +110,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.73", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.73");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.74", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.74");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -872,7 +872,8 @@ function UI.start()
                     button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
                 elseif item.id=="1250"then
                     local stage=stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")or 1
-                    button(card,"Variant",stage==3 and "V1"or "V3",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()equip(item,false,stage==3 and "V1"or "V3")end)
+                    local nextVariant=stage==1 and "V2"or stage==2 and "V3"or "V1"
+                    button(card,"Variant",nextVariant,UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()equip(item,false,nextVariant)end)
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end

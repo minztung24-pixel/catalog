@@ -10,19 +10,89 @@ function Sword.combo(previous,elapsed)return elapsed>.75 and 1 or previous%4+1 e
 function Sword.attackSpeed(move,character,cooldownScale)
     return (move.SpeedMult or 1)*(character:GetAttribute("AttackSpeedMultiplier")or 1)/cooldownScale
 end
-function Sword.trails(model,enabled)
+function Sword.trails(model,enabled,captured,clearOnStop)
     local count=0
-    for _,node in ipairs(model:GetDescendants())do if node:IsA("Trail")and node.Parent.Name=="Handle"then
-        if not enabled then node:Clear()end
+    for _,node in ipairs(captured or model:GetDescendants())do if node:IsA("Trail")and node.Parent and (captured or node.Parent.Name=="Handle")then
+        if not enabled and clearOnStop~=false then node:Clear()end
         node.Enabled=enabled;count+=1
     end end
     return count
 end
+function Sword.swingFX(actor,weapon,definition,move,combo,track)
+    -- CombatUtil.ToggleLoadMovesetAnims gives every basic sword attack Action.
+    track.Priority=Enum.AnimationPriority.Action
+    actor.swingId=(actor.swingId or 0)+1;local swing=actor.swingId
+    -- CombatUtil.AttackStart enables CDK's original blade trails, not a separate slash module.
+    Sword.trails(weapon.model,true,weapon.m1Trails)
+    actor:deferVisual(combo==4 and math.max(.1,track.Length/(move.SpeedMult or 1)*.7)or .75,function()
+        if actor.swingId==swing then Sword.trails(weapon.model,false,weapon.m1Trails,weapon.m1Trails==nil)end
+    end)
+    actor:deferVisual(definition.VFXDelay or move.VFXDelay or .25,function()
+        for _,node in ipairs(weapon.model:GetDescendants())do
+            if node:IsA("ParticleEmitter")and node.Name=="HitEffect"then node:Emit(node:GetAttribute("EmitCount")or 1)end
+        end
+    end)
+end
+function Sword.cancelRequest(actor)
+    local request=actor.swordRequest
+    if request and not request.released then
+        if actor.charge and actor.charge.key==request.key then actor.charge=nil end
+        local hold=request.hold
+        if hold then
+            hold.Value=false;hold:Destroy()
+            if actor.swordHold==hold then actor.swordHold=nil end
+            local index=actor.holds and table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+        end
+    end
+    actor.swordRequest=nil
+end
+function Sword.beginRequest(actor,key,clock)
+    Sword.cancelRequest(actor)
+    if key=="M1"then return end
+    local request={key=key,ready=false,ended=false,clock=clock or os.clock}
+    actor.swordRequest=request
+    return request
+end
+function Sword.releaseRequested(actor,key,baseRelease)
+    local request=actor.swordRequest
+    if not request or request.key~=key then return baseRelease(actor,key)end
+    if request.released then return false end
+    if not request.ended then request.endedAt=request.clock()end
+    request.ended=true
+    if not request.ready then return true end
+    local remaining=request.releaseAt-request.clock()
+    if remaining>0 then
+        if not request.pending then
+            request.pending=true
+            actor:deferVisual(remaining,function()
+                if actor.swordRequest==request then request.pending=nil;actor:releaseCharge(key)end
+            end)
+        end
+        return true
+    end
+    request.released=true
+    return baseRelease(actor,key)
+end
+function Sword.readyRequest(actor,request,minHold)
+    if not request or actor.swordRequest~=request or request.ready then return false end
+    if not actor.charge then actor.swordRequest=nil;return true end
+    request.ready=true;request.releaseAt=request.clock()+(minHold or 0)
+    if request.ended then
+        -- Let queued charge FX start before their hold flag is released.
+        actor:deferVisual(0,function()
+            if actor.swordRequest==request then actor:releaseCharge(request.key)end
+        end)
+    end
+    return true
+end
 function Sword.hasAura(character)return character and character:FindFirstChild("HasBuso")~=nil end
-function Sword.grip(body,native)
+function Sword.grip(body,native,stage)
     if native then return native end
     local attachment=body:FindFirstChild("RightGripAttachment")
-    return attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
+    local base=attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
+    -- shortcut: V2/V3 blade +Z calibrated against the rear-carry reference and native wrist clips; replace with a streamed native joint when available.
+    if stage==2 or stage==3 then return CFrame.new(base.Position)*CFrame.Angles(0,math.rad(-160),0)end
+    return base
 end
 function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
@@ -44,7 +114,7 @@ function Sword.setHeld(weapon,held)
             entry.part.Transparency=held and 1 or 0
         end
     end
-    if not held then Sword.trails(weapon.model,false)end
+    if not held then Sword.trails(weapon.model,false,weapon.m1Trails)end
 end
 function Sword.auraColor(stage,color,character,shadow,world)
     local function sample(node)
@@ -94,36 +164,69 @@ function Sword.dualHold(actor,track,holding,timing)
         if timing.releaseDelay then actor:deferVisual(timing.releaseDelay,release)else release()end
     end
 end
-function Sword.motion(source,target,definition)
+-- client74 Character.Animate.calculatePlayAnimation: the player Dark Blade branch
+-- uses this same profile for every stage. Running/walking comes from the live
+-- player tracks (Global.Running), not the preview body's velocity or NPC names.
+local playerDarkBlade={idle="rbxassetid://15012018860",walk="rbxassetid://15012020029",run="rbxassetid://15012021154"}
+local playerGroundNames={idle="idle",IdleAnim="idle",idleDarkBlade="idle",walk="walk",WalkAnim="walk",walkDarkBlade="walk",walkHover="walk",run="run",RunAnim="run",runDarkBlade="run",runHover="run"}
+local playerGroundIds={
+    ["507766388"]="idle",["507766666"]="idle",["507766951"]="idle",
+    ["9802959564"]="walk",["9884584522"]="run",
+    ["15012018860"]="idle",["15012020029"]="walk",["15012021154"]="run",
+}
+function Sword.playerDarkBladeAnimation(track)
+    -- Preserve race idle, emotes, jump/fall, dash, toolnone and other player layers.
+    local name=playerGroundNames[track.Name]or playerGroundNames[track.Animation.Name]
+        or playerGroundIds[track.Animation.AnimationId:match("%d+")]
+    if name then return playerDarkBlade[name],1 end
+end
+function Sword.motion(source,target,definition,replace)
     local self={target=target,source=source,tracks={}}
     local excluded={}
-    local function id(animation)return animation.AnimationId:match("%d+$")or animation.AnimationId end
+    local function id(animation)return animation.AnimationId:match("%d+")or animation.AnimationId end
     for _,move in ipairs(definition.Moveset.Basic)do excluded[id(move)]=true end
-    for _,move in pairs(definition.Moveset.Actions)do if move.AnimationId then excluded[id(move)]=true end end
-    local holdId=id(definition.Moveset.Actions.Idle)
+    local actions=definition.Moveset.Actions or {}
+    for _,move in pairs(actions)do if move.AnimationId then excluded[id(move)]=true end end
+    local idle=definition.Moveset.Idle or actions.Idle
+    local holdId=idle and id(idle)
     local function remove(entry)
         pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
     end
     function self:sync()
-        local seen,override={},0;self.hold=nil
+        local seen,requests,override={},{},0;self.hold=nil
         for _,track in ipairs(source:GetPlayingAnimationTracks())do
             local clipId=id(track.Animation)
             if clipId==holdId then self.hold=track
             elseif not excluded[clipId]then
-                seen[track]=true
-                local entry=self.tracks[track]
-                if not entry then
-                    local animation=track.Animation:Clone()
-                    local ok,copy=pcall(target.LoadAnimation,target,animation)
-                    if not ok then animation:Destroy();error(copy)end
-                    entry={track=copy,animation=animation};self.tracks[track]=entry
-                end
-                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
-                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
-                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
-                if math.abs(copy.TimePosition-track.TimePosition)>.03 then copy.TimePosition=track.TimePosition end
+                local animationId,speed
+                if replace then animationId,speed=replace(track)end
+                local key=animationId or track
+                local request=requests[key]
+                if request then
+                    request.weight=math.clamp(request.weight+track.WeightCurrent,0,1)
+                    if track.WeightCurrent>request.track.WeightCurrent then request.track=track end
+                else requests[key]={track=track,animationId=animationId,speed=speed,weight=track.WeightCurrent}end
                 if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value>=Enum.AnimationPriority.Action.Value then override=math.max(override,track.WeightCurrent)end
             end
+        end
+        for key,request in pairs(requests)do
+                local track=request.track
+                seen[key]=true
+                local entry=self.tracks[key]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    if request.animationId then animation.AnimationId=request.animationId end
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[key]=entry
+                end
+                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
+                local speed=request.speed or track.Speed
+                if not copy.IsPlaying then copy:Play(0,request.weight,speed)
+                else copy:AdjustWeight(request.weight,0);copy:AdjustSpeed(speed)end
+                -- Different locomotion assets have different cycle lengths. Keep the
+                -- player profile's own clock; synchronize phase only for identical clips.
+                if (not request.animationId or id(track.Animation)==id(entry.animation))and math.abs(copy.TimePosition-track.TimePosition)>.03 then copy.TimePosition=track.TimePosition end
         end
         for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
         return math.clamp(self.hold and self.hold.WeightCurrent or 1-override,0,1)
@@ -145,7 +248,7 @@ function Sword.cooldown(metadata,key,tool,character)
         +(character:GetAttribute("Sword"..key.."Cooldown")or 0)
     return base*1.5*(tool:GetAttribute("Cooldown"..key)or 1)*math.clamp(1-reduction,0,1)
 end
-function Sword.model(source)
+function Sword.model(source,itemId)
     assert(source and #source:GetDescendants()<=512,"Invalid Dark Blade display model")
     assert(source:FindFirstChild("Right")and source.Right:FindFirstChild("Handle"),"Dark Blade grip unavailable")
     local model=source:Clone();local right=model:FindFirstChild("Right")
@@ -171,6 +274,11 @@ function Sword.model(source)
                 groupRootOffset=motor and groupHandle.CFrame:ToObjectSpace(motor.Part0.CFrame),rootOffset=motor and handle.CFrame:ToObjectSpace(motor.Part0.CFrame)})
         end
     end
+    if itemId==1239 then
+        -- Capture before aura creation so swing cleanup cannot disable added aura trails.
+        weapon.m1Trails={}
+        for _,node in ipairs(model:GetDescendants())do if node:IsA("Trail")then table.insert(weapon.m1Trails,node)end end
+    end
     return weapon
 end
 function Sword.new(player,sourceFor,prepare,notify,syncBody)
@@ -179,11 +287,13 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     local renderName="BloxCatalogDarkBlade_"..game:GetService("HttpService"):GenerateGUID(false)
     local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={},ownedRender=true}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local attach,detach=actor.attach,actor.detach
+    local attach,detach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    function actor:releaseCharge(key)return Sword.releaseRequested(self,key,baseRelease)end
     function driver:animation(name)return name end
     function driver:updateUI()end
     function driver:frame(a,frame)
-        if a.activeTrack and a.activeTrack.Looped then a.aimYaw=nil end
+        if a.activeTrack and a.activeTrack.Looped or self.itemId==1250 and not a.charge and os.clock()>=(a.busyUntil or 0)
+            and (not a.activeTrack or not a.activeTrack.IsPlaying)then a.aimYaw=nil end
         return frame
     end
     function driver:clearAura()
@@ -193,10 +303,11 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.auraRecolor=nil
     end
     function driver:stop(a)
+        Sword.cancelRequest(a)
         if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
-        if self.weapon then Sword.trails(self.weapon.model,false)end
+        if self.weapon then Sword.trails(self.weapon.model,false,self.weapon.m1Trails)end
     end
     function driver:aura(a,held)
         local character=player.Character
@@ -243,22 +354,21 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         end
         if held then
             if not a.render then a:visual()end
-            if self.itemId==1239 then
+            if self.itemId==1239 or self.itemId==1250 then
                 local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
                 if self.motion and (self.motion.target~=a.animator or self.motion.source~=source)then self.motion:close();self.motion=nil end
                 if not self.motion and source then
                     for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
                         entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
                     end end
-                    self.motion=Sword.motion(source,a.animator,self.definition)
+                    self.motion=Sword.motion(source,a.animator,self.definition,self.itemId==1250 and Sword.playerDarkBladeAnimation or nil)
                 end
                 self.holdWeight=self.motion and self.motion:sync()or 1
             end
-            if not a.charge and os.clock()>=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()>(a.activeUntil or 0))then
-                local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
-                local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
-                local name=self.itemId==1250 and (speed>24 and "NPC_Run_darkblade"or speed>2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade")or self.definition.Moveset.Actions.Idle.AnimationId
+            if self.itemId==1250 then
+                a.activeUntil=math.huge
+            elseif not a.charge and os.clock()>=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()>(a.activeUntil or 0))then
+                local name=self.definition.Moveset.Actions.Idle.AnimationId
                 if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then a.idleName=name;a:playVisual(name,true)end
                 if self.itemId==1239 and a.activeTrack then
                     local native=self.motion and self.motion.hold
@@ -293,7 +403,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             end
         end end
         self.weapon.model.Parent=workspace.CurrentCamera
-        local offset=held and Sword.grip(body,self.grip)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
+        local offset=held and Sword.grip(body,self.grip,self.itemId==1250 and self.stage)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
         for _,entry in ipairs(self.weapon.parts)do
             local motor=entry.motor
             local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
@@ -329,7 +439,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     function actor:attach(tool,metadata,originals)
         self:detach()
         local source=prepare(tool)
-        local weapon=Sword.model(source)
+        local weapon=Sword.model(source,tool:GetAttribute("ItemId"))
         local ok,message=pcall(function()
             driver.itemId=tool:GetAttribute("ItemId")
             driver.label=tool.Name
@@ -373,12 +483,13 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 if syncBody then syncBody()end
                 driver:update(self)
             end)
-            tool:SetAttribute("BloxCatalogM1TrailReady",Sword.trails(weapon.model,false)>0)
+            tool:SetAttribute("BloxCatalogM1TrailReady",Sword.trails(weapon.model,false,weapon.m1Trails)>0)
             tool:SetAttribute("BloxCatalogHotbarOnly",nil)
         end)
         if not ok then run:UnbindFromRenderStep(renderName);weapon.model:Destroy();detach(self);error(message)end
     end
     function actor:detach()
+        Sword.cancelRequest(self)
         run:UnbindFromRenderStep(renderName)
         detach(self)
         if driver.weapon then driver.weapon.model:Destroy();driver.weapon=nil end
@@ -393,10 +504,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local now=os.clock()
         if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
         local duration=key=="M1"and .3 or Sword.cooldown(self.metadata,key,self.tool,player.Character)
+        local request=Sword.beginRequest(self,key)
+        local tool,epoch=self.tool,self.epoch
         self.durations[key]=duration;self.cooldowns[key]=now+duration
         self.busyUntil=now+(key=="M1"and .3 or .65);self.activeUntil=now+1.2
         self:workVisual(function()
+            if self.tool~=tool or self.epoch~=epoch or request and self.swordRequest~=request then return end
             local model,root=self:visual();driver:update(self)
+            if self.tool~=tool or self.epoch~=epoch or request and self.swordRequest~=request then return end
             self.aimRange=key=="M1"and 12 or driver.itemId==1239 and Sword.dualSkills[key].distance or key=="Z"and 28 or 180;self.aimPlanar=key~="X"
             self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             if key=="M1"then
@@ -412,17 +527,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 end
                 require(storage.Util.CameraShaker):Shake(require(storage.Util.CameraShaker.Main).Presets.CombatBump)
                 self.aimTrackUntil=now+.2
-                self.swingId+=1;local swing=self.swingId
-                -- The View prefab can omit the native M1 trail; never replace it with a different sword's slash.
-                Sword.trails(driver.weapon.model,true)
-                self:deferVisual(self.comboIndex==4 and math.max(.1,track.Length/(move.SpeedMult or 1)*.7)or .75,function()
-                    if self.swingId==swing then Sword.trails(driver.weapon.model,false)end
-                end)
-                self:deferVisual(driver.definition.VFXDelay or move.VFXDelay or .25,function()
-                    for _,node in ipairs(driver.weapon.model:GetDescendants())do
-                        if node:IsA("ParticleEmitter")and node.Name=="HitEffect"then node:Emit(node:GetAttribute("EmitCount")or 1)end
-                    end
-                end)
+                Sword.swingFX(self,driver.weapon,driver.definition,move,self.comboIndex,track)
                 self:deferVisual(move.PushDelay or .2,function()
                     require(storage.Util).Sound:Play(driver.definition.SwingSound or "SwordSwing",root)
                     if move.PushForce then
@@ -432,9 +537,11 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             elseif driver.itemId==1239 then
                 local timing=Sword.dualSkills[key]
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                request.hold=hold
                 local track=self:playVisual("CursedDualKatana"..key)
                 local releasePose=Sword.dualHold(self,track,hold,timing)
                 local stamp=require(storage.Util).MasterClock:GetTime()
+                if self.swordRequest~=request then return end
                 driver:emit(self,"CursedDualKatana."..key,{ActionID=1,Root=root,Character=model,Humanoid=player.Character.Humanoid,
                     HoldValue=hold,MinHoldTime=timing.minHold,MaxHoldTime=timing.maxHold,Timestamp=stamp,Player=player})
                 self:chargeVisual(key,held,timing.holdDelay,function()
@@ -464,7 +571,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     local payload={player=player,hrp=root,origin=origin,fireDir=delta.Unit,Stage=driver.stage}
                     self:playVisual(key=="Z"and "DarkBladeZ"or "DarkBladeX")
                     if key=="Z"then
-                        local charged=driver.stage==3 and held and os.clock()-now>=.25
+                        local charged=driver.stage==3 and held and (request.endedAt or os.clock())-now>=.25
                         if charged then
                             local nativeRoot=player.Character.HumanoidRootPart
                             local destination=nativeRoot.Position+delta
@@ -473,7 +580,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                         payload.startSlicesPosition,payload.endSlicesPosition=Sword.slicePath(driver.stage,origin,goal);payload.duration=.6
                         driver:emit(self,"Yoru2.SphereSlicesV"..driver.stage,payload)
                     else
-                        local charged=driver.stage==3 and held and os.clock()-now>=.35
+                        local charged=driver.stage==3 and held and (request.endedAt or os.clock())-now>=.35
                         distance=charged and 300 or 180
                         goal=self:aimAt(Sword.endpoint(root.CFrame,player:GetMouse().Hit.Position,distance,false),distance,false)
                         local direction=(goal-origin).Unit;local muzzle=math.min(10,math.max(0,(goal-origin).Magnitude-.1))
@@ -491,6 +598,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 elseif key=="X"and driver.stage==3 then
                     local track=self:playVisual("DarkBladeXCharge");track.Looped=true
                     local hold=Instance.new("BoolValue",root);hold.Value=true;table.insert(self.holds,hold);self.swordHold=hold
+                    request.hold=hold
                     local tool,epoch=self.tool,self.epoch
                     task.spawn(function()
                         local ok,message=pcall(driver.effect,driver,"WeaponReworks.DarkBladeHeld",{hrp=root,player=player,chargeTime=.4,skill1Held=hold,special=driver.stage==3})
@@ -499,6 +607,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     self:chargeVisual(key,held,.35,release)
                 else release()end
             end
+            Sword.readyRequest(self,request,driver.itemId==1239 and key=="Z"and Sword.dualSkills.Z.minHold or 0)
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key);self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)
         return true

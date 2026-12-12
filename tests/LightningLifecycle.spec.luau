@@ -100,8 +100,13 @@ return function(Lightning)
         driver.skill.deadline=0;driver:frame(actor,CFrame.identity);idle()
     end
     local ok,why=xpcall(function()
-        for _,name in ipairs({"Passive","M1","ZHeld","Z","X","C","V","F"})do
+        for _,name in ipairs({"Passive","M1","ZHeld","Z","X","XCharged","C","V","F"})do
             driver.effects[name]=function(payload)
+                if name=="Passive"then
+                    assert(payload.Root~=root and payload.Root~=sourceRoot and payload.Character==character and payload.Character.Humanoid==humanoid)
+                    assert(#payload.Proxy:GetChildren()==4 and payload.Player==owner)
+                    return
+                end
                 assert(payload.Root==root and payload.Character==render and payload.Root~=sourceRoot)
                 assert(payload.Player~=player and payload.player~=player,"Native FX must not receive the real LocalPlayer")
                 if name~="Passive"then
@@ -118,6 +123,7 @@ return function(Lightning)
                 end
                 table.insert(calls,{name=name,payload=table.clone(payload)})
                 if name=="V"and payload.Stage==1 then
+                    assert(payload.Proxy and type(payload.Proxy:GetAttribute("Absorbed"))=="number","Native V divides the combat proxy's absorbed count while creating its sphere")
                     local sphere=Instance.new("Model",world);sphere.Name=payload.Player.Name.."_ThunderNuke"
                 elseif name=="C"and payload.Stage==1 then
                     local dragon=Instance.new("Folder",world);dragon.Name="LightningC_"..payload.Player.Name
@@ -156,7 +162,7 @@ return function(Lightning)
                     assert(first.Player.Character:FindFirstChild("HumanoidRootPart")==root,
                         "M1's protected Character read must not silently lose Purple accents")
                 elseif key=="C"then
-                    assert(pose("Lightning_R15_CHold") and not pose("Lightning_CWindup"),"Dragon poses must not play on the avatar")
+                    assert(pose("Lightning_XHold") and not pose("Lightning_R15_CHold"),"Sky Judgement uses the captured native X hold, not Dragon Grab")
                 elseif key=="F"then
                     assert(#tracks==0 and actor.charge.tapDelay<.2,"Native F has no pose and tap must precede .2s")
                 end
@@ -179,16 +185,15 @@ return function(Lightning)
                     assert(not cloud.CloudProxy.Parent,"Cloud proxy removal releases native cloud workers")
                     assert(pose("Lightning_XFire"))
                 elseif key=="C"then
-                    assert(pose("Lightning_R15_CLaunch"))
-                    local launch=assert(recorded("C",2))
-                    assert(launch.endPoint==mouseGoal and launch.timeUntilReachedEndPoint==.4)
-                    assert(math.abs(launch.distTravelledForward-(mouseGoal-root.Position).Magnitude)<.001)
-                    root.CFrame=CFrame.new(15,7,-5)
-                    assert(driver:frame(actor,CFrame.identity)==root.CFrame,"Native root movement must not be overwritten")
-                    advance(.4);assert(recorded("C",4).Lifetime==1 and not recorded("C",3),"No invented server grab victim")
+                    local judgment=assert(recorded("XCharged",2))
+                    assert(judgment.TargetPosition==mouseGoal and judgment.Height==200 and judgment.SIZE_AND_HITBOX_MULTIPLIER==.7)
+                    assert(not recorded("C",1)and not recorded("C",2),"Current C must never dispatch obsolete Dragon Grab")
+                    advance(.05);assert(pose("Lightning_XFire") and not pose("Lightning_R15_CLaunch"))
                 elseif key=="V"then
                     local fired=assert(recorded("V",2))
-                    assert(fired.Duration==1 and fired.Speed==1 and fired.Absorbed==0 and fired.SIZE_AND_HITBOX_MULTIPLIER==1)
+                    assert(fired.Duration==5 and fired.Absorbed==0 and fired.SIZE_AND_HITBOX_MULTIPLIER==.85)
+                    assert((fired.StartCFrame.Position-(root.Position+Vector3.new(0,340,0))).Magnitude<.001)
+                    assert(math.abs(fired.Speed-fired.Range/1000)<.0001)
                     assert(fired.EndCFrame.Position==mouseGoal and driver.skill.deadline>os.clock()+5)
                     advance(.05);assert(pose("Lightning_VFire"))
                 elseif key=="F"then
@@ -200,6 +205,19 @@ return function(Lightning)
             end
         end
         assert(#errors==0,table.concat(errors,"\n"))
+
+        for _,purple in ipairs({false,true})do
+            driver.purple=purple;ready();assert(actor:cast("Z",true));flush()
+            advance(.15);assert(driver.skill.zProxy:GetAttribute("Absorbed")==1)
+            advance(1.05)
+            assert(pose("Lightning_R15_CHold").Priority==Enum.AnimationPriority.Idle and recorded("C",1))
+            assert(actor:releaseCharge("Z"));flush()
+            local dash=assert(recorded("C",2));assert(not recorded("Z",2),"Charged Z must not release the basic bolt")
+            assert(math.abs(dash.distTravelledForward-180)<.001 and math.abs(dash.timeUntilReachedEndPoint-.5)<.001)
+            advance(.05);assert(pose("Lightning_R15_CLaunch"))
+            advance(.5);assert(recorded("C",4).Lifetime<=.25001)
+            complete()
+        end
 
         ready();assert(actor:cast("F",true));flush();driver.skill.started=os.clock()-.25
         assert(actor:releaseCharge("F"));flush()
@@ -221,15 +239,16 @@ return function(Lightning)
         assert(driver.skill==replacement and not pose("Lightning_ZFire"),"Cancelled delayed pose must not restart")
         complete()
 
-        -- C scopes are unique, so late cleanup of an older cast cannot touch a newer dragon.
+        -- A rapid InputEnd before deferred rig/FX setup still starts and releases this press.
+        ready();assert(actor:cast("M1",true));assert(actor:releaseCharge("M1"));flush()
+        assert(recorded("M1",1)and driver.skill.released and not actor.charge,"Quick taps must not lose InputEnd or skip held FX initialization")
+        complete()
+        -- C scopes stay unique across repeated casts; stale cleanup cannot reclaim a new palette.
         ready();assert(actor:cast("C",true));flush();local first=driver.skill
-        local firstName="LightningC_"..first.owner.Name
-        assert(world:FindFirstChild(firstName))
-        local renamed=world:FindFirstChild(firstName);renamed.Name="Destroying"
         driver:finish(actor);actor.busyUntil=0;table.clear(actor.cooldowns)
-        assert(not renamed.Parent,"Cancellation must also remove native C's renamed miss folder")
+        assert(not first.owner.Parent,"Cancellation releases the private cast palette")
         assert(actor:cast("C",true));flush();assert(first.owner~=driver.skill.owner)
-        assert(not world:FindFirstChild(firstName) and world:FindFirstChild("LightningC_"..driver.skill.owner.Name))
+        assert(driver.skill.owner.Parent==owner)
         complete()
 
         -- Missing own V sphere must never allow the native nearby-player fallback to run.
@@ -249,8 +268,8 @@ return function(Lightning)
         driver:finish(actor);advance(2.1);idle();assert(not next(hanging.workers))
         assert(not next(actor.workers),"Finished worker bookkeeping must not leak")
 
-        driver.effects.C=function()root.Anchored=false;error("fixture FX failure")end
-        ready();assert(actor:cast("C",true));flush();idle()
+        driver.effects.XCharged=function()root.Anchored=false;error("fixture FX failure")end
+        ready();assert(actor:cast("C",true));flush();assert(actor:releaseCharge("C"));flush();idle()
         assert(#errors==1 and errors[1]:find("fixture FX failure",1,true));table.clear(errors)
         driver.effects.F=function(payload)
             if payload.Stage==2 then root.Anchored=false;error("fixture release failure")end
@@ -271,7 +290,14 @@ return function(Lightning)
         assert(#errors==1 and errors[1]:find("isolated preview rig",1,true));table.clear(errors)
         source=character;driver:finish(actor);idle()
         actor:detach();assert(not driver.owner and not driver.skill and not driver.proxy and not next(driver.scopes))
-        driver:update(actor);assert(not driver.proxy,"Unequipped preview must not restart passive FX")
+        driver:update(actor);assert(not driver.proxy and not driver.passive,"Detached fruit must not restart passive FX")
+        local attempts=0;local failedRoot
+        actor.tool=tool;driver.owner=owner
+        driver.effects.Passive=function(payload)attempts+=1;failedRoot=payload.Root;error("fixture passive initialization failure")end
+        local initialized=pcall(driver.update,driver,actor)
+        assert(not initialized and attempts==1 and not failedRoot.Parent,"A failed initialization releases its isolated root")
+        assert(pcall(driver.update,driver,actor)and attempts==1,"Render updates must not retry a failed initializer every frame")
+        assert(tool:GetAttribute("BloxCatalogPassiveError"):find("fixture passive initialization failure",1,true))
         advance(50);assert(#errors==0,table.concat(errors,"\n"))
     end,debug.traceback)
     actor:close();render:Destroy();owner:Destroy();character:Destroy()

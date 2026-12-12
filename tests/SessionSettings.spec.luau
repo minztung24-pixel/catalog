@@ -15,6 +15,10 @@ return function(Session)
  assert(held.held=='1'and held.items['1'].hotbar and held.items['1'].skin=='2'and held.items['1'].variant=='East')
  local restored=Session.restore(held,{items={},balance={}},catalog,flags)
  assert(restored[#restored].held and restored[#restored].variant=='East')
+ native:SetAttribute('BloxCatalogDarkBladeStage',2)
+ local v2=Session.snapshot(state,flags);assert(v2.items['1'].variant=='V2')
+ local v2Pending=Session.restore(v2,{items={},balance={}},catalog,flags)
+ assert(v2Pending[#v2Pending].variant=='V2','Reload must retain Dark Blade V2 instead of V1')
  character:Destroy();state.items['1'].nativeTool=nil
  local untouched={items={},balance={robux=10}}
  Session.restore({version=1,balance={robux=math.huge},items={['1']={count=-1}}},untouched,catalog,flags)

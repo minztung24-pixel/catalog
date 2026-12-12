@@ -1,4 +1,14 @@
 return function(Sword)
+    local wrist=Instance.new("Part");local gripAttachment=Instance.new("Attachment",wrist);gripAttachment.Name="RightGripAttachment"
+    gripAttachment.CFrame=CFrame.new(0,-.2,0)*CFrame.Angles(-math.pi/2,0,0)
+    local second,third=Sword.grip(wrist,nil,2),Sword.grip(wrist,nil,3)
+    assert(second==third and second.Position==gripAttachment.Position,"V2 and V3 share the rear grip without moving the handle out of the hand")
+    assert(Sword.grip(wrist,nil,1)==gripAttachment.CFrame,"V1 retains its separate fallback")
+    local capturedWrist=CFrame.new(0,0,0,-.299684,.878517,-.372013,.851299,.422269,.311414,.430671,-.223368,-.874428)
+    local bladeDirection=(capturedWrist*second).ZVector
+    assert(bladeDirection.Y<-.4 and bladeDirection.Z>.5,"The retained blade's +Z axis must point down and rearward in the sampled native wrist pose")
+    local native=CFrame.new(1,2,3);assert(Sword.grip(wrist,native,3)==native,"Captured native joints override the calibrated fallback")
+    wrist:Destroy()
     assert(Sword.keys.M1 and Sword.keys.Z and Sword.keys.X and not Sword.keys.V,"Only Dark Blade inputs are captured")
     assert(Sword.combo(4,.3)==1 and Sword.combo(2,.8)==1 and Sword.combo(1,.3)==2)
     assert(Sword.auraColor(3,Color3.new(1,0,0))==Color3.new(1,0,0)and Sword.auraColor(1,Color3.new(1,0,0))==Color3.new(1,0,0),"Every preview stage follows the selected native aura color")
@@ -75,6 +85,69 @@ return function(Sword)
         holding:Destroy()
     end
     owner:Destroy()
+    local function requestActor()
+        local actor={now=0,scheduled={},releases=0,fx={}}
+        function actor:deferVisual(delay,callback)table.insert(self.scheduled,{at=self.now+delay,callback=callback})end
+        function actor:advance(delay)
+            self.now+=delay
+            local pending=self.scheduled;self.scheduled={}
+            for _,job in ipairs(pending)do if job.at<=self.now then job.callback()else table.insert(self.scheduled,job)end end
+        end
+        local function release(self,key)
+            if not self.charge or self.charge.key~=key then return false end
+            self.charge=nil;self.releases+=1;table.insert(self.fx,"release:"..key);return true
+        end
+        function actor:releaseCharge(key)return Sword.releaseRequested(self,key,release)end
+        function actor:begin(key)return Sword.beginRequest(self,key,function()return self.now end)end
+        function actor:ready(request,minHold)
+            self.charge={key=request.key};table.insert(self.fx,"charge:"..request.key)
+            return Sword.readyRequest(self,request,minHold)
+        end
+        return actor
+    end
+    for _,key in ipairs({"Z","X"})do
+        local actor=requestActor();local request=actor:begin(key)
+        assert(actor:releaseCharge(key)and request.ended and not request.ready and actor.releases==0,"InputEnd before async charge setup must be retained")
+        actor:ready(request,key=="Z"and .15 or 0)
+        assert(actor.releases==0 and actor.fx[1]=="charge:"..key,"Queued InputEnd cannot overtake charge FX startup")
+        actor:advance(0)
+        if key=="Z"then
+            assert(actor.releases==0)
+            actor:advance(.149);assert(actor.releases==0,"A fast CDK Z tap still respects native MinHoldTime .15")
+            actor:advance(.002)
+        end
+        assert(actor.releases==1 and actor.fx[2]=="release:"..key and not actor.charge)
+        assert(not actor:releaseCharge(key)and actor.releases==1,"Fallback timers or duplicate End must not release a tap twice")
+    end
+    local heldActor=requestActor();local heldRequest=heldActor:begin("Z")
+    heldActor:ready(heldRequest,.15);heldActor:advance(.2)
+    assert(heldActor.releases==0 and heldActor.charge,"A held skill stays charged until its End event")
+    assert(not heldActor:releaseCharge("X")and heldActor.charge)
+    assert(heldActor:releaseCharge("Z")and heldActor.releases==1)
+    local replaced=requestActor();local old=replaced:begin("Z")
+    replaced:releaseCharge("Z");replaced:ready(old,.15);replaced:advance(0)
+    local current=replaced:begin("X");replaced:ready(current,0);replaced:advance(.2)
+    assert(replaced.releases==0 and replaced.charge.key=="X","An old minimum-hold timer cannot release a newer skill")
+    replaced:releaseCharge("X");assert(replaced.releases==1)
+    local cancelled=requestActor();local cancelledRequest=cancelled:begin("Z")
+    cancelled:releaseCharge("Z");cancelled:ready(cancelledRequest,.15);cancelled:advance(0)
+    Sword.cancelRequest(cancelled);cancelled:advance(.2)
+    assert(cancelled.releases==0 and not cancelled.charge,"Detach/stop invalidation also clears the base charge and makes fallback timers inert")
+    assert(not Sword.readyRequest(cancelled,cancelledRequest,.15),"Cancelled setup cannot become ready again")
+    local interrupted=requestActor();local interruptedRequest=interrupted:begin("X")
+    interrupted:releaseCharge("X");interrupted:begin("M1")
+    assert(not interrupted.swordRequest and not Sword.readyRequest(interrupted,interruptedRequest,0),"A new M1 invalidates an unstarted sword skill")
+    local cold=requestActor();local coldRequest=cold:begin("X")
+    cold:advance(.02);cold:releaseCharge("X");cold:advance(1)
+    cold:ready(coldRequest,0);cold:advance(0)
+    assert(cold.releases==1 and coldRequest.endedAt==.02,"Async startup latency must not turn an already-ended fast tap into a charged Dark Blade cast")
+    local holdOwner=Instance.new("Folder")
+    local cancelledHold=Instance.new("BoolValue",holdOwner);cancelledHold.Value=true
+    local resourceActor=requestActor();resourceActor.holds={cancelledHold}
+    local resourceRequest=resourceActor:begin("Z");resourceRequest.hold=cancelledHold
+    resourceActor:ready(resourceRequest,.15);resourceActor:begin("M1")
+    assert(not cancelledHold.Parent and #resourceActor.holds==0 and not resourceActor.charge,"A replacement cast releases the old native FX hold as well as its pending request")
+    holdOwner:Destroy()
     local active,created={},{}
     local function clip(id,priority,looped,weight)
         local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://"..id
@@ -102,6 +175,51 @@ return function(Sword)
     assert(created[1].TimePosition==.9 and created[1].speed==1.7,"Movement remains synchronized after equip")
     motion:close();assert(created[1].destroyed and not next(motion.tracks),"Replacing an applied rig cleans the old movement copies")
     for _,track in ipairs({run,jump,hold,swing})do track.Animation:Destroy()end
+    -- Current player Animate + WeaponData: no Dark Blade Actions.Idle and no stage branch.
+    local idleA=clip(507766388,Enum.AnimationPriority.Core,true,.4);idleA.Name="idle"
+    idleA.Animation.AnimationId="http://www.roblox.com/asset/?id=507766388"
+    local idleB=clip(507766666,Enum.AnimationPriority.Core,true,.6);idleB.Name="idle"
+    local playerWalk=clip(9802959564,Enum.AnimationPriority.Core,true,1);playerWalk.Name="walk";playerWalk.Speed=1.6
+    local playerRun=clip(9884584522,Enum.AnimationPriority.Core,true,1);playerRun.Name="run";playerRun.Speed=2.3
+    local playerJump=clip(9884586404,Enum.AnimationPriority.Core,false,.8);playerJump.Name="jump"
+    local playerFall=clip(9811521002,Enum.AnimationPriority.Core,true,1);playerFall.Name="fall"
+    local toolHold=clip(507768375,Enum.AnimationPriority.Idle,true,1);toolHold.Name="toolnone"
+    local playerDash=clip(17555632156,Enum.AnimationPriority.Action,false,1);playerDash.Name="FlashStepRegular"
+    local nativeBladeIdle=clip(15012018860,Enum.AnimationPriority.Core,true,1);nativeBladeIdle.Name="idleDarkBlade";nativeBladeIdle.TimePosition=.7
+    local bladeSwing=clip(10445052532,Enum.AnimationPriority.Action,false,1)
+    local raceIdle=clip(18461641823,Enum.AnimationPriority.Core,true,1);raceIdle.Name="idleDraco"
+    assert(Sword.playerDarkBladeAnimation(raceIdle)==nil and Sword.playerDarkBladeAnimation(toolHold)==nil,"Race idle and the conditional Tool Handle pose remain native player layers")
+    local function liveCopy(id)
+        local found,count=nil,0
+        for _,copy in ipairs(created)do if not copy.destroyed and copy.Animation.AnimationId:match("%d+")==tostring(id)then found=copy;count+=1 end end
+        return found,count
+    end
+    for stage=1,3 do
+        active={idleA,idleB,toolHold}
+        local definition={Stage=stage,Moveset={Basic={{AnimationId=bladeSwing.Animation.AnimationId}},Actions={}}}
+        local playerMotion=Sword.motion(sourceAnimator,targetAnimator,definition,Sword.playerDarkBladeAnimation)
+        playerMotion:sync()
+        local standing,count=liveCopy(15012018860)
+        assert(standing and count==1 and standing.Priority==Enum.AnimationPriority.Core and standing.weight==1,"Each preview stage follows the stage-independent player Dark Blade selector, including idle crossfades")
+        assert(liveCopy(507768375),"Mirror a tool holding track when the native player actually supplies it")
+        standing.TimePosition=.9;idleA.TimePosition=2.4;playerMotion:sync()
+        assert(standing.TimePosition==.9,"Changing generic idle phases cannot rewind the differently sized Dark Blade cycle")
+        active={playerWalk,toolHold,bladeSwing};playerMotion:sync()
+        local walking=assert(liveCopy(15012020029))
+        assert(standing.destroyed and walking.speed==1 and walking.Priority==Enum.AnimationPriority.Core,"Use the player walk state and native Dark Blade cycle speed, without a velocity threshold")
+        assert(not liveCopy(10445052532),"Native M1 is not duplicated onto the independently played preview attack")
+        playerRun.WeightCurrent=.2;active={playerRun,playerJump,toolHold};playerMotion:sync()
+        local running=assert(liveCopy(15012021154));local jumping=assert(liveCopy(9884586404))
+        assert(walking.destroyed and running.speed==1 and running.weight==.2 and not jumping.Looped and jumping.weight==.8,"A run/jump crossfade keeps native priorities, weights and non-looping motion")
+        active={playerFall,playerDash};playerMotion:sync()
+        assert(jumping.destroyed and liveCopy(9811521002)and liveCopy(17555632156)and not liveCopy(15012018860),"Fall/dash replaces ground stance; absent toolnone must not be fabricated")
+        active={nativeBladeIdle};playerMotion:sync()
+        local nativeIdle=assert(liveCopy(15012018860))
+        assert(nativeIdle.TimePosition==.7,"An actual matching native Dark Blade track supplies its own phase")
+        playerMotion:close()
+        for _,copy in ipairs(created)do assert(copy.destroyed,"Replacing the applied Animator or unequipping releases every player motion copy")end
+    end
+    for _,track in ipairs({idleA,idleB,playerWalk,playerRun,playerJump,playerFall,toolHold,playerDash,nativeBladeIdle,bladeSwing,raceIdle})do track.Animation:Destroy()end
     local source=Instance.new("Model");local right=Instance.new("Folder",source);right.Name="Right"
     local handle=Instance.new("Part",right);handle.Name="Handle"
     local blade=Instance.new("Part",right);blade.Name="Blade"
@@ -124,6 +242,47 @@ return function(Sword)
     assert(not weapon.model.Right.Blade.Trail.Enabled,"M1 must not enable unrelated aura trails")
     Sword.trails(weapon.model,false);assert(not weapon.model.Right.Handle.Trail.Enabled,"Unequip must stop M1 trails")
     weapon.model:Destroy();source:Destroy()
+    local dualSource=Instance.new("Model")
+    for _,side in ipairs({"Left","Right"})do
+        local group=Instance.new("Folder",dualSource);group.Name=side
+        Instance.new("Part",group).Name="Handle"
+        local blade=Instance.new("Part",group);blade.Name=side=="Left"and "Blade"or "Blade.001"
+        local first=Instance.new("Attachment",blade);first.Name="Attachment0"
+        local last=Instance.new("Attachment",blade);last.Name="Attachment1"
+        local top=Instance.new("Attachment",blade);top.Name="Attachment3"
+        for index,name in ipairs({"Trail","TrailTop"})do
+            local trail=Instance.new("Trail",blade);trail.Name=name;trail.Enabled=false;trail.Lifetime=.066
+            trail.Color=ColorSequence.new(Color3.fromRGB(255,0,4))
+            trail.Attachment0=index==1 and first or top;trail.Attachment1=last
+        end
+    end
+    local dual=Sword.model(dualSource,1239)
+    assert(#dual.m1Trails==4 and Sword.trails(dual.model,true)==0,"The captured CDK slashes are under both blades, never Handle")
+    local addedAura=Instance.new("Trail",dual.model.Right.Handle);addedAura.Enabled=true
+    local pending={};local swingActor={swingId=0,deferVisual=function(_,delay,callback)table.insert(pending,{delay=delay,callback=callback})end}
+    local previousStop
+    for combo=1,4 do
+        pending={}
+        local attack={Length=.8,Priority=Enum.AnimationPriority.Action4}
+        Sword.swingFX(swingActor,dual,{}, {SpeedMult=2},combo,attack)
+        assert(attack.Priority==Enum.AnimationPriority.Action,"All basic sword M1s, including CDK, use the captured Action priority")
+        if previousStop then previousStop()end
+        for _,trail in ipairs(dual.m1Trails)do
+            assert(trail.Enabled and trail.Attachment0:IsDescendantOf(dual.model)and trail.Attachment1:IsDescendantOf(dual.model),"Each M1 enables both native CDK blade slash pairs with local attachment endpoints")
+        end
+        assert(addedAura.Enabled,"M1 must preserve aura effects added after the weapon capture")
+        assert(math.abs(pending[1].delay-(combo==4 and .28 or .75))<.000001,"Use the native four-hit trail window and final clip timing")
+        assert(pending[2].delay==.25,"Native HitEffect emission retains the default attack-start delay")
+        pending[2].callback();previousStop=pending[1].callback
+    end
+    previousStop()
+    for _,trail in ipairs(dual.m1Trails)do assert(not trail.Enabled,"The fourth M1 clears all four native slash trails")end
+    pending={};Sword.swingFX(swingActor,dual,{VFXDelay=.13},{VFXDelay=.2},1,{Length=.8})
+    assert(pending[2].delay==.13,"Weapon VFX timing takes precedence over move timing")
+    Sword.setHeld(dual,false)
+    for _,trail in ipairs(dual.m1Trails)do assert(not trail.Enabled,"Unequip stops CDK slashes without waiting for the scheduled callback")end
+    assert(addedAura.Enabled and not dualSource.Left.Blade.Trail.Enabled,"Trail playback changes neither the source asset nor added aura effects")
+    dual.model:Destroy();dualSource:Destroy()
     local hand=Instance.new("Part");local grip=Instance.new("Attachment",hand);grip.Name="RightGripAttachment";grip.CFrame=CFrame.new(0,-.3,0)*CFrame.Angles(.2,0,0)
     assert(Sword.grip(hand)==grip.CFrame,"A View-only preview uses the body's own grip, not a different sword's pose")
     local nativePose=CFrame.new(1,2,3);assert(Sword.grip(hand,nativePose)==nativePose,"Prefer the exact Dark Blade pose when it is loaded")

@@ -62,6 +62,116 @@ return function(Combat)
     assert(not emitter.Enabled and not beam.Enabled,"Restoring preview effects leaves the saved source unchanged")
     captured.model:Destroy()
     visual.model:Destroy();template:Destroy()
+
+    -- Exercise the real Sanguine cast/worker route, including its native setup and FX failure.
+    -- BodyMover is injected so this fixture never applies forces to a real player.
+    character.Parent=workspace.CurrentCamera
+    local humanoid=Instance.new("Humanoid",character);humanoid.AutoRotate=true
+    local sourceRoot=Instance.new("Part",character);sourceRoot.Name="HumanoidRootPart";sourceRoot.Anchored=false
+    local render=Instance.new("Model",workspace.CurrentCamera);render:SetAttribute("BloxCatalogOwned",true)
+    local renderRoot=Instance.new("Part",render);renderRoot.Name="HumanoidRootPart";renderRoot.Anchored=true
+    local player={Character=character,GetMouse=function()return {Hit=CFrame.new(10,3,-50)}end}
+    tool.Parent=character
+    local actor=Combat.new(player,function()return character end,nil,nil,{close=function()end})
+    local driver=actor.driver;driver.sanguine=true;driver.definition=clips
+    actor.tool=tool;actor.metadata=nativeSanguine;actor.render=render;actor.renderRoot=renderRoot
+    local queue,errors,effects,movers={},{},{},{}
+    local pauseSetup=false
+    driver.sanguineBodyMover={new=function()
+        return {Create=function(_,kind)
+            local mover={kind=kind,destroyed=0,Set=function()end}
+            function mover:Destroy()self.destroyed+=1 end
+            table.insert(movers,mover);return mover
+        end}
+    end}
+    function actor:visual()return render,renderRoot end
+    function actor:aimAt(goal)self.aimGoal=goal;return goal end
+    local function clipTrack(name,looped)
+        local track={name=name,IsPlaying=true,Looped=looped==true,Length=.5,speed=1}
+        function track:AdjustSpeed(speed)self.speed=speed end
+        function track:AdjustWeight(weight)self.weight=weight end
+        function track:Stop()self.IsPlaying=false end
+        function track:Destroy()self.IsPlaying=false end
+        return track
+    end
+    for _,name in ipairs({"GhoulZCharge","GhoulZ","GhoulXCharge","GhoulX","TentacleFire"})do
+        local looped=name=="GhoulZCharge"or name=="GhoulXCharge"
+        actor.tracks[name]={animation=Instance.new("Animation"),track=clipTrack(name,looped),
+            nativeLooped=looped,nativePriority=Enum.AnimationPriority.Action}
+    end
+    function actor:playVisual(name,looped)
+        local track=self.tracks[name].track
+        track.IsPlaying=true;track.Looped=looped==true;track.Priority=Enum.AnimationPriority.Action4
+        self.activeTrack=track;return track
+    end
+    function actor:workVisual(callback)
+        local thread=coroutine.create(callback);self.workers[thread]=true;table.insert(queue,thread);return thread
+    end
+    function actor:deferVisual()end -- Timed helper cleanup/watchdogs are covered in SanguineMotion.
+    function actor:chargeVisual(key,held,delay,release)
+        self.charge={key=key,release=release};self.cooldowns[key]=math.huge;self.busyUntil=math.huge
+    end
+    local function flush()
+        while #queue>0 do
+            local thread=table.remove(queue,1)
+            if coroutine.status(thread)~="dead"then
+                local ok,message=coroutine.resume(thread)
+                if coroutine.status(thread)=="dead"then actor.workers[thread]=nil end
+                if not ok then table.insert(errors,tostring(message))end
+            end
+        end
+    end
+    function driver:effect(path,payload)
+        table.insert(effects,{path=path,root=payload.Root,hold=payload.Holding})
+        if not payload.Root and pauseSetup then coroutine.yield()end
+        if payload.Root then
+            assert(payload.Root==renderRoot and payload.Root~=sourceRoot)
+            if path=="Ghoul.Projectile"then error("native held FX fixture failure")end
+        end
+    end
+    assert(actor:cast("X",true));flush()
+    assert(effects[1].path=="Ghoul.Tentacle"and effects[1].root==nil,
+        "Synthetic Sanguine must run the native target-free Tentacle setup before its first skill")
+    assert(effects[2].path=="Ghoul.Projectile"and #errors==1 and errors[1]:find("native held FX fixture failure",1,true))
+    assert(not actor.sanguineCast and not actor.charge and #actor.holds==0 and humanoid.AutoRotate,
+        "A native FX worker failure must release the real-character hold/rotation and charge lock")
+    for _,mover in ipairs(movers)do assert(mover.destroyed==1)end
+    assert(driver.sanguineReady,"Successful setup stays initialized across casts")
+    actor.busyUntil=0;table.clear(actor.cooldowns);table.clear(errors)
+    assert(actor:cast("C",true));flush()
+    local active=actor.sanguineCast
+    assert(active and actor.charge and not humanoid.AutoRotate and #effects==3,
+        "A replacement cast must not repeat setup or inherit the failed scope")
+    local release=actor.charge.release
+    driver:stop(actor);release();flush()
+    assert(not actor.sanguineCast and not actor.charge and #actor.holds==0 and humanoid.AutoRotate)
+    for _,mover in ipairs(movers)do assert(mover.destroyed==1)end
+    assert(not sourceRoot.Anchored and #errors==0)
+
+    -- InputEnd before the queued worker creates charge must survive a same-key second press.
+    actor.busyUntil=0;table.clear(actor.cooldowns);actor.inputHeld.C=true
+    assert(actor:cast("C",true));actor.inputHeld.C=nil;assert(actor:releaseCharge("C"))
+    actor.inputHeld.C=true;flush()
+    assert(actor.sanguineCast.released and not actor.charge and actor.sanguineCast.hold.Value==false,
+        "An early InputEnd must not turn into a 12-second hold belonging to a later press")
+    assert(actor.activeTrack.speed==1 and humanoid.AutoRotate,"Early C release resumes its frozen pose and releases physics")
+    driver:stop(actor)
+
+    -- The same edge must survive a yielding first-time native setup/require.
+    actor.busyUntil=0;table.clear(actor.cooldowns);driver.sanguineReady=nil;pauseSetup=true
+    actor.inputHeld.C=true;assert(actor:cast("C",true));flush()
+    assert(not actor.charge)
+    local pending=assert(next(actor.workers));assert(coroutine.status(pending)=="suspended")
+    actor.inputHeld.C=nil;assert(actor:releaseCharge("C"));actor.inputHeld.C=true
+    pauseSetup=false;table.insert(queue,pending);flush()
+    assert(actor.sanguineCast.released and not actor.charge and humanoid.AutoRotate)
+    driver:stop(actor)
+
+    -- Stop before setup runs must not recreate the cancelled pending cast on the same rig/epoch.
+    actor.busyUntil=0;table.clear(actor.cooldowns);local count=#movers
+    assert(actor:cast("C",true));driver:stop(actor);flush()
+    assert(not actor.sanguineCast and #movers==count and #errors==0)
+    actor:close();render:Destroy()
     tool:Destroy();character:Destroy()
     return true
 end

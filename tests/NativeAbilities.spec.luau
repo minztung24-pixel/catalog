@@ -95,6 +95,9 @@ return function(Abilities)
         assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==600 and swordAttached.tool:GetAttribute("Level")==600 and calls[#calls].slot==3,"Dark Blade uses 600 MAX in slot 3 and in the native UI attribute")
         local sameSword=state.items[sword.id].tool
         character.Humanoid:UnequipTools();assert(binding:equip(sword)and state.items[sword.id].tool==sameSword and sameSword.Parent==character,"Re-selecting a stowed preview reuses its Tool instead of rebuilding the pose and hotbar")
+        assert(binding:equip(sword,"V2")and state.items[sword.id].tool:GetAttribute("BloxCatalogDarkBladeStage")==2,"V2 must not fall back to V1")
+        local secondSword=state.items[sword.id].tool
+        assert(binding:equip(sword,"V2")and state.items[sword.id].tool==secondSword,"Re-selecting V2 keeps its own stage")
         assert(binding:equip(sword,"V3")and state.items[sword.id].tool:GetAttribute("BloxCatalogDarkBladeStage")==3,"V3 survives replacement of the local sword proxy")
         assert(state.items[sword.id].tool.Level.Value==600 and state.items[sword.id].tool:GetAttribute("Level")==600,"V3 retains MAX mastery after replacing the proxy")
         assert(Abilities.previewSkin(state.items[sword.id].tool,1437)==1438,"Owned V3 previews request the native Slayer skin from the game's image resolver")

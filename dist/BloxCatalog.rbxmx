@@ -671,7 +671,7 @@ function Session.snapshot(state,flags)
         local tool=row.tool or row.nativeTool
         data.items[id]={count=row.count,hotbar=tool~=nil and tool.Parent~=nil,equipped=row.equipped==true,
             unlockAll=row.unlockAll==true,skin=tool and tool:GetAttribute("BloxCatalogSkinItemId")or row.skinId,
-            variant=tool and (tool:GetAttribute("BloxCatalogDarkBladeStage")==3 and "V3"or tool:GetAttribute("DragonType"))or row.variant}
+            variant=tool and (tool:GetAttribute("BloxCatalogDarkBladeStage")==3 and "V3"or tool:GetAttribute("BloxCatalogDarkBladeStage")==2 and "V2"or tool:GetAttribute("DragonType"))or row.variant}
         if tool and tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid")then data.held=id end
     end
     return data
@@ -684,7 +684,7 @@ function Session.restore(data,state,catalog,flags)
         if item and type(saved)=="table"and integer(saved.count,9007199254740991)and saved.count&gt;0 then
             state.items[id]={item=item,count=saved.count,unlockAll=saved.unlockAll==true}
             if saved.hotbar or saved.equipped then
-                table.insert(pending,{item=item,variant=(saved.variant=="V3"or saved.variant=="East"or saved.variant=="West")and saved.variant or nil,
+                table.insert(pending,{item=item,variant=(saved.variant=="V2"or saved.variant=="V3"or saved.variant=="East"or saved.variant=="West")and saved.variant or nil,
                     skin=type(saved.skin)=="string"and catalog[saved.skin]or nil,held=data.held==id})
             end
         end
@@ -13158,19 +13158,89 @@ function Sword.combo(previous,elapsed)return elapsed&gt;.75 and 1 or previous%4+
 function Sword.attackSpeed(move,character,cooldownScale)
     return (move.SpeedMult or 1)*(character:GetAttribute("AttackSpeedMultiplier")or 1)/cooldownScale
 end
-function Sword.trails(model,enabled)
+function Sword.trails(model,enabled,captured,clearOnStop)
     local count=0
-    for _,node in ipairs(model:GetDescendants())do if node:IsA("Trail")and node.Parent.Name=="Handle"then
-        if not enabled then node:Clear()end
+    for _,node in ipairs(captured or model:GetDescendants())do if node:IsA("Trail")and node.Parent and (captured or node.Parent.Name=="Handle")then
+        if not enabled and clearOnStop~=false then node:Clear()end
         node.Enabled=enabled;count+=1
     end end
     return count
 end
+function Sword.swingFX(actor,weapon,definition,move,combo,track)
+    -- CombatUtil.ToggleLoadMovesetAnims gives every basic sword attack Action.
+    track.Priority=Enum.AnimationPriority.Action
+    actor.swingId=(actor.swingId or 0)+1;local swing=actor.swingId
+    -- CombatUtil.AttackStart enables CDK's original blade trails, not a separate slash module.
+    Sword.trails(weapon.model,true,weapon.m1Trails)
+    actor:deferVisual(combo==4 and math.max(.1,track.Length/(move.SpeedMult or 1)*.7)or .75,function()
+        if actor.swingId==swing then Sword.trails(weapon.model,false,weapon.m1Trails,weapon.m1Trails==nil)end
+    end)
+    actor:deferVisual(definition.VFXDelay or move.VFXDelay or .25,function()
+        for _,node in ipairs(weapon.model:GetDescendants())do
+            if node:IsA("ParticleEmitter")and node.Name=="HitEffect"then node:Emit(node:GetAttribute("EmitCount")or 1)end
+        end
+    end)
+end
+function Sword.cancelRequest(actor)
+    local request=actor.swordRequest
+    if request and not request.released then
+        if actor.charge and actor.charge.key==request.key then actor.charge=nil end
+        local hold=request.hold
+        if hold then
+            hold.Value=false;hold:Destroy()
+            if actor.swordHold==hold then actor.swordHold=nil end
+            local index=actor.holds and table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+        end
+    end
+    actor.swordRequest=nil
+end
+function Sword.beginRequest(actor,key,clock)
+    Sword.cancelRequest(actor)
+    if key=="M1"then return end
+    local request={key=key,ready=false,ended=false,clock=clock or os.clock}
+    actor.swordRequest=request
+    return request
+end
+function Sword.releaseRequested(actor,key,baseRelease)
+    local request=actor.swordRequest
+    if not request or request.key~=key then return baseRelease(actor,key)end
+    if request.released then return false end
+    if not request.ended then request.endedAt=request.clock()end
+    request.ended=true
+    if not request.ready then return true end
+    local remaining=request.releaseAt-request.clock()
+    if remaining&gt;0 then
+        if not request.pending then
+            request.pending=true
+            actor:deferVisual(remaining,function()
+                if actor.swordRequest==request then request.pending=nil;actor:releaseCharge(key)end
+            end)
+        end
+        return true
+    end
+    request.released=true
+    return baseRelease(actor,key)
+end
+function Sword.readyRequest(actor,request,minHold)
+    if not request or actor.swordRequest~=request or request.ready then return false end
+    if not actor.charge then actor.swordRequest=nil;return true end
+    request.ready=true;request.releaseAt=request.clock()+(minHold or 0)
+    if request.ended then
+        -- Let queued charge FX start before their hold flag is released.
+        actor:deferVisual(0,function()
+            if actor.swordRequest==request then actor:releaseCharge(request.key)end
+        end)
+    end
+    return true
+end
 function Sword.hasAura(character)return character and character:FindFirstChild("HasBuso")~=nil end
-function Sword.grip(body,native)
+function Sword.grip(body,native,stage)
     if native then return native end
     local attachment=body:FindFirstChild("RightGripAttachment")
-    return attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
+    local base=attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
+    -- shortcut: V2/V3 blade +Z calibrated against the rear-carry reference and native wrist clips; replace with a streamed native joint when available.
+    if stage==2 or stage==3 then return CFrame.new(base.Position)*CFrame.Angles(0,math.rad(-160),0)end
+    return base
 end
 function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
@@ -13192,7 +13262,7 @@ function Sword.setHeld(weapon,held)
             entry.part.Transparency=held and 1 or 0
         end
     end
-    if not held then Sword.trails(weapon.model,false)end
+    if not held then Sword.trails(weapon.model,false,weapon.m1Trails)end
 end
 function Sword.auraColor(stage,color,character,shadow,world)
     local function sample(node)
@@ -13242,36 +13312,69 @@ function Sword.dualHold(actor,track,holding,timing)
         if timing.releaseDelay then actor:deferVisual(timing.releaseDelay,release)else release()end
     end
 end
-function Sword.motion(source,target,definition)
+-- client74 Character.Animate.calculatePlayAnimation: the player Dark Blade branch
+-- uses this same profile for every stage. Running/walking comes from the live
+-- player tracks (Global.Running), not the preview body's velocity or NPC names.
+local playerDarkBlade={idle="rbxassetid://15012018860",walk="rbxassetid://15012020029",run="rbxassetid://15012021154"}
+local playerGroundNames={idle="idle",IdleAnim="idle",idleDarkBlade="idle",walk="walk",WalkAnim="walk",walkDarkBlade="walk",walkHover="walk",run="run",RunAnim="run",runDarkBlade="run",runHover="run"}
+local playerGroundIds={
+    ["507766388"]="idle",["507766666"]="idle",["507766951"]="idle",
+    ["9802959564"]="walk",["9884584522"]="run",
+    ["15012018860"]="idle",["15012020029"]="walk",["15012021154"]="run",
+}
+function Sword.playerDarkBladeAnimation(track)
+    -- Preserve race idle, emotes, jump/fall, dash, toolnone and other player layers.
+    local name=playerGroundNames[track.Name]or playerGroundNames[track.Animation.Name]
+        or playerGroundIds[track.Animation.AnimationId:match("%d+")]
+    if name then return playerDarkBlade[name],1 end
+end
+function Sword.motion(source,target,definition,replace)
     local self={target=target,source=source,tracks={}}
     local excluded={}
-    local function id(animation)return animation.AnimationId:match("%d+$")or animation.AnimationId end
+    local function id(animation)return animation.AnimationId:match("%d+")or animation.AnimationId end
     for _,move in ipairs(definition.Moveset.Basic)do excluded[id(move)]=true end
-    for _,move in pairs(definition.Moveset.Actions)do if move.AnimationId then excluded[id(move)]=true end end
-    local holdId=id(definition.Moveset.Actions.Idle)
+    local actions=definition.Moveset.Actions or {}
+    for _,move in pairs(actions)do if move.AnimationId then excluded[id(move)]=true end end
+    local idle=definition.Moveset.Idle or actions.Idle
+    local holdId=idle and id(idle)
     local function remove(entry)
         pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
     end
     function self:sync()
-        local seen,override={},0;self.hold=nil
+        local seen,requests,override={},{},0;self.hold=nil
         for _,track in ipairs(source:GetPlayingAnimationTracks())do
             local clipId=id(track.Animation)
             if clipId==holdId then self.hold=track
             elseif not excluded[clipId]then
-                seen[track]=true
-                local entry=self.tracks[track]
-                if not entry then
-                    local animation=track.Animation:Clone()
-                    local ok,copy=pcall(target.LoadAnimation,target,animation)
-                    if not ok then animation:Destroy();error(copy)end
-                    entry={track=copy,animation=animation};self.tracks[track]=entry
-                end
-                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
-                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
-                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
-                if math.abs(copy.TimePosition-track.TimePosition)&gt;.03 then copy.TimePosition=track.TimePosition end
+                local animationId,speed
+                if replace then animationId,speed=replace(track)end
+                local key=animationId or track
+                local request=requests[key]
+                if request then
+                    request.weight=math.clamp(request.weight+track.WeightCurrent,0,1)
+                    if track.WeightCurrent&gt;request.track.WeightCurrent then request.track=track end
+                else requests[key]={track=track,animationId=animationId,speed=speed,weight=track.WeightCurrent}end
                 if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value&gt;=Enum.AnimationPriority.Action.Value then override=math.max(override,track.WeightCurrent)end
             end
+        end
+        for key,request in pairs(requests)do
+                local track=request.track
+                seen[key]=true
+                local entry=self.tracks[key]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    if request.animationId then animation.AnimationId=request.animationId end
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[key]=entry
+                end
+                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
+                local speed=request.speed or track.Speed
+                if not copy.IsPlaying then copy:Play(0,request.weight,speed)
+                else copy:AdjustWeight(request.weight,0);copy:AdjustSpeed(speed)end
+                -- Different locomotion assets have different cycle lengths. Keep the
+                -- player profile's own clock; synchronize phase only for identical clips.
+                if (not request.animationId or id(track.Animation)==id(entry.animation))and math.abs(copy.TimePosition-track.TimePosition)&gt;.03 then copy.TimePosition=track.TimePosition end
         end
         for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
         return math.clamp(self.hold and self.hold.WeightCurrent or 1-override,0,1)
@@ -13293,7 +13396,7 @@ function Sword.cooldown(metadata,key,tool,character)
         +(character:GetAttribute("Sword"..key.."Cooldown")or 0)
     return base*1.5*(tool:GetAttribute("Cooldown"..key)or 1)*math.clamp(1-reduction,0,1)
 end
-function Sword.model(source)
+function Sword.model(source,itemId)
     assert(source and #source:GetDescendants()&lt;=512,"Invalid Dark Blade display model")
     assert(source:FindFirstChild("Right")and source.Right:FindFirstChild("Handle"),"Dark Blade grip unavailable")
     local model=source:Clone();local right=model:FindFirstChild("Right")
@@ -13319,6 +13422,11 @@ function Sword.model(source)
                 groupRootOffset=motor and groupHandle.CFrame:ToObjectSpace(motor.Part0.CFrame),rootOffset=motor and handle.CFrame:ToObjectSpace(motor.Part0.CFrame)})
         end
     end
+    if itemId==1239 then
+        -- Capture before aura creation so swing cleanup cannot disable added aura trails.
+        weapon.m1Trails={}
+        for _,node in ipairs(model:GetDescendants())do if node:IsA("Trail")then table.insert(weapon.m1Trails,node)end end
+    end
     return weapon
 end
 function Sword.new(player,sourceFor,prepare,notify,syncBody)
@@ -13327,11 +13435,13 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     local renderName="BloxCatalogDarkBlade_"..game:GetService("HttpService"):GenerateGUID(false)
     local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={},ownedRender=true}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local attach,detach=actor.attach,actor.detach
+    local attach,detach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    function actor:releaseCharge(key)return Sword.releaseRequested(self,key,baseRelease)end
     function driver:animation(name)return name end
     function driver:updateUI()end
     function driver:frame(a,frame)
-        if a.activeTrack and a.activeTrack.Looped then a.aimYaw=nil end
+        if a.activeTrack and a.activeTrack.Looped or self.itemId==1250 and not a.charge and os.clock()&gt;=(a.busyUntil or 0)
+            and (not a.activeTrack or not a.activeTrack.IsPlaying)then a.aimYaw=nil end
         return frame
     end
     function driver:clearAura()
@@ -13341,10 +13451,11 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.auraRecolor=nil
     end
     function driver:stop(a)
+        Sword.cancelRequest(a)
         if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
-        if self.weapon then Sword.trails(self.weapon.model,false)end
+        if self.weapon then Sword.trails(self.weapon.model,false,self.weapon.m1Trails)end
     end
     function driver:aura(a,held)
         local character=player.Character
@@ -13391,22 +13502,21 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         end
         if held then
             if not a.render then a:visual()end
-            if self.itemId==1239 then
+            if self.itemId==1239 or self.itemId==1250 then
                 local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
                 if self.motion and (self.motion.target~=a.animator or self.motion.source~=source)then self.motion:close();self.motion=nil end
                 if not self.motion and source then
                     for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
                         entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
                     end end
-                    self.motion=Sword.motion(source,a.animator,self.definition)
+                    self.motion=Sword.motion(source,a.animator,self.definition,self.itemId==1250 and Sword.playerDarkBladeAnimation or nil)
                 end
                 self.holdWeight=self.motion and self.motion:sync()or 1
             end
-            if not a.charge and os.clock()&gt;=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()&gt;(a.activeUntil or 0))then
-                local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
-                local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
-                local name=self.itemId==1250 and (speed&gt;24 and "NPC_Run_darkblade"or speed&gt;2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade")or self.definition.Moveset.Actions.Idle.AnimationId
+            if self.itemId==1250 then
+                a.activeUntil=math.huge
+            elseif not a.charge and os.clock()&gt;=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()&gt;(a.activeUntil or 0))then
+                local name=self.definition.Moveset.Actions.Idle.AnimationId
                 if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then a.idleName=name;a:playVisual(name,true)end
                 if self.itemId==1239 and a.activeTrack then
                     local native=self.motion and self.motion.hold
@@ -13441,7 +13551,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             end
         end end
         self.weapon.model.Parent=workspace.CurrentCamera
-        local offset=held and Sword.grip(body,self.grip)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
+        local offset=held and Sword.grip(body,self.grip,self.itemId==1250 and self.stage)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
         for _,entry in ipairs(self.weapon.parts)do
             local motor=entry.motor
             local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
@@ -13477,7 +13587,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     function actor:attach(tool,metadata,originals)
         self:detach()
         local source=prepare(tool)
-        local weapon=Sword.model(source)
+        local weapon=Sword.model(source,tool:GetAttribute("ItemId"))
         local ok,message=pcall(function()
             driver.itemId=tool:GetAttribute("ItemId")
             driver.label=tool.Name
@@ -13521,12 +13631,13 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 if syncBody then syncBody()end
                 driver:update(self)
             end)
-            tool:SetAttribute("BloxCatalogM1TrailReady",Sword.trails(weapon.model,false)&gt;0)
+            tool:SetAttribute("BloxCatalogM1TrailReady",Sword.trails(weapon.model,false,weapon.m1Trails)&gt;0)
             tool:SetAttribute("BloxCatalogHotbarOnly",nil)
         end)
         if not ok then run:UnbindFromRenderStep(renderName);weapon.model:Destroy();detach(self);error(message)end
     end
     function actor:detach()
+        Sword.cancelRequest(self)
         run:UnbindFromRenderStep(renderName)
         detach(self)
         if driver.weapon then driver.weapon.model:Destroy();driver.weapon=nil end
@@ -13541,10 +13652,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local now=os.clock()
         if now&lt;(self.cooldowns[key]or 0)or now&lt;(self.busyUntil or 0)then return false end
         local duration=key=="M1"and .3 or Sword.cooldown(self.metadata,key,self.tool,player.Character)
+        local request=Sword.beginRequest(self,key)
+        local tool,epoch=self.tool,self.epoch
         self.durations[key]=duration;self.cooldowns[key]=now+duration
         self.busyUntil=now+(key=="M1"and .3 or .65);self.activeUntil=now+1.2
         self:workVisual(function()
+            if self.tool~=tool or self.epoch~=epoch or request and self.swordRequest~=request then return end
             local model,root=self:visual();driver:update(self)
+            if self.tool~=tool or self.epoch~=epoch or request and self.swordRequest~=request then return end
             self.aimRange=key=="M1"and 12 or driver.itemId==1239 and Sword.dualSkills[key].distance or key=="Z"and 28 or 180;self.aimPlanar=key~="X"
             self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             if key=="M1"then
@@ -13560,17 +13675,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 end
                 require(storage.Util.CameraShaker):Shake(require(storage.Util.CameraShaker.Main).Presets.CombatBump)
                 self.aimTrackUntil=now+.2
-                self.swingId+=1;local swing=self.swingId
-                -- The View prefab can omit the native M1 trail; never replace it with a different sword's slash.
-                Sword.trails(driver.weapon.model,true)
-                self:deferVisual(self.comboIndex==4 and math.max(.1,track.Length/(move.SpeedMult or 1)*.7)or .75,function()
-                    if self.swingId==swing then Sword.trails(driver.weapon.model,false)end
-                end)
-                self:deferVisual(driver.definition.VFXDelay or move.VFXDelay or .25,function()
-                    for _,node in ipairs(driver.weapon.model:GetDescendants())do
-                        if node:IsA("ParticleEmitter")and node.Name=="HitEffect"then node:Emit(node:GetAttribute("EmitCount")or 1)end
-                    end
-                end)
+                Sword.swingFX(self,driver.weapon,driver.definition,move,self.comboIndex,track)
                 self:deferVisual(move.PushDelay or .2,function()
                     require(storage.Util).Sound:Play(driver.definition.SwingSound or "SwordSwing",root)
                     if move.PushForce then
@@ -13580,9 +13685,11 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             elseif driver.itemId==1239 then
                 local timing=Sword.dualSkills[key]
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                request.hold=hold
                 local track=self:playVisual("CursedDualKatana"..key)
                 local releasePose=Sword.dualHold(self,track,hold,timing)
                 local stamp=require(storage.Util).MasterClock:GetTime()
+                if self.swordRequest~=request then return end
                 driver:emit(self,"CursedDualKatana."..key,{ActionID=1,Root=root,Character=model,Humanoid=player.Character.Humanoid,
                     HoldValue=hold,MinHoldTime=timing.minHold,MaxHoldTime=timing.maxHold,Timestamp=stamp,Player=player})
                 self:chargeVisual(key,held,timing.holdDelay,function()
@@ -13612,7 +13719,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     local payload={player=player,hrp=root,origin=origin,fireDir=delta.Unit,Stage=driver.stage}
                     self:playVisual(key=="Z"and "DarkBladeZ"or "DarkBladeX")
                     if key=="Z"then
-                        local charged=driver.stage==3 and held and os.clock()-now&gt;=.25
+                        local charged=driver.stage==3 and held and (request.endedAt or os.clock())-now&gt;=.25
                         if charged then
                             local nativeRoot=player.Character.HumanoidRootPart
                             local destination=nativeRoot.Position+delta
@@ -13621,7 +13728,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                         payload.startSlicesPosition,payload.endSlicesPosition=Sword.slicePath(driver.stage,origin,goal);payload.duration=.6
                         driver:emit(self,"Yoru2.SphereSlicesV"..driver.stage,payload)
                     else
-                        local charged=driver.stage==3 and held and os.clock()-now&gt;=.35
+                        local charged=driver.stage==3 and held and (request.endedAt or os.clock())-now&gt;=.35
                         distance=charged and 300 or 180
                         goal=self:aimAt(Sword.endpoint(root.CFrame,player:GetMouse().Hit.Position,distance,false),distance,false)
                         local direction=(goal-origin).Unit;local muzzle=math.min(10,math.max(0,(goal-origin).Magnitude-.1))
@@ -13639,6 +13746,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 elseif key=="X"and driver.stage==3 then
                     local track=self:playVisual("DarkBladeXCharge");track.Looped=true
                     local hold=Instance.new("BoolValue",root);hold.Value=true;table.insert(self.holds,hold);self.swordHold=hold
+                    request.hold=hold
                     local tool,epoch=self.tool,self.epoch
                     task.spawn(function()
                         local ok,message=pcall(driver.effect,driver,"WeaponReworks.DarkBladeHeld",{hrp=root,player=player,chargeTime=.4,skill1Held=hold,special=driver.stage==3})
@@ -13647,6 +13755,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     self:chargeVisual(key,held,.35,release)
                 else release()end
             end
+            Sword.readyRequest(self,request,driver.itemId==1239 and key=="Z"and Sword.dualSkills.Z.minHold or 0)
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key);self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)
         return true
@@ -13788,51 +13897,131 @@ function Combat.sanguineHold(character,key,bodyMover)
     if not ok then scope:close();error(message)end
     return scope
 end
-function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion)
-    local root=actor.renderRoot
-    actor.sanguineAim=true;actor.sanguineDirection=nil
-    local hold=Instance.new("BoolValue",actor.tool);hold.Value=true;table.insert(actor.holds,hold)
-    local started=os.clock()
-    local ok,track=pcall(actor.playVisual,actor,key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
-    if not ok then
-        actor.sanguineAim=false
-        hold.Value=false;hold:Destroy();table.remove(actor.holds,#actor.holds)
-        if releaseMotion then releaseMotion()end
-        error(track)
+function Combat.stopSanguine(actor)
+    if actor.sanguineCast then actor.sanguineCast:close()end
+end
+function Combat.sanguinePlay(actor,name,source)
+    local entry=actor.tracks[name]
+    if not entry then
+        source=source or game.ReplicatedStorage.Storage.Anims:FindFirstChild(name,true)
+        assert(source and source:IsA("Animation"),"Missing native animation "..name)
+        local animation=source:Clone()
+        local ok,track=pcall(actor.animator.LoadAnimation,actor.animator,animation)
+        if not ok then animation:Destroy();error(track)end
+        -- Native Anims:Get loads the baked loop/priority unchanged. The common visual player
+        -- overwrites both, so capture them before its first Play and reuse one track per Animator.
+        entry={animation=animation,track=track,nativeLooped=track.Looped,nativePriority=track.Priority}
+        actor.tracks[name]=entry
     end
-    if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
-    emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
-    actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
-        hold.Value=false
-        local direction=actor.aimGoal-root.Position
-        actor.sanguineDirection=direction.Magnitude&gt;.001 and direction.Unit or root.CFrame.LookVector
+    local track=actor:playVisual(name,entry.nativeLooped)
+    track.Priority=entry.nativePriority
+    return track
+end
+function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
+    Combat.stopSanguine(actor)
+    local root,tool,epoch=actor.renderRoot,actor.tool,actor.epoch
+    local cast={key=key,tracks={},workers={},deadline=os.clock()+13.5}
+    actor.sanguineCast=cast;actor.sanguineAim=true;actor.sanguineDirection=nil
+    local hold=Instance.new("BoolValue",tool);hold.Value=true;table.insert(actor.holds,hold);cast.hold=hold
+    cast.started=os.clock();local movementReleased=false
+    local function releaseMovement()
+        if movementReleased then return end;movementReleased=true
         if releaseMotion then releaseMotion()end
-        if key=="Z"then
-            actor:playVisual("GhoulZ"):AdjustSpeed(1.35)
-            local goal=Combat.sanguineDashGoal(root,actor.aimGoal,os.clock()-started)
-            actor.sanguineDirection=(goal-root.Position).Unit
-            dash(goal,.2,function(endpoint)emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end)
-            actor:deferVisual(.2,function()
-                -- This local cast has no server-selected victim: follow the native miss branch.
-                emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
-            end)
-        elseif key=="X"then actor:playVisual("GhoulX")
-        else
-            -- Continue the frozen TentacleFire track; restarting it loses the native release pose.
-            track:AdjustSpeed(1)
-            -- C.Shared.GrabDuration is one second; there is no server response in a local preview.
-            actor:deferVisual(1,function()
-                if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
-            end)
+    end
+    function cast:current()
+        return not self.closed and actor.sanguineCast==self and actor.tool==tool
+            and actor.renderRoot==root and actor.epoch==epoch and not actor.closed
+    end
+    function cast:close()
+        if self.closed then return end;self.closed=true
+        hold.Value=false;hold:Destroy()
+        local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+        local ok,message=pcall(releaseMovement)
+        for track in pairs(self.tracks)do
+            pcall(track.Stop,track,.1)
+            if actor.activeTrack==track then actor.activeTrack=nil end
         end
-        -- Start retention after release, including holds longer than two seconds.
-        actor:deferVisual(2,function()
-            local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
-            hold:Destroy()
+        for thread in pairs(self.workers)do
+            if thread~=coroutine.running()then
+                pcall(task.cancel,thread)
+                if actor.workers then actor.workers[thread]=nil end
+            end
+        end
+        table.clear(self.workers)
+        if actor.sanguineCast==self then
+            actor.sanguineCast=nil;actor.sanguineAim=false;actor.sanguineDirection=nil
+            actor.aimYaw=nil;actor.aimGoal=nil
+            if not actor.charge or actor.charge==self.charge then
+                actor.charge=nil;actor.busyUntil=0
+                if actor.cooldowns and actor.cooldowns[key]==math.huge then
+                    actor.cooldowns[key]=os.clock()+(actor.durations[key]or 0)
+                end
+            end
+            if actor.inputHeld then actor.inputHeld[key]=nil end
+        end
+        if not ok then error(message)end
+    end
+    local function guarded(callback)
+        if not cast:current()then return end
+        local ok,message=xpcall(callback,debug.traceback)
+        if not ok then pcall(cast.close,cast);error(message)end
+    end
+    local function later(delay,callback)
+        actor:deferVisual(delay,function()guarded(callback)end)
+    end
+    local function play(name)
+        local track=playNative and playNative(name)or actor:playVisual(name)
+        cast.tracks[track]=true;return track
+    end
+    local ok,message=xpcall(function()
+        local track=play(key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
+        if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
+        emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
+        actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
+            guarded(function()
+                if cast.released then return end
+                cast.released=true;hold.Value=false
+                -- Install cleanup before animation/FX/dash callbacks, which can fail on unloaded assets.
+                later(2,function()
+                    local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+                    hold:Destroy()
+                end)
+                cast.deadline=os.clock()+(key=="X"and 5 or key=="C"and 3 or 1.2)
+                later(key=="X"and 5 or key=="C"and 3 or 1.2,function()cast:close()end)
+                local goal=actor.aimGoal or root.Position+root.CFrame.LookVector
+                local direction=goal-root.Position
+                actor.sanguineDirection=direction.Magnitude&gt;.001 and direction.Unit or root.CFrame.LookVector
+                releaseMovement()
+                if key=="Z"then
+                    track:Stop(.1);play("GhoulZ"):AdjustSpeed(1.35)
+                    local target=Combat.sanguineDashGoal(root,goal,os.clock()-cast.started)
+                    actor.sanguineDirection=(target-root.Position).Unit
+                    dash(target,.2,function(endpoint)
+                        if cast:current()then emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end
+                    end)
+                    later(.2,function()
+                        -- No server-selected victim: complete the native miss branch.
+                        emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
+                    end)
+                elseif key=="X"then track:Stop(.1);play("GhoulX")
+                else
+                    -- Native C resumes the frozen track. Its final speed change follows the server
+                    -- return; one local second uses C.Shared.GrabDuration without inventing a victim.
+                    track:AdjustSpeed(1)
+                    later(1,function()
+                        if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                    end)
+                end
+            end)
         end)
-    end)
+        cast.charge=actor.charge
+        -- Independent watchdog covers a lost input-end or an interrupted common release callback.
+        later(13.5,function()if not cast.released then cast:close()end end)
+    end,debug.traceback)
+    if not ok then pcall(cast.close,cast);error(message)end
     return hold
 end
+
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
 function Combat.guitarModel(source)
@@ -13913,7 +14102,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     local retained
     local driver={ownedRender=true,label="Combat",keys={M1=true,Z=true,X=true,C=true},effects={},hidden={},suppressed={}}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local baseAttach,baseDetach=actor.attach,actor.detach
+    local baseAttach,baseDetach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
     local renderName="BloxCatalogCombat_"..game.HttpService:GenerateGUID(false)
     function driver:animation(name)return name end
     function driver:updateUI()end
@@ -13929,6 +14118,9 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         return root.Position+delta
     end
     function driver:frame(a,frame)
+        if self.sanguine and a.sanguineCast and (not a.sanguineCast:current()or os.clock()&gt;=a.sanguineCast.deadline)then
+            Combat.stopSanguine(a)
+        end
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()&gt;=(a.activeUntil or 0))then a.aimYaw=nil end
         if self.sanguine and a.sanguineAim and a.aimYaw and a.aimGoal and a.activeTrack and not a.activeTrack.Looped then
             local delta=a.sanguineDirection or a.aimGoal-frame.Position
@@ -13937,6 +14129,8 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         return a.aimYaw and CFrame.new(frame.Position)*a.aimYaw or frame
     end
     function driver:stop(a)
+        self.sanguineRequest=nil
+        if a then Combat.stopSanguine(a)end
         if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
         if self.sanguineHold then self.sanguineHold:close();self.sanguineHold=nil end
@@ -13972,7 +14166,26 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         assert(ok,message)
     end
     local function emit(path,payload)
-        actor:workVisual(function()driver:effect(path,payload)end)
+        if not driver.sanguine then actor:workVisual(function()driver:effect(path,payload)end);return end
+        local cast,epoch,tool,root=actor.sanguineCast,actor.epoch,actor.tool,actor.renderRoot
+        local thread=actor:workVisual(function()
+            local running=coroutine.running()
+            local ok,message=xpcall(function()
+                if actor.epoch~=epoch or actor.tool~=tool or not tool or tool.Parent~=player.Character
+                    or actor.renderRoot~=root or cast and not cast:current()then return end
+                assert(payload.Root==root and root~=player.Character.HumanoidRootPart and actor.render~=player.Character
+                    and actor.render~=sourceFor()and root:IsDescendantOf(actor.render)
+                    and actor.render:GetAttribute("BloxCatalogOwned")==true,
+                    "Sanguine FX requires the independent display root")
+                driver:effect(path,payload)
+            end,debug.traceback)
+            if cast then cast.workers[running]=nil end
+            if not ok then
+                if cast and cast:current()then pcall(cast.close,cast)end
+                error(message)
+            end
+        end)
+        if cast and thread then cast.workers[thread]=true end
     end
     local function gunSource()
         if not retained then retained=archive:loadAll()end
@@ -14072,9 +14285,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
             end
         end
     end
+    function actor:releaseCharge(key)
+        local request=driver.sanguine and driver.sanguineRequest
+        if request and request.key==key and not request.ready then
+            -- InputEnd can precede the deferred cast worker (or a yielding first-time FX require).
+            -- Remember this edge even if the same key is pressed again before setup completes.
+            request.ended=true;return true
+        end
+        return baseRelease(self,key)
+    end
     function actor:attach(tool,metadata)
         self:detach();driver.gun=tool:GetAttribute("ItemId")==1238
         driver.sanguine=tool:GetAttribute("ItemId")==1108
+        driver.sanguineReady=nil
         driver.label=driver.gun and "Skull Guitar"or driver.sanguine and "Sanguine Art"or "Godhuman"
         driver.keys.C=not driver.gun
         local definitions=require(storage.Modules.WeaponData)
@@ -14109,15 +14332,28 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
         local now=os.clock()
         if now&lt;(self.busyUntil or 0)or now&lt;(self.cooldowns[key]or 0)then return false end
+        if driver.sanguine then Combat.stopSanguine(self)end
+        local request
+        if driver.sanguine then
+            request={key=key,ready=key=="M1",held=held and self.inputHeld[key]==true}
+            driver.sanguineRequest=request
+        end
         local cooldown=Combat.cooldown(self.metadata,key,self.tool,player.Character,driver.gun and "Gun"or "Melee")
         self.durations[key]=cooldown;self.cooldowns[key]=now+cooldown
         self.tool:SetAttribute("BloxCatalogCombatError",nil)
         self.busyUntil=now+(key=="M1"and .3 or .7);self.activeUntil=now+1
+        local epoch,tool=self.epoch,self.tool
         self:workVisual(function()
+            if driver.sanguine and (self.epoch~=epoch or self.tool~=tool or tool.Parent~=player.Character
+                or driver.sanguineRequest~=request)then return end
             local model,root=self:visual()
             self.aimRange=driver.gun and 400 or driver.sanguine and 120 or 60;self.aimPlanar=not driver.sanguine and key~="X"
             local goal=self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             local humanoid=player.Character.Humanoid
+            if driver.sanguine and not driver.sanguineReady then
+                -- Client73 setup initializes the native Tentacle effect with no character target.
+                driver:effect("Ghoul.Tentacle",{Root=nil});driver.sanguineReady=true
+            end
             if key=="M1"then
                 if driver.gun then
                     self:playVisual(driver.definition.Moveset.Shoot.AnimationId)
@@ -14166,12 +14402,25 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 end)
             elseif driver.sanguine then
                 if driver.sanguineHold then driver.sanguineHold:close()end
-                driver.sanguineHold=Combat.sanguineHold(player.Character,key,require(storage.Util.BodyMover))
+                local movement=Combat.sanguineHold(player.Character,key,driver.sanguineBodyMover or require(storage.Util.BodyMover))
+                driver.sanguineHold=movement
                 Combat.sanguineSkill(self,key,held,emit,function(target,duration,effect)
                     local endpoint=driver:push(target,duration);effect(endpoint)
                 end,function()
-                    if driver.sanguineHold then driver.sanguineHold:close();driver.sanguineHold=nil end
-                end)
+                    movement:close()
+                    if driver.sanguineHold==movement then driver.sanguineHold=nil end
+                end,function(name)return Combat.sanguinePlay(self,name)end)
+                request.ready=true
+                if request.ended or request.held and self.inputHeld[key]~=true then
+                    local cast=self.sanguineCast
+                    -- Queue after the held FX worker so even an early tap initializes the native
+                    -- charge visuals before Holding becomes false. Never bind to a later press.
+                    self:workVisual(function()
+                        if driver.sanguineRequest==request and self.sanguineCast==cast and cast:current()then
+                            self:releaseCharge(key)
+                        end
+                    end)
+                end
             else
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 local started=os.clock()
@@ -14223,6 +14472,51 @@ function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
     return {icon=sprite.Image,iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y},iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}}
 end
+-- Fruit passive lifetime belongs to the applied fruit, not to a held combat Tool/rig.
+function Lightning.passive(player,sourceFor,owner,effect,purple)
+    local character=assert(player.Character);assert(character:FindFirstChildOfClass("Humanoid"),"Lightning passive requires the native humanoid")
+    local self={character=character}
+    local model=Instance.new("Model");model.Name="BloxCatalogLightningPassive";model:SetAttribute("BloxCatalogOwned",true)
+    local root=Instance.new("Part",model);root.Name="HumanoidRootPart";root.Anchored=true;root.Transparency=1
+    root.CanCollide=false;root.CanTouch=false;root.CanQuery=false;model.PrimaryPart=root
+    root:SetAttribute("LightningSkin",purple and "Purple"or "Blue")
+    local proxy=Instance.new("Folder",model);proxy.Name="LightningOrbs";proxy:SetAttribute("Absorbed",0)
+    for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i end
+    model.Parent=workspace.CurrentCamera;self.model=model;self.root=root;self.proxy=proxy
+    local function update()
+        local character=player.Character;local physical=character and character:FindFirstChild("HumanoidRootPart")
+        if not physical then return end
+        local display=sourceFor()or character
+        if player==game.Players.LocalPlayer then display=KitsunePreview.activeVisual(display)end
+        root.CFrame=KitsunePreview.displayFrame(character,display)
+    end
+    function self:close()
+        if self.closed then return end;self.closed=true
+        if self.connection then self.connection:Disconnect()end
+        model:Destroy() -- Native Passive observes Root/Proxy removal and disconnects its own FX.
+    end
+    local ok,why=xpcall(function()
+        update()
+        -- Native Passive listens to this humanoid's MoveDirection and Died; only its FX root
+        -- is separate, so a weapon swap or Apply cannot destroy the persistent orb scope.
+        effect({Player=owner,Character=character,Root=root,Proxy=proxy})
+        self.connection=game.RunService.RenderStepped:Connect(update)
+    end,debug.traceback)
+    if not ok then self:close();error(why)end
+    return self
+end
+-- ZHeld's native absorption workers wait for exact states 1 and 2, even after release.
+function Lightning.drainCharge(proxy)
+    if not proxy or proxy:GetAttribute("Draining")then return end
+    proxy:SetAttribute("Draining",true)
+    task.spawn(function()
+        proxy:SetAttribute("Absorbed",1)
+        game.RunService.Heartbeat:Wait();game.RunService.Heartbeat:Wait()
+        proxy:SetAttribute("Absorbed",2)
+        game.RunService.Heartbeat:Wait();game.RunService.Heartbeat:Wait()
+        proxy:Destroy()
+    end)
+end
 function Lightning.nativeSkin(player,tool)
     local palette=assert(player:FindFirstChild("LightningFruitVFXColor"),"Lightning palette has not loaded")
     local saved={};local nodes=palette:GetDescendants();table.insert(nodes,palette)
@@ -14244,9 +14538,20 @@ function Lightning.new(player,sourceFor,notify)
     local storage=game.ReplicatedStorage
     local driver={ownedRender=true,label="Lightning",keys={M1=true,Z=true,X=true,C=true,V=true,F=true},effects={},scopes={}}
     local actor=KitsunePreview.new(player,sourceFor,notify,driver)
-    local attach,detach,close=actor.attach,actor.detach,actor.close
+    local attach,detach,close,releaseCharge,aimAt=actor.attach,actor.detach,actor.close,actor.releaseCharge,actor.aimAt
+    function actor:aimAt(point,range,planar)
+        if driver.skill and (driver.skill.key=="C"or driver.skill.key=="V")then
+            -- Sky Judgement takes the native mouse target, including targets beyond a wall.
+            -- Its cloud ray comes down from above; the projectile's horizontal ray is unrelated.
+            local root=assert(self.renderRoot)
+            if (point-root.Position).Magnitude&lt;.01 then point=root.Position+root.CFrame.LookVector end
+            self.aimGoal=point;self.aimYaw=KitsunePreview.facing(root.CFrame,point).Rotation
+            return point
+        end
+        return aimAt(self,point,range,planar)
+    end
     -- Client73 supplies input poses; client71 Lightning2 supplies replicated FX contracts.
-    -- Victims and charged upgrades selected by the server are absent from this local preview.
+    -- Captured miss branches remain isolated; no server victims or damage are reconstructed.
     local function ownsRender(a)
         return a.render and a.renderRoot and not a.borrowed and a.render~=player.Character
             and a.render~=sourceFor()and a.renderRoot:IsDescendantOf(a.render)
@@ -14255,7 +14560,8 @@ function Lightning.new(player,sourceFor,notify)
     function driver:animation(name)return name end
     function driver:updateUI()end
     local function removeResource(a,skill,node)
-        skill.resources[node]=nil;a.proxies[node]=nil;node:Destroy()
+        skill.resources[node]=nil;a.proxies[node]=nil
+        if node==skill.zProxy then Lightning.drainCharge(node)else node:Destroy()end
     end
     local function captureNamedFX(skill)
         local world=workspace:FindFirstChild("_WorldOrigin")
@@ -14275,6 +14581,7 @@ function Lightning.new(player,sourceFor,notify)
         if skill then
             skill.cancelled=not completed or not skill.released
             if skill.hold then skill.hold.Value=false;skill.hold:Destroy()end
+            if skill.zProxy then removeResource(a,skill,skill.zProxy)end
             local index=skill.hold and table.find(a.holds,skill.hold)
             if index then table.remove(a.holds,index)end
             for track in pairs(skill.tracks)do pcall(track.Stop,track,.1)end
@@ -14389,6 +14696,16 @@ function Lightning.new(player,sourceFor,notify)
         if self.proxy then self.proxy:Destroy();self.proxy=nil end
     end
     function driver:update(a)
+        if (not a.tool or not a.tool.Parent)and self.passive then self.passive:close();self.passive=nil end
+        if self.passive and self.passive.character~=player.Character then self.passive:close();self.passive=nil end
+        local character=player.Character
+        if a.tool and a.tool.Parent and self.owner and not self.passive and character and character:FindFirstChildOfClass("Humanoid")
+            and (self.passiveAttemptTool~=a.tool or self.passiveAttemptCharacter~=character)then
+            self.passiveAttemptTool=a.tool;self.passiveAttemptCharacter=character
+            local ok,result=pcall(Lightning.passive,player,sourceFor,self.owner,function(payload)self:effect("Passive",payload)end,self.purple)
+            a.tool:SetAttribute("BloxCatalogPassiveError",not ok and tostring(result)or nil)
+            assert(ok,result);self.passive=result
+        end
         if not a.tool or a.tool.Parent~=player.Character then self:stop(a);return end
         if not a.renderRoot or not a.render or not self.owner then return end
         assert(ownsRender(a),"Lightning FX requires an isolated preview rig")
@@ -14397,11 +14714,9 @@ function Lightning.new(player,sourceFor,notify)
         if not self.proxy or self.proxy.Parent~=a.render then
             if self.motion then self.motion:close();self.motion=nil end
             if self.proxy then self.proxy:Destroy()end
-            local proxy=Instance.new("Folder");proxy.Name="LightningOrbs";proxy.Parent=a.render;self.proxy=proxy
+            local proxy=Instance.new("Folder");proxy.Name="LightningCombatScope";proxy.Parent=a.render;self.proxy=proxy
             proxy:SetAttribute("Absorbed",0)
-            for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i;orb:SetAttribute("IgnoreCharge",true)end
             a.renderRoot:SetAttribute("LightningSkin",self.purple and "Purple"or "Blue")
-            emit("Passive",{Player=self.owner,Character=a.render,Root=a.renderRoot,Proxy=proxy})
             for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil end end
             local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
             local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
@@ -14419,10 +14734,18 @@ function Lightning.new(player,sourceFor,notify)
         driver.purple=tool:GetAttribute("BloxCatalogSkinId")==464
         require(storage.Util.SkinVFX).updateVFXFolder(palette,driver.purple and 464 or 461)
         driver.mouse=Instance.new("Vector3Value",driver.owner)
+        driver:update(self)
     end
     function actor:detach()
         detach(self);driver:stop()
+        if driver.passive then driver.passive:close();driver.passive=nil end
+        driver.passiveAttemptTool=nil;driver.passiveAttemptCharacter=nil
         if driver.owner then game.Debris:AddItem(driver.owner,20);driver.owner=nil end
+    end
+    function actor:releaseCharge(key)
+        local skill=driver.skill
+        if skill and skill.key==key and not skill.ready then skill.ended=true;return true end
+        return releaseCharge(self,key)
     end
     function actor:cast(key,held)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
@@ -14476,6 +14799,7 @@ function Lightning.new(player,sourceFor,notify)
             -- Unique palette/name scope prevents an older C/V cleanup from deleting a newer cast.
             local owner=resource(Instance.new("Folder",driver.owner),45)
             owner.Name="BloxCatalogLightningCast_"..game.HttpService:GenerateGUID(false);skill.owner=owner
+            model.Name=owner.Name -- ZHeld locates a world proxy by Character.Name.
             local palette=driver.owner:FindFirstChild("LightningFruitVFXColor")
             if palette then palette:Clone().Parent=owner end
             -- X stage 3 and M1's Purple accents read Player.Character directly. A Folder is not
@@ -14498,19 +14822,35 @@ function Lightning.new(player,sourceFor,notify)
                 emit("M1",payload,skill)
             elseif key=="Z"then
                 play("Lightning_ZHold",true)
-                -- No absorption proxy: basic Z must not invent server-owned charged/hidden branches.
-                payload.Proxy=nil;emit("ZHeld",payload,skill)
+                payload.Proxy=nil;payload.Hidden=true;emit("ZHeld",payload,skill)
+                -- Captured equipped-fruit pacing: orb 1 at .15s, orb 2/R15 hold at ~1.2s.
+                later(.15,function()
+                    if skill.released then return end
+                    local proxy=resource(Instance.new("Folder",workspace._WorldOrigin),15)
+                    proxy.Name="LightningZHeld_"..model.Name;proxy:SetAttribute("Absorbed",1);skill.zProxy=proxy
+                end)
+                later(1.2,function()
+                    if skill.released or not skill.zProxy then return end
+                    skill.zProxy:SetAttribute("Absorbed",2);skill.dragon=true
+                    play("Lightning_R15_CHold",true,Enum.AnimationPriority.Idle)
+                    skill.fxNames["LightningC_"..owner.Name]=true
+                    local dragon=table.clone(payload);dragon.Proxy=skill.zProxy;emit("C",dragon,skill)
+                end)
             elseif key=="X"then
                 play("Lightning_XHold",true);emit("X",payload,skill)
             elseif key=="C"then
-                -- Ordinary client73 onC aliases XHold/XFire. The dragon avatar contract is
-                -- R15_CHold/CLaunch (also captured in onZ's LL3 branch); CWindup/CHold belong
-                -- to Assets.Phase0.Dragon and are played by Lightning2.C, never on this avatar.
-                play("Lightning_R15_CHold",true,Enum.AnimationPriority.Idle)
-                skill.fxNames["LightningC_"..owner.Name]=true;emit("C",payload,skill)
+                -- Live native C/Sky Judgement uses X's hold, then XCharged Stage 2.
+                -- Lightning2.C is the separate upgraded Dragon Grab contract.
+                play("Lightning_XHold",true);emit("X",payload,skill)
             elseif key=="V"then
                 play("Lightning_VHold",true)
-                payload.SIZE_AND_HITBOX_MULTIPLIER=1
+                payload.SIZE_AND_HITBOX_MULTIPLIER=.85
+                payload.EndCFrame=CFrame.new(root.Position+Vector3.new(0,340,0))
+                driver.proxy:SetAttribute("Absorbed",0)
+                -- The recorded fully charged native V absorbs four orbs.
+                for i=1,4 do later(i*.5,function()
+                    if not skill.released then driver.proxy:SetAttribute("Absorbed",i)end
+                end)end
                 skill.fxNames[owner.Name.."_ThunderNuke"]=true;emit("V",payload,skill)
             else
                 -- Native F has FX and body movers, but no ZHold or other skill animation.
@@ -14529,11 +14869,36 @@ function Lightning.new(player,sourceFor,notify)
                     skill.deadline=os.clock()+1.2
                     if key=="M1"then return end
                     if key=="Z"then
-                        local flight=math.max(.05,(goal-root.Position).Magnitude/150)
-                        local hitbox=part("BloxCatalogLightningProjectile",frame,flight+.5)
-                        payload.Hitbox=hitbox;payload.Speed=150
-                        later(flight,function()hitbox:SetAttribute("Exploding",true)end)
-                        later(.05,function()play("Lightning_ZFire")end)
+                        if skill.zProxy then removeResource(self,skill,skill.zProxy)end
+                        if skill.dragon then
+                            -- Native held Z: C's 180-stud/.5s dash followed by its miss tail.
+                            local destination=root.Position+frame.LookVector*180
+                            local hit=ray(root.Position,destination-root.Position)
+                            if hit then destination=hit.Position end
+                            local distance=(destination-root.Position).Magnitude
+                            local duration=math.max(.001,distance/360)
+                            payload.endPoint=destination;payload.distTravelledForward=distance
+                            payload.timeUntilReachedEndPoint=duration
+                            skill.rootDrivenUntil=os.clock()+duration+.05;skill.deadline=os.clock()+duration+1
+                            later(.05,function()play("Lightning_R15_CLaunch")end)
+                            emit("C",payload,skill)
+                            later(duration,function()
+                                local ending=table.clone(payload);ending.Stage=4
+                                ending.Origin=destination;ending.StartCFrame=CFrame.new(destination)*frame.Rotation
+                                local tail=ray(destination,frame.LookVector*200)
+                                local endPoint=tail and tail.Position or destination+frame.LookVector*200
+                                ending.EndCFrame=CFrame.new(endPoint)*frame.Rotation
+                                ending.Lifetime=math.max(.001,(endPoint-destination).Magnitude/800)
+                                emit("C",ending,skill)
+                            end)
+                        else
+                            local flight=math.max(.05,(goal-root.Position).Magnitude/150)
+                            local hitbox=part("BloxCatalogLightningProjectile",frame,flight+.5)
+                            payload.Hitbox=hitbox;payload.Speed=150
+                            later(flight,function()hitbox:SetAttribute("Exploding",true)end)
+                            later(.05,function()play("Lightning_ZFire")end)
+                            emit("Z",payload,skill)
+                        end
                     elseif key=="X"then
                         local cloud=part("BloxCatalogLightningCloudProxy",CFrame.new(goal+Vector3.new(0,40,0)),5.5)
                         cloud:SetAttribute("Position",goal)
@@ -14555,20 +14920,17 @@ function Lightning.new(player,sourceFor,notify)
                             later(.05,function()removeResource(self,skill,cloud)end)
                         end)
                     elseif key=="C"then
-                        play("Lightning_R15_CLaunch",false,Enum.AnimationPriority.Action2)
-                        payload.endPoint=goal;payload.timeUntilReachedEndPoint=.4
-                        payload.distTravelledForward=(goal-root.Position).Magnitude
-                        skill.rootDrivenUntil=os.clock()+.4;skill.deadline=os.clock()+2.5
-                        later(.4,function()
-                            -- Without a server-selected EnemyRoot, use the native miss branch.
-                            local miss=table.clone(payload);miss.Stage=4;miss.Lifetime=1
-                            miss.StartCFrame=CFrame.lookAt(goal,goal+frame.LookVector)
-                            miss.EndCFrame=miss.StartCFrame*CFrame.new(0,0,-60)
-                            emit("C",miss,skill)
-                        end)
+                        later(.05,function()play("Lightning_XFire")end)
+                        payload.TargetPosition=goal;payload.Height=200;payload.SIZE_AND_HITBOX_MULTIPLIER=.7
+                        skill.deadline=os.clock()+2.5
+                        emit("XCharged",payload,skill)
                     elseif key=="V"then
-                        payload.TargetPosition=goal;payload.Duration=1;payload.Speed=1;payload.Absorbed=0
-                        payload.SIZE_AND_HITBOX_MULTIPLIER=1
+                        local origin=root.Position+Vector3.new(0,340,0)
+                        payload.TargetPosition=goal;payload.Duration=5
+                        payload.StartCFrame=CFrame.lookAt(origin,goal);payload.EndCFrame=CFrame.lookAt(goal,goal+(goal-origin).Unit)
+                        payload.Range=(goal-origin).Magnitude;payload.Speed=payload.Range/1000
+                        payload.Absorbed=driver.proxy:GetAttribute("Absorbed")or 0
+                        payload.SIZE_AND_HITBOX_MULTIPLIER=.85
                         skill.deadline=os.clock()+12
                         later(.05,function()play("Lightning_VFire")end)
                     elseif key=="F"then
@@ -14591,10 +14953,18 @@ function Lightning.new(player,sourceFor,notify)
                         -- Native tap placement applies only to the preview root. Do not pass newCF:
                         -- the native effect only applies that field for the real LocalPlayer.
                     end
-                    emit(key,payload,skill)
+                    if key~="C"and key~="Z"then emit(key,payload,skill)end
                 end,debug.traceback)
                 if not ok then if driver.skill==skill then driver:finish(self)end;error(why)end
             end)
+            skill.ready=true
+            if skill.ended then
+                -- A quick InputEnd can precede yielding rig/FX setup. Initialize the held FX
+                -- first, then release exactly this cast instead of losing the End event.
+                self:workVisual(function()
+                    if driver.skill==skill and self.charge and self.charge.key==key then releaseCharge(self,key)end
+                end)
+            end
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
             self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)
@@ -14959,7 +15329,7 @@ function NativeAbilities.new(state,player,connector)
             local entry=self.slots[slot]
             local combat=state.previewStates and (DarkBladePreview.supports(metadata.id)and state.previewStates.swordCombat or (item.id=="1240"or item.id=="1108")and state.previewStates.meleeCombat or item.id=="1238"and state.previewStates.gunCombat)
             if entry and entry.id==item.id and entry.tool.Parent and combat and combat.tool==entry.tool
-                and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or 1))then
+                and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or variant=="V2"and 2 or 1))then
                 humanoid:EquipTool(entry.tool)
                 assert(entry.tool.Parent==character,"Local ability Tool did not re-equip")
                 row.equipped=true;return
@@ -14980,8 +15350,8 @@ function NativeAbilities.new(state,player,connector)
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
             if DarkBladePreview.supports(metadata.id)then
-                assert(variant==nil or variant=="V1"or variant=="V3","Unknown Dark Blade variant")
-                tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or 1)
+                assert(variant==nil or variant=="V1"or variant=="V2"or variant=="V3","Unknown Dark Blade variant")
+                tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or variant=="V2"and 2 or 1)
             end
             if metadata.hotbarOnly then tool:SetAttribute("BloxCatalogHotbarOnly",true)end
             if metadata.dragonType then tool:SetAttribute("DragonType",metadata.dragonType)end
@@ -15008,8 +15378,8 @@ function NativeAbilities.new(state,player,connector)
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
             if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or LightningPreview.supports(skin)and LightningPreview.icon()or KitsuneSkin.icon)end
-            if item.id=="1250"and variant=="V3"then
-                tool:SetAttribute("BloxCatalogDisplayName","Dark Blade V3")
+            if item.id=="1250"and (variant=="V2"or variant=="V3")then
+                tool:SetAttribute("BloxCatalogDisplayName","Dark Blade "..variant)
             end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
@@ -27143,8 +27513,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.73", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.73");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.74", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.74");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -27905,7 +28275,8 @@ function UI.start()
                     button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
                 elseif item.id=="1250"then
                     local stage=stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")or 1
-                    button(card,"Variant",stage==3 and "V1"or "V3",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()equip(item,false,stage==3 and "V1"or "V3")end)
+                    local nextVariant=stage==1 and "V2"or stage==2 and "V3"or "V1"
+                    button(card,"Variant",nextVariant,UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()equip(item,false,nextVariant)end)
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end

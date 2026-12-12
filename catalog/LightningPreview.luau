@@ -6,6 +6,51 @@ function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
     return {icon=sprite.Image,iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y},iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}}
 end
+-- Fruit passive lifetime belongs to the applied fruit, not to a held combat Tool/rig.
+function Lightning.passive(player,sourceFor,owner,effect,purple)
+    local character=assert(player.Character);assert(character:FindFirstChildOfClass("Humanoid"),"Lightning passive requires the native humanoid")
+    local self={character=character}
+    local model=Instance.new("Model");model.Name="BloxCatalogLightningPassive";model:SetAttribute("BloxCatalogOwned",true)
+    local root=Instance.new("Part",model);root.Name="HumanoidRootPart";root.Anchored=true;root.Transparency=1
+    root.CanCollide=false;root.CanTouch=false;root.CanQuery=false;model.PrimaryPart=root
+    root:SetAttribute("LightningSkin",purple and "Purple"or "Blue")
+    local proxy=Instance.new("Folder",model);proxy.Name="LightningOrbs";proxy:SetAttribute("Absorbed",0)
+    for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i end
+    model.Parent=workspace.CurrentCamera;self.model=model;self.root=root;self.proxy=proxy
+    local function update()
+        local character=player.Character;local physical=character and character:FindFirstChild("HumanoidRootPart")
+        if not physical then return end
+        local display=sourceFor()or character
+        if player==game.Players.LocalPlayer then display=KitsunePreview.activeVisual(display)end
+        root.CFrame=KitsunePreview.displayFrame(character,display)
+    end
+    function self:close()
+        if self.closed then return end;self.closed=true
+        if self.connection then self.connection:Disconnect()end
+        model:Destroy() -- Native Passive observes Root/Proxy removal and disconnects its own FX.
+    end
+    local ok,why=xpcall(function()
+        update()
+        -- Native Passive listens to this humanoid's MoveDirection and Died; only its FX root
+        -- is separate, so a weapon swap or Apply cannot destroy the persistent orb scope.
+        effect({Player=owner,Character=character,Root=root,Proxy=proxy})
+        self.connection=game.RunService.RenderStepped:Connect(update)
+    end,debug.traceback)
+    if not ok then self:close();error(why)end
+    return self
+end
+-- ZHeld's native absorption workers wait for exact states 1 and 2, even after release.
+function Lightning.drainCharge(proxy)
+    if not proxy or proxy:GetAttribute("Draining")then return end
+    proxy:SetAttribute("Draining",true)
+    task.spawn(function()
+        proxy:SetAttribute("Absorbed",1)
+        game.RunService.Heartbeat:Wait();game.RunService.Heartbeat:Wait()
+        proxy:SetAttribute("Absorbed",2)
+        game.RunService.Heartbeat:Wait();game.RunService.Heartbeat:Wait()
+        proxy:Destroy()
+    end)
+end
 function Lightning.nativeSkin(player,tool)
     local palette=assert(player:FindFirstChild("LightningFruitVFXColor"),"Lightning palette has not loaded")
     local saved={};local nodes=palette:GetDescendants();table.insert(nodes,palette)
@@ -27,9 +72,20 @@ function Lightning.new(player,sourceFor,notify)
     local storage=game.ReplicatedStorage
     local driver={ownedRender=true,label="Lightning",keys={M1=true,Z=true,X=true,C=true,V=true,F=true},effects={},scopes={}}
     local actor=KitsunePreview.new(player,sourceFor,notify,driver)
-    local attach,detach,close=actor.attach,actor.detach,actor.close
+    local attach,detach,close,releaseCharge,aimAt=actor.attach,actor.detach,actor.close,actor.releaseCharge,actor.aimAt
+    function actor:aimAt(point,range,planar)
+        if driver.skill and (driver.skill.key=="C"or driver.skill.key=="V")then
+            -- Sky Judgement takes the native mouse target, including targets beyond a wall.
+            -- Its cloud ray comes down from above; the projectile's horizontal ray is unrelated.
+            local root=assert(self.renderRoot)
+            if (point-root.Position).Magnitude<.01 then point=root.Position+root.CFrame.LookVector end
+            self.aimGoal=point;self.aimYaw=KitsunePreview.facing(root.CFrame,point).Rotation
+            return point
+        end
+        return aimAt(self,point,range,planar)
+    end
     -- Client73 supplies input poses; client71 Lightning2 supplies replicated FX contracts.
-    -- Victims and charged upgrades selected by the server are absent from this local preview.
+    -- Captured miss branches remain isolated; no server victims or damage are reconstructed.
     local function ownsRender(a)
         return a.render and a.renderRoot and not a.borrowed and a.render~=player.Character
             and a.render~=sourceFor()and a.renderRoot:IsDescendantOf(a.render)
@@ -38,7 +94,8 @@ function Lightning.new(player,sourceFor,notify)
     function driver:animation(name)return name end
     function driver:updateUI()end
     local function removeResource(a,skill,node)
-        skill.resources[node]=nil;a.proxies[node]=nil;node:Destroy()
+        skill.resources[node]=nil;a.proxies[node]=nil
+        if node==skill.zProxy then Lightning.drainCharge(node)else node:Destroy()end
     end
     local function captureNamedFX(skill)
         local world=workspace:FindFirstChild("_WorldOrigin")
@@ -58,6 +115,7 @@ function Lightning.new(player,sourceFor,notify)
         if skill then
             skill.cancelled=not completed or not skill.released
             if skill.hold then skill.hold.Value=false;skill.hold:Destroy()end
+            if skill.zProxy then removeResource(a,skill,skill.zProxy)end
             local index=skill.hold and table.find(a.holds,skill.hold)
             if index then table.remove(a.holds,index)end
             for track in pairs(skill.tracks)do pcall(track.Stop,track,.1)end
@@ -172,6 +230,16 @@ function Lightning.new(player,sourceFor,notify)
         if self.proxy then self.proxy:Destroy();self.proxy=nil end
     end
     function driver:update(a)
+        if (not a.tool or not a.tool.Parent)and self.passive then self.passive:close();self.passive=nil end
+        if self.passive and self.passive.character~=player.Character then self.passive:close();self.passive=nil end
+        local character=player.Character
+        if a.tool and a.tool.Parent and self.owner and not self.passive and character and character:FindFirstChildOfClass("Humanoid")
+            and (self.passiveAttemptTool~=a.tool or self.passiveAttemptCharacter~=character)then
+            self.passiveAttemptTool=a.tool;self.passiveAttemptCharacter=character
+            local ok,result=pcall(Lightning.passive,player,sourceFor,self.owner,function(payload)self:effect("Passive",payload)end,self.purple)
+            a.tool:SetAttribute("BloxCatalogPassiveError",not ok and tostring(result)or nil)
+            assert(ok,result);self.passive=result
+        end
         if not a.tool or a.tool.Parent~=player.Character then self:stop(a);return end
         if not a.renderRoot or not a.render or not self.owner then return end
         assert(ownsRender(a),"Lightning FX requires an isolated preview rig")
@@ -180,11 +248,9 @@ function Lightning.new(player,sourceFor,notify)
         if not self.proxy or self.proxy.Parent~=a.render then
             if self.motion then self.motion:close();self.motion=nil end
             if self.proxy then self.proxy:Destroy()end
-            local proxy=Instance.new("Folder");proxy.Name="LightningOrbs";proxy.Parent=a.render;self.proxy=proxy
+            local proxy=Instance.new("Folder");proxy.Name="LightningCombatScope";proxy.Parent=a.render;self.proxy=proxy
             proxy:SetAttribute("Absorbed",0)
-            for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i;orb:SetAttribute("IgnoreCharge",true)end
             a.renderRoot:SetAttribute("LightningSkin",self.purple and "Purple"or "Blue")
-            emit("Passive",{Player=self.owner,Character=a.render,Root=a.renderRoot,Proxy=proxy})
             for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil end end
             local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
             local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
@@ -202,10 +268,18 @@ function Lightning.new(player,sourceFor,notify)
         driver.purple=tool:GetAttribute("BloxCatalogSkinId")==464
         require(storage.Util.SkinVFX).updateVFXFolder(palette,driver.purple and 464 or 461)
         driver.mouse=Instance.new("Vector3Value",driver.owner)
+        driver:update(self)
     end
     function actor:detach()
         detach(self);driver:stop()
+        if driver.passive then driver.passive:close();driver.passive=nil end
+        driver.passiveAttemptTool=nil;driver.passiveAttemptCharacter=nil
         if driver.owner then game.Debris:AddItem(driver.owner,20);driver.owner=nil end
+    end
+    function actor:releaseCharge(key)
+        local skill=driver.skill
+        if skill and skill.key==key and not skill.ready then skill.ended=true;return true end
+        return releaseCharge(self,key)
     end
     function actor:cast(key,held)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
@@ -259,6 +333,7 @@ function Lightning.new(player,sourceFor,notify)
             -- Unique palette/name scope prevents an older C/V cleanup from deleting a newer cast.
             local owner=resource(Instance.new("Folder",driver.owner),45)
             owner.Name="BloxCatalogLightningCast_"..game.HttpService:GenerateGUID(false);skill.owner=owner
+            model.Name=owner.Name -- ZHeld locates a world proxy by Character.Name.
             local palette=driver.owner:FindFirstChild("LightningFruitVFXColor")
             if palette then palette:Clone().Parent=owner end
             -- X stage 3 and M1's Purple accents read Player.Character directly. A Folder is not
@@ -281,19 +356,35 @@ function Lightning.new(player,sourceFor,notify)
                 emit("M1",payload,skill)
             elseif key=="Z"then
                 play("Lightning_ZHold",true)
-                -- No absorption proxy: basic Z must not invent server-owned charged/hidden branches.
-                payload.Proxy=nil;emit("ZHeld",payload,skill)
+                payload.Proxy=nil;payload.Hidden=true;emit("ZHeld",payload,skill)
+                -- Captured equipped-fruit pacing: orb 1 at .15s, orb 2/R15 hold at ~1.2s.
+                later(.15,function()
+                    if skill.released then return end
+                    local proxy=resource(Instance.new("Folder",workspace._WorldOrigin),15)
+                    proxy.Name="LightningZHeld_"..model.Name;proxy:SetAttribute("Absorbed",1);skill.zProxy=proxy
+                end)
+                later(1.2,function()
+                    if skill.released or not skill.zProxy then return end
+                    skill.zProxy:SetAttribute("Absorbed",2);skill.dragon=true
+                    play("Lightning_R15_CHold",true,Enum.AnimationPriority.Idle)
+                    skill.fxNames["LightningC_"..owner.Name]=true
+                    local dragon=table.clone(payload);dragon.Proxy=skill.zProxy;emit("C",dragon,skill)
+                end)
             elseif key=="X"then
                 play("Lightning_XHold",true);emit("X",payload,skill)
             elseif key=="C"then
-                -- Ordinary client73 onC aliases XHold/XFire. The dragon avatar contract is
-                -- R15_CHold/CLaunch (also captured in onZ's LL3 branch); CWindup/CHold belong
-                -- to Assets.Phase0.Dragon and are played by Lightning2.C, never on this avatar.
-                play("Lightning_R15_CHold",true,Enum.AnimationPriority.Idle)
-                skill.fxNames["LightningC_"..owner.Name]=true;emit("C",payload,skill)
+                -- Live native C/Sky Judgement uses X's hold, then XCharged Stage 2.
+                -- Lightning2.C is the separate upgraded Dragon Grab contract.
+                play("Lightning_XHold",true);emit("X",payload,skill)
             elseif key=="V"then
                 play("Lightning_VHold",true)
-                payload.SIZE_AND_HITBOX_MULTIPLIER=1
+                payload.SIZE_AND_HITBOX_MULTIPLIER=.85
+                payload.EndCFrame=CFrame.new(root.Position+Vector3.new(0,340,0))
+                driver.proxy:SetAttribute("Absorbed",0)
+                -- The recorded fully charged native V absorbs four orbs.
+                for i=1,4 do later(i*.5,function()
+                    if not skill.released then driver.proxy:SetAttribute("Absorbed",i)end
+                end)end
                 skill.fxNames[owner.Name.."_ThunderNuke"]=true;emit("V",payload,skill)
             else
                 -- Native F has FX and body movers, but no ZHold or other skill animation.
@@ -312,11 +403,36 @@ function Lightning.new(player,sourceFor,notify)
                     skill.deadline=os.clock()+1.2
                     if key=="M1"then return end
                     if key=="Z"then
-                        local flight=math.max(.05,(goal-root.Position).Magnitude/150)
-                        local hitbox=part("BloxCatalogLightningProjectile",frame,flight+.5)
-                        payload.Hitbox=hitbox;payload.Speed=150
-                        later(flight,function()hitbox:SetAttribute("Exploding",true)end)
-                        later(.05,function()play("Lightning_ZFire")end)
+                        if skill.zProxy then removeResource(self,skill,skill.zProxy)end
+                        if skill.dragon then
+                            -- Native held Z: C's 180-stud/.5s dash followed by its miss tail.
+                            local destination=root.Position+frame.LookVector*180
+                            local hit=ray(root.Position,destination-root.Position)
+                            if hit then destination=hit.Position end
+                            local distance=(destination-root.Position).Magnitude
+                            local duration=math.max(.001,distance/360)
+                            payload.endPoint=destination;payload.distTravelledForward=distance
+                            payload.timeUntilReachedEndPoint=duration
+                            skill.rootDrivenUntil=os.clock()+duration+.05;skill.deadline=os.clock()+duration+1
+                            later(.05,function()play("Lightning_R15_CLaunch")end)
+                            emit("C",payload,skill)
+                            later(duration,function()
+                                local ending=table.clone(payload);ending.Stage=4
+                                ending.Origin=destination;ending.StartCFrame=CFrame.new(destination)*frame.Rotation
+                                local tail=ray(destination,frame.LookVector*200)
+                                local endPoint=tail and tail.Position or destination+frame.LookVector*200
+                                ending.EndCFrame=CFrame.new(endPoint)*frame.Rotation
+                                ending.Lifetime=math.max(.001,(endPoint-destination).Magnitude/800)
+                                emit("C",ending,skill)
+                            end)
+                        else
+                            local flight=math.max(.05,(goal-root.Position).Magnitude/150)
+                            local hitbox=part("BloxCatalogLightningProjectile",frame,flight+.5)
+                            payload.Hitbox=hitbox;payload.Speed=150
+                            later(flight,function()hitbox:SetAttribute("Exploding",true)end)
+                            later(.05,function()play("Lightning_ZFire")end)
+                            emit("Z",payload,skill)
+                        end
                     elseif key=="X"then
                         local cloud=part("BloxCatalogLightningCloudProxy",CFrame.new(goal+Vector3.new(0,40,0)),5.5)
                         cloud:SetAttribute("Position",goal)
@@ -338,20 +454,17 @@ function Lightning.new(player,sourceFor,notify)
                             later(.05,function()removeResource(self,skill,cloud)end)
                         end)
                     elseif key=="C"then
-                        play("Lightning_R15_CLaunch",false,Enum.AnimationPriority.Action2)
-                        payload.endPoint=goal;payload.timeUntilReachedEndPoint=.4
-                        payload.distTravelledForward=(goal-root.Position).Magnitude
-                        skill.rootDrivenUntil=os.clock()+.4;skill.deadline=os.clock()+2.5
-                        later(.4,function()
-                            -- Without a server-selected EnemyRoot, use the native miss branch.
-                            local miss=table.clone(payload);miss.Stage=4;miss.Lifetime=1
-                            miss.StartCFrame=CFrame.lookAt(goal,goal+frame.LookVector)
-                            miss.EndCFrame=miss.StartCFrame*CFrame.new(0,0,-60)
-                            emit("C",miss,skill)
-                        end)
+                        later(.05,function()play("Lightning_XFire")end)
+                        payload.TargetPosition=goal;payload.Height=200;payload.SIZE_AND_HITBOX_MULTIPLIER=.7
+                        skill.deadline=os.clock()+2.5
+                        emit("XCharged",payload,skill)
                     elseif key=="V"then
-                        payload.TargetPosition=goal;payload.Duration=1;payload.Speed=1;payload.Absorbed=0
-                        payload.SIZE_AND_HITBOX_MULTIPLIER=1
+                        local origin=root.Position+Vector3.new(0,340,0)
+                        payload.TargetPosition=goal;payload.Duration=5
+                        payload.StartCFrame=CFrame.lookAt(origin,goal);payload.EndCFrame=CFrame.lookAt(goal,goal+(goal-origin).Unit)
+                        payload.Range=(goal-origin).Magnitude;payload.Speed=payload.Range/1000
+                        payload.Absorbed=driver.proxy:GetAttribute("Absorbed")or 0
+                        payload.SIZE_AND_HITBOX_MULTIPLIER=.85
                         skill.deadline=os.clock()+12
                         later(.05,function()play("Lightning_VFire")end)
                     elseif key=="F"then
@@ -374,10 +487,18 @@ function Lightning.new(player,sourceFor,notify)
                         -- Native tap placement applies only to the preview root. Do not pass newCF:
                         -- the native effect only applies that field for the real LocalPlayer.
                     end
-                    emit(key,payload,skill)
+                    if key~="C"and key~="Z"then emit(key,payload,skill)end
                 end,debug.traceback)
                 if not ok then if driver.skill==skill then driver:finish(self)end;error(why)end
             end)
+            skill.ready=true
+            if skill.ended then
+                -- A quick InputEnd can precede yielding rig/FX setup. Initialize the held FX
+                -- first, then release exactly this cast instead of losing the End event.
+                self:workVisual(function()
+                    if driver.skill==skill and self.charge and self.charge.key==key then releaseCharge(self,key)end
+                end)
+            end
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
             self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)

@@ -33,26 +33,58 @@ return function(Combat)
     rebuilt:close()
     run.Animation:Destroy();jump.Animation:Destroy();idle.Animation:Destroy();m1.Animation:Destroy()
 
+    -- Common playVisual forces non-looping/Action4 unless the native settings are captured first.
+    -- Verify the actual skill playback helper preserves both settings and caches one loaded track.
+    local loaded=0
+    local nativeClip=clip(321)
+    local poseActor={tracks={},animator={LoadAnimation=function()
+        loaded+=1;return {Looped=true,Priority=Enum.AnimationPriority.Action,IsPlaying=false}
+    end}}
+    function poseActor:playVisual(name,looped)
+        local track=self.tracks[name].track
+        track.Looped=looped==true;track.Priority=Enum.AnimationPriority.Action4;track.IsPlaying=true
+        return track
+    end
+    local nativeHold=Combat.sanguinePlay(poseActor,"GhoulXCharge",nativeClip)
+    assert(nativeHold.Looped and nativeHold.Priority==Enum.AnimationPriority.Action)
+    nativeHold.IsPlaying=false
+    assert(Combat.sanguinePlay(poseActor,"GhoulXCharge",nativeClip)==nativeHold and loaded==1,
+        "Long/repeated holds preserve the native loop without leaking tracks")
+    poseActor.tracks.GhoulXCharge.animation:Destroy();nativeClip:Destroy()
+
     local function actor()
         local tool=Instance.new("Tool")
         local root=Instance.new("Part");root.Size=Vector3.new(2,2,1);root.CFrame=CFrame.new(0,5,0)
-        local a={tool=tool,renderRoot=root,holds={},played={},pending={},now=0,comboIndex=0,lastM1=-math.huge,durations={},cooldowns={},aimGoal=Vector3.new(0,5,-20)}
+        local a={tool=tool,renderRoot=root,holds={},played={},pending={},now=0,epoch=0,inputHeld={},workers={},comboIndex=0,lastM1=-math.huge,durations={},cooldowns={},aimGoal=Vector3.new(0,5,-20)}
         function a:playVisual(name)
             local track={name=name,Length=.6,weight=1,speed=1,TimePosition=0,IsPlaying=true}
             function track:AdjustSpeed(speed)self.speed=speed end
             function track:AdjustWeight(weight)self.weight=weight end
+            function track:Stop()self.IsPlaying=false end
             self.activeTrack=track;table.insert(self.played,track);return track
         end
         function a:deferVisual(delay,callback)table.insert(self.pending,{at=self.now+delay,callback=callback})end
-        function a:chargeVisual(_,_,tapDelay,release)self.tapDelay=tapDelay;self.release=release end
-        function a:advance(duration)
-            self.now+=duration
-            for index=#self.pending,1,-1 do
-                local entry=self.pending[index]
-                if entry.at<=self.now then table.remove(self.pending,index);entry.callback()end
+        function a:chargeVisual(key,held,tapDelay,release)
+            self.tapDelay=tapDelay;self.charge={key=key,release=release}
+            local entry=self.charge
+            self.cooldowns[key]=math.huge;self.busyUntil=math.huge
+            self.release=function()
+                if self.charge~=entry then return end
+                self.charge=nil;self.cooldowns[key]=self.now+(self.durations[key]or 0);release()
             end
+            if not held then self:deferVisual(tapDelay,self.release)end
         end
-        function a:close()for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;tool:Destroy();root:Destroy()end
+        function a:advance(duration)
+            local target=self.now+duration
+            while true do
+                local index,at
+                for i,entry in ipairs(self.pending)do if entry.at<=target and (not at or entry.at<at)then index,at=i,entry.at end end
+                if not index then break end
+                self.now=at;table.remove(self.pending,index).callback()
+            end
+            self.now=target
+        end
+        function a:close()Combat.stopSanguine(self);for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;tool:Destroy();root:Destroy()end
         return a
     end
     local a=actor();local events={}
@@ -80,11 +112,17 @@ return function(Combat)
         a:advance(2.5)
         assert(hold.Parent==a.tool and hold.Value and #a.holds==1,"A held skill must not lose its native Holding value after two seconds")
         if key=="C"then assert(a.activeTrack.speed==0 and a.activeTrack.weight==10 and a.activeTrack.TimePosition==.15,"C stays frozen on the native charge pose")end
+        local chargeTrack=a.activeTrack
+        local retarget=Vector3.new(25,12,-40);a.aimGoal=retarget
+        a.sanguineCast.started=os.clock()-2.5
         a.release();assert(not hold.Value and released==1)
         if key=="C"then
             assert(#a.played==1 and a.activeTrack.speed==1 and a.activeTrack.TimePosition==.15,"C resumes the same pose instead of restarting TentacleFire")
             a:advance(1);assert(a.activeTrack.speed==3 and a.activeTrack.weight==1)
-        else assert(a.activeTrack.name=="Ghoul"..key and a.activeTrack.speed==(key=="Z"and 1.35 or 1))end
+        else
+            assert(not chargeTrack.IsPlaying,"Z/X must explicitly stop the charge track on release")
+            assert(a.activeTrack.name=="Ghoul"..key and a.activeTrack.speed==(key=="Z"and 1.35 or 1))
+        end
         a:advance(2);assert(not hold.Parent and #a.holds==0,"Released hold instances leave both the scene and cleanup list")
         if key=="Z"then
             local miss=events[#events]
@@ -92,6 +130,52 @@ return function(Combat)
         end
         a:close()
     end
+    -- Taps follow the same native phase contract; no invented charged X/C animation branch.
+    for _,key in ipairs({"Z","X","C"})do
+        a=actor();events={};local released=0
+        local hold=Combat.sanguineSkill(a,key,false,emit,function(_,_,effect)effect(a.aimGoal)end,function()released+=1 end)
+        assert(hold.Value and released==0,"The held FX payload must exist before even a tap releases")
+        a:advance(1/60)
+        assert(not hold.Value and released==1)
+        if key=="C"then assert(#a.played==1 and a.activeTrack.speed==1)
+        else assert(#a.played==2 and a.activeTrack.name=="Ghoul"..key)end
+        a:advance(6);assert(not a.sanguineCast and #a.holds==0 and not a.activeTrack)
+        a:close()
+    end
+
+    -- Cancelling/replacing a cast fences old release/delayed pose/miss callbacks.
+    a=actor();events={};local released=0
+    local hold=Combat.sanguineSkill(a,"C",true,emit,function()end,function()released+=1 end)
+    local lateRelease=a.release
+    Combat.stopSanguine(a);assert(not hold.Parent and not a.charge and a.busyUntil==0 and released==1)
+    local replacement=Combat.sanguineSkill(a,"X",true,emit,function()end,function()released+=1 end)
+    local current=a.sanguineCast;lateRelease();a:advance(1.1)
+    assert(a.sanguineCast==current and replacement.Value and a.activeTrack.name=="GhoulXCharge",
+        "An old C release must not alter a newer X pose or movement scope")
+    Combat.stopSanguine(a);assert(released==2);a:close()
+
+    a=actor();events={};released=0
+    hold=Combat.sanguineSkill(a,"Z",true,emit,function()end,function()released+=1 end)
+    a:advance(13.5)
+    assert(not hold.Parent and not a.charge and not a.sanguineCast and released==1 and a.cooldowns.Z~=math.huge,
+        "The watchdog must unlock and release a hold even if input-end/common release never arrives")
+    a:close()
+
+    -- A release animation error cannot retain BoolValues, a charge pose or real character movers.
+    a=actor();released=0
+    hold=Combat.sanguineSkill(a,"X",true,emit,function()end,function()released+=1 end)
+    a.playVisual=function()error("release clip unavailable")end
+    assert(not pcall(a.release)and not hold.Parent and not a.sanguineCast and released==1 and #a.holds==0)
+    a:close()
+    a=actor();released=0
+    hold=Combat.sanguineSkill(a,"Z",true,emit,function()error("dash unavailable")end,function()released+=1 end)
+    assert(not pcall(a.release)and not hold.Parent and not a.sanguineCast and released==1)
+    a:advance(3);a:close()
+
+    a=actor();released=0
+    assert(not pcall(Combat.sanguineSkill,a,"X",true,function()error("held FX unavailable")end,function()end,function()released+=1 end))
+    assert(#a.holds==0 and not a.sanguineCast and released==1,"Charge setup errors must release movement before a timer exists")
+    a:close()
     a=actor();local failedRelease=0
     a.playVisual=function()error("missing native clip")end
     assert(not pcall(Combat.sanguineSkill,a,"C",true,emit,function()end,function()failedRelease+=1 end))
