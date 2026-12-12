@@ -4,10 +4,17 @@ return function(Sword)
     assert(Sword.auraColor(3,Color3.new(1,0,0))==Color3.new(1,0,0)and Sword.auraColor(1,Color3.new(1,0,0))==Color3.new(1,0,0),"Every preview stage follows the selected native aura color")
     local auraBody=Instance.new("Model")
     local humanoid=Instance.new("Humanoid",auraBody)
+    local inner=Instance.new("Part",humanoid);inner.Name="LeftHand_BusoLayer1";inner.Color=Color3.fromRGB(5,5,5)
     local layer=Instance.new("Part",humanoid);layer.Name="RightHand_BusoLayer1"
     layer:SetAttribute("Rainbow",true);layer.Color=Color3.fromRGB(30,80,240)
     local sentinel=Color3.fromRGB(1,1,1)
     assert(Sword.auraColor(1,sentinel,auraBody)==layer.Color,"Rainbow sword samples the actual body phase instead of a separate clock")
+    layer.Name="RightHand_BusoLayer2"
+    assert(Sword.auraColor(1,sentinel,auraBody)==layer.Color,"The inner black shell cannot override the outer hand aura when the selected color is the rainbow sentinel")
+    layer:SetAttribute("Rainbow",nil);layer:SetAttribute("Colored",Color3.fromRGB(200,40,90));layer.Color=Color3.fromRGB(200,40,90)
+    assert(Sword.auraColor(1,Color3.new(),auraBody)==layer.Color,"Static native hand colors are authoritative even before a player color value has replicated")
+    layer:SetAttribute("Colored",nil);layer:SetAttribute("Rainbow",true);layer.Name="RightHand_BusoLayer1"
+    inner:Destroy()
     assert(Sword.auraColor(1,Color3.new(),auraBody)==layer.Color,"A native Rainbow layer supplies its phase even without Player.BusoColor or a selected sentinel")
     layer.Color=Color3.fromRGB(180,30,90)
     assert(Sword.auraColor(3,sentinel,auraBody)==layer.Color,"Dynamic native color changes reach V3 too")
@@ -49,6 +56,25 @@ return function(Sword)
     world:Destroy();other:Destroy()
     assert(Sword.auraColor(1,sentinel,auraBody)==sentinel,"Missing native state never invents a rainbow phase")
     auraBody:Destroy()
+    local rig=Instance.new("Model")
+    for _,name in ipairs({"UpperTorso","LowerTorso","RightHand","LeftHand"})do Instance.new("Part",rig).Name=name end
+    assert(Sword.attachmentBody(rig,1239,false,"Left")==rig.LowerTorso and Sword.attachmentBody(rig,1239,false,"Right")==rig.LowerTorso,"Both stowed CDK grips use the native hip anchor, not the armpit")
+    assert(Sword.attachmentBody(rig,1239,true,"Left")==rig.LeftHand and Sword.attachmentBody(rig,1239,true,"Right")==rig.RightHand)
+    assert(Sword.attachmentBody(rig,1190,false,"Right")==rig.UpperTorso,"Keep the unrelated sword attachment unchanged")
+    rig:Destroy()
+    local owner=Instance.new("Folder")
+    for _,key in ipairs({"Z","X"})do
+        local deferred={};local actor={deferVisual=function(_,delay,callback)table.insert(deferred,{delay,callback})end}
+        local track={TimePosition=0,AdjustSpeed=function(self,speed)self.speed=speed end};actor.activeTrack=track
+        local holding=Instance.new("BoolValue",owner);holding.Value=true
+        local timing=Sword.dualSkills[key];local release=Sword.dualHold(actor,track,holding,timing)
+        assert(deferred[1][1]==timing.holdDelay);deferred[1][2]()
+        assert(track.TimePosition==timing.holdPosition and track.speed==0 and track.Priority==Enum.AnimationPriority.Action,"CDK holds the native skill pose while the key is held")
+        holding.Value=false;release();if key=="X"then assert(deferred[2][1]==.1);deferred[2][2]()end
+        assert(track.speed==timing.releaseSpeed and (key~="X"or track.TimePosition==.4),"Release resumes the native skill segment rather than retaining a charge pose")
+        holding:Destroy()
+    end
+    owner:Destroy()
     local active,created={},{}
     local function clip(id,priority,looped,weight)
         local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://"..id

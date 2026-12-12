@@ -32,6 +32,36 @@ return function(Anatomy)
     part.LocalTransparencyModifier=.5;emitter.Enabled=false
     visibility:hide(proxy);visibility:close();visibility:close()
     assert(part.LocalTransparencyModifier==.5 and not emitter.Enabled,"Cleanup is idempotent and preserves the second snapshot")
+    for _,raceFirst in ipairs({true,false})do
+        for _,releaseRaceFirst in ipairs({true,false})do
+            local raceOwner=Anatomy.visibility();local mirrorOwner={}
+            part.LocalTransparencyModifier=.25;emitter.Enabled=true;emitter.Transparency=NumberSequence.new(.2)
+            if raceFirst then raceOwner:hide(proxy)end
+            Anatomy.hide(mirrorOwner,part,"LocalTransparencyModifier",1)
+            Anatomy.hide(mirrorOwner,emitter,"Enabled",false)
+            if not raceFirst then raceOwner:hide(proxy)end
+            assert(Anatomy.baseline(part,"LocalTransparencyModifier")==.25 and Anatomy.baseline(emitter,"Enabled"),"Both owners must read the native baseline")
+            assert(math.abs(Anatomy.baseline(emitter,"Transparency").Keypoints[1].Value-.2)<.000001)
+            local function releaseMirror()
+                Anatomy.release(mirrorOwner,part);Anatomy.release(mirrorOwner,emitter)
+            end
+            if releaseRaceFirst then
+                raceOwner:release(proxy)
+                assert(part.LocalTransparencyModifier==1 and not emitter.Enabled,"Race restoration cannot release a displayed-body owner's suppression")
+                assert(math.abs(emitter.Transparency.Keypoints[1].Value-.2)<.000001,"Only race selection owns particle transparency suppression")
+                releaseMirror()
+            else
+                releaseMirror()
+                part.LocalTransparencyModifier=0;emitter.Enabled=true;emitter.Transparency=NumberSequence.new(.6)
+                task.wait()
+                assert(part.LocalTransparencyModifier==1 and not emitter.Enabled and emitter.Transparency.Keypoints[1].Value==1,"Race enforcement survives the other owner's release")
+                raceOwner:release(proxy)
+            end
+            assert(part.LocalTransparencyModifier==.25 and emitter.Enabled and not beam.Enabled)
+            assert(math.abs(emitter.Transparency.Keypoints[1].Value-.2)<.000001)
+            releaseMirror();raceOwner:close()
+        end
+    end
     world:Destroy()
     assert(not Anatomy.state and not Anatomy.template,"Anatomy selection must not gate on or fabricate Awakening state")
     return "Equipped native anatomy, hydration, proxy ownership and visibility lifecycle passed"

@@ -8,7 +8,14 @@ function Combat.supports(id)return id==1240 or id==1238 or id==1108 end
 function Combat.combat(id,native)
     if type(native)=="table"and type(native.Lvl)=="table"and type(native.Cooldown)=="table"and type(native.Cost)=="table"
         and type(native.Cap)=="number"and type(native.Lvl.Z)=="number"and type(native.Lvl.X)=="number"
-        and (id~=1240 or type(native.Lvl.C)=="number")then return native end
+        and (id~=1240 and id~=1108 or type(native.Lvl.C)=="number")then
+        local complete=true
+        if id==1108 then for _,key in ipairs({"Z","X","C"})do
+            local cooldown=type(native.Cooldown[key])
+            if type(native.Lvl[key])~="number"or type(native.Cost[key])~="number"or cooldown~="number"and cooldown~="function"then complete=false end
+        end end
+        if complete then return native end
+    end
     -- Captured from the owned Skull Guitar's COMBAT_DATA; new accounts do not stream this table.
     if id==1238 then return {Lvl={X=300,TAP=1,Z=150},Cap=300,Cooldown={X=9,TAP=1,Z=7},Cost={X=40,TAP=20,Z=20}}end
     if id==1108 then return NativeCombatData["Sanguine Art"]end
@@ -23,6 +30,152 @@ function Combat.cooldown(metadata,key,tool,character,kind)
     assert(type(value)=="number"and value>=0 and value<math.huge,"Missing combat cooldown")
     local reduction=(character:GetAttribute(kind.."Cooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
     return value*1.5*math.clamp(1-reduction,0,1)
+end
+-- Owned client73 WeaponData; these clips do not depend on owning/streaming the tool.
+function Combat.sanguineDefinition(native)
+    local definition={HitSound="GhoulHit",SwingSound="GhoulSwing",WeaponType="Melee",Moveset={Basic={},Actions={}}}
+    local moveset=type(native)=="table"and native.Moveset or nil
+    for index,id in ipairs({14586873525,14586874599,14586875624,14586877813})do
+        definition.Moveset.Basic[index]=moveset and moveset.Basic and moveset.Basic[index]or {AnimationId="rbxassetid://"..id}
+    end
+    local idle=moveset and moveset.Actions and moveset.Actions.Idle
+    idle=idle and table.clone(idle)or {AnimationId="rbxassetid://14586872029"}
+    -- The native idle ID contains a trailing space; comparisons must use the same canonical ID as playback.
+    idle.AnimationId=idle.AnimationId:match("^%s*(.-)%s*$")
+    definition.Moveset.Actions.Idle=idle
+    if type(native)=="table"then definition.SwingSound=native.SwingSound or definition.SwingSound end
+    return definition
+end
+function Combat.sanguineMotion(source,target,definition)
+    local self={source=source,target=target,tracks={}}
+    local function id(animation)return animation.AnimationId:match("%d+")or animation.AnimationId:match("^%s*(.-)%s*$")end
+    local excluded={}
+    for _,move in ipairs(definition.Moveset.Basic)do excluded[id(move)]=true end
+    local holdId=id(definition.Moveset.Actions.Idle)
+    local function remove(entry)
+        pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
+    end
+    function self:sync()
+        local seen,override={},0;self.hold=nil
+        for _,track in ipairs(source:GetPlayingAnimationTracks())do
+            local clipId=id(track.Animation)
+            if clipId==holdId then self.hold=track
+            elseif not excluded[clipId]then
+                seen[track]=true
+                local entry=self.tracks[track]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[track]=entry
+                end
+                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
+                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
+                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
+                if math.abs(copy.TimePosition-track.TimePosition)>.03 then copy.TimePosition=track.TimePosition end
+                if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value>=Enum.AnimationPriority.Action.Value then
+                    override=math.max(override,track.WeightCurrent)
+                end
+            end
+        end
+        for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
+        return math.clamp(self.hold and self.hold.WeightCurrent or 1-override,0,1)
+    end
+    function self:close()
+        for _,entry in pairs(self.tracks)do remove(entry)end;table.clear(self.tracks)
+    end
+    return self
+end
+function Combat.sanguineM1(actor,definition,character,scale,emit,now)
+    actor.sanguineAim=false;actor.sanguineDirection=nil
+    actor.comboIndex=Sword.combo(actor.comboIndex,now-actor.lastM1);actor.lastM1=now
+    local move=definition.Moveset.Basic[actor.comboIndex]
+    local track=actor:playVisual(move.AnimationId)
+    track.Priority=Enum.AnimationPriority.Action
+    local speed=Sword.attackSpeed(move,character,scale);track:AdjustSpeed(speed)
+    if track.Length>0 then
+        local length=track.Length/speed
+        actor.busyUntil=now+length*.8;actor.activeUntil=now+length+.15
+        actor.durations.M1=length*.8;actor.cooldowns.M1=actor.busyUntil
+    end
+    emit("Ghoul.M1",{Root=actor.renderRoot,Combo=actor.comboIndex})
+    actor:deferVisual(move.PushDelay or .2,function()require(game.ReplicatedStorage.Util).Sound:Play(definition.SwingSound,actor.renderRoot)end)
+    return track
+end
+function Combat.sanguineDashGoal(root,aim,elapsed)
+    local target=aim+Vector3.new(0,root.Size.Y*1.5,0)
+    local direction=target-root.Position
+    if direction.Magnitude<.001 then direction=root.CFrame.LookVector end
+    return root.Position+direction.Unit*75*(1+.5*math.clamp(elapsed,0,1))
+end
+function Combat.sanguineHold(character,key,bodyMover)
+    local humanoid,root=character.Humanoid,character.HumanoidRootPart
+    local saved=humanoid.AutoRotate
+    local scope={movers={}}
+    function scope:close()
+        if self.closed then return end;self.closed=true
+        for _,mover in ipairs(self.movers)do mover:Destroy()end;table.clear(self.movers)
+        if humanoid.Parent then humanoid.AutoRotate=saved end
+    end
+    function scope:update(goal)
+        if not self.closed and goal and (goal-root.Position).Magnitude>.001 then
+            self.gyro:Set(CFrame.lookAt(root.Position,goal))
+        end
+    end
+    local ok,message=pcall(function()
+        humanoid.AutoRotate=false
+        local controller=bodyMover.new(character)
+        scope.gyro=controller:Create("BodyGyro",{CFrame=root.CFrame});table.insert(scope.movers,scope.gyro)
+        local kind=key=="X"and "BodyVelocity"or "BodyPosition"
+        table.insert(scope.movers,controller:Create(kind,key=="X"and {Velocity=Vector3.new(0,.0001,0)}or {Position=root.Position}))
+    end)
+    if not ok then scope:close();error(message)end
+    return scope
+end
+function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion)
+    local root=actor.renderRoot
+    actor.sanguineAim=true;actor.sanguineDirection=nil
+    local hold=Instance.new("BoolValue",actor.tool);hold.Value=true;table.insert(actor.holds,hold)
+    local started=os.clock()
+    local ok,track=pcall(actor.playVisual,actor,key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
+    if not ok then
+        actor.sanguineAim=false
+        hold.Value=false;hold:Destroy();table.remove(actor.holds,#actor.holds)
+        if releaseMotion then releaseMotion()end
+        error(track)
+    end
+    if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
+    emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
+    actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
+        hold.Value=false
+        local direction=actor.aimGoal-root.Position
+        actor.sanguineDirection=direction.Magnitude>.001 and direction.Unit or root.CFrame.LookVector
+        if releaseMotion then releaseMotion()end
+        if key=="Z"then
+            actor:playVisual("GhoulZ"):AdjustSpeed(1.35)
+            local goal=Combat.sanguineDashGoal(root,actor.aimGoal,os.clock()-started)
+            actor.sanguineDirection=(goal-root.Position).Unit
+            dash(goal,.2,function(endpoint)emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end)
+            actor:deferVisual(.2,function()
+                -- This local cast has no server-selected victim: follow the native miss branch.
+                emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
+            end)
+        elseif key=="X"then actor:playVisual("GhoulX")
+        else
+            -- Continue the frozen TentacleFire track; restarting it loses the native release pose.
+            track:AdjustSpeed(1)
+            -- C.Shared.GrabDuration is one second; there is no server response in a local preview.
+            actor:deferVisual(1,function()
+                if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+            end)
+        end
+        -- Start retention after release, including holds longer than two seconds.
+        actor:deferVisual(2,function()
+            local index=table.find(actor.holds,hold);if index then table.remove(actor.holds,index)end
+            hold:Destroy()
+        end)
+    end)
+    return hold
 end
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
@@ -115,14 +268,23 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
         local hit=workspace:Raycast(root.Position,delta,params)
         if hit then delta=delta.Unit*math.max(0,hit.Distance-2)end
-        require(storage.Util).BodyMover.new(player.Character):Create("BodyVelocity",{Duration=duration,Velocity=delta/duration})
+        local mover=require(storage.Util).BodyMover.new(player.Character):Create("BodyVelocity",{Duration=duration,Velocity=delta/duration})
+        if self.sanguine then self.sanguineVelocity=mover end
+        return root.Position+delta
     end
     function driver:frame(a,frame)
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()>=(a.activeUntil or 0))then a.aimYaw=nil end
+        if self.sanguine and a.sanguineAim and a.aimYaw and a.aimGoal and a.activeTrack and not a.activeTrack.Looped then
+            local delta=a.sanguineDirection or a.aimGoal-frame.Position
+            if delta.Magnitude>.001 then return CFrame.lookAt(frame.Position,frame.Position+delta)end
+        end
         return a.aimYaw and CFrame.new(frame.Position)*a.aimYaw or frame
     end
-    function driver:stop()
+    function driver:stop(a)
+        if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
+        if self.sanguineHold then self.sanguineHold:close();self.sanguineHold=nil end
+        if self.sanguineVelocity then self.sanguineVelocity:Destroy();self.sanguineVelocity=nil end
         Preview.restoreAppearance(self.hidden)
         for node,saved in pairs(self.suppressed)do if node.Parent then node:SetAttribute("BloxCatalogVisualHidden",saved.value)end end
         table.clear(self.suppressed)
@@ -173,6 +335,20 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not a.tool or not a.tool.Parent then return end
         local held=a.tool.Parent==player.Character
         if held and not a.render then a:visual()end
+        if held and self.sanguine then
+            if self.sanguineHold then self.sanguineHold:update(a.aimGoal)end
+            local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
+            if not self.motion or self.motion.target~=a.animator or self.motion.source~=source then
+                if self.motion then self.motion:close();self.motion=nil end
+                for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
+                    entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
+                end end
+                if source then self.motion=Combat.sanguineMotion(source,a.animator,self.definition)end
+            end
+            self.holdWeight=self.motion and self.motion:sync()or 1
+            -- Keep the movement mirror alive through long release animations and Apply rebuilds.
+            a.activeUntil=math.huge
+        end
         if held and self.weapon then
             local hand=a.render:FindFirstChild("RightHand")or a.render:FindFirstChild("Right Arm")
             if hand then self.gunMotor=Combat.guitarMotor(a.render,hand)end
@@ -188,7 +364,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if held and not a.charge and os.clock()>=(a.busyUntil or 0)then
             local idle=self.gun and self.definition.Moveset.OffensiveIdle.AnimationId or self.definition.Moveset.Actions.Idle.AnimationId
             local velocity=player.Character.HumanoidRootPart.AssemblyLinearVelocity
-            if not self.gun and Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
+            if not self.gun and not self.sanguine and Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 then
                 local animator=player.Character.Humanoid:FindFirstChildOfClass("Animator")
                 for _,track in ipairs(animator and animator:GetPlayingAnimationTracks()or {})do
                     if track.Priority.Value<=Enum.AnimationPriority.Movement.Value and track.WeightCurrent>.5 then idle=track.Animation.AnimationId end
@@ -199,7 +375,15 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     a.idleName=idle
                     local track=a:playVisual(idle,true)
                     -- Match the native hold's priority and blend during movement.
-                    if self.gun then track.Priority=Enum.AnimationPriority.Action end
+                    if self.gun then track.Priority=Enum.AnimationPriority.Action
+                    elseif self.sanguine then track.Priority=Enum.AnimationPriority.Action end
+                end
+                if self.sanguine and a.activeTrack then
+                    local native=self.motion and self.motion.hold
+                    a.activeTrack.Priority=native and native.Priority or Enum.AnimationPriority.Action
+                    a.activeTrack:AdjustWeight(self.holdWeight or 1,0)
+                    a.activeTrack:AdjustSpeed(native and native.Speed or self.definition.Moveset.Actions.Idle.SpeedMult or 1)
+                    if native and math.abs(a.activeTrack.TimePosition-native.TimePosition)>.03 then a.activeTrack.TimePosition=native.TimePosition end
                 end
                 if self.gun and a.activeTrack then
                     a.activeTrack:AdjustWeight(self.holdWeight or 1,0)
@@ -239,6 +423,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         driver.keys.C=not driver.gun
         local definitions=require(storage.Modules.WeaponData)
         driver.definition=definitions[driver.gun and "SkullGuitar"or driver.sanguine and "sanguineart"or "godhuman"]
+        if driver.sanguine then driver.definition=Combat.sanguineDefinition(driver.definition)end
         driver.gunNames={}
         for name,definition in pairs(definitions)do if type(name)=="string"and type(definition)=="table"and definition.WeaponType=="Gun"then driver.gunNames[name:gsub("%s",""):lower()]=true end end
         local weapon
@@ -274,7 +459,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         self.busyUntil=now+(key=="M1"and .3 or .7);self.activeUntil=now+1
         self:workVisual(function()
             local model,root=self:visual()
-            self.aimRange=driver.gun and 400 or 60;self.aimPlanar=key~="X"
+            self.aimRange=driver.gun and 400 or driver.sanguine and 120 or 60;self.aimPlanar=not driver.sanguine and key~="X"
             local goal=self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             local humanoid=player.Character.Humanoid
             if key=="M1"then
@@ -297,6 +482,10 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                         emit("SoulGuitar.LeftClickImpact",{player=player,hitPos=goal})
                         projectile:Destroy();self.proxies[projectile]=nil
                     end)
+                elseif driver.sanguine then
+                    Combat.sanguineM1(self,driver.definition,player.Character,
+                        require(storage.Modules.FruitM1Speed).getWeaponCooldownScale(player.Character,"Melee"),emit,now)
+                    require(storage.Util.CameraShaker):Shake(require(storage.Util.CameraShaker.Main).Presets.CombatBump)
                 else
                     self.comboIndex=Sword.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
                     local move=driver.definition.Moveset.Basic[self.comboIndex]
@@ -320,22 +509,13 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     else emit("SoulGuitar.XBeam",{player=player,origin=self.aimGoal,lastsFor=2})end
                 end)
             elseif driver.sanguine then
-                local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
-                if key=="Z"then
-                    self:playVisual("GhoulZCharge")
-                    self:chargeVisual(key,held,.3,function()
-                        hold.Value=false;self:playVisual("GhoulZ"):AdjustSpeed(1.35)
-                        emit("Ghoul.Grab",{Root=root,DashPosition=self.aimGoal})
-                        driver:push(self.aimGoal,.2)
-                    end)
-                else
-                    self:playVisual(key=="X"and "GhoulXCharge"or "TentacleFire")
-                    emit(key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
-                    self:chargeVisual(key,held,.3,function()
-                        hold.Value=false;self:playVisual(key=="X"and "GhoulX"or "TentacleFire")
-                    end)
-                end
-                self:deferVisual(2,function()hold:Destroy()end)
+                if driver.sanguineHold then driver.sanguineHold:close()end
+                driver.sanguineHold=Combat.sanguineHold(player.Character,key,require(storage.Util.BodyMover))
+                Combat.sanguineSkill(self,key,held,emit,function(target,duration,effect)
+                    local endpoint=driver:push(target,duration);effect(endpoint)
+                end,function()
+                    if driver.sanguineHold then driver.sanguineHold:close();driver.sanguineHold=nil end
+                end)
             else
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 local started=os.clock()

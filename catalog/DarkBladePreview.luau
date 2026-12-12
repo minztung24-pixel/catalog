@@ -47,12 +47,11 @@ function Sword.setHeld(weapon,held)
     if not held then Sword.trails(weapon.model,false)end
 end
 function Sword.auraColor(stage,color,character,shadow,world)
-    local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
     local function sample(node)
         if not node:IsA("BasePart")or not node.Name:match("_BusoLayer[12]$")then return end
         local weld=node:FindFirstChild("InvertedWeld")
         local source=weld and weld:IsA("JointInstance")and weld.Part0 or node
-        if source and (source:GetAttribute("Rainbow")or source:GetAttribute("FadeTo")or rainbow and source.Name:match("_BusoLayer1$"))then return source.Color end
+        if source and (source:GetAttribute("Rainbow")or source:GetAttribute("FadeTo")or typeof(source:GetAttribute("Colored"))=="Color3")then return source.Color end
     end
     -- Native layers live under Humanoid; some Layer2 proxies move to _WorldOrigin.
     for _,node in ipairs(character and character:GetDescendants()or {})do
@@ -70,6 +69,30 @@ function Sword.auraColor(stage,color,character,shadow,world)
         local current=sample(node);if current then return current end
     end
     return color
+end
+function Sword.attachmentBody(display,itemId,held,group)
+    local name=held and ({Left="LeftHand",Right="RightHand",Head="Head"})[group]
+        or (itemId==1239 and "LowerTorso"or "UpperTorso")
+    local alias=held and ({Left="Left Arm",Right="Right Arm",Head="Head"})[group]or "Torso"
+    return name and display:FindFirstChild(name)or alias and display:FindFirstChild(alias)
+end
+Sword.dualSkills={
+    Z={minHold=.15,maxHold=2,holdDelay=.17,holdPosition=.22,releaseSpeed=3,distance=240,life=1,swingDelay=.05},
+    X={holdDelay=.25,holdPosition=.3,releaseDelay=.1,releasePosition=.4,releaseSpeed=1.6,distance=175,life=.4},
+}
+function Sword.dualHold(actor,track,holding,timing)
+    track.Priority=Enum.AnimationPriority.Action
+    actor:deferVisual(timing.holdDelay,function()
+        if actor.activeTrack==track and holding.Parent and holding.Value then track.TimePosition=timing.holdPosition;track:AdjustSpeed(0)end
+    end)
+    return function()
+        local function release()
+            if actor.activeTrack~=track then return end
+            if timing.releasePosition then track.TimePosition=timing.releasePosition end
+            track:AdjustSpeed(timing.releaseSpeed)
+        end
+        if timing.releaseDelay then actor:deferVisual(timing.releaseDelay,release)else release()end
+    end
 end
 function Sword.motion(source,target,definition)
     local self={target=target,source=source,tracks={}}
@@ -275,8 +298,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             local motor=entry.motor
             local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
             if self.itemId~=1250 then
-                local groupBody=display:FindFirstChild(held and ({Left="LeftHand",Right="RightHand",Head="Head"})[entry.group]or "UpperTorso")
-                    or display:FindFirstChild(held and ({Left="Left Arm",Right="Right Arm",Head="Head"})[entry.group]or "Torso")or body
+                local groupBody=Sword.attachmentBody(display,self.itemId,held,entry.group)or body
                 local groupPose=pose and CFrame.new(table.unpack(pose))or (held and Sword.grip(groupBody)or offset)
                 -- shortcut: an unowned sword without a streamed dummy uses the body grip until its native pose is available.
                 entry.part.CFrame=groupBody.CFrame*groupPose*(motor and entry.groupRootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.groupOffset)
@@ -375,7 +397,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.busyUntil=now+(key=="M1"and .3 or .65);self.activeUntil=now+1.2
         self:workVisual(function()
             local model,root=self:visual();driver:update(self)
-            self.aimRange=key=="M1"and 12 or key=="Z"and 28 or 180;self.aimPlanar=key~="X"
+            self.aimRange=key=="M1"and 12 or driver.itemId==1239 and Sword.dualSkills[key].distance or key=="Z"and 28 or 180;self.aimPlanar=key~="X"
             self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             if key=="M1"then
                 self.comboIndex=Sword.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
@@ -408,26 +430,31 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     end
                 end)
             elseif driver.itemId==1239 then
+                local timing=Sword.dualSkills[key]
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
-                self:playVisual("CursedDualKatana"..key)
+                local track=self:playVisual("CursedDualKatana"..key)
+                local releasePose=Sword.dualHold(self,track,hold,timing)
                 local stamp=require(storage.Util).MasterClock:GetTime()
                 driver:emit(self,"CursedDualKatana."..key,{ActionID=1,Root=root,Character=model,Humanoid=player.Character.Humanoid,
-                    HoldValue=hold,MinHoldTime=.25,MaxHoldTime=4,Timestamp=stamp,Player=player})
-                self:chargeVisual(key,held,.25,function()
+                    HoldValue=hold,MinHoldTime=timing.minHold,MaxHoldTime=timing.maxHold,Timestamp=stamp,Player=player})
+                self:chargeVisual(key,held,timing.holdDelay,function()
                     hold.Value=false
+                    releasePose()
                     local frame=CFrame.lookAt(root.Position,self.aimGoal)
+                    local destination=root.Position+frame.LookVector*timing.distance
                     if key=="Z"then
                         local position=Instance.new("Vector3Value",self.tool);position.Value=root.Position;self.proxies[position]=true
-                        driver:emit(self,"CursedDualKatana.Z",{ActionID=2,Character=model,DelayUntilSwing=.1,
-                            ProjectileCFrame=frame,PositionObject=position,Timestamp=stamp,Life=.7,Distance=90,Player=player})
-                        game.TweenService:Create(position,TweenInfo.new(.7),{Value=self.aimGoal}):Play()
-                        self:deferVisual(1,function()position:Destroy();self.proxies[position]=nil end)
+                        driver:emit(self,"CursedDualKatana.Z",{ActionID=2,Character=model,DelayUntilSwing=timing.swingDelay,
+                            ProjectileCFrame=frame,PositionObject=position,Timestamp=stamp,Life=timing.life,Distance=timing.distance,Player=player})
+                        game.TweenService:Create(position,TweenInfo.new(timing.life),{Value=destination}):Play()
+                        self:deferVisual(timing.life+.2,function()position:Destroy();self.proxies[position]=nil end)
                     else
-                        driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=frame,UserRoot=root,Lifetime=.4,Distance=90,Timestamp=stamp,Player=player})
-                        driver:push(frame.LookVector*90,.4)
+                        driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=frame,UserRoot=root,Lifetime=timing.life,Distance=timing.distance,Timestamp=stamp,Player=player})
+                        driver:push(frame.LookVector*timing.distance/timing.life,timing.life)
                     end
+                    self:deferVisual(3,function()hold:Destroy()end)
                 end)
-                self:deferVisual(5,function()hold:Destroy()end)
+                if timing.maxHold then self:deferVisual(timing.maxHold,function()if self.charge and self.charge.key==key then self:releaseCharge(key)end end)end
             else
                 local function release()
                     if self.swordHold then self.swordHold.Value=false;self.swordHold=nil end

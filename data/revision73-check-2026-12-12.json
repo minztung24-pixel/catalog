@@ -1,0 +1,125 @@
+{
+  "version": "12.73",
+  "date": "2026-12-12",
+  "pythonBuildTests": 9,
+  "luauSuites": {
+    "NativeAbilities": true,
+    "RaceV4": true,
+    "DarkBladePreview": true,
+    "RaceVisibilityOverlap": true,
+    "SessionSettings": true,
+    "CharacterStates": true,
+    "GuitarMotion": true,
+    "RobloxPrompt": true,
+    "Autoexec": true,
+    "FightingGunPreview": true,
+    "NativeShop": true,
+    "SanguineMotion": true,
+    "AvatarWearables": true,
+    "VisualizerSettings": true,
+    "LightningLifecycle": true
+  },
+  "comparison": {
+    "sameAccount": true,
+    "ownedToolsHidden": 3,
+    "nativeLightningFXHidden": true,
+    "forcedSavedToolRouting": true,
+    "swordModelsFromPortableBundle": true
+  },
+  "aura": {
+    "nativeHandRainbowSamples": 16,
+    "bothSwordColorsMatched": true,
+    "blackInnerLayerRegressionCovered": true,
+    "mastery": 600
+  },
+  "cdk": {
+    "stowedAgainst": "LowerTorso",
+    "nativePosePositionCheck": true,
+    "chargeReleaseFixtures": true
+  },
+  "cyborg": {
+    "equippedBundleParts": 3,
+    "bundledWingAnimationPlaying": true,
+    "awakeningStateChanged": false
+  },
+  "afterApply": {
+    "1239": [
+      "M1",
+      "Z",
+      "X"
+    ],
+    "1250": [
+      "M1",
+      "Z",
+      "X"
+    ],
+    "1108": [
+      "M1",
+      "Z",
+      "X",
+      "C"
+    ]
+  },
+  "savedSanguine": {
+    "M1Combos": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "skills": [
+      "Z",
+      "X",
+      "C"
+    ],
+    "nativeFXErrors": [],
+    "sourceDashMockedForFXTest": true
+  },
+  "movementAndAirborneM1": [
+    {
+      "maxFollowError": 0.0005459150415845215,
+      "motionTracks": 8,
+      "id": "1239",
+      "distance": 3.0889475345611572,
+      "jumpHeight": 7.2676239013671875,
+      "maxTravelled": 31.452136993408203
+    },
+    {
+      "maxFollowError": 0.0005459150415845215,
+      "motionTracks": 7,
+      "id": "1108",
+      "distance": 3.896237850189209,
+      "jumpHeight": 7.288433074951172,
+      "maxTravelled": 31.292102813720703
+    }
+  ],
+  "lightningNativeFXAfterApply": {
+    "Blue": {
+      "M1": true,
+      "Z": true,
+      "X": true,
+      "C": true,
+      "V": true,
+      "F": true
+    },
+    "Purple": {
+      "M1": true,
+      "Z": true,
+      "X": true,
+      "C": true,
+      "V": true,
+      "F": true
+    }
+  },
+  "nativeToolsAndPaletteUnchanged": true,
+  "sourceAndRenderUnanchored": true,
+  "balanceGiftPreserved": "12.70 implementation restored in 12.72; unchanged",
+  "autoExecutePreserved": "12.72 account-specific switch/default-off bootstrap; unchanged",
+  "limits": [
+    "No frame-by-frame native/preview pose equivalence claim",
+    "No server damage, ownership or real purchase",
+    "Lightning X cadence reconstructed locally",
+    "Charged CDK victim/server branches not implemented as server gameplay",
+    "Manual continuous Q sequence, fresh account, second computer and leave/rejoin not verified"
+  ]
+}

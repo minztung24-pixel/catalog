@@ -279,6 +279,8 @@ function Preview.new(player,sourceFor,notify,driver)
         else
             local flag=source.Archivable;source.Archivable=true
             model=source:Clone();source.Archivable=flag
+            -- Race rigs must follow their live bones and effects, not a cloned pose snapshot.
+            AvatarWearables.stripRaceAccessories(model)
             if driver and driver.ownedRender then
                 local worn=model:FindFirstChild("WornItems");if worn then worn:Destroy()end
             end

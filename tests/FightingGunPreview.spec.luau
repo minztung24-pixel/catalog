@@ -1,11 +1,27 @@
 return function(Combat)
-    assert(Combat.supports(1240)and Combat.supports(1238)and not Combat.supports(1250))
+    assert(Combat.supports(1240)and Combat.supports(1238)and Combat.supports(1108)and not Combat.supports(1250))
     local native={Lvl={Z=125,X=250,C=350},Cooldown={Z=4},Cost={},Cap=600}
     assert(Combat.combat(1240,native)==native,"Streamed Godhuman timings must take precedence over preview defaults")
     assert(Combat.combat(1240).Lvl.C==350)
     local guitar=Combat.combat(1238,nil)
     assert(guitar.Lvl.Z==150 and guitar.Lvl.X==300 and guitar.Cooldown.Z==7 and guitar.Cap==300,"A new account uses the exact previously captured Skull Guitar metadata")
     assert(Combat.combat(1238,{}).Lvl.X==300 and Combat.combat(1238,native)==native,"Empty replication data uses the snapshot; valid native data takes precedence")
+    local sanguine=Combat.combat(1108,{})
+    assert(sanguine.Lvl.Z==125 and sanguine.Lvl.X==250 and sanguine.Lvl.C==350 and sanguine.Cap==275)
+    assert(sanguine.Cooldown.Z==5 and sanguine.Cooldown.X==7 and sanguine.Cooldown.C==11,"Unowned Sanguine uses captured combat data")
+    local nativeSanguine={Lvl={Z=125,X=250,C=350},Cooldown={Z=5,X=7,C=11},Cost={Z=25,X=35,C=75},Cap=275}
+    assert(Combat.combat(1108,nativeSanguine)==nativeSanguine,"Streamed Sanguine combat data takes precedence")
+    assert(Combat.combat(1108,{Lvl={Z=125,X=250},Cooldown={},Cost={},Cap=275})==sanguine,"An incomplete streamed table must not hide C on an unowned account")
+    assert(Combat.combat(1108,native)==sanguine,"A streamed level table without skill timings/costs must use the complete snapshot")
+    local clips=Combat.sanguineDefinition(nil)
+    for index,id in ipairs({14586873525,14586874599,14586875624,14586877813})do
+        assert(clips.Moveset.Basic[index].AnimationId=="rbxassetid://"..id,"All four owned-reference M1s exist without a native tool")
+    end
+    assert(clips.Moveset.Actions.Idle.AnimationId=="rbxassetid://14586872029")
+    local captured={Moveset={Basic={{AnimationId="rbxassetid://123",SpeedMult=1.2}},Actions={Idle={AnimationId="rbxassetid://14586872029 "}}}}
+    local streamed=Combat.sanguineDefinition(captured)
+    assert(streamed.Moveset.Basic[1]==captured.Moveset.Basic[1]and streamed.Moveset.Basic[4].AnimationId==clips.Moveset.Basic[4].AnimationId)
+    assert(streamed.Moveset.Actions.Idle.AnimationId==clips.Moveset.Actions.Idle.AnimationId and captured.Moveset.Actions.Idle.AnimationId:sub(-1)==" ","Normalize the native idle without mutating WeaponData")
     local tool=Instance.new("Tool");local character=Instance.new("Model")
     tool.Name="Skull Guitar"
     local slots=Instance.new("Folder")

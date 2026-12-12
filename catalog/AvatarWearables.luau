@@ -1,5 +1,9 @@
 local RaceV4 = require(script.Parent.RaceV4)
 local Wearables={}
+local function hide(entry,node,property,value)
+    entry.hidden[node]=true
+    return RaceV4.hide(entry,node,property,value)
+end
 function Wearables.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function Wearables.stripRaceAccessories(model)
     for _,item in ipairs(model:GetDescendants())do
@@ -88,9 +92,8 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
     local self={entries={}}
     local folder=Instance.new("Folder",target);folder.Name="WornItems"
     local function restore(entry)
-        for node,value in pairs(entry.hidden or {})do if node.Parent then
-            if node:IsA("BasePart")then node.LocalTransparencyModifier=value else node.Enabled=value end
-        end end
+        for node in pairs(entry.hidden or {})do RaceV4.release(entry,node)end
+        table.clear(entry.hidden)
     end
     function self:refresh()
         local attached,queue,edges,paths={},{},{},{}
@@ -111,7 +114,8 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
         local world=workspace:FindFirstChild("_WorldOrigin")
         if world and source~=character then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
         local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
-        if proxies and not auraOnly then
+        -- Even a character clone lacks anatomy stored outside that character.
+        if proxies then
             local player=game:GetService("Players"):GetPlayerFromCharacter(character)
             for _,item in ipairs(proxies:GetChildren())do if RaceV4.race(item)then
                 local nodes=item:GetDescendants()
@@ -140,7 +144,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             end end
         end
         for _,part in ipairs(candidates)do
-            if not auraOnly and source~=character and Wearables.isRaceAccessory(part)and part:IsDescendantOf(character)then addRoot(part)end
+            if source~=character and Wearables.isRaceAccessory(part)and part:IsDescendantOf(character)then addRoot(part)end
             local body=source~=character and Wearables.auraBody(part,character)
             if body then auraBodies[part]=body;addRoot(part);attached[part]=body end
         end
@@ -231,8 +235,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                     pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
                     pair.copy.LocalTransparencyModifier=hidden and 1 or 0
                     if hideSource then
-                        if entry.hidden[pair.source]==nil then entry.hidden[pair.source]=pair.source.LocalTransparencyModifier end
-                        pair.source.LocalTransparencyModifier=1
+                        hide(entry,pair.source,"LocalTransparencyModifier",1)
                     end
                 end
             end
@@ -248,11 +251,10 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
                 local enabled=pair.source.Enabled
                 if hideSource then
-                    if entry.hidden[pair.source]==nil or enabled then entry.hidden[pair.source]=enabled end
-                    enabled=entry.hidden[pair.source];pair.source.Enabled=false
-                end
+                    enabled=hide(entry,pair.source,"Enabled",false)
+                else enabled=RaceV4.baseline(pair.source,"Enabled")end
                 pair.copy.Enabled=not hidden and enabled
-                if pair.source:IsA("ParticleEmitter")or pair.source:IsA("Beam")or pair.source:IsA("Trail")then pair.copy.Transparency=pair.source.Transparency end
+                if pair.source:IsA("ParticleEmitter")or pair.source:IsA("Beam")or pair.source:IsA("Trail")then pair.copy.Transparency=RaceV4.baseline(pair.source,"Transparency")end
             end end
         end
     end

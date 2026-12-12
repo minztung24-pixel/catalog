@@ -114,6 +114,19 @@ function States.savedDracoEntry(item,metadata)
     return {body=body,handle=handle,c0=c0,c1=c1,version=version==4 and 4 or 1}
 end
 States.colorDraco=PortableModels.colorDraco
+function States.raceAnimation(copy)
+    if copy.Name=="WingV2"then return copy:FindFirstChild("Idle",true)end
+    if copy.Name=="CyborgWingsV3"then return copy:FindFirstChildWhichIsA("Animation",true)end
+end
+function States.playRaceIdle(copy)
+    local idle=States.raceAnimation(copy)
+    local controller=copy:FindFirstChildOfClass("AnimationController")
+    if not(idle and idle:IsA("Animation")and controller)then return end
+    local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
+    local track=animator:LoadAnimation(idle);track.Looped=true
+    track.Priority=Enum.AnimationPriority.Action;track:Play(.15)
+    return track
+end
 function States.hornAttachment(copy,head,factor)
     local handle=assert(copy:FindFirstChild("Handle"),"Draco horns have no handle")
     handle.Size*=factor
@@ -373,6 +386,7 @@ function States.new(player)
         self.selectedProjection=nil
         if self.raceVisibility then self.raceVisibility:close();self.raceVisibility=nil end
         self.raceProjection=nil
+        for _,track in ipairs(self.raceTracks or {})do pcall(track.Stop,track,0);track:Destroy()end;self.raceTracks={}
         for _,item in ipairs(self.visuals)do item:Destroy()end;table.clear(self.visuals)
         -- Native controllers own their anatomy; restoring a preview must never destroy it.
         if not internal and self.stateSlots[6]then self:addState(6)end
@@ -565,12 +579,9 @@ function States.new(player)
             if copy.Name=="WingV2"then
                 States.colorDraco(copy,cached(storage.Assets.SkinnedRigs.Wings.DracoWings)[self.dracoColor])
                 assert(self.raceEpoch==epoch and character==player.Character and not self.closed,"Race preview replaced")
-                local idle=copy:FindFirstChild("Idle",true);local controller=copy:FindFirstChildOfClass("AnimationController")
-                if idle and idle:IsA("Animation")and controller then
-                    local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
-                    local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
-                end
             end
+            local track=States.playRaceIdle(copy)
+            if track then self.raceTracks=self.raceTracks or {};table.insert(self.raceTracks,track)end
         end
         self.selected=race
         self:hideRaceCopies()

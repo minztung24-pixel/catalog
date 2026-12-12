@@ -30,6 +30,11 @@ return function(States)
     local nativeTail=Instance.new("Model");nativeTail.Name="SharkTail"
     assert(States.isRaceAccessory(nativeTail),"Native proxy models are race anatomy too")
     nativeTail:Destroy()
+    local cyborgWing=Instance.new("Model");cyborgWing.Name="CyborgWingsV3"
+    local wingClip=Instance.new("Animation",cyborgWing);wingClip.AnimationId="rbxassetid://10528329589"
+    assert(States.raceAnimation(cyborgWing)==wingClip,"The saved Cyborg wing uses its native unnamed Animation, not Draco's Idle name")
+    cyborgWing.Name="UnrelatedModel";assert(not States.raceAnimation(cyborgWing),"Do not start arbitrary animation assets on unrelated race models")
+    cyborgWing:Destroy()
     local proxy=Instance.new("Model");proxy.Name="CyborgWingsV3"
     local root=Instance.new("Part",proxy);root.Name="RootPart"
     local cube=Instance.new("Part",proxy);cube.Name="Cube"
