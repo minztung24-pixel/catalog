@@ -1,6 +1,6 @@
+local RaceV4 = require(script.Parent.RaceV4)
 local Wearables={}
-local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true,WingV2=true}
-function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+function Wearables.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function Wearables.stripRaceAccessories(model)
     for _,item in ipairs(model:GetDescendants())do
         if Wearables.isRaceAccessory(item)then item:Destroy()end
@@ -93,22 +93,61 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
         end end
     end
     function self:refresh()
-        if source==character then return end
         local attached,queue,edges,paths={},{},{},{}
-        local roots=auraOnly and {}or character:GetChildren()
+        local roots,rootSet,proxyParts={},{},{}
+        local function addRoot(item)
+            if not(item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
+                or item:FindFirstChildOfClass("Humanoid")or Wearables.isFruitEffect(item)
+                or gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item)then return end
+            local ancestor=item
+            while ancestor do if rootSet[ancestor]then return end;ancestor=ancestor.Parent end
+            for i=#roots,1,-1 do if roots[i]:IsDescendantOf(item)then rootSet[roots[i]]=nil;table.remove(roots,i)end end
+            rootSet[item]=true;table.insert(roots,item)
+        end
+        if not auraOnly and source~=character then for _,item in ipairs(character:GetChildren())do addRoot(item)end end
         local auraBodies={}
         local candidates=character:GetDescendants()
+        local characterNodes=table.clone(candidates)
         local world=workspace:FindFirstChild("_WorldOrigin")
-        if world then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
+        if world and source~=character then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies and not auraOnly then
+            local player=game:GetService("Players"):GetPlayerFromCharacter(character)
+            for _,item in ipairs(proxies:GetChildren())do if RaceV4.race(item)then
+                local nodes=item:GetDescendants()
+                local owned=player and RaceV4.ownedProxy(item,player)or false
+                if not player then
+                    -- Test/non-player rigs have no Player owner; require an external body joint.
+                    local function connected(joint)
+                        if not(joint:IsA("JointInstance")or joint:IsA("WeldConstraint")or joint:IsA("AnimationConstraint"))then return false end
+                        local a,b=joint.Part0,joint.Part1
+                        if not a or not b then return false end
+                        return a.Parent==character and bodyNames[a.Name]and b:IsDescendantOf(item)
+                            or b.Parent==character and bodyNames[b.Name]and a:IsDescendantOf(item)
+                    end
+                    for _,node in ipairs(characterNodes)do if connected(node)then owned=true;break end end
+                    if not owned then for _,node in ipairs(nodes)do if connected(node)then owned=true;break end end end
+                end
+                if owned then
+                    addRoot(item)
+                    for _,node in ipairs(nodes)do
+                        table.insert(candidates,node)
+                        if node:IsA("BasePart")then proxyParts[node]=true end
+                    end
+                    table.insert(candidates,item)
+                    if item:IsA("BasePart")then proxyParts[item]=true end
+                end
+            end end
+        end
         for _,part in ipairs(candidates)do
-            if not auraOnly and Wearables.isRaceAccessory(part)and part.Parent~=character then table.insert(roots,part)end
-            local body=Wearables.auraBody(part,character)
-            if body then auraBodies[part]=body;table.insert(roots,part);attached[part]=body end
+            if not auraOnly and source~=character and Wearables.isRaceAccessory(part)and part:IsDescendantOf(character)then addRoot(part)end
+            local body=source~=character and Wearables.auraBody(part,character)
+            if body then auraBodies[part]=body;addRoot(part);attached[part]=body end
         end
         for _,v in ipairs(character:GetChildren())do
             if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
         end
-        for _,v in ipairs(character:GetDescendants())do
+        for _,v in ipairs(candidates)do
             if v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
                 local a,b=v.Part0,v.Part1
                 if a and b then
@@ -170,6 +209,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                     for _,pair in ipairs(entry.parts)do
                         pair.body=attached[pair.source]or anchor
                         pair.aura=auraBodies[item]~=nil
+                        pair.proxy=proxyParts[pair.source]==true or item:GetAttribute("RaceProxy")==true
                         pair.path=paths[pair.source]
                         pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
                     end
@@ -185,13 +225,14 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             local hidden=bodyHidden or item:GetAttribute("BloxCatalogVisualHidden")==true
             for _,pair in ipairs(entry.parts)do
                 if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
-                    local offset=not pair.aura and hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    local offset=not pair.aura and (hideSource or pair.proxy)and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
                     pair.copy.CFrame=pair.target.CFrame*offset
                     pair.copy.Transparency=pair.source.Transparency
                     pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
+                    pair.copy.LocalTransparencyModifier=hidden and 1 or 0
                     if hideSource then
                         if entry.hidden[pair.source]==nil then entry.hidden[pair.source]=pair.source.LocalTransparencyModifier end
-                        pair.source.LocalTransparencyModifier=1;pair.copy.LocalTransparencyModifier=hidden and 1 or 0
+                        pair.source.LocalTransparencyModifier=1
                     end
                 end
             end
@@ -204,10 +245,15 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                 pair.copy.C0=pair.source.C0;pair.copy.C1=pair.source.C1
                 if pair.source:IsA("Motor6D")or pair.source:IsA("AnimationConstraint")then pair.copy.Transform=pair.source.Transform end
             end end
-            if hideSource then for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
-                if entry.hidden[pair.source]==nil or pair.source.Enabled then entry.hidden[pair.source]=pair.source.Enabled end
-                pair.copy.Enabled=not hidden and entry.hidden[pair.source];pair.source.Enabled=false
-            end end end
+            for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
+                local enabled=pair.source.Enabled
+                if hideSource then
+                    if entry.hidden[pair.source]==nil or enabled then entry.hidden[pair.source]=enabled end
+                    enabled=entry.hidden[pair.source];pair.source.Enabled=false
+                end
+                pair.copy.Enabled=not hidden and enabled
+                if pair.source:IsA("ParticleEmitter")or pair.source:IsA("Beam")or pair.source:IsA("Trail")then pair.copy.Transparency=pair.source.Transparency end
+            end end
         end
     end
     function self:close()

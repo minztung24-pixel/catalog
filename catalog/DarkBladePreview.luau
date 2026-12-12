@@ -46,7 +46,70 @@ function Sword.setHeld(weapon,held)
     end
     if not held then Sword.trails(weapon.model,false)end
 end
-function Sword.auraColor(stage,color)return color end
+function Sword.auraColor(stage,color,character,shadow,world)
+    local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
+    local function sample(node)
+        if not node:IsA("BasePart")or not node.Name:match("_BusoLayer[12]$")then return end
+        local weld=node:FindFirstChild("InvertedWeld")
+        local source=weld and weld:IsA("JointInstance")and weld.Part0 or node
+        if source and (source:GetAttribute("Rainbow")or source:GetAttribute("FadeTo")or rainbow and source.Name:match("_BusoLayer1$"))then return source.Color end
+    end
+    -- Native layers live under Humanoid; some Layer2 proxies move to _WorldOrigin.
+    for _,node in ipairs(character and character:GetDescendants()or {})do
+        local current=sample(node);if current then return current end
+    end
+    world=world or workspace:FindFirstChild("_WorldOrigin")
+    for _,node in ipairs(character and world and world:GetChildren()or {})do
+        local weld=node:FindFirstChild("InvertedWeld")
+        if weld and weld:IsA("JointInstance")and
+            (weld.Part0 and weld.Part0:IsDescendantOf(character)or weld.Part1 and weld.Part1:IsDescendantOf(character))then
+            local current=sample(node);if current then return current end
+        end
+    end
+    for _,node in ipairs(shadow and shadow~=character and shadow:GetDescendants()or {})do
+        local current=sample(node);if current then return current end
+    end
+    return color
+end
+function Sword.motion(source,target,definition)
+    local self={target=target,source=source,tracks={}}
+    local excluded={}
+    local function id(animation)return animation.AnimationId:match("%d+$")or animation.AnimationId end
+    for _,move in ipairs(definition.Moveset.Basic)do excluded[id(move)]=true end
+    for _,move in pairs(definition.Moveset.Actions)do if move.AnimationId then excluded[id(move)]=true end end
+    local holdId=id(definition.Moveset.Actions.Idle)
+    local function remove(entry)
+        pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
+    end
+    function self:sync()
+        local seen,override={},0;self.hold=nil
+        for _,track in ipairs(source:GetPlayingAnimationTracks())do
+            local clipId=id(track.Animation)
+            if clipId==holdId then self.hold=track
+            elseif not excluded[clipId]then
+                seen[track]=true
+                local entry=self.tracks[track]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[track]=entry
+                end
+                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
+                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
+                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
+                if math.abs(copy.TimePosition-track.TimePosition)>.03 then copy.TimePosition=track.TimePosition end
+                if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value>=Enum.AnimationPriority.Action.Value then override=math.max(override,track.WeightCurrent)end
+            end
+        end
+        for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
+        return math.clamp(self.hold and self.hold.WeightCurrent or 1-override,0,1)
+    end
+    function self:close()
+        for _,entry in pairs(self.tracks)do remove(entry)end;table.clear(self.tracks)
+    end
+    return self
+end
 function Sword.combat(native)
     if type(native)=="table"and native.Lvl and native.Cooldown and native.Cost and native.Cap then return native end
     -- shortcut: unloaded legacy movesets use local preview timings; prefer streamed data when available.
@@ -107,6 +170,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.auraRecolor=nil
     end
     function driver:stop(a)
+        if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
         if self.weapon then Sword.trails(self.weapon.model,false)end
@@ -115,13 +179,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local character=player.Character
         local enabled=held and Sword.hasAura(character)
         local value=player:FindFirstChild("BusoColor")
-        local color=Sword.auraColor(self.stage,value and value.Value or Color3.new())
-        local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
+        local selected=value and value.Value or Color3.new()
+        local color=enabled and Sword.auraColor(self.stage,selected,character,a.renderSource or sourceFor())or selected
         local enchant=a.tool:GetAttribute("Enchant")or self.weapon.model:GetAttribute("Enchant")or "Base"
-        local state=enabled and tostring(color)..tostring(enchant)or "off"
-        if rainbow then color=Color3.fromHSV(workspace:GetServerTimeNow()*.06%1,1,1)end
+        local disabled=self.weapon.model:GetAttribute("DisableBusoAura")==true
+        local state=enabled and tostring(selected)..tostring(enchant)..tostring(disabled)or "off"
         if self.auraState==state then
-            if rainbow and self.auraRecolor then self.auraRecolor.Value=color end
+            if self.auraRecolor then self.auraRecolor.Value=color end
+            a.tool:SetAttribute("BloxCatalogAuraColor",color)
             return
         end
         self:clearAura();self.auraState=state
@@ -131,7 +196,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:AddTag(entry.part,"Blade")end end
         local ok,cleanup,recolor=pcall(function()
             local scripts=player:FindFirstChild("PlayerScripts");local visuals=scripts and scripts:FindFirstChild("AuraVisuals")
-            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,enchant,self.weapon.model:GetAttribute("DisableBusoAura")==true)
+            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,enchant,disabled)
         end)
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:RemoveTag(entry.part,"Blade")end end
         self.auraNodes={}
@@ -155,14 +220,34 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         end
         if held then
             if not a.render then a:visual()end
+            if self.itemId==1239 then
+                local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
+                if self.motion and (self.motion.target~=a.animator or self.motion.source~=source)then self.motion:close();self.motion=nil end
+                if not self.motion and source then
+                    for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
+                        entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
+                    end end
+                    self.motion=Sword.motion(source,a.animator,self.definition)
+                end
+                self.holdWeight=self.motion and self.motion:sync()or 1
+            end
             if not a.charge and os.clock()>=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()>(a.activeUntil or 0))then
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
                 local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
                 local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
                 local name=self.itemId==1250 and (speed>24 and "NPC_Run_darkblade"or speed>2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade")or self.definition.Moveset.Actions.Idle.AnimationId
                 if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then a.idleName=name;a:playVisual(name,true)end
+                if self.itemId==1239 and a.activeTrack then
+                    local native=self.motion and self.motion.hold
+                    a.activeTrack.Priority=native and native.Priority or Enum.AnimationPriority.Idle
+                    a.activeTrack:AdjustWeight(self.holdWeight or 1,0)
+                    a.activeTrack:AdjustSpeed(native and native.Speed or 1)
+                    if native and math.abs(a.activeTrack.TimePosition-native.TimePosition)>.03 then a.activeTrack.TimePosition=native.TimePosition end
+                end
                 a.activeUntil=math.huge
             end
+        elseif self.motion then
+            self.motion:close();self.motion=nil
         end
         local display=a.render or sourceFor()or player.Character
         if not held then display=Preview.activeVisual(display)end

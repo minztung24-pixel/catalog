@@ -1,9 +1,11 @@
 return function(Wearables)
     local avatar=Instance.new("Model")
     local race=Instance.new("Accessory",avatar);race.Name="FishmanAccessory"
+    local proxyRace=Instance.new("Model",avatar);proxyRace.Name="CyborgWingsV3"
     local hair=Instance.new("Accessory",avatar);hair.Name="Hair"
     Wearables.stripRaceAccessories(avatar)
     assert(not avatar:FindFirstChild("FishmanAccessory")and hair.Parent==avatar,"Apply must not import another avatar's race over the wearer's race")
+    assert(not proxyRace.Parent,"Proxy anatomy uses the shared race classifier too")
     avatar:Destroy()
     local real=Instance.new("Model")
     local torso=Instance.new("Part",real);torso.Name="UpperTorso";torso.CFrame=CFrame.new(0,2,0)
@@ -23,6 +25,7 @@ return function(Wearables)
     local surface=Instance.new("SurfaceAppearance",part)
     local second=item(-1)
     local controller=Wearables.new(real,source,clone)
+    local proxyCleanup={}
     local ok,why=pcall(function()
         local held=Instance.new("Tool")
         held.Name="Rocket Fruit";held.ToolTip="Fruits"
@@ -142,8 +145,64 @@ return function(Wearables)
         assert(not projection.entries[layer],"Turning haki off removes the projected shell")
         projection:close()
         assert(part.LocalTransparencyModifier==0 and effect.Enabled,"Restore the native worn item when Apply is removed")
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        if not world then world=Instance.new("Folder",workspace);world.Name="_WorldOrigin";table.insert(proxyCleanup,world)end
+        local proxies=world:FindFirstChild("PlayerAccessoriesProxy")
+        if not proxies then proxies=Instance.new("Folder",world);proxies.Name="PlayerAccessoriesProxy";table.insert(proxyCleanup,proxies)end
+        local nativeWing=Instance.new("Model",proxies);nativeWing.Name="CyborgWingsV3";nativeWing:SetAttribute("Owner",real.Name)
+        table.insert(proxyCleanup,nativeWing)
+        local nativeRoot=Instance.new("Part",nativeWing);nativeRoot.Name="RootPart";nativeRoot.CFrame=CFrame.new(900,300,400);nativeRoot.LocalTransparencyModifier=.35
+        local inner=Instance.new("Model",nativeWing);inner.Name="CyborgWingsV3"
+        local nativeMesh=Instance.new("Part",inner);nativeMesh.Name="WingMesh";nativeMesh.CFrame=CFrame.new(901,300,400)
+        local inside=Instance.new("Motor6D",nativeRoot);inside.Name="InternalFirst";inside.Part0=nativeRoot;inside.Part1=nativeMesh
+        inside.C0=CFrame.new(1,0,.2);inside.C1=CFrame.new(0,.1,0);inside.Transform=CFrame.Angles(.1,.2,0)
+        local bodyJoint=Instance.new("Motor6D",torso);bodyJoint.Name="ExternalBodyJoint";bodyJoint.Part0=torso;bodyJoint.Part1=nativeRoot
+        bodyJoint.C0=CFrame.new(.4,.8,1.3);bodyJoint.C1=CFrame.new(0,.2,0);bodyJoint.Transform=CFrame.Angles(0,.3,.1)
+        table.insert(proxyCleanup,bodyJoint)
+        local nativeFX=Instance.new("ParticleEmitter",nativeMesh);nativeFX.Enabled=true
+        local otherRig=Instance.new("Model");table.insert(proxyCleanup,otherRig)
+        local otherBody=Instance.new("Part",otherRig);otherBody.Name="UpperTorso"
+        local foreignWing=nativeWing:Clone();foreignWing:SetAttribute("Owner","OtherPlayerFixture");foreignWing.Parent=proxies
+        table.insert(proxyCleanup,foreignWing)
+        local foreignJoint=Instance.new("Motor6D",foreignWing);foreignJoint.Part0=otherBody;foreignJoint.Part1=foreignWing.RootPart
+        local orphan=Instance.new("Model",proxies);orphan.Name="SharkTail";orphan:SetAttribute("Owner",real.Name)
+        Instance.new("Part",orphan).Name="RootPart";table.insert(proxyCleanup,orphan)
+        local projectedProxy=Wearables.new(real,source,clone,true,false)
+        table.insert(proxyCleanup,projectedProxy)
+        local nativeFrame=nativeRoot.CFrame
+        projectedProxy:refresh();projectedProxy:sync()
+        local mirroredWing=assert(projectedProxy.entries[nativeWing],"Include a body-connected native proxy outside the character").copy
+        assert(not projectedProxy.entries[foreignWing]and not projectedProxy.entries[orphan],"Another owner's proxy or an unbound fake-rig proxy must not be projected")
+        assert(not projectedProxy.entries[inner],"A nested race model is copied only inside its chosen root")
+        local expected=copyTorso.CFrame*bodyJoint.C0*bodyJoint.Transform*bodyJoint.C1:Inverse()
+        assert((mirroredWing.RootPart.Position-expected.Position).Magnitude<.0001,"Clone proxies use the external joint even while their source world pose is stale")
+        local expectedMesh=expected*inside.C0*inside.Transform*inside.C1:Inverse()
+        assert((mirroredWing.CyborgWingsV3.WingMesh.Position-expectedMesh.Position).Magnitude<.0001,"Include proxy internal joints in the attachment graph")
+        assert(nativeRoot.CFrame==nativeFrame and math.abs(nativeRoot.LocalTransparencyModifier-.35)<.000001,"Cloning never moves or hides the native proxy")
+        local directProxy=Wearables.new(real,real,clone);table.insert(proxyCleanup,directProxy)
+        directProxy:refresh();directProxy:sync()
+        assert(directProxy.entries[nativeWing]and not directProxy.entries[first],"A clone of the original character adds external proxies without duplicating gear already inside the cloned character")
+        assert((directProxy.entries[nativeWing].copy.RootPart.Position-expected.Position).Magnitude<.0001)
+        local appliedProxy=Wearables.new(real,source,clone,true,true);table.insert(proxyCleanup,appliedProxy)
+        appliedProxy:refresh();appliedProxy:sync()
+        assert(nativeRoot.LocalTransparencyModifier==1 and not nativeFX.Enabled,"Apply hides the original proxy and its effect")
+        nativeWing:SetAttribute("BloxCatalogVisualHidden",true)
+        appliedProxy:sync();projectedProxy:sync()
+        assert(appliedProxy.entries[nativeWing].copy.RootPart.LocalTransparencyModifier==1
+            and mirroredWing.RootPart.LocalTransparencyModifier==1
+            and not appliedProxy.entries[nativeWing].copy.CyborgWingsV3.WingMesh.ParticleEmitter.Enabled,"Race suppression reaches both applied and cloned proxies")
+        nativeWing:SetAttribute("BloxCatalogVisualHidden",nil);appliedProxy:sync()
+        assert(appliedProxy.entries[nativeWing].copy.CyborgWingsV3.WingMesh.ParticleEmitter.Enabled)
+        appliedProxy:close()
+        assert(math.abs(nativeRoot.LocalTransparencyModifier-.35)<.000001 and nativeFX.Enabled,"Closing Apply restores native proxy values")
+        nativeWing.Parent=nil;projectedProxy:refresh()
+        assert(not projectedProxy.entries[nativeWing],"A removed native proxy cannot leave a stale clone")
     end)
+    for i=#proxyCleanup,1,-1 do
+        local value=proxyCleanup[i]
+        if typeof(value)=="Instance"then value:Destroy()else value:close()end
+    end
     controller:close();real:Destroy();second:Destroy();source:Destroy();clone:Destroy()
     assert(ok,why)
-    return "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+    return "Worn gear, owned race proxies, external/internal joints, stale-pose offsets, suppression and restoration passed"
 end

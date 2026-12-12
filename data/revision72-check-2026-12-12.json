@@ -1,0 +1,101 @@
+{
+  "version": "12.72",
+  "date": "2026-12-12",
+  "pythonBuildTests": 9,
+  "luauSuites": {
+    "NativeAbilities": true,
+    "RaceV4": true,
+    "DarkBladePreview": true,
+    "SessionSettings": true,
+    "CharacterStates": true,
+    "RobloxPrompt": true,
+    "NativeShop": true,
+    "Autoexec": true,
+    "AvatarWearables": true,
+    "VisualizerSettings": true,
+    "LightningLifecycle": true
+  },
+  "balanceRestoredFrom": "12.70",
+  "autoExecute": {
+    "accountOffBlocksStartup": true,
+    "accountOnStarts": true,
+    "defaultOff": true,
+    "installedBootstrapUpdated": true
+  },
+  "nativeLightningFX": {
+    "Blue": {
+      "M1": true,
+      "Z": true,
+      "X": true,
+      "C": true,
+      "V": true,
+      "F": true
+    },
+    "Purple": {
+      "M1": true,
+      "Z": true,
+      "X": true,
+      "C": true,
+      "V": true,
+      "F": true
+    }
+  },
+  "nativeToolsAndPaletteUnchanged": true,
+  "raceTransitions": [
+    {
+      "race": "Draco",
+      "visibleParts": 5,
+      "wrongVisible": 0
+    },
+    {
+      "race": "Shark",
+      "visibleParts": 3,
+      "wrongVisible": 0
+    },
+    {
+      "race": "Cyborg",
+      "visibleParts": 4,
+      "wrongVisible": 0
+    },
+    {
+      "race": "Draco",
+      "visibleParts": 5,
+      "wrongVisible": 0
+    },
+    {
+      "race": "Cyborg",
+      "visibleParts": 4,
+      "wrongVisible": 0
+    }
+  ],
+  "afterApplySwords": [
+    {
+      "id": "1239",
+      "aura": false,
+      "mastery": 600,
+      "motion": true
+    },
+    {
+      "id": "1250",
+      "aura": false,
+      "mastery": 600,
+      "motion": false
+    }
+  ],
+  "auraLive": {
+    "passed": true,
+    "selected": "default black",
+    "rainbowAndFade": "covered by synthetic layer fixtures; live selection unavailable"
+  },
+  "cyborgBundle": {
+    "equippedParts": 3,
+    "includesNativeProxy": true,
+    "activeAwakeningRequired": false
+  },
+  "notVerified": [
+    "continuous manual run/jump/Q",
+    "second physical computer",
+    "actual final-build leave/rejoin"
+  ],
+  "purchaseScope": "local simulation; no real purchase"
+}

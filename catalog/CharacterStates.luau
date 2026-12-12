@@ -1,7 +1,9 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local CharacterControls = require(script.Parent.CharacterControls)
 local PortableModels = require(script.Parent.PortableModels)
+local RaceV4 = require(script.Parent.RaceV4)
 local States={}
+States.V4=RaceV4
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
     {key="J",name="Aura",action="BoundActionBuso",order=3,offset=Vector2.new(107,107),ids={1445}},
@@ -34,12 +36,10 @@ function States.missingControls(owned,added)
     return result
 end
 
-local raceAccessories={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
-    GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco"}
-function States.isRaceAccessory(item)return raceAccessories[item.Name]~=nil or item.Name=="WingV2"and item:IsA("Model")end
+function States.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function States.pruneRace(character,race)
     for _,item in ipairs(character:GetDescendants())do
-        local owner=raceAccessories[item.Name]or item.Name=="WingV2"and item:IsA("Model")and "Draco"
+        local owner=RaceV4.race(item)
         if owner and owner~=race then item:Destroy()end
     end
 end
@@ -73,6 +73,19 @@ function States.attachment(weld,character)
     if not weld:IsA("JointInstance")or not weld.Part0 or not weld.Part1 then return end
     if weld.Part0.Parent==character then return weld.Part0.Name,weld.C0,weld.C1 end
     if weld.Part1.Parent==character then return weld.Part1.Name,weld.C1,weld.C0 end
+end
+function States.raceAttachment(item,character)
+    local joints=item:GetDescendants()
+    if not item:IsDescendantOf(character)then
+        for _,node in ipairs(character:GetDescendants())do if node:IsA("JointInstance")then table.insert(joints,node)end end
+    end
+    for _,weld in ipairs(joints)do
+        local body,c0,c1=States.attachment(weld,character)
+        if body then
+            local attached=weld.Part0.Parent==character and weld.Part1 or weld.Part0
+            if attached and attached:IsDescendantOf(item)then return body,c0,c1,attached.Name end
+        end
+    end
 end
 function States.savedDracoEntry(item,metadata)
     local body,handle
@@ -133,7 +146,7 @@ local function cached(node)
     assert(result[1],result[2]);modules[node]=result[2];return result[2]
 end
 function States.new(player)
-    local self={added={},tools={},stateSlots={},stateParents={},visuals={},hidden={},hiddenModels={},connections={},templates={},raceEpoch=0,dracoColor="Black"}
+    local self={added={},tools={},stateSlots={},stateParents={},visuals={},connections={},templates={},raceEpoch=0,dracoColor="Black"}
     self.actionPrefix="BloxCatalogContext_"..game.HttpService:GenerateGUID(false).."_"
     local storage=game:GetService("ReplicatedStorage")
     local templateCache=storage:FindFirstChild("BloxCatalogRaceTemplates")
@@ -144,7 +157,7 @@ function States.new(player)
     local function readTemplates()
         table.clear(self.templates)
         for _,copy in ipairs(templateCache:GetChildren())do
-            local name=raceAccessories[copy.Name]or copy.Name=="WingV2"and "Draco";local body=copy:GetAttribute("RaceBody")
+            local name=RaceV4.race(copy);local body=copy:GetAttribute("RaceBody")
             local c0,c1=copy:GetAttribute("RaceC0"),copy:GetAttribute("RaceC1")
             if name and type(body)=="string"and typeof(c0)=="CFrame"and typeof(c1)=="CFrame"then
                 self.templates[name]=self.templates[name]or {}
@@ -153,10 +166,15 @@ function States.new(player)
         end
     end
     readTemplates()
-    if not self.templates.Cyborg then
+    local hasCyborgWings=false
+    for _,entry in ipairs(self.templates.Cyborg or {})do if entry.copy.Name=="CyborgWingsV3"then hasCyborgWings=true end end
+    if not hasCyborgWings then
         local ok,cyborg=pcall(PortableModels.load,"cyborg")
         if ok then
-            for _,item in ipairs(cyborg:GetChildren())do item.Parent=templateCache end
+            if #cyborg:GetChildren()>#(self.templates.Cyborg or {})then
+                for _,entry in ipairs(self.templates.Cyborg or {})do entry.copy:Destroy()end
+                for _,item in ipairs(cyborg:GetChildren())do item.Parent=templateCache end
+            end
             cyborg:Destroy();readTemplates()
         end
     end
@@ -352,66 +370,87 @@ function States.new(player)
         if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
-        for _,connection in pairs(self.raceVisibility or {})do connection:Disconnect()end
-        self.raceVisibility={}
-        local projected=self.raceProjection
-        if projected and projected.node.Parent and projected.node.Value==projected.written then projected.node.Value=projected.original end
+        self.selectedProjection=nil
+        if self.raceVisibility then self.raceVisibility:close();self.raceVisibility=nil end
         self.raceProjection=nil
-        local wings=self.wingProjection
-        if wings and wings.character.Parent and wings.character:GetAttribute("Accessory_DracoWings")==true then
-            wings.character:SetAttribute("Accessory_DracoWings",wings.original)
-        end
-        self.wingProjection=nil
         for _,item in ipairs(self.visuals)do item:Destroy()end;table.clear(self.visuals)
-        for part,value in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=value end end
-        local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
-        local native=States.race(actual and actual.Value or "Human")
-        for model,saved in pairs(self.hiddenModels)do if model.Parent then
-            local owner=raceAccessories[model.Name]or model.Name=="WingV2"and "Draco"
-            if saved.generated and owner and native and owner~=native.name then model:Destroy()
-            else model:SetAttribute("BloxCatalogVisualHidden",saved.value)end
-        end end
-        table.clear(self.hiddenModels)
-        self.raceOriginalItems=nil
-        table.clear(self.hidden);self.selected=nil
-        if player.Character and actual and native then States.pruneRace(player.Character,native.name)end
+        -- Native controllers own their anatomy; restoring a preview must never destroy it.
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
-    function self:hideRaceItem(item,copy)
+    function self:hideRaceItem(item)
         if not States.isRaceAccessory(item)then return end
-        if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
-        item:SetAttribute("BloxCatalogVisualHidden",true)
-        for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
-            if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
-            part.LocalTransparencyModifier=1
-            self.raceVisibility=self.raceVisibility or {}
-            if not self.raceVisibility[part]then
-                self.raceVisibility[part]=part:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
-                    if self.selected and self.hidden[part]~=nil and part.LocalTransparencyModifier~=1 then part.LocalTransparencyModifier=1 end
-                end)
-            end
-        end end
+        if not self.raceVisibility then self.raceVisibility=RaceV4.visibility()end
+        self.raceVisibility:hide(item)
+    end
+    function self:syncRaceItem(item)
+        if not self.selected then return end
+        local owner=RaceV4.race(item);if not owner then return end
+        local projected=false;local ancestor=item
+        while ancestor and self.selectedProjection do
+            if ancestor:GetAttribute("BloxCatalogRaceProjection")==self.selectedProjection then projected=true;break end
+            ancestor=ancestor.Parent
+        end
+        local keep=owner==self.selected.name and (not self.selectedProjection or projected)
+        if keep then
+            if self.raceVisibility then self.raceVisibility:release(item)end
+            if item:GetAttribute("BloxCatalogVisualHidden")==true then item:SetAttribute("BloxCatalogVisualHidden",nil)end
+        else self:hideRaceItem(item)end
     end
     function self:hideRaceCopies()
         if not self.selected then return end
-        local sources={player.Character}
+        local sources={}
+        if player.Character then table.insert(sources,player.Character)end
         local body=self.bodySource and self.bodySource()
         if body and body~=player.Character then table.insert(sources,body)end
         for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat,self.lightningCombat})do
             if combat.render then table.insert(sources,combat.render)end
         end
         for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
-            local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
-            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)
-            elseif owner then
-                item:SetAttribute("BloxCatalogVisualHidden",nil)
-                local head=source:FindFirstChild("Head")
-                if head and head.LocalTransparencyModifier<.99 then
-                    for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then part.LocalTransparencyModifier=0 end end
-                end
-            end
+            self:syncRaceItem(item)
+        end end
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies then for _,item in ipairs(proxies:GetChildren())do
+            if RaceV4.ownedProxy(item,player)then self:syncRaceItem(item)
+            elseif self.raceVisibility then self.raceVisibility:release(item)end
         end end
     end
+    local proxyContainer,proxyAdded
+    local proxyWatchers={}
+    local function unwatchProxy(item)
+        local connections=proxyWatchers[item];if not connections then return end
+        proxyWatchers[item]=nil
+        for _,connection in ipairs(connections)do connection:Disconnect()end
+        if self.raceVisibility then self.raceVisibility:release(item)end
+    end
+    local function clearProxyWatchers()
+        if proxyAdded then proxyAdded:Disconnect();proxyAdded=nil end
+        for item in pairs(proxyWatchers)do unwatchProxy(item)end
+        proxyContainer=nil
+    end
+    local function watchProxies()
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local container=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if container==proxyContainer then return end
+        clearProxyWatchers();proxyContainer=container
+        if not container then return end
+        local function watch(item)
+            if proxyWatchers[item]then return end
+            local function sync()
+                if self.closed then return end
+                if self.selected and RaceV4.ownedProxy(item,player)then self:syncRaceItem(item)
+                elseif self.raceVisibility then self.raceVisibility:release(item)end
+            end
+            proxyWatchers[item]={item:GetAttributeChangedSignal("Owner"):Connect(sync),
+                item:GetPropertyChangedSignal("Name"):Connect(sync),item.AncestryChanged:Connect(function()
+                    if item.Parent~=proxyContainer then unwatchProxy(item)end
+                end)}
+            sync()
+        end
+        proxyAdded=container.ChildAdded:Connect(watch)
+        for _,item in ipairs(container:GetChildren())do watch(item)end
+    end
+    watchProxies()
     function self:setDracoColor(color)
         assert(color=="Black"or color=="Green","Màu cánh Draco không hợp lệ")
         local palette=assert(cached(storage.Assets.SkinnedRigs.Wings.DracoWings)[color],"Chưa tải màu cánh Draco")
@@ -421,29 +460,38 @@ function States.new(player)
     end
     local function remember(character)
         local groups={}
-        local transformed=character:FindFirstChild("RaceTransformed")
-        local version=transformed and transformed:IsA("BoolValue")and transformed.Value and 4 or 1
-        for _,item in ipairs(character:GetDescendants())do
-            local race=raceAccessories[item.Name]or item.Name=="WingV2"and item:IsA("Model")and "Draco"
+        local owner=game:GetService("Players"):GetPlayerFromCharacter(character)
+        local candidates=character:GetDescendants()
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies and owner then for _,item in ipairs(proxies:GetChildren())do
+            if RaceV4.ownedProxy(item,owner)then table.insert(candidates,item)end
+        end end
+        for _,item in ipairs(candidates)do
+            local race=RaceV4.race(item)
             if race and not item:GetAttribute("BloxCatalogOwned")then
                 groups[race]=groups[race]or {};table.insert(groups[race],item)
             end
         end
         for name,items in pairs(groups)do
+            -- Equipped anatomy does not attest an active Awakening or its gear state.
+            local version=1
             local saved={}
             for _,item in ipairs(items)do
+                if not RaceV4.ready(item)then continue end
                 local flag=item.Archivable;item.Archivable=true;local copy=item:Clone();item.Archivable=flag
-                for _,weld in ipairs(item:GetDescendants())do
-                    local body,c0,c1=States.attachment(weld,character)
+                do
+                    local body,c0,c1,handle=States.raceAttachment(item,character)
                     if body then
                         cleanRaceCopy(copy)
                         copy:SetAttribute("RaceBody",body);copy:SetAttribute("RaceC0",c0);copy:SetAttribute("RaceC1",c1)
                         copy:SetAttribute("RaceVersion",version)
                         local root=character:FindFirstChild("HumanoidRootPart")
                         local scale=root and root.Size.Y/2 or 1;copy:SetAttribute("RaceScale",scale)
-                        local handle=item.Name=="WingV2"and "RootPart"or "Handle";copy:SetAttribute("RaceHandle",handle)
+                        copy:SetAttribute("RaceHandle",handle)
+                        copy:SetAttribute("RaceProxy",item.Parent==proxies)
+                        copy:SetAttribute("RaceSource",item.Parent==proxies and "Proxy"or "Character")
                         table.insert(saved,{copy=copy,body=body,c0=c0,c1=c1,handle=handle,version=version,scale=scale})
-                        break
                     end
                 end
                 if #saved==0 or saved[#saved].copy~=copy then copy:Destroy()end
@@ -458,7 +506,7 @@ function States.new(player)
                     else entry.copy:Destroy()end
                 end
                 self.templates[name]=previous
-            elseif #saved>0 and (version>previousVersion or version==previousVersion and #saved>=#previous)then
+            elseif #saved==#items and #saved>0 and (#saved>#previous or #saved==#previous and version>=previousVersion)then
                 for _,old in ipairs(self.templates[name]or {})do old.copy:Destroy()end
                 for _,entry in ipairs(saved)do entry.copy.Parent=templateCache end
                 self.templates[name]=saved
@@ -474,30 +522,34 @@ function States.new(player)
     end
     function self:selectRace(name)
         assert(not self.closed,"Race preview closed")
-        local race=assert(States.race(name),"Unknown race");self:scanRaces()
+        local race=assert(States.race(name),"Unknown race");self:scanRaces();watchProxies()
         local character=assert(player.Character,"Wait for your character")
         local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
         local native=States.race(self.raceProjection and self.raceProjection.original or actual and actual.Value or "Human")
         local templates=self.templates[race.name]
         assert(native and native.name==race.name or race.name=="Human"or templates and #templates>0,
-            race.name=="Draco"and self.savedRaceError or "Chưa tải mẫu tộc "..race.name..". Đứng gần người có tộc đó rồi Quét mẫu.")
+            race.name=="Draco"and self.savedRaceError or "Chưa tải đủ ngoại hình tộc "..race.name..". Đứng gần người đang trang bị tộc đó rồi Quét mẫu.")
         self:restoreRace(true)
         local epoch=self.raceEpoch
         if native and native.name==race.name and race.name~="Draco"then
             self.selected=race;self:hideRaceCopies();if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
-        self.raceOriginalItems={}
-        for _,item in ipairs(character:GetDescendants())do if States.isRaceAccessory(item)then self.raceOriginalItems[item]=true end end
+        self.selectedProjection=self.actionPrefix..epoch
         for _,item in ipairs(character:GetDescendants())do
             self:hideRaceItem(item)
         end
-        local savedWings=false
         for _,entry in ipairs(templates or {})do
+            assert(self.raceEpoch==epoch and character==player.Character and not self.closed,"Race preview replaced")
             local body=character:FindFirstChild(entry.body);assert(body,"Race attachment body unavailable")
-            local copy=entry.copy:Clone();copy:SetAttribute("BloxCatalogOwned",true)
+            local copy=entry.copy:Clone();table.insert(self.visuals,copy);copy:SetAttribute("BloxCatalogOwned",true)
+            copy:SetAttribute("BloxCatalogRace",race.name);copy:SetAttribute("BloxCatalogVisualHidden",nil)
+            copy:SetAttribute("RaceVersion",entry.version)
+            copy:SetAttribute("BloxCatalogRaceProjection",self.selectedProjection)
+            copy:SetAttribute("Owner",nil)
             cleanRaceCopy(copy)
-            for _,node in ipairs(copy:GetDescendants())do
+            local nodes=copy:GetDescendants();table.insert(nodes,copy)
+            for _,node in ipairs(nodes)do
                 if node:IsA("LuaSourceContainer")or node:IsA("JointInstance")and (not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(copy)or not node.Part1:IsDescendantOf(copy))then node:Destroy()
                 elseif node:IsA("BasePart")then node.Anchored=false;node.CanCollide=false;node.CanTouch=false;node.Massless=true;node.LocalTransparencyModifier=0 end
             end
@@ -507,27 +559,18 @@ function States.new(player)
                 local factor=type(entry.scale)=="number"and entry.scale>0 and entry.scale<math.huge and character.HumanoidRootPart.Size.Y/2/entry.scale or 1
                 local hat0,hat1=States.hornAttachment(copy,body,factor);c0,c1=hat0 or c0,hat1 or c1
             end
-            local handle=assert(copy:FindFirstChild(entry.handle or "Handle"));handle.CFrame=body.CFrame*c0*c1:Inverse()
+            local handle=assert(copy:FindFirstChild(entry.handle or "Handle",true));handle.CFrame=body.CFrame*c0*c1:Inverse()
             local weld=Instance.new("Weld",handle);weld.Part0=body;weld.Part1=handle;weld.C0=c0;weld.C1=c1
-            copy.Parent=character;table.insert(self.visuals,copy)
+            copy.Parent=character
             if copy.Name=="WingV2"then
-                savedWings=true
                 States.colorDraco(copy,cached(storage.Assets.SkinnedRigs.Wings.DracoWings)[self.dracoColor])
+                assert(self.raceEpoch==epoch and character==player.Character and not self.closed,"Race preview replaced")
                 local idle=copy:FindFirstChild("Idle",true);local controller=copy:FindFirstChildOfClass("AnimationController")
                 if idle and idle:IsA("Animation")and controller then
                     local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
                     local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
                 end
             end
-        end
-        if race.name=="Draco"and not savedWings then
-            assert(not character.UpperTorso:FindFirstChild("WingV2"),"Bộ cánh gốc đang hoạt động; khôi phục trạng thái trước khi xem Draco")
-            self.wingProjection={character=character,original=character:GetAttribute("Accessory_DracoWings")}
-            character:SetAttribute("Accessory_DracoWings",true)
-            local deadline=os.clock()+4
-            while self.raceEpoch==epoch and character==player.Character and character.Parent and not character.UpperTorso:FindFirstChild("WingV2")and os.clock()<deadline do task.wait(.03)end
-            assert(self.raceEpoch==epoch and not self.closed,"Race preview replaced")
-            assert(character.UpperTorso:FindFirstChild("WingV2"),"Game chưa tải xong bộ cánh Draco")
         end
         self.selected=race
         self:hideRaceCopies()
@@ -547,8 +590,7 @@ function States.new(player)
             local item=node
             while item and item~=character do
                 if States.isRaceAccessory(item)then
-                    local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
-                    if owner~=self.selected.name then self:hideRaceItem(item)end
+                    self:syncRaceItem(item)
                     break
                 end
                 item=item.Parent
@@ -646,12 +688,13 @@ function States.new(player)
             local button=self.added[def.key]
             if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil;game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         end
-        for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
+        watchProxies()
         self:hideRaceCopies()
         if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
     end))
     function self:close()
         self.closed=true
+        clearProxyWatchers()
         game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end

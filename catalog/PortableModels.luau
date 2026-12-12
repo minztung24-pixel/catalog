@@ -49,11 +49,12 @@ function Models.load(key,ops)
     if key=="shark"or key=="cyborg"then
         local name=key=="shark"and "FishmanAccessory"or "CyborgAccessory"
         for index,entry in ipairs(key=="shark"and SharkAttachments or CyborgAttachments)do
-            local item=assert(model:FindFirstChild(name..index))
-            item.Name=name
+            local item=assert(model:FindFirstChild(entry.sourceName or name..index))
+            item.Name=entry.name or name
             item:SetAttribute("RaceBody",entry.body);item:SetAttribute("RaceHandle",entry.handle)
             item:SetAttribute("RaceC0",CFrame.new(table.unpack(entry.c0)));item:SetAttribute("RaceC1",CFrame.new(table.unpack(entry.c1)))
-            item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
+            item:SetAttribute("RaceVersion",entry.version or 1);item:SetAttribute("RaceScale",entry.scale or 1)
+            if entry.proxy then item:SetAttribute("RaceProxy",true);item:SetAttribute("WeldTo",entry.body)end
         end
     end
     return model

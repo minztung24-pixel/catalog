@@ -39,13 +39,12 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     local expanded=false
     local reducedMotion=Gui.ReducedMotionEnabled
     local previousSelection=Gui.SelectedObject
-    local height=completed and 236 or (q.discountLabel and 296 or 264)
+    local height=completed and 236 or (q.discountLabel and 344 or 264)
     local gui=Instance.new("ScreenGui")
     gui.Name="BloxCatalogCheckout";gui.ResetOnSpawn=false
     gui:SetAttribute("Simulation",true)
     gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
-    -- CanvasGroup input bounds must share the full-screen backdrop's coordinate space.
-    gui.IgnoreGuiInset=true;gui.ScreenInsets=Enum.ScreenInsets.None
+    gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
     local order=0
     for _,child in ipairs(playerGui:GetChildren())do
         if child:IsA("ScreenGui")then order=math.max(order,child.DisplayOrder)end
@@ -103,7 +102,6 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     local title=bold(label("Title",completed and "Purchase completed" or "Buy item",20,16,270,28,25))
     title.TextColor3=Color3.fromRGB(213,215,221)
     local close=button("Close","",404,8,40,40,function()self:cancel()end)
-    table.insert(connections,close.MouseButton1Click:Connect(function()self:cancel()end))
     close.BackgroundTransparency=1
     local closeIcon=symbol("Icon","x",8,8,24)
     closeIcon.Parent=close;closeIcon.ZIndex=5
@@ -138,16 +136,16 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
         end
         if q.discountLabel then
             local row=Instance.new("Frame",panel)
-            row.Name="DiscountRow";row.Position=UDim2.fromOffset(20,142);row.Size=UDim2.fromOffset(416,48)
+            row.Name="DiscountRow";row.Position=UDim2.fromOffset(20,154);row.Size=UDim2.fromOffset(416,56)
             row.BackgroundColor3=Color3.fromRGB(32,34,39);row.BorderSizePixel=0;row.ZIndex=2
             Instance.new("UICorner",row).CornerRadius=UDim.new(0,8)
-            symbol("DiscountIcon","robux",36,158,16)
-            local discount=bold(label("Discount",q.discountLabel,64,152,328,28,18))
-            discount.TextWrapped=false;discount.TextTruncate=Enum.TextTruncate.AtEnd
-            local toggle=button("DiscountToggle","",0,0,416,48,function()self:toggleDiscount()end)
+            symbol("DiscountIcon","roblox-plus",36,173,18)
+            bold(label("Discount",q.discountLabel,62,168,326,28,18))
+            local toggle=button("DiscountToggle","",0,0,416,56,function()self:toggleDiscount()end)
             toggle.Parent=row;toggle.BackgroundTransparency=1;toggle.ZIndex=4
-            -- Foundation Accordion uses ChevronLargeDown at Small icon size.
-            local arrow=symbol("DiscountArrow","chevron-large-down",404,158,16)
+            local arrow=label("DiscountArrow","chevron-small-down",390,168,32,28,16)
+            arrow.FontFace=iconFont;arrow.TextWrapped=false;arrow.AutoLocalize=false
+            arrow.TextXAlignment=Enum.TextXAlignment.Center
             local function detail(name,text,x,y,w,strong)
                 local node=label(name,text,x,y,w,24,strong and 18 or 15)
                 if strong then bold(node)end
@@ -162,16 +160,16 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
                 local function align()image.Position=UDim2.fromOffset(420-node.TextBounds.X-20,y+5)end
                 table.insert(connections,node:GetPropertyChangedSignal("TextBounds"):Connect(align));align()
             end
-            detail("DiscountSubtotal","Subtotal",36,200,200)
-            detailAmount("DiscountSubtotalAmount",number(q.price),200)
-            detail("DiscountSavings","Roblox Plus",36,228,200)
-            detailAmount("DiscountSavingsAmount","- "..number(q.price-q.cost),228)
+            detail("DiscountSubtotal","Subtotal",36,216,200)
+            detailAmount("DiscountSubtotalAmount",number(q.price),216)
+            detail("DiscountSavings","Roblox Plus",36,244,200)
+            detailAmount("DiscountSavingsAmount","- "..number(q.price-q.cost),244)
             local line=Instance.new("Frame",panel)
-            line.Name="DiscountDivider";line.Position=UDim2.fromOffset(36,260);line.Size=UDim2.fromOffset(384,1)
+            line.Name="DiscountDivider";line.Position=UDim2.fromOffset(36,276);line.Size=UDim2.fromOffset(384,1)
             line.BackgroundColor3=Color3.fromRGB(87,89,98);line.BorderSizePixel=0;line.ZIndex=3
             line.Visible=false;table.insert(discountParts,line)
-            detail("DiscountTotal","Total",36,272,200,true)
-            detailAmount("DiscountTotalAmount",number(q.cost),272,true)
+            detail("DiscountTotal","Total",36,288,200,true)
+            detailAmount("DiscountTotalAmount",number(q.cost),288,true)
         end
     end
     local primary=button(completed and "OK" or "Buy",completed and "OK" or "Buy",20,height-(completed and 60 or 86),416,40,function()
@@ -206,10 +204,10 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     function self:toggleDiscount()
         if completed or not q.discountLabel or submitted or destroyed or closingAge~=nil then return false end
         expanded=not expanded;gui:SetAttribute("DiscountExpanded",expanded)
-        height=expanded and 408 or 296
+        height=expanded and 456 or 344
         panel.Size=UDim2.fromOffset(456,height)
-        panel.DiscountRow.Size=UDim2.fromOffset(416,expanded and 160 or 48)
-        panel.DiscountArrow.Rotation=expanded and -180 or 0
+        panel.DiscountRow.Size=UDim2.fromOffset(416,expanded and 168 or 56)
+        panel.DiscountArrow.Text=expanded and "chevron-small-up"or "chevron-small-down"
         for _,node in ipairs(discountParts)do node.Visible=expanded end
         primary.Position=UDim2.fromOffset(20,height-86)
         terms.Position=UDim2.fromOffset(20,height-39)

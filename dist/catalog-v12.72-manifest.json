@@ -1,0 +1,145 @@
+{
+  "version": "12.72",
+  "files": {
+    "README.md": {
+      "bytes": 5964,
+      "sha256": "19408edbe1baa9c514fbeae2a5ff21e8324c31fdbecdac358a6d263fc530d052"
+    },
+    "catalog/README.md": {
+      "bytes": 5774,
+      "sha256": "eaea1ec77889ea0aeb42efcb0cd0be1d50c3dc3911df7b6480dc59b474be2d3d"
+    },
+    "load.lua": {
+      "bytes": 508,
+      "sha256": "f533fd03103831597e04e36ea1ea7e4e6d617210765f42cecdbbded4c64e1302"
+    },
+    "potassium_autoexec.luau": {
+      "bytes": 1590,
+      "sha256": "24e02cf9c7b414958a52a0cd89b9dae2513b39179a77bf52d9d61a51933deffd"
+    },
+    "tools/build_catalog.py": {
+      "bytes": 16599,
+      "sha256": "1a434a8467a1d4ce35339346b9e32147ee632f80dfa6e175e778386464971fe6"
+    },
+    "tests/test_build_catalog.py": {
+      "bytes": 10441,
+      "sha256": "7859adf1c00e2607e2602a9c330ef62b60b8c1133b83833edbb440ed20c87236"
+    },
+    "catalog/AvatarWearables.luau": {
+      "bytes": 16282,
+      "sha256": "9625bcb85da2c34b2e730878b51efeeed7f631ae175b1794dfe46fb7b169beaf"
+    },
+    "catalog/CharacterStates.luau": {
+      "bytes": 41231,
+      "sha256": "0b807b755f7cc315b126bdedded465a76787db9d69c552e3177cf34771e35a22"
+    },
+    "catalog/RaceV4.luau": {
+      "bytes": 4742,
+      "sha256": "65ec8d75954fa788beb00406ea5280ac288bedee7fe209da33c29e81f4495fdf"
+    },
+    "catalog/CyborgAttachments.luau": {
+      "bytes": 1060,
+      "sha256": "a75a8189b165c071c24c8ba5f792967bd902c2f1e41414a079782381bd40e6d9"
+    },
+    "catalog/DarkBladePreview.luau": {
+      "bytes": 31250,
+      "sha256": "65549245592ab57f26630325e335ceb9e2a2326d0acdff13da02a2a0897b07bd"
+    },
+    "catalog/LightningPreview.luau": {
+      "bytes": 12696,
+      "sha256": "12d7a325750a9d7a7995d21e7283f9c3d5cac03dede4f1bbc791a67e9e202f9e"
+    },
+    "catalog/NativeAbilities.luau": {
+      "bytes": 26231,
+      "sha256": "bc4190c959f43866f9cb5edf3f8167f31be6816369ff4005d99e69020ef0cfd6"
+    },
+    "catalog/NativeShop.luau": {
+      "bytes": 17622,
+      "sha256": "6aa8be769c3c58af8fcabceadbbd98e14e9d09ccef2c590db95941c220fdfca0"
+    },
+    "catalog/PortableCyborg.luau": {
+      "bytes": 86404,
+      "sha256": "39923429d099fb6af014b5f584fce65a491ad362374bc13202b27c05fa787c67"
+    },
+    "catalog/PortableModels.luau": {
+      "bytes": 4602,
+      "sha256": "ea6c28cb288e31b892805b8126fe1b109e23101e3ce249a6f94c7ff5f123b523"
+    },
+    "catalog/RobloxPrompt.luau": {
+      "bytes": 16029,
+      "sha256": "d19a35bf9d5eafc3932d625b69e05310627352b64cc2dcd96f3350ae25f1746a"
+    },
+    "catalog/UI.luau": {
+      "bytes": 74899,
+      "sha256": "705f55b55177981d1f7259ead75845b2e09d6862a2d34d2abb962d327bd7a96a"
+    },
+    "catalog/VisualizerSettings.luau": {
+      "bytes": 12573,
+      "sha256": "44d699d564a39bfebd79e64dabbdb988f43dd1f55ab6e38397701f9a8dcf0874"
+    },
+    "tests/Autoexec.spec.luau": {
+      "bytes": 2546,
+      "sha256": "e8897077b169487af6df56ea505027484b0cf25cabf141e2cd95c563517211f6"
+    },
+    "tests/AvatarWearables.spec.luau": {
+      "bytes": 17833,
+      "sha256": "e906d9c8b3d683c75b6148e4d8f43f9a4d477a396d9abba1649b5655c368fdd6"
+    },
+    "tests/CharacterStates.spec.luau": {
+      "bytes": 15476,
+      "sha256": "3a1219ef11bde2709282c05d47807349e2215c64a64b2fbb78e5d3cedc80bf83"
+    },
+    "tests/RaceV4.spec.luau": {
+      "bytes": 2787,
+      "sha256": "2a39af798f5dd585659e1382b8b3d9e15e767285b13689eb65c6e8242633d17e"
+    },
+    "tests/DarkBladePreview.spec.luau": {
+      "bytes": 11641,
+      "sha256": "8a303cf48f988d820a51dfa28fd0e2260e35f8b53ca0851501977dd4b99bf15e"
+    },
+    "tests/LightningLifecycle.spec.luau": {
+      "bytes": 7438,
+      "sha256": "630f89bb4cb55a347a4bbd3b5e7f6aff4f2d8969691bb72513bc19c253f824e2"
+    },
+    "tests/NativeAbilities.spec.luau": {
+      "bytes": 11128,
+      "sha256": "5d436b728ee267e8a936d465ff53cb5fe41600d9f20c50511cece6d214353bb1"
+    },
+    "tests/NativeShop.spec.luau": {
+      "bytes": 13912,
+      "sha256": "e9d097c1d5e30938285fa08b8b26e0f906b60c242cd7156c7b870e69f7a440de"
+    },
+    "tests/RobloxPrompt.spec.luau": {
+      "bytes": 6562,
+      "sha256": "ac6dc04597e7d0aec3a70173dfccff29e04f3d09eb06f65510f43f379ac013f0"
+    },
+    "tests/VisualizerSettings.spec.luau": {
+      "bytes": 1616,
+      "sha256": "4b7ccd5cbb226087def87037ec101a3095e238464a7f0f5d6d97e5ab955855fa"
+    },
+    "client.lua": {
+      "bytes": 2436801,
+      "sha256": "e7cad10b78479fa19fe6ceb84a153e7f3f8c717fcf2ae3d2e8199df100caa02b"
+    },
+    "dist/BloxCatalog.rbxmx": {
+      "bytes": 2584197,
+      "sha256": "510e709bd60ea18c1c1be30f1f992bdd5ffd539acb792f532f7a242b116b98a2"
+    },
+    "dist/blox-catalog-sim-v12.lua": {
+      "bytes": 2436801,
+      "sha256": "e7cad10b78479fa19fe6ceb84a153e7f3f8c717fcf2ae3d2e8199df100caa02b"
+    },
+    "dist/catalog-v12.72.lua": {
+      "bytes": 2436801,
+      "sha256": "e7cad10b78479fa19fe6ceb84a153e7f3f8c717fcf2ae3d2e8199df100caa02b"
+    },
+    "docs/RELEASE-v12.72.md": {
+      "bytes": 2385,
+      "sha256": "f320908b8ed9b483fd6d3062c191da4483f05fe5d308a580cb8164d2d93d84ce"
+    },
+    "data/revision72-check-2026-12-12.json": {
+      "bytes": 2149,
+      "sha256": "19f2fadf168d5dec7963ebb3841fa5247d51c9a2276eb6ffaf5dfc0a0feb6c18"
+    }
+  }
+}

@@ -86,7 +86,7 @@ class BuildCatalogTests(unittest.TestCase):
     def test_studio_package_contains_required_fruit_model_module(self):
         folder = Path(__file__).parents[1] / "catalog"
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
-                   for name in ("PortableCyborg", "CyborgAttachments", "PortableDual", "PortableTriple", "NativeCombatData", "NativeWeaponPoses", "SessionSettings", "Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "LightningPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
+                   for name in ("PortableCyborg", "CyborgAttachments", "PortableDual", "PortableTriple", "NativeCombatData", "NativeWeaponPoses", "SessionSettings", "Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "LightningPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
@@ -104,7 +104,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertIn("RobloxPrompt", names, "Studio package includes the common renderer")
         self.assertIn("NativeTrade", names, "Studio package includes isolated Treasure Trade")
         self.assertIn("NativeShop", names, "Studio package must include the native gift preview adapter")
-        self.assertTrue({"GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer"} <= names)
+        self.assertTrue({"GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer"} <= names)
 
     def test_default_appearance_of_variant_is_still_a_skin(self):
         configs = [

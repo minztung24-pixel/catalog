@@ -16,6 +16,9 @@ return function(run)
         end
         run(fake,function(path)
             assert(path=="BloxCatalog_Visualizer_994732206_456.json"or path=="BloxCatalog_Visualizer_123.json")
+            local value
+            if path=="BloxCatalog_Visualizer_994732206_456.json"then value=options.account else value=options.legacy end
+            if value then return value end
             if options.settings then return options.settings end
             error("No saved settings")
         end,function()return env end,function(source)
@@ -23,11 +26,16 @@ return function(run)
         end,function()warnings+=1 end)
         return calls,env,warnings
     end
-    for _,options in ipairs({{otherGame=true},{settings='{"autoExecute":false}'},{settings="bad json"},{existing=true}})do
+    for _,options in ipairs({{},{otherGame=true},{settings='{"autoExecute":false}'},{settings='{}'},
+        {settings="bad json"},{existing=true,settings='{"autoExecute":true}'},
+        {account='{"autoExecute":false}',legacy='{"autoExecute":true}'},
+        {account='broken',legacy='{"autoExecute":true}'},{settings='{"autoExecute":"true"}'}})do
         local calls,env=scenario(options);assert(calls==0 and not env.executed,"Bootstrap must fail closed")
     end
-    local calls,env=scenario({});assert(calls==1 and env.executed and not env.__BloxCatalogAutoStarting)
-    local failed,after,warnings=scenario({failure=true})
+    for _,options in ipairs({{settings='{"autoExecute":true}'},{legacy='{"autoExecute":true}'}})do
+        local calls,env=scenario(options);assert(calls==1 and env.executed and not env.__BloxCatalogAutoStarting)
+    end
+    local failed,after,warnings=scenario({failure=true,settings='{"autoExecute":true}'})
     assert(failed==1 and not after.__BloxCatalogAutoStarting and not after.__BloxCatalogVisualizerAutoStarted and warnings==1)
     return "Game/settings/duplicate gates, execution and failed-load guard cleanup passed"
 end

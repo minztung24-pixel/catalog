@@ -30,7 +30,7 @@ Bản cục bộ 12.52 thêm nút Skin cho Galaxy + Permanent Kitsune, ngoại h
 
 Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo sprite khi trang bị, giữ riêng icon trái physical. [Chi tiết](../docs/RELEASE-v12.53.md).
 
-Phiên bản GitHub hiện tại: **12.71**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.72**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.63.md).
 
@@ -49,3 +49,5 @@ Bản 12.69 khôi phục hiệu ứng trên cây Skull Guitar khi cầm, giữ k
 Bản 12.70 đồng bộ chuyển động Skull Guitar, khôi phục hiệu ứng clone và vòng hồi M1 trên ô đàn. [Chi tiết](../docs/RELEASE-v12.70.md).
 
 Bản 12.71 lưu Inventory/Visual/Balance, bỏ mục vũ khí Avatar, sửa tỷ lệ Plus/X, Skull Guitar, Galaxy Kitsune và tộc; thêm Lightning/Purple, Sanguine Art, CDK và Triple Dark Blade. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.71.md).
+
+Bản 12.72 khôi phục Balance/Gift 12.70, đồng bộ aura, sửa CDK sau Apply và Lightning/Purple, bổ sung đủ ngoại hình Cyborg đang trang bị. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.72.md).

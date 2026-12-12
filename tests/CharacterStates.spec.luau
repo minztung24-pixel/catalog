@@ -27,6 +27,17 @@ return function(States)
     body,c0,c1=States.attachment(weld,character)
     assert(body=="Head"and c0==weld.C0 and c1==weld.C1)
     assert(States.isRaceAccessory(accessory))
+    local nativeTail=Instance.new("Model");nativeTail.Name="SharkTail"
+    assert(States.isRaceAccessory(nativeTail),"Native proxy models are race anatomy too")
+    nativeTail:Destroy()
+    local proxy=Instance.new("Model");proxy.Name="CyborgWingsV3"
+    local root=Instance.new("Part",proxy);root.Name="RootPart"
+    local cube=Instance.new("Part",proxy);cube.Name="Cube"
+    local internal=Instance.new("Motor6D",root);internal.Part0=root;internal.Part1=cube
+    local external=Instance.new("Motor6D",head);external.Part0=head;external.Part1=root;external.C0=CFrame.new(0,2,3)
+    local attachedBody,attachedC0,_,attachedHandle=States.raceAttachment(proxy,character)
+    assert(attachedBody=="Head"and attachedHandle=="RootPart"and attachedC0==external.C0,"A proxy root is found by its external body joint rather than its first internal Cube joint")
+    external:Destroy();proxy:Destroy()
     handle.Size=Vector3.new(2,3,4)
     local hat=Instance.new("Attachment",handle);hat.Name="HatAttachment";hat.Position=Vector3.new(0,-.4,-.3)
     local anchor=Instance.new("Attachment",head);anchor.Name="HatAttachment";anchor.CFrame=CFrame.new(0,.5,0)
@@ -111,6 +122,29 @@ return function(States)
             assert(controller.stateSlots[6]==tool and #controller.tools==2,"Reuse a real ability without cloning it")
             assert(controller.stateSlots[5]:GetAttribute("ItemId")==1237 and controller.stateSlots[7]:GetAttribute("ItemId")==1158,
                 "Native IDs are required for state Tools to appear in the real hotbar")
+            controller:selectRace("Shark")
+            assert(controller:currentRace().name=="Shark","Use the currently equipped race without requiring active Awakening")
+            controller:restoreRace(true)
+            local world=workspace:FindFirstChild("_WorldOrigin")or Instance.new("Folder",workspace)
+            if world.Name~="_WorldOrigin"then world.Name="_WorldOrigin"end
+            local proxies=world:FindFirstChild("PlayerAccessoriesProxy")or Instance.new("Folder",world)
+            proxies.Name="PlayerAccessoriesProxy"
+            local ownTail=Instance.new("Model",proxies);ownTail.Name="SharkTail";ownTail:SetAttribute("Owner",player.Name)
+            local ownPart=Instance.new("Part",ownTail);ownPart.Name="RootPart"
+            local ownFX=Instance.new("ParticleEmitter",ownPart);ownFX.Enabled=true
+            local otherTail=Instance.new("Model",proxies);otherTail.Name="SharkTail";otherTail:SetAttribute("Owner","OtherFixture")
+            local otherPart=Instance.new("Part",otherTail)
+            local sourceState=player.Character:FindFirstChild("RaceTransformed")
+            controller:selectRace("Human")
+            assert(player.Character:FindFirstChild("RaceTransformed")==sourceState,"Anatomy selection never writes genuine awakening state")
+            assert(ownPart.LocalTransparencyModifier==1 and not ownFX.Enabled and otherPart.LocalTransparencyModifier==0,"Hide only this player's native proxy, including its effects")
+            ownTail:SetAttribute("Owner","OtherFixture");task.wait()
+            assert(ownPart.LocalTransparencyModifier==0 and ownFX.Enabled,"Changing a proxy owner releases the local suppression")
+            ownTail:SetAttribute("Owner",player.Name);task.wait()
+            assert(ownPart.LocalTransparencyModifier==1 and not ownFX.Enabled)
+            controller:restoreRace(true)
+            assert(ownPart.LocalTransparencyModifier==0 and ownFX.Enabled and ownTail.Parent==proxies,"Restore native proxy values without deleting native anatomy")
+            ownTail:Destroy();otherTail:Destroy()
             controller:selectRace("Human")
             assert(race.Value=="Fishman"and controller:currentRace().name=="Human"and controller.stateSlots[6].Name=="Last Resort","Preview changes the selected ability without rewriting the genuine race")
             assert(tool.Parent==controller.stateStash,"Keep a different genuine race ability safely stashed during preview")
@@ -128,7 +162,7 @@ return function(States)
             repeat task.wait()until lateRoot.LocalTransparencyModifier==1 or os.clock()>deadline
             assert(lateWing:GetAttribute("BloxCatalogVisualHidden")==true and lateRoot.LocalTransparencyModifier==1,"Suppress native wings created after selecting a race, including children added later")
             controller:restoreRace(true)
-            assert(not lateWing.Parent,"Restore removes anatomy generated during a different race preview rather than exposing it on the native race")
+            assert(lateWing.Parent and lateRoot.LocalTransparencyModifier==0,"Restore leaves native anatomy lifecycle to its original controller")
             assert(not pcall(controller.setDracoColor,controller,"Red"),"Only the two requested Draco palettes are selectable")
             lateWing:Destroy()
             local tail=Instance.new("Model",player.Character);tail.Name="KitsuneTail1"

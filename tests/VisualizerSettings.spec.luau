@@ -4,10 +4,12 @@ return function(Settings)
     local api={http=http,placeId=1,readfile=function(path)assert(files[path]);return files[path]end,
         writefile=function(path,text)files[path]=text end}
     local data,save,_,path=Settings.new(api)
+    assert(not data.autoExecute,"Auto Execute must require an explicit saved opt-in")
     data.avatar="SampleUser";data.race="Shark";data.dracoColor="Green";data.controls={T=true};data.stateSlots={["6"]=true};data.autoExecute=false
     assert(save())
     local loaded=Settings.new(api)
     assert(loaded.avatar==data.avatar and loaded.race=="Shark"and loaded.controls.T and loaded.stateSlots["6"]and not loaded.autoExecute)
+    local on=Settings.decode('{"version":1,"autoExecute":true}',http);assert(on.autoExecute)
     local imported=Settings.decode("CATALOG1:"..files[path],http)
     assert(imported.race=="Shark"and imported.dracoColor=="Green"and imported.avatar=="SampleUser")
     assert(save());files[path]="truncated"

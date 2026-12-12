@@ -17,7 +17,7 @@ function Settings.new(api)
         companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
         page="avatar",collapsed=false,race="",dracoColor="Black",controls={},stateSlots={},
-        autoExecute=true}
+        autoExecute=false}
     local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
     local raw=api.raw
     if not raw and disk then
@@ -36,7 +36,7 @@ function Settings.new(api)
         if ok and type(previous)=="string"then
             local decoded,value=pcall(function()return api.http:JSONDecode(previous)end)
             if decoded and type(value)=="table"then
-                value.weapon="";value.autoExecute=true
+                value.weapon="";value.autoExecute=false
                 local encoded,text=pcall(function()return api.http:JSONEncode(value)end)
                 if encoded then raw=text end
             end

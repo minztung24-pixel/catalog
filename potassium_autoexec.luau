@@ -4,14 +4,14 @@ if game.GameId ~= 994732206 then return end
 local player = game:GetService("Players").LocalPlayer
 if not player then game:GetService("Players"):GetPropertyChangedSignal("LocalPlayer"):Wait(); player = game:GetService("Players").LocalPlayer end
 local settingsPath = "BloxCatalog_Visualizer_" .. game.GameId .. "_" .. player.UserId .. ".json"
-local enabled = true
+local enabled = false
 if type(readfile) == "function" then
     local read, raw = pcall(readfile, settingsPath)
     if not read then read,raw=pcall(readfile,"BloxCatalog_Visualizer_"..game.PlaceId..".json")end
     if read then
         local decoded, data = pcall(game:GetService("HttpService").JSONDecode, game:GetService("HttpService"), raw)
         if not decoded or type(data) ~= "table" then warn("[Catalog] Autoexec settings invalid"); return end
-        if type(data.autoExecute) == "boolean" then enabled = data.autoExecute end
+        enabled = data.autoExecute == true
     end
 end
 if not enabled then return end

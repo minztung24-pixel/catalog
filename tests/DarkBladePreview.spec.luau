@@ -2,6 +2,80 @@ return function(Sword)
     assert(Sword.keys.M1 and Sword.keys.Z and Sword.keys.X and not Sword.keys.V,"Only Dark Blade inputs are captured")
     assert(Sword.combo(4,.3)==1 and Sword.combo(2,.8)==1 and Sword.combo(1,.3)==2)
     assert(Sword.auraColor(3,Color3.new(1,0,0))==Color3.new(1,0,0)and Sword.auraColor(1,Color3.new(1,0,0))==Color3.new(1,0,0),"Every preview stage follows the selected native aura color")
+    local auraBody=Instance.new("Model")
+    local humanoid=Instance.new("Humanoid",auraBody)
+    local layer=Instance.new("Part",humanoid);layer.Name="RightHand_BusoLayer1"
+    layer:SetAttribute("Rainbow",true);layer.Color=Color3.fromRGB(30,80,240)
+    local sentinel=Color3.fromRGB(1,1,1)
+    assert(Sword.auraColor(1,sentinel,auraBody)==layer.Color,"Rainbow sword samples the actual body phase instead of a separate clock")
+    assert(Sword.auraColor(1,Color3.new(),auraBody)==layer.Color,"A native Rainbow layer supplies its phase even without Player.BusoColor or a selected sentinel")
+    layer.Color=Color3.fromRGB(180,30,90)
+    assert(Sword.auraColor(3,sentinel,auraBody)==layer.Color,"Dynamic native color changes reach V3 too")
+    layer:SetAttribute("Rainbow",nil);layer:SetAttribute("FadeTo",Color3.new(1,0,0))
+    assert(Sword.auraColor(1,Color3.new(0,1,0),auraBody)==layer.Color,"Fade aura uses the body's currently rendered blend")
+    assert(Sword.auraColor(1,Color3.new(),auraBody)==layer.Color,"A native FadeTo layer does not depend on Player.BusoColor being present")
+    layer:SetAttribute("FadeTo",nil)
+    assert(Sword.auraColor(1,Color3.new(0,1,0),auraBody)==Color3.new(0,1,0),"An old static layer cannot override a new selected color")
+    layer.Name="RightHand_BusoLayer2"
+    local colorSource=Instance.new("Part");colorSource:SetAttribute("Rainbow",true);colorSource.Color=Color3.fromRGB(20,240,60)
+    local inverted=Instance.new("Weld",layer);inverted.Name="InvertedWeld";inverted.Part0=colorSource
+    assert(Sword.auraColor(1,sentinel,auraBody)==colorSource.Color,"Layer2 follows the native InvertedWeld Part0 color source")
+    colorSource:Destroy();inverted:Destroy()
+    layer:Destroy()
+    local shadow=Instance.new("Model");local worn=Instance.new("Folder",shadow);worn.Name="WornItems"
+    local copiedLayer=Instance.new("Part",worn);copiedLayer.Name="RightHand_BusoLayer1"
+    copiedLayer:SetAttribute("Rainbow",true);copiedLayer.Color=Color3.fromRGB(240,120,10)
+    assert(Sword.auraColor(1,sentinel,auraBody,shadow)==copiedLayer.Color,"Applied shadow descendants supply the displayed phase when native layers are not available")
+    local nativeLayer=Instance.new("Part",humanoid);nativeLayer.Name="RightHand_BusoLayer1"
+    nativeLayer:SetAttribute("Rainbow",true);nativeLayer.Color=Color3.fromRGB(90,10,240)
+    assert(Sword.auraColor(1,sentinel,auraBody,shadow)==nativeLayer.Color,"Native Humanoid phase takes precedence over a shadow's stale copied phase")
+    nativeLayer:Destroy();shadow:Destroy()
+    local world=Instance.new("Folder")
+    local body=Instance.new("Part",auraBody);body.Name="RightHand"
+    local other=Instance.new("Model");local otherBody=Instance.new("Part",other);otherBody.Name="RightHand"
+    local function proxy(target,tint)
+        local part=Instance.new("Part",world);part.Name="RightHand_BusoLayer2"
+        local source=Instance.new("Part",world);source:SetAttribute("Rainbow",true);source.Color=tint
+        local joint=Instance.new("Weld",part);joint.Name="InvertedWeld";joint.Part0=source;joint.Part1=target
+        return source
+    end
+    proxy(otherBody,Color3.new(1,0,0))
+    local ownedColor=proxy(body,Color3.new(0,0,1))
+    assert(Sword.auraColor(1,sentinel,auraBody,nil,world)==ownedColor.Color,"A WorldOrigin proxy is accepted only when its weld connects to this character")
+    ownedColor.Color=Color3.fromRGB(120,240,10)
+    assert(Sword.auraColor(3,sentinel,auraBody,nil,world)==ownedColor.Color,"An external native color source advances the blade phase without rebuilding or a separate clock")
+    body:Destroy()
+    assert(Sword.auraColor(1,sentinel,auraBody,nil,world)==sentinel,"Another player's identically named proxy must never supply our phase")
+    world:Destroy();other:Destroy()
+    assert(Sword.auraColor(1,sentinel,auraBody)==sentinel,"Missing native state never invents a rainbow phase")
+    auraBody:Destroy()
+    local active,created={},{}
+    local function clip(id,priority,looped,weight)
+        local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://"..id
+        return {Animation=animation,Priority=priority,Looped=looped,WeightCurrent=weight,Speed=1,TimePosition=.4}
+    end
+    local run=clip(10,Enum.AnimationPriority.Core,true,1)
+    local jump=clip(11,Enum.AnimationPriority.Action,false,.8)
+    local hold=clip(10432912847,Enum.AnimationPriority.Idle,true,.25)
+    local swing=clip(10432908275,Enum.AnimationPriority.Action,false,1)
+    local sourceAnimator={GetPlayingAnimationTracks=function()return active end}
+    local targetAnimator={LoadAnimation=function(_,animation)
+        local track={Animation=animation,IsPlaying=false,TimePosition=0}
+        function track:Play(_,weight,speed)self.IsPlaying=true;self.weight=weight;self.speed=speed end
+        function track:AdjustWeight(weight)self.weight=weight end
+        function track:AdjustSpeed(speed)self.speed=speed end
+        function track:Stop()self.IsPlaying=false end
+        function track:Destroy()self.destroyed=true end
+        table.insert(created,track);return track
+    end}
+    local motion=Sword.motion(sourceAnimator,targetAnimator,{Moveset={Basic={{AnimationId=swing.Animation.AnimationId}},Actions={Idle={AnimationId=hold.Animation.AnimationId}}}})
+    active={run};assert(motion:sync()==1 and #created==1 and created[1].TimePosition==.4)
+    active={run,jump,swing};assert(math.abs(motion:sync()-.2)<.0001 and #created==2,"Jump overrides the hold without duplicating native CDK M1")
+    run.TimePosition=.9;run.Speed=1.7;active={run,hold}
+    assert(motion:sync()==.25 and motion.hold==hold and created[2].destroyed,"Landing removes the stale jump and follows native hold weight")
+    assert(created[1].TimePosition==.9 and created[1].speed==1.7,"Movement remains synchronized after equip")
+    motion:close();assert(created[1].destroyed and not next(motion.tracks),"Replacing an applied rig cleans the old movement copies")
+    for _,track in ipairs({run,jump,hold,swing})do track.Animation:Destroy()end
     local source=Instance.new("Model");local right=Instance.new("Folder",source);right.Name="Right"
     local handle=Instance.new("Part",right);handle.Name="Handle"
     local blade=Instance.new("Part",right);blade.Name="Blade"

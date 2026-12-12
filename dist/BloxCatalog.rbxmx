@@ -492,7 +492,7 @@ function Settings.new(api)
         companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
         page="avatar",collapsed=false,race="",dracoColor="Black",controls={},stateSlots={},
-        autoExecute=true}
+        autoExecute=false}
     local disk=type(api.readfile)=="function" and type(api.writefile)=="function"
     local raw=api.raw
     if not raw and disk then
@@ -511,7 +511,7 @@ function Settings.new(api)
         if ok and type(previous)=="string"then
             local decoded,value=pcall(function()return api.http:JSONDecode(previous)end)
             if decoded and type(value)=="table"then
-                value.weapon="";value.autoExecute=true
+                value.weapon="";value.autoExecute=false
                 local encoded,text=pcall(function()return api.http:JSONEncode(value)end)
                 if encoded then raw=text end
             end
@@ -1436,13 +1436,13 @@ function Skin.new(storage)
 end
 return Skin
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">PortableCyborg</string><ProtectedString name="Source">return [=[
-&lt;roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"&gt;
+&lt;roblox xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"&gt;
 &lt;Meta name="ExplicitAutoJoints"&gt;true&lt;/Meta&gt;
 &lt;External&gt;null&lt;/External&gt;
 &lt;External&gt;nil&lt;/External&gt;
 &lt;Item class="Model" referent="RBX1"&gt;
 &lt;Properties&gt;
-&lt;string name="Name"&gt;CatalogCyborg&lt;/string&gt;
+&lt;string name="Name"&gt;CatalogNativeV4&lt;/string&gt;
 &lt;/Properties&gt;
 &lt;Item class="Accessory" referent="RBX2"&gt;
 &lt;Properties&gt;
@@ -1465,18 +1465,18 @@ return Skin
 &lt;Item class="MeshPart" referent="RBX3"&gt;
 &lt;Properties&gt;
 &lt;CoordinateFrame name="CFrame"&gt;
-&lt;X&gt;-357.410064697266&lt;/X&gt;
-&lt;Y&gt;73.569435119629&lt;/Y&gt;
-&lt;Z&gt;289.801940917969&lt;/Z&gt;
-&lt;R00&gt;0.034502033144&lt;/R00&gt;
-&lt;R01&gt;0.013259834610&lt;/R01&gt;
-&lt;R02&gt;-0.999316632748&lt;/R02&gt;
-&lt;R10&gt;-0.011176714674&lt;/R10&gt;
-&lt;R11&gt;0.999854564667&lt;/R11&gt;
-&lt;R12&gt;0.012881089002&lt;/R12&gt;
-&lt;R20&gt;0.999342143536&lt;/R20&gt;
-&lt;R21&gt;0.010724653490&lt;/R21&gt;
-&lt;R22&gt;0.034645214677&lt;/R22&gt;
+&lt;X&gt;1149.293701171875&lt;/X&gt;
+&lt;Y&gt;15.024247169495&lt;/Y&gt;
+&lt;Z&gt;1374.649169921875&lt;/Z&gt;
+&lt;R00&gt;-0.998093545437&lt;/R00&gt;
+&lt;R01&gt;-0.009840837680&lt;/R01&gt;
+&lt;R02&gt;-0.060930024832&lt;/R02&gt;
+&lt;R10&gt;-0.010834629647&lt;/R10&gt;
+&lt;R11&gt;0.999813258648&lt;/R11&gt;
+&lt;R12&gt;0.016001537442&lt;/R12&gt;
+&lt;R20&gt;0.060761176050&lt;/R20&gt;
+&lt;R21&gt;0.016631186008&lt;/R21&gt;
+&lt;R22&gt;-0.998013734818&lt;/R22&gt;
 &lt;/CoordinateFrame&gt;
 &lt;bool name="CanCollide"&gt;false&lt;/bool&gt;
 &lt;bool name="EnableFluidForces"&gt;false&lt;/bool&gt;
@@ -1489,12 +1489,12 @@ return Skin
 &lt;Content name="MeshId"&gt;&lt;url&gt;rbxassetid://10448161718&lt;/url&gt;&lt;/Content&gt;
 &lt;string name="Name"&gt;Handle&lt;/string&gt;
 &lt;SharedString name="PhysicalConfigData"&gt;MThFMjJGMThDRjEyNzFDMA==&lt;/SharedString&gt;
-&lt;BinaryString name="PhysicsData"&gt;&lt;![CDATA[]]&gt;&lt;/BinaryString&gt;
+&lt;BinaryString name="PhysicsData" /&gt;
 &lt;token name="RenderFidelity"&gt;1&lt;/token&gt;
 &lt;Vector3 name="RotVelocity"&gt;
-&lt;X&gt;-0.000001581951&lt;/X&gt;
-&lt;Y&gt;0.000000000000&lt;/Y&gt;
-&lt;Z&gt;0.000000856277&lt;/Z&gt;
+&lt;X&gt;-0.000001782750&lt;/X&gt;
+&lt;Y&gt;-0.000000000000&lt;/Y&gt;
+&lt;Z&gt;0.000000539884&lt;/Z&gt;
 &lt;/Vector3&gt;
 &lt;Vector3 name="Size"&gt;
 &lt;X&gt;1.287248611450&lt;/X&gt;
@@ -1503,9 +1503,9 @@ return Skin
 &lt;/Vector3&gt;
 &lt;Content name="TextureID"&gt;&lt;url&gt;rbxassetid://10459390503&lt;/url&gt;&lt;/Content&gt;
 &lt;Vector3 name="Velocity"&gt;
-&lt;X&gt;-0.000000375547&lt;/X&gt;
-&lt;Y&gt;0.000207649806&lt;/Y&gt;
-&lt;Z&gt;-0.000000693815&lt;/Z&gt;
+&lt;X&gt;-0.000000229989&lt;/X&gt;
+&lt;Y&gt;-0.000000988710&lt;/Y&gt;
+&lt;Z&gt;-0.000000759448&lt;/Z&gt;
 &lt;/Vector3&gt;
 &lt;/Properties&gt;
 &lt;Item class="Vector3Value" referent="RBX4"&gt;
@@ -1560,18 +1560,18 @@ return Skin
 &lt;Item class="MeshPart" referent="RBX7"&gt;
 &lt;Properties&gt;
 &lt;CoordinateFrame name="CFrame"&gt;
-&lt;X&gt;-356.603393554688&lt;/X&gt;
-&lt;Y&gt;74.868522644043&lt;/Y&gt;
-&lt;Z&gt;289.796691894531&lt;/Z&gt;
-&lt;R00&gt;-0.018488001078&lt;/R00&gt;
-&lt;R01&gt;-0.041298508644&lt;/R01&gt;
-&lt;R02&gt;-0.998975753784&lt;/R02&gt;
-&lt;R10&gt;-0.000012829201&lt;/R10&gt;
-&lt;R11&gt;0.999146580696&lt;/R11&gt;
-&lt;R12&gt;-0.041305333376&lt;/R12&gt;
-&lt;R20&gt;0.999829113483&lt;/R20&gt;
-&lt;R21&gt;-0.000750838313&lt;/R21&gt;
-&lt;R22&gt;-0.018472760916&lt;/R22&gt;
+&lt;X&gt;1149.320678710938&lt;/X&gt;
+&lt;Y&gt;16.321033477783&lt;/Y&gt;
+&lt;Z&gt;1375.459106445312&lt;/Z&gt;
+&lt;R00&gt;-0.999968647957&lt;/R00&gt;
+&lt;R01&gt;-0.000355004799&lt;/R01&gt;
+&lt;R02&gt;-0.007916677743&lt;/R02&gt;
+&lt;R10&gt;-0.000045517110&lt;/R10&gt;
+&lt;R11&gt;0.999236941338&lt;/R11&gt;
+&lt;R12&gt;-0.039058804512&lt;/R12&gt;
+&lt;R20&gt;0.007924508303&lt;/R20&gt;
+&lt;R21&gt;-0.039057217538&lt;/R21&gt;
+&lt;R22&gt;-0.999205470085&lt;/R22&gt;
 &lt;/CoordinateFrame&gt;
 &lt;bool name="CanCollide"&gt;false&lt;/bool&gt;
 &lt;bool name="EnableFluidForces"&gt;false&lt;/bool&gt;
@@ -1584,12 +1584,12 @@ return Skin
 &lt;Content name="MeshId"&gt;&lt;url&gt;rbxassetid://10447997395&lt;/url&gt;&lt;/Content&gt;
 &lt;string name="Name"&gt;Handle&lt;/string&gt;
 &lt;SharedString name="PhysicalConfigData"&gt;QzM1OENDRkY3NEEyNDYxMQ==&lt;/SharedString&gt;
-&lt;BinaryString name="PhysicsData"&gt;&lt;![CDATA[]]&gt;&lt;/BinaryString&gt;
+&lt;BinaryString name="PhysicsData" /&gt;
 &lt;token name="RenderFidelity"&gt;1&lt;/token&gt;
 &lt;Vector3 name="RotVelocity"&gt;
-&lt;X&gt;-0.000001581951&lt;/X&gt;
-&lt;Y&gt;0.000000000000&lt;/Y&gt;
-&lt;Z&gt;0.000000856277&lt;/Z&gt;
+&lt;X&gt;-0.000001782750&lt;/X&gt;
+&lt;Y&gt;-0.000000000000&lt;/Y&gt;
+&lt;Z&gt;0.000000539884&lt;/Z&gt;
 &lt;/Vector3&gt;
 &lt;Vector3 name="Size"&gt;
 &lt;X&gt;1.216319561005&lt;/X&gt;
@@ -1598,9 +1598,9 @@ return Skin
 &lt;/Vector3&gt;
 &lt;Content name="TextureID"&gt;&lt;url&gt;rbxassetid://10459397810&lt;/url&gt;&lt;/Content&gt;
 &lt;Vector3 name="Velocity"&gt;
-&lt;X&gt;-0.000001487926&lt;/X&gt;
-&lt;Y&gt;0.000208332232&lt;/Y&gt;
-&lt;Z&gt;-0.000002748907&lt;/Z&gt;
+&lt;X&gt;-0.000000930103&lt;/X&gt;
+&lt;Y&gt;0.000000469769&lt;/Y&gt;
+&lt;Z&gt;-0.000003071294&lt;/Z&gt;
 &lt;/Vector3&gt;
 &lt;/Properties&gt;
 &lt;Item class="Attachment" referent="RBX8"&gt;
@@ -1634,13 +1634,496 @@ return Skin
 &lt;/Item&gt;
 &lt;/Item&gt;
 &lt;/Item&gt;
+&lt;Item class="Model" referent="RBX10"&gt;
+&lt;Properties&gt;
+&lt;string name="Name"&gt;CyborgWingsV3&lt;/string&gt;
+&lt;Ref name="PrimaryPart"&gt;RBX11&lt;/Ref&gt;
+&lt;/Properties&gt;
+&lt;Item class="Folder" referent="RBX12"&gt;
+&lt;Properties&gt;
+&lt;string name="Name"&gt;xSIXxAnimationSaves&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="AnimationController" referent="RBX13"&gt;
+&lt;Properties&gt;
+&lt;/Properties&gt;
+&lt;Item class="Animator" referent="RBX14"&gt;
+&lt;Properties&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;Item class="MeshPart" referent="RBX15"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;1149.234375000000&lt;/X&gt;
+&lt;Y&gt;15.239356040955&lt;/Y&gt;
+&lt;Z&gt;1373.814453125000&lt;/Z&gt;
+&lt;R00&gt;-0.998093545437&lt;/R00&gt;
+&lt;R01&gt;-0.009840837680&lt;/R01&gt;
+&lt;R02&gt;-0.060930024832&lt;/R02&gt;
+&lt;R10&gt;-0.010834629647&lt;/R10&gt;
+&lt;R11&gt;0.999813258648&lt;/R11&gt;
+&lt;R12&gt;0.016001537442&lt;/R12&gt;
+&lt;R20&gt;0.060761176050&lt;/R20&gt;
+&lt;R21&gt;0.016631186008&lt;/R21&gt;
+&lt;R22&gt;-0.998013734818&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;bool name="CanCollide"&gt;false&lt;/bool&gt;
+&lt;bool name="CanQuery"&gt;false&lt;/bool&gt;
+&lt;bool name="CanTouch"&gt;false&lt;/bool&gt;
+&lt;bool name="CastShadow"&gt;false&lt;/bool&gt;
+&lt;Color3 name="Color"&gt;
+&lt;R&gt;0.388235300779&lt;/R&gt;
+&lt;G&gt;0.372549027205&lt;/G&gt;
+&lt;B&gt;0.384313732386&lt;/B&gt;
+&lt;/Color3&gt;
+&lt;bool name="EnableFluidForces"&gt;false&lt;/bool&gt;
+&lt;bool name="HasSkinnedMesh"&gt;true&lt;/bool&gt;
+&lt;Vector3 name="InitialSize"&gt;
+&lt;X&gt;1.127174615860&lt;/X&gt;
+&lt;Y&gt;3.068309545517&lt;/Y&gt;
+&lt;Z&gt;1.882612705231&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;bool name="Massless"&gt;true&lt;/bool&gt;
+&lt;token name="Material"&gt;1088&lt;/token&gt;
+&lt;Content name="MeshId"&gt;&lt;url&gt;https://assetdelivery.roblox.com/v1/asset/?id=10430660325&lt;/url&gt;&lt;/Content&gt;
+&lt;string name="Name"&gt;Cube028&lt;/string&gt;
+&lt;SharedString name="PhysicalConfigData"&gt;RjhBNUU3RDhGNTY0OTg2Rg==&lt;/SharedString&gt;
+&lt;BinaryString name="PhysicsData" /&gt;
+&lt;token name="RenderFidelity"&gt;1&lt;/token&gt;
+&lt;Vector3 name="RotVelocity"&gt;
+&lt;X&gt;-0.000001782750&lt;/X&gt;
+&lt;Y&gt;-0.000000000000&lt;/Y&gt;
+&lt;Z&gt;0.000000539884&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;Vector3 name="Size"&gt;
+&lt;X&gt;1.164616346359&lt;/X&gt;
+&lt;Y&gt;3.170230627060&lt;/Y&gt;
+&lt;Z&gt;1.945147991180&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;Vector3 name="Velocity"&gt;
+&lt;X&gt;-0.000000346123&lt;/X&gt;
+&lt;Y&gt;-0.000002508831&lt;/Y&gt;
+&lt;Z&gt;-0.000001142933&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;/Properties&gt;
+&lt;Item class="Motor6D" referent="RBX16"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="C0"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;0.095051072538&lt;/Y&gt;
+&lt;Z&gt;-0.175645053387&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;CoordinateFrame name="C1"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;0.017562927678&lt;/Y&gt;
+&lt;Z&gt;-0.925758659840&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;float name="MaxVelocity"&gt;0.100000001490&lt;/float&gt;
+&lt;string name="Name"&gt;Cube028Motor6D&lt;/string&gt;
+&lt;Ref name="Part0"&gt;RBX11&lt;/Ref&gt;
+&lt;Ref name="Part1"&gt;RBX15&lt;/Ref&gt;
+&lt;/Properties&gt;
+&lt;Item class="CFrameValue" referent="RBX17"&gt;
+&lt;Properties&gt;
+&lt;string name="Name"&gt;DefaultC1&lt;/string&gt;
+&lt;CoordinateFrame name="Value"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;0.016998291016&lt;/Y&gt;
+&lt;Z&gt;-0.895996093750&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;Item class="MeshPart" referent="RBX18"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;1149.153686523438&lt;/X&gt;
+&lt;Y&gt;15.397591590881&lt;/Y&gt;
+&lt;Z&gt;1372.516357421875&lt;/Z&gt;
+&lt;R00&gt;-0.998093545437&lt;/R00&gt;
+&lt;R01&gt;-0.009840837680&lt;/R01&gt;
+&lt;R02&gt;-0.060930024832&lt;/R02&gt;
+&lt;R10&gt;-0.010834629647&lt;/R10&gt;
+&lt;R11&gt;0.999813258648&lt;/R11&gt;
+&lt;R12&gt;0.016001537442&lt;/R12&gt;
+&lt;R20&gt;0.060761176050&lt;/R20&gt;
+&lt;R21&gt;0.016631186008&lt;/R21&gt;
+&lt;R22&gt;-0.998013734818&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;bool name="CanCollide"&gt;false&lt;/bool&gt;
+&lt;bool name="CanQuery"&gt;false&lt;/bool&gt;
+&lt;bool name="CanTouch"&gt;false&lt;/bool&gt;
+&lt;bool name="CastShadow"&gt;false&lt;/bool&gt;
+&lt;Color3 name="Color"&gt;
+&lt;R&gt;0.007843137719&lt;/R&gt;
+&lt;G&gt;0.490196079016&lt;/G&gt;
+&lt;B&gt;0.650980412960&lt;/B&gt;
+&lt;/Color3&gt;
+&lt;bool name="EnableFluidForces"&gt;false&lt;/bool&gt;
+&lt;bool name="HasSkinnedMesh"&gt;true&lt;/bool&gt;
+&lt;Vector3 name="InitialSize"&gt;
+&lt;X&gt;1.094209790230&lt;/X&gt;
+&lt;Y&gt;6.748557090759&lt;/Y&gt;
+&lt;Z&gt;3.959396600723&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;bool name="Massless"&gt;true&lt;/bool&gt;
+&lt;token name="Material"&gt;288&lt;/token&gt;
+&lt;Content name="MeshId"&gt;&lt;url&gt;https://assetdelivery.roblox.com/v1/asset/?id=10430660248&lt;/url&gt;&lt;/Content&gt;
+&lt;string name="Name"&gt;Cube023&lt;/string&gt;
+&lt;SharedString name="PhysicalConfigData"&gt;RjhBNUU3RDhGNTY0OTg2Rg==&lt;/SharedString&gt;
+&lt;BinaryString name="PhysicsData" /&gt;
+&lt;token name="RenderFidelity"&gt;1&lt;/token&gt;
+&lt;Vector3 name="RotVelocity"&gt;
+&lt;X&gt;-0.000001782750&lt;/X&gt;
+&lt;Y&gt;-0.000000000000&lt;/Y&gt;
+&lt;Z&gt;0.000000539884&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;Vector3 name="Size"&gt;
+&lt;X&gt;1.130556464195&lt;/X&gt;
+&lt;Y&gt;6.972725868225&lt;/Y&gt;
+&lt;Z&gt;4.090917110443&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;Vector3 name="Velocity"&gt;
+&lt;X&gt;-0.000000431552&lt;/X&gt;
+&lt;Y&gt;-0.000004866573&lt;/Y&gt;
+&lt;Z&gt;-0.000001425028&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;/Properties&gt;
+&lt;Item class="Motor6D" referent="RBX19"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="C0"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;0.095051072538&lt;/Y&gt;
+&lt;Z&gt;-0.175645053387&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;CoordinateFrame name="C1"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;-0.119850434363&lt;/Y&gt;
+&lt;Z&gt;-2.228647232056&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;float name="MaxVelocity"&gt;0.100000001490&lt;/float&gt;
+&lt;string name="Name"&gt;Cube023Motor6D&lt;/string&gt;
+&lt;Ref name="Part0"&gt;RBX11&lt;/Ref&gt;
+&lt;Ref name="Part1"&gt;RBX18&lt;/Ref&gt;
+&lt;/Properties&gt;
+&lt;Item class="CFrameValue" referent="RBX20"&gt;
+&lt;Properties&gt;
+&lt;string name="Name"&gt;DefaultC1&lt;/string&gt;
+&lt;CoordinateFrame name="Value"&gt;
+&lt;X&gt;0.000000000000&lt;/X&gt;
+&lt;Y&gt;-0.115997314453&lt;/Y&gt;
+&lt;Z&gt;-2.156997680664&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;Item class="Folder" referent="RBX21"&gt;
+&lt;Properties&gt;
+&lt;string name="Name"&gt;InitialPoses&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Part" referent="RBX11"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;1149.280883789062&lt;/X&gt;
+&lt;Y&gt;15.149879455566&lt;/Y&gt;
+&lt;Z&gt;1374.561767578125&lt;/Z&gt;
+&lt;R00&gt;-0.998093545437&lt;/R00&gt;
+&lt;R01&gt;-0.009840837680&lt;/R01&gt;
+&lt;R02&gt;-0.060930024832&lt;/R02&gt;
+&lt;R10&gt;-0.010834629647&lt;/R10&gt;
+&lt;R11&gt;0.999813258648&lt;/R11&gt;
+&lt;R12&gt;0.016001537442&lt;/R12&gt;
+&lt;R20&gt;0.060761176050&lt;/R20&gt;
+&lt;R21&gt;0.016631186008&lt;/R21&gt;
+&lt;R22&gt;-0.998013734818&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;bool name="CanCollide"&gt;false&lt;/bool&gt;
+&lt;bool name="CanQuery"&gt;false&lt;/bool&gt;
+&lt;bool name="CanTouch"&gt;false&lt;/bool&gt;
+&lt;bool name="CastShadow"&gt;false&lt;/bool&gt;
+&lt;bool name="EnableFluidForces"&gt;false&lt;/bool&gt;
+&lt;bool name="Massless"&gt;true&lt;/bool&gt;
+&lt;string name="Name"&gt;RootPart&lt;/string&gt;
+&lt;Vector3 name="RotVelocity"&gt;
+&lt;X&gt;-0.000001782750&lt;/X&gt;
+&lt;Y&gt;-0.000000000000&lt;/Y&gt;
+&lt;Z&gt;0.000000539884&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;Vector3 name="Size"&gt;
+&lt;X&gt;2.066434621811&lt;/X&gt;
+&lt;Y&gt;2.066434621811&lt;/Y&gt;
+&lt;Z&gt;1.033217310905&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;float name="Transparency"&gt;1.000000000000&lt;/float&gt;
+&lt;Vector3 name="Velocity"&gt;
+&lt;X&gt;-0.000000297816&lt;/X&gt;
+&lt;Y&gt;-0.000001151447&lt;/Y&gt;
+&lt;Z&gt;-0.000000983419&lt;/Z&gt;
+&lt;/Vector3&gt;
+&lt;/Properties&gt;
+&lt;Item class="Animation" referent="RBX22"&gt;
+&lt;Properties&gt;
+&lt;Content name="AnimationId"&gt;&lt;url&gt;rbxassetid://10528329589&lt;/url&gt;&lt;/Content&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX23"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;0.555865108967&lt;/X&gt;
+&lt;Y&gt;-0.004130599089&lt;/Y&gt;
+&lt;Z&gt;-0.046492885798&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;BASE.R&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;Item class="Bone" referent="RBX24"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;-0.004130599089&lt;/X&gt;
+&lt;Y&gt;-0.284128457308&lt;/Y&gt;
+&lt;Z&gt;0.132257997990&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;-0.821948289871&lt;/R11&gt;
+&lt;R12&gt;-0.569562137127&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.569562137127&lt;/R21&gt;
+&lt;R22&gt;-0.821948289871&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.003.R&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX25"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;-0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.006195898633&lt;/Y&gt;
+&lt;Z&gt;0.294470727444&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;-0.348857522011&lt;/R11&gt;
+&lt;R12&gt;-0.937175750732&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.937175750732&lt;/R21&gt;
+&lt;R22&gt;-0.348857522011&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.002.R&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX26"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;-0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.306862503290&lt;/Y&gt;
+&lt;Z&gt;0.331661880016&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;0.341052114964&lt;/R11&gt;
+&lt;R12&gt;-0.940044403076&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.940044403076&lt;/R21&gt;
+&lt;R22&gt;0.341052114964&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.001.R&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX27"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;-0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.645760834217&lt;/Y&gt;
+&lt;Z&gt;0.175645053387&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;0.590018630028&lt;/R11&gt;
+&lt;R12&gt;-0.807389676571&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.807389676571&lt;/R21&gt;
+&lt;R22&gt;0.590018630028&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.R&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX28"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;-0.555865108967&lt;/X&gt;
+&lt;Y&gt;-0.004130599089&lt;/Y&gt;
+&lt;Z&gt;-0.046492885798&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;1.000000000000&lt;/R11&gt;
+&lt;R12&gt;0.000000000000&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.000000000000&lt;/R21&gt;
+&lt;R22&gt;1.000000000000&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;BASE.L&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;Item class="Bone" referent="RBX29"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;0.004130599089&lt;/X&gt;
+&lt;Y&gt;-0.284128457308&lt;/Y&gt;
+&lt;Z&gt;0.132257997990&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;-0.821948289871&lt;/R11&gt;
+&lt;R12&gt;-0.569562137127&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.569562137127&lt;/R21&gt;
+&lt;R22&gt;-0.821948289871&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.003.L&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX30"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.006195898633&lt;/Y&gt;
+&lt;Z&gt;0.294470727444&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;-0.348857522011&lt;/R11&gt;
+&lt;R12&gt;-0.937175750732&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.937175750732&lt;/R21&gt;
+&lt;R22&gt;-0.348857522011&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.002.L&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX31"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.306862503290&lt;/Y&gt;
+&lt;Z&gt;0.331661880016&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;0.341052114964&lt;/R11&gt;
+&lt;R12&gt;-0.940044403076&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.940044403076&lt;/R21&gt;
+&lt;R22&gt;0.341052114964&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.001.L&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;Item class="Bone" referent="RBX32"&gt;
+&lt;Properties&gt;
+&lt;CoordinateFrame name="CFrame"&gt;
+&lt;X&gt;0.004130599089&lt;/X&gt;
+&lt;Y&gt;0.645760834217&lt;/Y&gt;
+&lt;Z&gt;0.175645053387&lt;/Z&gt;
+&lt;R00&gt;1.000000000000&lt;/R00&gt;
+&lt;R01&gt;0.000000000000&lt;/R01&gt;
+&lt;R02&gt;0.000000000000&lt;/R02&gt;
+&lt;R10&gt;0.000000000000&lt;/R10&gt;
+&lt;R11&gt;0.590018630028&lt;/R11&gt;
+&lt;R12&gt;-0.807389676571&lt;/R12&gt;
+&lt;R20&gt;0.000000000000&lt;/R20&gt;
+&lt;R21&gt;0.807389676571&lt;/R21&gt;
+&lt;R22&gt;0.590018630028&lt;/R22&gt;
+&lt;/CoordinateFrame&gt;
+&lt;string name="Name"&gt;Wing.L&lt;/string&gt;
+&lt;/Properties&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
+&lt;/Item&gt;
 &lt;/Item&gt;
 &lt;SharedStrings&gt;
 &lt;SharedString md5="QzM1OENDRkY3NEEyNDYxMQ=="&gt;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AAAABAAAAAwAAAAFAAAABQAAAAwAAAANAAAABQAAAA0AAAAOAAAABQAAAA4AAAAPAAAABQAAAA8AAAAQAAAABQAAABAAAAAGAAAABwAAAAkAAAARAAAACAAAABIAAAAJAAAACQAAABMAAAARAAAACQAAABIAAAAbAAAACQAAABsAAAAiAAAACQAAACIAAAAeAAAACQAAAB4AAAAdAAAACQAAAB0AAAAUAAAACQAAABQAAAAVAAAACQAAABUAAAATAAAACgAAABEAAAAWAAAACgAAABYAAAALAAAACwAAAA0AAAAMAAAACwAAABYAAAAXAAAACwAAABcAAAAYAAAACwAAABgAAAANAAAADQAAABgAAAAOAAAADgAAABgAAAAZAAAADgAAABkAAAAPAAAADwAAABkAAAAaAAAAEQAAABMAAAAWAAAAEwAAABUAAAAcAAAAEwAAABwAAAAWAAAAFAAAAB0AAAAVAAAAFQAAAB0AAAAeAAAAFQAAAB4AAAAfAAAAFQAAAB8AAAAcAAAAFgAAABwAAAAXAAAAFwAAABwAAAAYAAAAGAAAABwAAAAfAAAAGAAAAB8AAAAgAAAAGAAAACAAAAAZAAAAGQAAACAAAAAaAAAAGgAAACAAAAAhAAAAGwAAACMAAAAgAAAAGwAAACAAAAAiAAAAHgAAACIAAAAgAAAAHgAAACAAAAAfAAAAIAAAACMAAAAhAAAA&lt;/SharedString&gt;
+&lt;SharedString md5="RjhBNUU3RDhGNTY0OTg2Rg=="&gt;Q1NHUEhTAAAAAEJMT0NL&lt;/SharedString&gt;
 &lt;SharedString md5="MThFMjJGMThDRjEyNzFDMA=="&gt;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&lt;/SharedString&gt;
 &lt;/SharedStrings&gt;
 &lt;/roblox&gt;]=]
-</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CyborgAttachments</string><ProtectedString name="Source">return {{["handle"] = "Handle", ["c0"] = {-5.5203305038276085e-08, -0.24882884323596954, 0.5027642250061035, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, -0.42210841178894043, -0.03946525976061821, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["body"] = "UpperTorso"}, {["handle"] = "Handle", ["c0"] = {2.7970674338628223e-16, 0.02385755628347397, -0.5338873863220215, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, 0, -0.2672155499458313, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["body"] = "Head"}}
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CyborgAttachments</string><ProtectedString name="Source">return {{["sourceName"] = "CyborgAccessory1", ["name"] = "CyborgAccessory", ["body"] = "UpperTorso", ["handle"] = "Handle", ["c0"] = {-5.5203305038276085e-08, -0.24882884323596954, 0.5027642250061035, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, -0.42210841178894043, -0.03946525976061821, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["proxy"] = false, ["scale"] = 1.0332173109054565, ["version"] = 1}, {["sourceName"] = "CyborgAccessory2", ["name"] = "CyborgAccessory", ["body"] = "Head", ["handle"] = "Handle", ["c0"] = {2.7970674338628223e-16, 0.02385755628347397, -0.5338873863220215, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, 0, -0.2672155499458313, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["proxy"] = false, ["scale"] = 1.0332173109054565, ["version"] = 1}, {["sourceName"] = "CyborgWingsV3", ["name"] = "CyborgWingsV3", ["body"] = "UpperTorso", ["handle"] = "RootPart", ["c0"] = {0.00619589863345027, 0.29756078124046326, 0.6323285102844238, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["c1"] = {0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1}, ["proxy"] = true, ["scale"] = 1.0332173109054565, ["version"] = 3}}
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">PortableDual</string><ProtectedString name="Source">return [=[
 &lt;roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"&gt;
 &lt;Meta name="ExplicitAutoJoints"&gt;true&lt;/Meta&gt;
@@ -11168,11 +11651,12 @@ function Models.load(key,ops)
     if key=="shark"or key=="cyborg"then
         local name=key=="shark"and "FishmanAccessory"or "CyborgAccessory"
         for index,entry in ipairs(key=="shark"and SharkAttachments or CyborgAttachments)do
-            local item=assert(model:FindFirstChild(name..index))
-            item.Name=name
+            local item=assert(model:FindFirstChild(entry.sourceName or name..index))
+            item.Name=entry.name or name
             item:SetAttribute("RaceBody",entry.body);item:SetAttribute("RaceHandle",entry.handle)
             item:SetAttribute("RaceC0",CFrame.new(table.unpack(entry.c0)));item:SetAttribute("RaceC1",CFrame.new(table.unpack(entry.c1)))
-            item:SetAttribute("RaceVersion",1);item:SetAttribute("RaceScale",1)
+            item:SetAttribute("RaceVersion",entry.version or 1);item:SetAttribute("RaceScale",entry.scale or 1)
+            if entry.proxy then item:SetAttribute("RaceProxy",true);item:SetAttribute("WeldTo",entry.body)end
         end
     end
     return model
@@ -11236,9 +11720,94 @@ function AvatarBody.fit(model,character)
 end
 
 return AvatarBody
-</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarWearables</string><ProtectedString name="Source">local Wearables={}
-local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true,WingV2=true}
-function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">RaceV4</string><ProtectedString name="Source">-- Equipped race anatomy only. No Awakening state, progression or input is changed here.
+local V4={}
+local anatomy={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
+    GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco",WingV2="Draco",
+    SharkTail="Shark",BunnyEars="Rabbit",AngelWingsV3="Angel",CyborgWingsV3="Cyborg"}
+local races={Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true}
+function V4.race(item)
+    if not(item:IsA("Model")or item:IsA("Accoutrement")or item:IsA("Folder")or item:IsA("BasePart")or item:IsA("Attachment"))then return end
+    local name=item:GetAttribute("BloxCatalogOwned")and item:GetAttribute("BloxCatalogRace")
+    return anatomy[item.Name]or races[name]and name
+end
+function V4.ownedProxy(item,player)
+    return V4.race(item)~=nil and item:GetAttribute("Owner")==player.Name
+end
+function V4.ready(item)
+    local nodes=item:GetDescendants();if #nodes&gt;2000 then return false end
+    table.insert(nodes,item)
+    for _,node in ipairs(nodes)do if node:IsA("MeshPart")and node.MeshId==""then return false end end
+    return true
+end
+local function hiddenProperty(node)
+    if node:IsA("BasePart")then return "LocalTransparencyModifier",1 end
+    if node:IsA("Decal")or node:IsA("Texture")then return "Transparency",1 end
+    if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")
+        or node:IsA("Fire")or node:IsA("Smoke")or node:IsA("Sparkles")or node:IsA("Highlight")
+        or node:IsA("BillboardGui")or node:IsA("SurfaceGui")then return "Enabled",false end
+end
+local function transparent(sequence)
+    for _,point in ipairs(sequence.Keypoints)do if point.Value~=1 or point.Envelope~=0 then return false end end
+    return true
+end
+function V4.visibility()
+    local self={roots={}}
+    function self:hide(root)
+        if self.closed then return end
+        local record=self.roots[root]
+        if not record then
+            record={attribute=root:GetAttribute("BloxCatalogVisualHidden"),nodes={}}
+            self.roots[root]=record
+            local function hideNode(node)
+                local property,hidden=hiddenProperty(node)
+                if not property or record.nodes[node]then return end
+                local saved={property=property,value=node[property],hidden=hidden};record.nodes[node]=saved
+                node[property]=hidden
+                saved.connection=node:GetPropertyChangedSignal(property):Connect(function()
+                    if self.roots[root]==record and node[property]~=hidden then node[property]=hidden end
+                end)
+                if node:IsA("ParticleEmitter")then
+                    saved.transparency=node.Transparency;node.Transparency=NumberSequence.new(1);node:Clear()
+                    saved.particles=node:GetPropertyChangedSignal("Transparency"):Connect(function()
+                        if self.roots[root]==record and not transparent(node.Transparency)then node.Transparency=NumberSequence.new(1)end
+                    end)
+                elseif node:IsA("Trail")then node:Clear()end
+            end
+            record.added=root.DescendantAdded:Connect(hideNode)
+            hideNode(root)
+            for _,node in ipairs(root:GetDescendants())do hideNode(node)end
+            root:SetAttribute("BloxCatalogVisualHidden",true)
+            record.changed=root:GetAttributeChangedSignal("BloxCatalogVisualHidden"):Connect(function()
+                if self.roots[root]==record and root:GetAttribute("BloxCatalogVisualHidden")~=true then root:SetAttribute("BloxCatalogVisualHidden",true)end
+            end)
+            record.removed=root.AncestryChanged:Connect(function()
+                if not root.Parent then self:release(root)end
+            end)
+        end
+    end
+    function self:release(root)
+        local record=self.roots[root];if not record then return end
+        self.roots[root]=nil;record.added:Disconnect();record.changed:Disconnect();record.removed:Disconnect()
+        for _,saved in pairs(record.nodes)do
+            saved.connection:Disconnect();if saved.particles then saved.particles:Disconnect()end
+        end
+        for node,saved in pairs(record.nodes)do
+            if node.Parent and node[saved.property]==saved.hidden then node[saved.property]=saved.value end
+            if node.Parent and saved.transparency and transparent(node.Transparency)then node.Transparency=saved.transparency end
+        end
+        if root.Parent then root:SetAttribute("BloxCatalogVisualHidden",record.attribute)end
+    end
+    function self:close()
+        if self.closed then return end;self.closed=true
+        for root in pairs(self.roots)do self:release(root)end
+    end
+    return self
+end
+return V4
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarWearables</string><ProtectedString name="Source">local RaceV4 = require(script.Parent.RaceV4)
+local Wearables={}
+function Wearables.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function Wearables.stripRaceAccessories(model)
     for _,item in ipairs(model:GetDescendants())do
         if Wearables.isRaceAccessory(item)then item:Destroy()end
@@ -11331,22 +11900,61 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
         end end
     end
     function self:refresh()
-        if source==character then return end
         local attached,queue,edges,paths={},{},{},{}
-        local roots=auraOnly and {}or character:GetChildren()
+        local roots,rootSet,proxyParts={},{},{}
+        local function addRoot(item)
+            if not(item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
+                or item:FindFirstChildOfClass("Humanoid")or Wearables.isFruitEffect(item)
+                or gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item)then return end
+            local ancestor=item
+            while ancestor do if rootSet[ancestor]then return end;ancestor=ancestor.Parent end
+            for i=#roots,1,-1 do if roots[i]:IsDescendantOf(item)then rootSet[roots[i]]=nil;table.remove(roots,i)end end
+            rootSet[item]=true;table.insert(roots,item)
+        end
+        if not auraOnly and source~=character then for _,item in ipairs(character:GetChildren())do addRoot(item)end end
         local auraBodies={}
         local candidates=character:GetDescendants()
+        local characterNodes=table.clone(candidates)
         local world=workspace:FindFirstChild("_WorldOrigin")
-        if world then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
+        if world and source~=character then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies and not auraOnly then
+            local player=game:GetService("Players"):GetPlayerFromCharacter(character)
+            for _,item in ipairs(proxies:GetChildren())do if RaceV4.race(item)then
+                local nodes=item:GetDescendants()
+                local owned=player and RaceV4.ownedProxy(item,player)or false
+                if not player then
+                    -- Test/non-player rigs have no Player owner; require an external body joint.
+                    local function connected(joint)
+                        if not(joint:IsA("JointInstance")or joint:IsA("WeldConstraint")or joint:IsA("AnimationConstraint"))then return false end
+                        local a,b=joint.Part0,joint.Part1
+                        if not a or not b then return false end
+                        return a.Parent==character and bodyNames[a.Name]and b:IsDescendantOf(item)
+                            or b.Parent==character and bodyNames[b.Name]and a:IsDescendantOf(item)
+                    end
+                    for _,node in ipairs(characterNodes)do if connected(node)then owned=true;break end end
+                    if not owned then for _,node in ipairs(nodes)do if connected(node)then owned=true;break end end end
+                end
+                if owned then
+                    addRoot(item)
+                    for _,node in ipairs(nodes)do
+                        table.insert(candidates,node)
+                        if node:IsA("BasePart")then proxyParts[node]=true end
+                    end
+                    table.insert(candidates,item)
+                    if item:IsA("BasePart")then proxyParts[item]=true end
+                end
+            end end
+        end
         for _,part in ipairs(candidates)do
-            if not auraOnly and Wearables.isRaceAccessory(part)and part.Parent~=character then table.insert(roots,part)end
-            local body=Wearables.auraBody(part,character)
-            if body then auraBodies[part]=body;table.insert(roots,part);attached[part]=body end
+            if not auraOnly and source~=character and Wearables.isRaceAccessory(part)and part:IsDescendantOf(character)then addRoot(part)end
+            local body=source~=character and Wearables.auraBody(part,character)
+            if body then auraBodies[part]=body;addRoot(part);attached[part]=body end
         end
         for _,v in ipairs(character:GetChildren())do
             if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
         end
-        for _,v in ipairs(character:GetDescendants())do
+        for _,v in ipairs(candidates)do
             if v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
                 local a,b=v.Part0,v.Part1
                 if a and b then
@@ -11408,6 +12016,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                     for _,pair in ipairs(entry.parts)do
                         pair.body=attached[pair.source]or anchor
                         pair.aura=auraBodies[item]~=nil
+                        pair.proxy=proxyParts[pair.source]==true or item:GetAttribute("RaceProxy")==true
                         pair.path=paths[pair.source]
                         pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
                     end
@@ -11423,13 +12032,14 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             local hidden=bodyHidden or item:GetAttribute("BloxCatalogVisualHidden")==true
             for _,pair in ipairs(entry.parts)do
                 if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
-                    local offset=not pair.aura and hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    local offset=not pair.aura and (hideSource or pair.proxy)and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
                     pair.copy.CFrame=pair.target.CFrame*offset
                     pair.copy.Transparency=pair.source.Transparency
                     pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
+                    pair.copy.LocalTransparencyModifier=hidden and 1 or 0
                     if hideSource then
                         if entry.hidden[pair.source]==nil then entry.hidden[pair.source]=pair.source.LocalTransparencyModifier end
-                        pair.source.LocalTransparencyModifier=1;pair.copy.LocalTransparencyModifier=hidden and 1 or 0
+                        pair.source.LocalTransparencyModifier=1
                     end
                 end
             end
@@ -11442,10 +12052,15 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                 pair.copy.C0=pair.source.C0;pair.copy.C1=pair.source.C1
                 if pair.source:IsA("Motor6D")or pair.source:IsA("AnimationConstraint")then pair.copy.Transform=pair.source.Transform end
             end end
-            if hideSource then for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
-                if entry.hidden[pair.source]==nil or pair.source.Enabled then entry.hidden[pair.source]=pair.source.Enabled end
-                pair.copy.Enabled=not hidden and entry.hidden[pair.source];pair.source.Enabled=false
-            end end end
+            for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
+                local enabled=pair.source.Enabled
+                if hideSource then
+                    if entry.hidden[pair.source]==nil or enabled then entry.hidden[pair.source]=enabled end
+                    enabled=entry.hidden[pair.source];pair.source.Enabled=false
+                end
+                pair.copy.Enabled=not hidden and enabled
+                if pair.source:IsA("ParticleEmitter")or pair.source:IsA("Beam")or pair.source:IsA("Trail")then pair.copy.Transparency=pair.source.Transparency end
+            end end
         end
     end
     function self:close()
@@ -12542,7 +13157,70 @@ function Sword.setHeld(weapon,held)
     end
     if not held then Sword.trails(weapon.model,false)end
 end
-function Sword.auraColor(stage,color)return color end
+function Sword.auraColor(stage,color,character,shadow,world)
+    local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
+    local function sample(node)
+        if not node:IsA("BasePart")or not node.Name:match("_BusoLayer[12]$")then return end
+        local weld=node:FindFirstChild("InvertedWeld")
+        local source=weld and weld:IsA("JointInstance")and weld.Part0 or node
+        if source and (source:GetAttribute("Rainbow")or source:GetAttribute("FadeTo")or rainbow and source.Name:match("_BusoLayer1$"))then return source.Color end
+    end
+    -- Native layers live under Humanoid; some Layer2 proxies move to _WorldOrigin.
+    for _,node in ipairs(character and character:GetDescendants()or {})do
+        local current=sample(node);if current then return current end
+    end
+    world=world or workspace:FindFirstChild("_WorldOrigin")
+    for _,node in ipairs(character and world and world:GetChildren()or {})do
+        local weld=node:FindFirstChild("InvertedWeld")
+        if weld and weld:IsA("JointInstance")and
+            (weld.Part0 and weld.Part0:IsDescendantOf(character)or weld.Part1 and weld.Part1:IsDescendantOf(character))then
+            local current=sample(node);if current then return current end
+        end
+    end
+    for _,node in ipairs(shadow and shadow~=character and shadow:GetDescendants()or {})do
+        local current=sample(node);if current then return current end
+    end
+    return color
+end
+function Sword.motion(source,target,definition)
+    local self={target=target,source=source,tracks={}}
+    local excluded={}
+    local function id(animation)return animation.AnimationId:match("%d+$")or animation.AnimationId end
+    for _,move in ipairs(definition.Moveset.Basic)do excluded[id(move)]=true end
+    for _,move in pairs(definition.Moveset.Actions)do if move.AnimationId then excluded[id(move)]=true end end
+    local holdId=id(definition.Moveset.Actions.Idle)
+    local function remove(entry)
+        pcall(entry.track.Stop,entry.track,0);entry.track:Destroy();entry.animation:Destroy()
+    end
+    function self:sync()
+        local seen,override={},0;self.hold=nil
+        for _,track in ipairs(source:GetPlayingAnimationTracks())do
+            local clipId=id(track.Animation)
+            if clipId==holdId then self.hold=track
+            elseif not excluded[clipId]then
+                seen[track]=true
+                local entry=self.tracks[track]
+                if not entry then
+                    local animation=track.Animation:Clone()
+                    local ok,copy=pcall(target.LoadAnimation,target,animation)
+                    if not ok then animation:Destroy();error(copy)end
+                    entry={track=copy,animation=animation};self.tracks[track]=entry
+                end
+                local copy=entry.track;copy.Priority=track.Priority;copy.Looped=track.Looped
+                if not copy.IsPlaying then copy:Play(0,track.WeightCurrent,track.Speed)
+                else copy:AdjustWeight(track.WeightCurrent,0);copy:AdjustSpeed(track.Speed)end
+                if math.abs(copy.TimePosition-track.TimePosition)&gt;.03 then copy.TimePosition=track.TimePosition end
+                if track.Priority~=Enum.AnimationPriority.Core and track.Priority.Value&gt;=Enum.AnimationPriority.Action.Value then override=math.max(override,track.WeightCurrent)end
+            end
+        end
+        for track,entry in pairs(self.tracks)do if not seen[track]then remove(entry);self.tracks[track]=nil end end
+        return math.clamp(self.hold and self.hold.WeightCurrent or 1-override,0,1)
+    end
+    function self:close()
+        for _,entry in pairs(self.tracks)do remove(entry)end;table.clear(self.tracks)
+    end
+    return self
+end
 function Sword.combat(native)
     if type(native)=="table"and native.Lvl and native.Cooldown and native.Cost and native.Cap then return native end
     -- shortcut: unloaded legacy movesets use local preview timings; prefer streamed data when available.
@@ -12603,6 +13281,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         self.auraRecolor=nil
     end
     function driver:stop(a)
+        if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
         if self.weapon then Sword.trails(self.weapon.model,false)end
@@ -12611,13 +13290,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         local character=player.Character
         local enabled=held and Sword.hasAura(character)
         local value=player:FindFirstChild("BusoColor")
-        local color=Sword.auraColor(self.stage,value and value.Value or Color3.new())
-        local rainbow=math.round(color.R*255)==1 and math.round(color.G*255)==1 and math.round(color.B*255)==1
+        local selected=value and value.Value or Color3.new()
+        local color=enabled and Sword.auraColor(self.stage,selected,character,a.renderSource or sourceFor())or selected
         local enchant=a.tool:GetAttribute("Enchant")or self.weapon.model:GetAttribute("Enchant")or "Base"
-        local state=enabled and tostring(color)..tostring(enchant)or "off"
-        if rainbow then color=Color3.fromHSV(workspace:GetServerTimeNow()*.06%1,1,1)end
+        local disabled=self.weapon.model:GetAttribute("DisableBusoAura")==true
+        local state=enabled and tostring(selected)..tostring(enchant)..tostring(disabled)or "off"
         if self.auraState==state then
-            if rainbow and self.auraRecolor then self.auraRecolor.Value=color end
+            if self.auraRecolor then self.auraRecolor.Value=color end
+            a.tool:SetAttribute("BloxCatalogAuraColor",color)
             return
         end
         self:clearAura();self.auraState=state
@@ -12627,7 +13307,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:AddTag(entry.part,"Blade")end end
         local ok,cleanup,recolor=pcall(function()
             local scripts=player:FindFirstChild("PlayerScripts");local visuals=scripts and scripts:FindFirstChild("AuraVisuals")
-            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,enchant,self.weapon.model:GetAttribute("DisableBusoAura")==true)
+            return require(assert(visuals and visuals:FindFirstChild("AuraifyWeapon"),"Native haki visuals unavailable"))(self.weapon.model,color,enchant,disabled)
         end)
         for _,entry in ipairs(self.weapon.parts)do if entry.blade then game.CollectionService:RemoveTag(entry.part,"Blade")end end
         self.auraNodes={}
@@ -12651,14 +13331,34 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
         end
         if held then
             if not a.render then a:visual()end
+            if self.itemId==1239 then
+                local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
+                if self.motion and (self.motion.target~=a.animator or self.motion.source~=source)then self.motion:close();self.motion=nil end
+                if not self.motion and source then
+                    for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then
+                        entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil
+                    end end
+                    self.motion=Sword.motion(source,a.animator,self.definition)
+                end
+                self.holdWeight=self.motion and self.motion:sync()or 1
+            end
             if not a.charge and os.clock()&gt;=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()&gt;(a.activeUntil or 0))then
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
                 local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
                 local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
                 local name=self.itemId==1250 and (speed&gt;24 and "NPC_Run_darkblade"or speed&gt;2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade")or self.definition.Moveset.Actions.Idle.AnimationId
                 if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or not a.activeTrack.Looped then a.idleName=name;a:playVisual(name,true)end
+                if self.itemId==1239 and a.activeTrack then
+                    local native=self.motion and self.motion.hold
+                    a.activeTrack.Priority=native and native.Priority or Enum.AnimationPriority.Idle
+                    a.activeTrack:AdjustWeight(self.holdWeight or 1,0)
+                    a.activeTrack:AdjustSpeed(native and native.Speed or 1)
+                    if native and math.abs(a.activeTrack.TimePosition-native.TimePosition)&gt;.03 then a.activeTrack.TimePosition=native.TimePosition end
+                end
                 a.activeUntil=math.huge
             end
+        elseif self.motion then
+            self.motion:close();self.motion=nil
         end
         local display=a.render or sourceFor()or player.Character
         if not held then display=Preview.activeVisual(display)end
@@ -13301,9 +14001,44 @@ function Lightning.new(player,sourceFor,notify)
     local driver={ownedRender=true,label="Lightning",keys={M1=true,Z=true,X=true,C=true,V=true,F=true},effects={}}
     local actor=KitsunePreview.new(player,sourceFor,notify,driver)
     local attach,detach,close=actor.attach,actor.detach,actor.close
+    local function ownsRender(a)
+        return a.render and a.renderRoot and not a.borrowed and a.render~=player.Character
+            and a.render~=sourceFor()and a.renderRoot:IsDescendantOf(a.render)
+            and a.render:GetAttribute("BloxCatalogOwned")==true
+    end
     function driver:animation(name)return name end
     function driver:updateUI()end
-    function driver:frame(a,frame)return frame end
+    function driver:finish(a,completed)
+        local skill=self.skill;self.skill=nil
+        if skill then
+            if skill.hold and skill.hold.Parent then skill.hold.Value=false;skill.hold:Destroy()end
+            local index=skill.hold and table.find(a.holds,skill.hold)
+            if index then table.remove(a.holds,index)end
+            for track in pairs(skill.tracks)do pcall(track.Stop,track,.1)end
+            if not completed then for node in pairs(skill.resources)do a.proxies[node]=nil;node:Destroy()end end
+        end
+        a.activeTrack=nil;a.aimYaw=nil;a.aimGoal=nil;a.aimTrackUntil=nil
+        a.charge=nil;a.busyUntil=0
+        for key,deadline in pairs(a.cooldowns)do
+            if deadline==math.huge then a.cooldowns[key]=os.clock()+(a.durations[key]or 0)end
+        end
+        if ownsRender(a)then a.renderRoot.Anchored=true end
+    end
+    function driver:frame(a,frame)
+        if self.skill and os.clock()&gt;=self.skill.deadline then self:finish(a,true)end
+        if not self.skill then a.aimYaw=nil;a.aimGoal=nil;a.aimTrackUntil=nil end
+        local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
+        if not root then return frame end
+        -- ownedRender must follow physics even when the source avatar's displayed root is cached.
+        frame=root.CFrame
+        local source=a.renderSource
+        if source and type(source:GetAttribute("VisualFloorDistance"))=="number"then
+            frame=KitsunePreview.displayFrame(character,source)
+        end
+        if self.skill and a.aimYaw then frame=CFrame.new(frame.Position)*a.aimYaw end
+        if ownsRender(a)then a.renderRoot.Anchored=true end
+        return frame
+    end
     function driver:effect(name,payload)
         if not self.effects[name]then self.effects[name]=require(storage.EffectContainer.Lightning2[name])end
         local identity=type(getthreadidentity)=="function"and getthreadidentity()
@@ -13312,23 +14047,45 @@ function Lightning.new(player,sourceFor,notify)
         if identity and type(setthreadidentity)=="function"then setthreadidentity(identity)end
         assert(ok,why)
     end
-    local function emit(name,payload)actor:workVisual(function()driver:effect(name,payload)end)end
-    function driver:stop()
+    local function emit(name,payload,skill)
+        local epoch,owner=actor.epoch,driver.owner
+        actor:workVisual(function()
+            if actor.epoch~=epoch or driver.owner~=owner or not actor.tool or actor.tool.Parent~=player.Character
+                or skill and driver.skill~=skill then return end
+            local ok,why=xpcall(function()
+                assert(payload.Root==actor.renderRoot and payload.Character==actor.render and ownsRender(actor),
+                    "Lightning FX requires an isolated preview rig")
+                driver:effect(name,payload)
+            end,debug.traceback)
+            if not ok then
+                if skill and driver.skill==skill then driver:finish(actor)end
+                error(why)
+            end
+        end)
+    end
+    function driver:stop(a)
+        self:finish(a or actor)
         if self.motion then self.motion:close();self.motion=nil end
         if self.proxy then self.proxy:Destroy();self.proxy=nil end
     end
     function driver:update(a)
+        if not a.tool or a.tool.Parent~=player.Character then self:stop(a);return end
         if not a.renderRoot or not a.render or not self.owner then return end
+        assert(ownsRender(a),"Lightning FX requires an isolated preview rig")
+        -- Keep the passive render alive; skill lifetime is bounded separately by skill.deadline.
         a.activeUntil=math.huge
         if not self.proxy or self.proxy.Parent~=a.render then
-            self:stop()
+            if self.motion then self.motion:close();self.motion=nil end
+            if self.proxy then self.proxy:Destroy()end
             local proxy=Instance.new("Folder");proxy.Name="LightningOrbs";proxy.Parent=a.render;self.proxy=proxy
             proxy:SetAttribute("Absorbed",0)
             for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i;orb:SetAttribute("IgnoreCharge",true)end
             a.renderRoot:SetAttribute("LightningSkin",self.purple and "Purple"or "Blue")
             emit("Passive",{Player=self.owner,Character=a.render,Root=a.renderRoot,Proxy=proxy})
             for name,entry in pairs(a.tracks)do if name:match("^base%d*$")then entry.track:Stop(0);entry.track:Destroy();entry.animation:Destroy();a.tracks[name]=nil end end
-            self.motion=FightingGunPreview.guitarMotion(player.Character.Humanoid.Animator,a.animator,{Moveset={OffensiveIdle={AnimationId="-1"}}})
+            local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
+            local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+            if animator then self.motion=FightingGunPreview.guitarMotion(animator,a.animator,{Moveset={OffensiveIdle={AnimationId="-1"}}})end
         end
         if self.motion then self.motion:sync()end
         if self.mouse and a.aimGoal then self.mouse.Value=a.aimGoal end
@@ -13352,47 +14109,62 @@ function Lightning.new(player,sourceFor,notify)
         local now=os.clock()
         if now&lt;(self.busyUntil or 0)or now&lt;(self.cooldowns[key]or 0)then return false end
         local cooldown=self.metadata.Cooldown[key=="M1"and "TAP"or key]or 0
+        driver:finish(self)
+        local skill={tracks={},resources={},deadline=now+13.5};driver.skill=skill
         self.durations[key]=cooldown;self.cooldowns[key]=now+cooldown;self.busyUntil=now+.3
+        local function play(name,looped)
+            local track=self:playVisual(name,looped)
+            if track then skill.tracks[track]=true end
+        end
         self:workVisual(function()
+            if driver.skill~=skill then return end
+            local ok,why=xpcall(function()
             local model,root=self:visual();driver:update(self)
             local goal=self:aimAt(player:GetMouse().Hit.Position,180,key=="F")
             driver.mouse.Value=goal;self.aimRange=180;self.aimPlanar=key=="F"
-            local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+            local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold);skill.hold=hold
             local frame=CFrame.lookAt(root.Position,goal)
             local payload={player=driver.owner,Player=driver.owner,Root=root,Character=model,Origin=root.Position,
                 Proxy=driver.proxy,Holding=hold,MousePos=driver.mouse,StartCFrame=frame,EndCFrame=CFrame.new(goal),Stage=1,
                 Range=180,Speed=150,Duration=1,Absorbed=0,SIZE_AND_HITBOX_MULTIPLIER=1}
             if key=="M1"then
                 local targets=Instance.new("Folder",model);targets.Name="LightningM1Targets";payload.Proxy=targets
-                self:deferVisual(6,function()targets:Destroy()end)
+                skill.resources[targets]=true;self.proxies[targets]=true
+                self:deferVisual(6,function()targets:Destroy();self.proxies[targets]=nil end)
             end
-            self:playVisual(({M1="Lightning_M1Loop",Z="Lightning_ZHold",X="Lightning_XHold",C="Lightning_CWindup",V="Lightning_VHold",F="Lightning_ZHold"})[key],true)
-            emit(key=="M1"and "M1"or key=="Z"and "ZHeld"or key,payload)
+            play(({M1="Lightning_M1Loop",Z="Lightning_ZHold",X="Lightning_XHold",C="Lightning_CWindup",V="Lightning_VHold",F="Lightning_ZHold"})[key],true)
+            emit(key=="M1"and "M1"or key=="Z"and "ZHeld"or key,payload,skill)
             self:chargeVisual(key,held,key=="V"and .6 or .25,function()
+                if driver.skill~=skill then return end
+                skill.deadline=os.clock()+1.2
                 hold.Value=false
-                if key=="M1"then if self.activeTrack then self.activeTrack:Stop(.1)end;return end
+                for track in pairs(skill.tracks)do if track.Looped then track:Stop(.1)end end
+                if key=="M1"then return end
                 payload=table.clone(payload);payload.Stage=2
                 if key=="Z"then
                     local hitbox=Instance.new("Part",workspace.CurrentCamera);hitbox.Name="BloxCatalogLightningProjectile"
                     hitbox.CFrame=frame;hitbox.Transparency=1;hitbox.CanCollide=false;hitbox.CanTouch=false;hitbox.CanQuery=false
                     payload.Hitbox=hitbox;self.proxies[hitbox]=true
+                    skill.resources[hitbox]=true
                     self:deferVisual(1.2,function()hitbox:Destroy();self.proxies[hitbox]=nil end)
-                    self:playVisual("Lightning_ZFire")
+                    play("Lightning_ZFire")
                 elseif key=="X"then
                     local cloud=Instance.new("Part",workspace.CurrentCamera);cloud.Name="BloxCatalogLightningCloudProxy"
                     cloud.Anchored=true;cloud.Transparency=1;cloud.CanCollide=false;cloud.CanTouch=false;cloud.CanQuery=false
                     cloud.CFrame=CFrame.new(goal+Vector3.new(0,40,0));payload.CloudProxy=cloud
                     payload.CloudId="BloxCatalogLightningCloud_"..game.HttpService:GenerateGUID(false)
                     payload.CloudScale=1;payload.SizeMult=1;payload.Height=40;self.proxies[cloud]=true
+                    skill.resources[cloud]=true
                     self:deferVisual(5,function()cloud:Destroy();self.proxies[cloud]=nil end)
-                    self:playVisual("Lightning_XFire")
+                    play("Lightning_XFire")
                 elseif key=="C"then payload.Position=goal;payload.endPoint=goal;payload.EndPoint2=goal;payload.dur=.4;payload.timeUntilReachedEndPoint=.4;payload.distTravelledForward=(goal-root.Position).Magnitude
-                elseif key=="V"then payload.TargetPosition=goal;self:playVisual("Lightning_VFire")
-                elseif key=="F"then payload.DashDist=90;payload.StartCFrame2=frame;payload.newCF=CFrame.new(goal)end
-                emit(key,payload)
+                elseif key=="V"then payload.TargetPosition=goal;play("Lightning_VFire")
+                elseif key=="F"then payload.DashDist=90;payload.StartCFrame2=frame;payload.newCF=CFrame.new(goal);payload.CaughtRoots={}end
+                emit(key,payload,skill)
             end)
-            self:deferVisual(6,function()hold:Destroy()end)
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
+            end,debug.traceback)
+            if not ok then if driver.skill==skill then driver:finish(self)end;error(why)end
         end)
         return true
     end
@@ -13441,7 +14213,7 @@ function NativeAbilities.unlockedMastery(metadata)
         if type(value)=="number"and value==value and value&gt;=1 and value&lt;=600 and value%1==0 then mastery=math.max(mastery or 1,value)end
     end
     -- The native skill UI caps mastery at 600, separately from skill thresholds.
-    return mastery and (metadata.id==1250 and 563 or 600)
+    return mastery and 600
 end
 
 local function connect(player)
@@ -15516,13 +16288,12 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     local expanded=false
     local reducedMotion=Gui.ReducedMotionEnabled
     local previousSelection=Gui.SelectedObject
-    local height=completed and 236 or (q.discountLabel and 296 or 264)
+    local height=completed and 236 or (q.discountLabel and 344 or 264)
     local gui=Instance.new("ScreenGui")
     gui.Name="BloxCatalogCheckout";gui.ResetOnSpawn=false
     gui:SetAttribute("Simulation",true)
     gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
-    -- CanvasGroup input bounds must share the full-screen backdrop's coordinate space.
-    gui.IgnoreGuiInset=true;gui.ScreenInsets=Enum.ScreenInsets.None
+    gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
     local order=0
     for _,child in ipairs(playerGui:GetChildren())do
         if child:IsA("ScreenGui")then order=math.max(order,child.DisplayOrder)end
@@ -15580,7 +16351,6 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     local title=bold(label("Title",completed and "Purchase completed" or "Buy item",20,16,270,28,25))
     title.TextColor3=Color3.fromRGB(213,215,221)
     local close=button("Close","",404,8,40,40,function()self:cancel()end)
-    table.insert(connections,close.MouseButton1Click:Connect(function()self:cancel()end))
     close.BackgroundTransparency=1
     local closeIcon=symbol("Icon","x",8,8,24)
     closeIcon.Parent=close;closeIcon.ZIndex=5
@@ -15615,16 +16385,16 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
         end
         if q.discountLabel then
             local row=Instance.new("Frame",panel)
-            row.Name="DiscountRow";row.Position=UDim2.fromOffset(20,142);row.Size=UDim2.fromOffset(416,48)
+            row.Name="DiscountRow";row.Position=UDim2.fromOffset(20,154);row.Size=UDim2.fromOffset(416,56)
             row.BackgroundColor3=Color3.fromRGB(32,34,39);row.BorderSizePixel=0;row.ZIndex=2
             Instance.new("UICorner",row).CornerRadius=UDim.new(0,8)
-            symbol("DiscountIcon","robux",36,158,16)
-            local discount=bold(label("Discount",q.discountLabel,64,152,328,28,18))
-            discount.TextWrapped=false;discount.TextTruncate=Enum.TextTruncate.AtEnd
-            local toggle=button("DiscountToggle","",0,0,416,48,function()self:toggleDiscount()end)
+            symbol("DiscountIcon","roblox-plus",36,173,18)
+            bold(label("Discount",q.discountLabel,62,168,326,28,18))
+            local toggle=button("DiscountToggle","",0,0,416,56,function()self:toggleDiscount()end)
             toggle.Parent=row;toggle.BackgroundTransparency=1;toggle.ZIndex=4
-            -- Foundation Accordion uses ChevronLargeDown at Small icon size.
-            local arrow=symbol("DiscountArrow","chevron-large-down",404,158,16)
+            local arrow=label("DiscountArrow","chevron-small-down",390,168,32,28,16)
+            arrow.FontFace=iconFont;arrow.TextWrapped=false;arrow.AutoLocalize=false
+            arrow.TextXAlignment=Enum.TextXAlignment.Center
             local function detail(name,text,x,y,w,strong)
                 local node=label(name,text,x,y,w,24,strong and 18 or 15)
                 if strong then bold(node)end
@@ -15639,16 +16409,16 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
                 local function align()image.Position=UDim2.fromOffset(420-node.TextBounds.X-20,y+5)end
                 table.insert(connections,node:GetPropertyChangedSignal("TextBounds"):Connect(align));align()
             end
-            detail("DiscountSubtotal","Subtotal",36,200,200)
-            detailAmount("DiscountSubtotalAmount",number(q.price),200)
-            detail("DiscountSavings","Roblox Plus",36,228,200)
-            detailAmount("DiscountSavingsAmount","- "..number(q.price-q.cost),228)
+            detail("DiscountSubtotal","Subtotal",36,216,200)
+            detailAmount("DiscountSubtotalAmount",number(q.price),216)
+            detail("DiscountSavings","Roblox Plus",36,244,200)
+            detailAmount("DiscountSavingsAmount","- "..number(q.price-q.cost),244)
             local line=Instance.new("Frame",panel)
-            line.Name="DiscountDivider";line.Position=UDim2.fromOffset(36,260);line.Size=UDim2.fromOffset(384,1)
+            line.Name="DiscountDivider";line.Position=UDim2.fromOffset(36,276);line.Size=UDim2.fromOffset(384,1)
             line.BackgroundColor3=Color3.fromRGB(87,89,98);line.BorderSizePixel=0;line.ZIndex=3
             line.Visible=false;table.insert(discountParts,line)
-            detail("DiscountTotal","Total",36,272,200,true)
-            detailAmount("DiscountTotalAmount",number(q.cost),272,true)
+            detail("DiscountTotal","Total",36,288,200,true)
+            detailAmount("DiscountTotalAmount",number(q.cost),288,true)
         end
     end
     local primary=button(completed and "OK" or "Buy",completed and "OK" or "Buy",20,height-(completed and 60 or 86),416,40,function()
@@ -15683,10 +16453,10 @@ function RobloxPrompt.open(playerGui,data,completed,onBuy,onCancel)
     function self:toggleDiscount()
         if completed or not q.discountLabel or submitted or destroyed or closingAge~=nil then return false end
         expanded=not expanded;gui:SetAttribute("DiscountExpanded",expanded)
-        height=expanded and 408 or 296
+        height=expanded and 456 or 344
         panel.Size=UDim2.fromOffset(456,height)
-        panel.DiscountRow.Size=UDim2.fromOffset(416,expanded and 160 or 48)
-        panel.DiscountArrow.Rotation=expanded and -180 or 0
+        panel.DiscountRow.Size=UDim2.fromOffset(416,expanded and 168 or 56)
+        panel.DiscountArrow.Text=expanded and "chevron-small-up"or "chevron-small-down"
         for _,node in ipairs(discountParts)do node.Visible=expanded end
         primary.Position=UDim2.fromOffset(20,height-86)
         terms.Position=UDim2.fromOffset(20,height-39)
@@ -15948,7 +16718,7 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             iconRectOffset=q.item.iconRectOffset,iconRectSize=q.item.iconRectSize,
             balance=state.balance.robux,price=q.price,cost=q.cost,
             discountLabel=q.discount and q.cost&lt;q.price and ("Saving "..(q.price-q.cost).." with Plus")or nil,
-            resultText="You have successfully bought "..q.item.name:gsub("^Permanent%s+","").." for "..q.username.."."
+            resultText="You have successfully bought "..q.item.name:gsub("^Permanent%s+","").."."
         },completed,function()binding:confirm()end,function()binding:cancel(true)end)
         checkout=view.gui
         binding.phase=completed and "Completed"or "Confirm";elapsed=0
@@ -22211,7 +22981,9 @@ return Controls
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CharacterStates</string><ProtectedString name="Source">local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local CharacterControls = require(script.Parent.CharacterControls)
 local PortableModels = require(script.Parent.PortableModels)
+local RaceV4 = require(script.Parent.RaceV4)
 local States={}
+States.V4=RaceV4
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
     {key="J",name="Aura",action="BoundActionBuso",order=3,offset=Vector2.new(107,107),ids={1445}},
@@ -22244,12 +23016,10 @@ function States.missingControls(owned,added)
     return result
 end
 
-local raceAccessories={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
-    GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco"}
-function States.isRaceAccessory(item)return raceAccessories[item.Name]~=nil or item.Name=="WingV2"and item:IsA("Model")end
+function States.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function States.pruneRace(character,race)
     for _,item in ipairs(character:GetDescendants())do
-        local owner=raceAccessories[item.Name]or item.Name=="WingV2"and item:IsA("Model")and "Draco"
+        local owner=RaceV4.race(item)
         if owner and owner~=race then item:Destroy()end
     end
 end
@@ -22283,6 +23053,19 @@ function States.attachment(weld,character)
     if not weld:IsA("JointInstance")or not weld.Part0 or not weld.Part1 then return end
     if weld.Part0.Parent==character then return weld.Part0.Name,weld.C0,weld.C1 end
     if weld.Part1.Parent==character then return weld.Part1.Name,weld.C1,weld.C0 end
+end
+function States.raceAttachment(item,character)
+    local joints=item:GetDescendants()
+    if not item:IsDescendantOf(character)then
+        for _,node in ipairs(character:GetDescendants())do if node:IsA("JointInstance")then table.insert(joints,node)end end
+    end
+    for _,weld in ipairs(joints)do
+        local body,c0,c1=States.attachment(weld,character)
+        if body then
+            local attached=weld.Part0.Parent==character and weld.Part1 or weld.Part0
+            if attached and attached:IsDescendantOf(item)then return body,c0,c1,attached.Name end
+        end
+    end
 end
 function States.savedDracoEntry(item,metadata)
     local body,handle
@@ -22343,7 +23126,7 @@ local function cached(node)
     assert(result[1],result[2]);modules[node]=result[2];return result[2]
 end
 function States.new(player)
-    local self={added={},tools={},stateSlots={},stateParents={},visuals={},hidden={},hiddenModels={},connections={},templates={},raceEpoch=0,dracoColor="Black"}
+    local self={added={},tools={},stateSlots={},stateParents={},visuals={},connections={},templates={},raceEpoch=0,dracoColor="Black"}
     self.actionPrefix="BloxCatalogContext_"..game.HttpService:GenerateGUID(false).."_"
     local storage=game:GetService("ReplicatedStorage")
     local templateCache=storage:FindFirstChild("BloxCatalogRaceTemplates")
@@ -22354,7 +23137,7 @@ function States.new(player)
     local function readTemplates()
         table.clear(self.templates)
         for _,copy in ipairs(templateCache:GetChildren())do
-            local name=raceAccessories[copy.Name]or copy.Name=="WingV2"and "Draco";local body=copy:GetAttribute("RaceBody")
+            local name=RaceV4.race(copy);local body=copy:GetAttribute("RaceBody")
             local c0,c1=copy:GetAttribute("RaceC0"),copy:GetAttribute("RaceC1")
             if name and type(body)=="string"and typeof(c0)=="CFrame"and typeof(c1)=="CFrame"then
                 self.templates[name]=self.templates[name]or {}
@@ -22363,10 +23146,15 @@ function States.new(player)
         end
     end
     readTemplates()
-    if not self.templates.Cyborg then
+    local hasCyborgWings=false
+    for _,entry in ipairs(self.templates.Cyborg or {})do if entry.copy.Name=="CyborgWingsV3"then hasCyborgWings=true end end
+    if not hasCyborgWings then
         local ok,cyborg=pcall(PortableModels.load,"cyborg")
         if ok then
-            for _,item in ipairs(cyborg:GetChildren())do item.Parent=templateCache end
+            if #cyborg:GetChildren()&gt;#(self.templates.Cyborg or {})then
+                for _,entry in ipairs(self.templates.Cyborg or {})do entry.copy:Destroy()end
+                for _,item in ipairs(cyborg:GetChildren())do item.Parent=templateCache end
+            end
             cyborg:Destroy();readTemplates()
         end
     end
@@ -22562,66 +23350,87 @@ function States.new(player)
         if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
-        for _,connection in pairs(self.raceVisibility or {})do connection:Disconnect()end
-        self.raceVisibility={}
-        local projected=self.raceProjection
-        if projected and projected.node.Parent and projected.node.Value==projected.written then projected.node.Value=projected.original end
+        self.selectedProjection=nil
+        if self.raceVisibility then self.raceVisibility:close();self.raceVisibility=nil end
         self.raceProjection=nil
-        local wings=self.wingProjection
-        if wings and wings.character.Parent and wings.character:GetAttribute("Accessory_DracoWings")==true then
-            wings.character:SetAttribute("Accessory_DracoWings",wings.original)
-        end
-        self.wingProjection=nil
         for _,item in ipairs(self.visuals)do item:Destroy()end;table.clear(self.visuals)
-        for part,value in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=value end end
-        local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
-        local native=States.race(actual and actual.Value or "Human")
-        for model,saved in pairs(self.hiddenModels)do if model.Parent then
-            local owner=raceAccessories[model.Name]or model.Name=="WingV2"and "Draco"
-            if saved.generated and owner and native and owner~=native.name then model:Destroy()
-            else model:SetAttribute("BloxCatalogVisualHidden",saved.value)end
-        end end
-        table.clear(self.hiddenModels)
-        self.raceOriginalItems=nil
-        table.clear(self.hidden);self.selected=nil
-        if player.Character and actual and native then States.pruneRace(player.Character,native.name)end
+        -- Native controllers own their anatomy; restoring a preview must never destroy it.
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
-    function self:hideRaceItem(item,copy)
+    function self:hideRaceItem(item)
         if not States.isRaceAccessory(item)then return end
-        if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
-        item:SetAttribute("BloxCatalogVisualHidden",true)
-        for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
-            if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
-            part.LocalTransparencyModifier=1
-            self.raceVisibility=self.raceVisibility or {}
-            if not self.raceVisibility[part]then
-                self.raceVisibility[part]=part:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
-                    if self.selected and self.hidden[part]~=nil and part.LocalTransparencyModifier~=1 then part.LocalTransparencyModifier=1 end
-                end)
-            end
-        end end
+        if not self.raceVisibility then self.raceVisibility=RaceV4.visibility()end
+        self.raceVisibility:hide(item)
+    end
+    function self:syncRaceItem(item)
+        if not self.selected then return end
+        local owner=RaceV4.race(item);if not owner then return end
+        local projected=false;local ancestor=item
+        while ancestor and self.selectedProjection do
+            if ancestor:GetAttribute("BloxCatalogRaceProjection")==self.selectedProjection then projected=true;break end
+            ancestor=ancestor.Parent
+        end
+        local keep=owner==self.selected.name and (not self.selectedProjection or projected)
+        if keep then
+            if self.raceVisibility then self.raceVisibility:release(item)end
+            if item:GetAttribute("BloxCatalogVisualHidden")==true then item:SetAttribute("BloxCatalogVisualHidden",nil)end
+        else self:hideRaceItem(item)end
     end
     function self:hideRaceCopies()
         if not self.selected then return end
-        local sources={player.Character}
+        local sources={}
+        if player.Character then table.insert(sources,player.Character)end
         local body=self.bodySource and self.bodySource()
         if body and body~=player.Character then table.insert(sources,body)end
         for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat,self.lightningCombat})do
             if combat.render then table.insert(sources,combat.render)end
         end
         for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
-            local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
-            if owner and owner~=self.selected.name then self:hideRaceItem(item,true)
-            elseif owner then
-                item:SetAttribute("BloxCatalogVisualHidden",nil)
-                local head=source:FindFirstChild("Head")
-                if head and head.LocalTransparencyModifier&lt;.99 then
-                    for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then part.LocalTransparencyModifier=0 end end
-                end
-            end
+            self:syncRaceItem(item)
+        end end
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies then for _,item in ipairs(proxies:GetChildren())do
+            if RaceV4.ownedProxy(item,player)then self:syncRaceItem(item)
+            elseif self.raceVisibility then self.raceVisibility:release(item)end
         end end
     end
+    local proxyContainer,proxyAdded
+    local proxyWatchers={}
+    local function unwatchProxy(item)
+        local connections=proxyWatchers[item];if not connections then return end
+        proxyWatchers[item]=nil
+        for _,connection in ipairs(connections)do connection:Disconnect()end
+        if self.raceVisibility then self.raceVisibility:release(item)end
+    end
+    local function clearProxyWatchers()
+        if proxyAdded then proxyAdded:Disconnect();proxyAdded=nil end
+        for item in pairs(proxyWatchers)do unwatchProxy(item)end
+        proxyContainer=nil
+    end
+    local function watchProxies()
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local container=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if container==proxyContainer then return end
+        clearProxyWatchers();proxyContainer=container
+        if not container then return end
+        local function watch(item)
+            if proxyWatchers[item]then return end
+            local function sync()
+                if self.closed then return end
+                if self.selected and RaceV4.ownedProxy(item,player)then self:syncRaceItem(item)
+                elseif self.raceVisibility then self.raceVisibility:release(item)end
+            end
+            proxyWatchers[item]={item:GetAttributeChangedSignal("Owner"):Connect(sync),
+                item:GetPropertyChangedSignal("Name"):Connect(sync),item.AncestryChanged:Connect(function()
+                    if item.Parent~=proxyContainer then unwatchProxy(item)end
+                end)}
+            sync()
+        end
+        proxyAdded=container.ChildAdded:Connect(watch)
+        for _,item in ipairs(container:GetChildren())do watch(item)end
+    end
+    watchProxies()
     function self:setDracoColor(color)
         assert(color=="Black"or color=="Green","Màu cánh Draco không hợp lệ")
         local palette=assert(cached(storage.Assets.SkinnedRigs.Wings.DracoWings)[color],"Chưa tải màu cánh Draco")
@@ -22631,29 +23440,38 @@ function States.new(player)
     end
     local function remember(character)
         local groups={}
-        local transformed=character:FindFirstChild("RaceTransformed")
-        local version=transformed and transformed:IsA("BoolValue")and transformed.Value and 4 or 1
-        for _,item in ipairs(character:GetDescendants())do
-            local race=raceAccessories[item.Name]or item.Name=="WingV2"and item:IsA("Model")and "Draco"
+        local owner=game:GetService("Players"):GetPlayerFromCharacter(character)
+        local candidates=character:GetDescendants()
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        local proxies=world and world:FindFirstChild("PlayerAccessoriesProxy")
+        if proxies and owner then for _,item in ipairs(proxies:GetChildren())do
+            if RaceV4.ownedProxy(item,owner)then table.insert(candidates,item)end
+        end end
+        for _,item in ipairs(candidates)do
+            local race=RaceV4.race(item)
             if race and not item:GetAttribute("BloxCatalogOwned")then
                 groups[race]=groups[race]or {};table.insert(groups[race],item)
             end
         end
         for name,items in pairs(groups)do
+            -- Equipped anatomy does not attest an active Awakening or its gear state.
+            local version=1
             local saved={}
             for _,item in ipairs(items)do
+                if not RaceV4.ready(item)then continue end
                 local flag=item.Archivable;item.Archivable=true;local copy=item:Clone();item.Archivable=flag
-                for _,weld in ipairs(item:GetDescendants())do
-                    local body,c0,c1=States.attachment(weld,character)
+                do
+                    local body,c0,c1,handle=States.raceAttachment(item,character)
                     if body then
                         cleanRaceCopy(copy)
                         copy:SetAttribute("RaceBody",body);copy:SetAttribute("RaceC0",c0);copy:SetAttribute("RaceC1",c1)
                         copy:SetAttribute("RaceVersion",version)
                         local root=character:FindFirstChild("HumanoidRootPart")
                         local scale=root and root.Size.Y/2 or 1;copy:SetAttribute("RaceScale",scale)
-                        local handle=item.Name=="WingV2"and "RootPart"or "Handle";copy:SetAttribute("RaceHandle",handle)
+                        copy:SetAttribute("RaceHandle",handle)
+                        copy:SetAttribute("RaceProxy",item.Parent==proxies)
+                        copy:SetAttribute("RaceSource",item.Parent==proxies and "Proxy"or "Character")
                         table.insert(saved,{copy=copy,body=body,c0=c0,c1=c1,handle=handle,version=version,scale=scale})
-                        break
                     end
                 end
                 if #saved==0 or saved[#saved].copy~=copy then copy:Destroy()end
@@ -22668,7 +23486,7 @@ function States.new(player)
                     else entry.copy:Destroy()end
                 end
                 self.templates[name]=previous
-            elseif #saved&gt;0 and (version&gt;previousVersion or version==previousVersion and #saved&gt;=#previous)then
+            elseif #saved==#items and #saved&gt;0 and (#saved&gt;#previous or #saved==#previous and version&gt;=previousVersion)then
                 for _,old in ipairs(self.templates[name]or {})do old.copy:Destroy()end
                 for _,entry in ipairs(saved)do entry.copy.Parent=templateCache end
                 self.templates[name]=saved
@@ -22684,30 +23502,34 @@ function States.new(player)
     end
     function self:selectRace(name)
         assert(not self.closed,"Race preview closed")
-        local race=assert(States.race(name),"Unknown race");self:scanRaces()
+        local race=assert(States.race(name),"Unknown race");self:scanRaces();watchProxies()
         local character=assert(player.Character,"Wait for your character")
         local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
         local native=States.race(self.raceProjection and self.raceProjection.original or actual and actual.Value or "Human")
         local templates=self.templates[race.name]
         assert(native and native.name==race.name or race.name=="Human"or templates and #templates&gt;0,
-            race.name=="Draco"and self.savedRaceError or "Chưa tải mẫu tộc "..race.name..". Đứng gần người có tộc đó rồi Quét mẫu.")
+            race.name=="Draco"and self.savedRaceError or "Chưa tải đủ ngoại hình tộc "..race.name..". Đứng gần người đang trang bị tộc đó rồi Quét mẫu.")
         self:restoreRace(true)
         local epoch=self.raceEpoch
         if native and native.name==race.name and race.name~="Draco"then
             self.selected=race;self:hideRaceCopies();if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
-        self.raceOriginalItems={}
-        for _,item in ipairs(character:GetDescendants())do if States.isRaceAccessory(item)then self.raceOriginalItems[item]=true end end
+        self.selectedProjection=self.actionPrefix..epoch
         for _,item in ipairs(character:GetDescendants())do
             self:hideRaceItem(item)
         end
-        local savedWings=false
         for _,entry in ipairs(templates or {})do
+            assert(self.raceEpoch==epoch and character==player.Character and not self.closed,"Race preview replaced")
             local body=character:FindFirstChild(entry.body);assert(body,"Race attachment body unavailable")
-            local copy=entry.copy:Clone();copy:SetAttribute("BloxCatalogOwned",true)
+            local copy=entry.copy:Clone();table.insert(self.visuals,copy);copy:SetAttribute("BloxCatalogOwned",true)
+            copy:SetAttribute("BloxCatalogRace",race.name);copy:SetAttribute("BloxCatalogVisualHidden",nil)
+            copy:SetAttribute("RaceVersion",entry.version)
+            copy:SetAttribute("BloxCatalogRaceProjection",self.selectedProjection)
+            copy:SetAttribute("Owner",nil)
             cleanRaceCopy(copy)
-            for _,node in ipairs(copy:GetDescendants())do
+            local nodes=copy:GetDescendants();table.insert(nodes,copy)
+            for _,node in ipairs(nodes)do
                 if node:IsA("LuaSourceContainer")or node:IsA("JointInstance")and (not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(copy)or not node.Part1:IsDescendantOf(copy))then node:Destroy()
                 elseif node:IsA("BasePart")then node.Anchored=false;node.CanCollide=false;node.CanTouch=false;node.Massless=true;node.LocalTransparencyModifier=0 end
             end
@@ -22717,27 +23539,18 @@ function States.new(player)
                 local factor=type(entry.scale)=="number"and entry.scale&gt;0 and entry.scale&lt;math.huge and character.HumanoidRootPart.Size.Y/2/entry.scale or 1
                 local hat0,hat1=States.hornAttachment(copy,body,factor);c0,c1=hat0 or c0,hat1 or c1
             end
-            local handle=assert(copy:FindFirstChild(entry.handle or "Handle"));handle.CFrame=body.CFrame*c0*c1:Inverse()
+            local handle=assert(copy:FindFirstChild(entry.handle or "Handle",true));handle.CFrame=body.CFrame*c0*c1:Inverse()
             local weld=Instance.new("Weld",handle);weld.Part0=body;weld.Part1=handle;weld.C0=c0;weld.C1=c1
-            copy.Parent=character;table.insert(self.visuals,copy)
+            copy.Parent=character
             if copy.Name=="WingV2"then
-                savedWings=true
                 States.colorDraco(copy,cached(storage.Assets.SkinnedRigs.Wings.DracoWings)[self.dracoColor])
+                assert(self.raceEpoch==epoch and character==player.Character and not self.closed,"Race preview replaced")
                 local idle=copy:FindFirstChild("Idle",true);local controller=copy:FindFirstChildOfClass("AnimationController")
                 if idle and idle:IsA("Animation")and controller then
                     local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
                     local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
                 end
             end
-        end
-        if race.name=="Draco"and not savedWings then
-            assert(not character.UpperTorso:FindFirstChild("WingV2"),"Bộ cánh gốc đang hoạt động; khôi phục trạng thái trước khi xem Draco")
-            self.wingProjection={character=character,original=character:GetAttribute("Accessory_DracoWings")}
-            character:SetAttribute("Accessory_DracoWings",true)
-            local deadline=os.clock()+4
-            while self.raceEpoch==epoch and character==player.Character and character.Parent and not character.UpperTorso:FindFirstChild("WingV2")and os.clock()&lt;deadline do task.wait(.03)end
-            assert(self.raceEpoch==epoch and not self.closed,"Race preview replaced")
-            assert(character.UpperTorso:FindFirstChild("WingV2"),"Game chưa tải xong bộ cánh Draco")
         end
         self.selected=race
         self:hideRaceCopies()
@@ -22757,8 +23570,7 @@ function States.new(player)
             local item=node
             while item and item~=character do
                 if States.isRaceAccessory(item)then
-                    local owner=raceAccessories[item.Name]or item.Name=="WingV2"and "Draco"
-                    if owner~=self.selected.name then self:hideRaceItem(item)end
+                    self:syncRaceItem(item)
                     break
                 end
                 item=item.Parent
@@ -22856,12 +23668,13 @@ function States.new(player)
             local button=self.added[def.key]
             if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil;game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         end
-        for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
+        watchProxies()
         self:hideRaceCopies()
         if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
     end))
     function self:close()
         self.closed=true
+        clearProxyWatchers()
         game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end
@@ -25887,8 +26700,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.71", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.71");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.72", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.72");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
