@@ -1,4 +1,4 @@
--- Catalog v12.76 simulator. Snapshot place version 4632.
+-- Catalog v12.77 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -12219,6 +12219,16 @@ local KitsunePreview = (function()
 local AvatarWearables = AvatarWearables
 local AvatarBody = AvatarBody
 local Preview={}
+local placementObservers=setmetatable({},{__mode="k"})
+function Preview.watchPlacement(model,callback)
+    local observers=placementObservers[model]
+    if not observers then observers={};placementObservers[model]=observers end
+    local token={};observers[token]=callback
+    return function()
+        observers[token]=nil
+        if placementObservers[model]==observers and not next(observers)then placementObservers[model]=nil end
+    end
+end
 function Preview.sourceChanged(actor,source,ready)
     return ready~=false and actor.render~=nil and not actor.transformed and actor.renderSource~=source
         and not actor.charge and (not actor.activeTrack or actor.activeTrack.Looped or not actor.activeTrack.IsPlaying)
@@ -12298,6 +12308,8 @@ function Preview.transform(actor,build)
 end
 function Preview.place(model,root,frame)
     model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
+    local observers=placementObservers[model]
+    if observers then for _,callback in pairs(observers)do callback()end end
 end
 function Preview.displayFrame(character,source)
     local root=character.HumanoidRootPart
@@ -13534,7 +13546,11 @@ function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
     local back=attachment and attachment.Position or Vector3.new(0,0,body.Size.Z/2)
     -- shortcut: back-attachment fallback until the native unequipped dummy is streamed.
-    return CFrame.new(back+Vector3.new(0,body.Size.Y*.1,.12))*CFrame.Angles(0,0,math.rad(150))*CFrame.Angles(0,math.pi,0)*centerToHandle
+    return CFrame.new(back+Vector3.new(0,-body.Size.Y*.25,.12))*CFrame.Angles(0,0,math.rad(120))*CFrame.Angles(0,math.pi,0)*centerToHandle
+end
+function Sword.groupPose(poses,held,group)
+    local phase=poses and poses[held and "Equipped"or "Unequipped"]
+    return phase and phase[group]
 end
 function Sword.endpoint(frame,point,distance,planar)
     local near=Preview.aim(frame,point,distance,planar)
@@ -13799,6 +13815,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     end
     function driver:stop(a)
         Sword.cancelRequest(a)
+        if self.unwatch then self.unwatch();self.unwatch=nil;self.followDisplay=nil end
         if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
@@ -13898,10 +13915,25 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             end
         end end
         self.weapon.model.Parent=workspace.CurrentCamera
+        if self.followDisplay~=display then
+            if self.unwatch then self.unwatch()end
+            self.followDisplay=display
+            self.unwatch=Preview.watchPlacement(display,function()
+                if self.weapon and a.tool and a.tool.Parent and self.followDisplay==display then
+                    self:position(display,a.tool.Parent==player.Character)
+                end
+            end)
+        end
+        self:position(display,held)
+        self:aura(a,held)
+    end
+    function driver:position(display,held)
+        local body=display:FindFirstChild(held and "RightHand"or "UpperTorso")or display:FindFirstChild(held and "Right Arm"or "Torso")
+        if not body then return end
         local offset=held and Sword.grip(body,self.grip,self.itemId==1250 and self.stage)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
         for _,entry in ipairs(self.weapon.parts)do
             local motor=entry.motor
-            local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
+            local pose=Sword.groupPose(self.poses,held,entry.group)
             if self.itemId~=1250 then
                 local groupBody=Sword.attachmentBody(display,self.itemId,held,entry.group)or body
                 local groupPose=pose and CFrame.new(table.unpack(pose))or (held and Sword.grip(groupBody)or offset)
@@ -13909,7 +13941,6 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 entry.part.CFrame=groupBody.CFrame*groupPose*(motor and entry.groupRootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.groupOffset)
             else entry.part.CFrame=body.CFrame*offset*(motor and entry.rootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.offset)end
         end
-        self:aura(a,held)
     end
     function driver:effect(path,payload)
         if not self.effects[path]then
@@ -28193,8 +28224,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.76", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.76");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.77", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.77");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

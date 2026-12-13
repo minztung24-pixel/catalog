@@ -1,6 +1,16 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
 local Preview={}
+local placementObservers=setmetatable({},{__mode="k"})
+function Preview.watchPlacement(model,callback)
+    local observers=placementObservers[model]
+    if not observers then observers={};placementObservers[model]=observers end
+    local token={};observers[token]=callback
+    return function()
+        observers[token]=nil
+        if placementObservers[model]==observers and not next(observers)then placementObservers[model]=nil end
+    end
+end
 function Preview.sourceChanged(actor,source,ready)
     return ready~=false and actor.render~=nil and not actor.transformed and actor.renderSource~=source
         and not actor.charge and (not actor.activeTrack or actor.activeTrack.Looped or not actor.activeTrack.IsPlaying)
@@ -80,6 +90,8 @@ function Preview.transform(actor,build)
 end
 function Preview.place(model,root,frame)
     model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
+    local observers=placementObservers[model]
+    if observers then for _,callback in pairs(observers)do callback()end end
 end
 function Preview.displayFrame(character,source)
     local root=character.HumanoidRootPart

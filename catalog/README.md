@@ -30,7 +30,7 @@ Bản cục bộ 12.52 thêm nút Skin cho Galaxy + Permanent Kitsune, ngoại h
 
 Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo sprite khi trang bị, giữ riêng icon trái physical. [Chi tiết](../docs/RELEASE-v12.53.md).
 
-Phiên bản GitHub hiện tại: **12.76**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.77**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.63.md).
 
@@ -59,3 +59,5 @@ Bản 12.74 giữ bốn quả cầu Lightning/Purple khi đổi vũ khí, sửa 
 Bản 12.75 sửa di chuyển Lightning Z/F, giữ–thả Sanguine và X CDK; bổ sung các pha Kitsune/Galaxy, đầy đuôi để thử ngay và lựa chọn tộc/kiếm ngẫu nhiên cho clone. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.75.md).
 
 Bản 12.76 sửa chuyển động/hiệu ứng Magnet và skin sau Apply, vũ khí theo cơ thể skill Lightning, dáng cầm V2/V3 và vị trí cất Dark Blade; bổ sung model Magnet tải theo từng trái. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.76.md).
+
+Bản 12.77 sửa Dark Blade ngừng bám người khi cất, khôi phục vị trí cất cũ và đồng bộ kiếm ngay sau cơ thể hiển thị di chuyển. [Kiểm chứng](../docs/RELEASE-v12.77.md).

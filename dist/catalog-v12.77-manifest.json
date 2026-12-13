@@ -1,0 +1,65 @@
+{
+  "version": "12.77",
+  "files": {
+    "README.md": {
+      "bytes": 7271,
+      "sha256": "c3705fb2d0ec323c4c9f963c76a4c1a3ccb31a0fe407ddcc35d41ec56c940826"
+    },
+    "catalog/README.md": {
+      "bytes": 7096,
+      "sha256": "47ba67700431122e43d649c42bc2004d704823dbd87a435338a81e4cb7082850"
+    },
+    "load.lua": {
+      "bytes": 508,
+      "sha256": "712715d8eb2a5a4d17ff0162bb15899ffc3574396252631ca5c438db88e5d05f"
+    },
+    "tools/build_catalog.py": {
+      "bytes": 16599,
+      "sha256": "01a97d786216176c5fbd56e5aa5fba05f4d8618fac8cfc99a47fd2a60b15d242"
+    },
+    "catalog/UI.luau": {
+      "bytes": 74957,
+      "sha256": "70a87a9e5eb54bf1c99b75c7e50d9a01e143312779c626fec04e949d65bf9c96"
+    },
+    "catalog/DarkBladePreview.luau": {
+      "bytes": 45618,
+      "sha256": "4adef1f8389160174daeb31bed57d000bc4223a47277b9e179ee0be83a852ab4"
+    },
+    "catalog/KitsunePreview.luau": {
+      "bytes": 48018,
+      "sha256": "7955312ae5f9d4e44e1e1a43f054ba7894241d9c613f68efa0fa21c8c561d73b"
+    },
+    "tests/DarkBladePreview.spec.luau": {
+      "bytes": 27412,
+      "sha256": "f642c44562c17addb34c411f596ef50b5110b3554ac32f51438e37bf63c0b772"
+    },
+    "tests/KitsunePreview.spec.luau": {
+      "bytes": 12267,
+      "sha256": "45b2c386b58babbccec751027899b1e723cab1a3bcfd03d723cc4a17714b4d1e"
+    },
+    "client.lua": {
+      "bytes": 2516075,
+      "sha256": "61adc9caf3845bcaf71db910c349491a26af12a2df37f5861cace9cb1c7df655"
+    },
+    "dist/BloxCatalog.rbxmx": {
+      "bytes": 2662282,
+      "sha256": "181cc089d5c7bc90e61fbafedab05c1c17871a3e37bd2bd448717496e0d32c62"
+    },
+    "dist/blox-catalog-sim-v12.lua": {
+      "bytes": 2516075,
+      "sha256": "61adc9caf3845bcaf71db910c349491a26af12a2df37f5861cace9cb1c7df655"
+    },
+    "dist/catalog-v12.77.lua": {
+      "bytes": 2516075,
+      "sha256": "61adc9caf3845bcaf71db910c349491a26af12a2df37f5861cace9cb1c7df655"
+    },
+    "docs/RELEASE-v12.77.md": {
+      "bytes": 1345,
+      "sha256": "782a87c3559c15ca38b71e77f85c82e9d22f95a3797c8fc3ee5babec3e0ce414"
+    },
+    "data/revision77-check-2026-12-13.json": {
+      "bytes": 5937,
+      "sha256": "f9871ccbed4b55f00fb1adf69de9f2cab6f101c0948085e9e5395fc612c70297"
+    }
+  }
+}

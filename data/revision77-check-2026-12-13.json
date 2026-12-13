@@ -1,0 +1,186 @@
+{
+  "version": "12.77",
+  "date": "2026-12-13",
+  "pythonBuildTests": 9,
+  "runtime": {
+    "ok": true,
+    "phase": "complete",
+    "tests": {
+      "NativeFruitVisuals": {
+        "ok": true,
+        "result": "Native Control and Magnet guards, activation, no duplicates, unequip cleanup and restart passed"
+      },
+      "DarkBladePreview": {
+        "ok": true,
+        "result": "true"
+      },
+      "PhysicalFruitMirror": {
+        "ok": true,
+        "result": "Applied Magnet/base skin preserve native FX on/off transitions and restore rendering suppression"
+      },
+      "FruitMotion": {
+        "ok": true,
+        "result": "Fruit motion assertions passed: readiness, track reuse, stale equip prevention, native names and bounded failure"
+      },
+      "Equipment": {
+        "ok": true,
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "MagnetBinding": {
+        "ok": true,
+        "result": "Base/Skin exhaust follows the native animated-bone transform; stale welds/forces and cleanup verified"
+      },
+      "FruitArchive": {
+        "ok": true,
+        "result": "Fruit archive persistence assertions passed"
+      },
+      "AvatarWearables": {
+        "ok": true,
+        "result": "Worn gear, owned race proxies, external/internal joints, stale-pose offsets, suppression and restoration passed"
+      },
+      "KitsunePreview": {
+        "ok": true,
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      }
+    },
+    "cases": [
+      {
+        "maxRootError": 0.002013466553762555,
+        "id": "1250",
+        "samples": 150,
+        "maxJointError": 0.002183873439207673,
+        "maxHorizontalTravel": 43.269535064697266,
+        "maxY": 346.64990234375,
+        "held": true,
+        "parent": "Camera",
+        "travel": 43.269535064697266,
+        "minY": 336.6847229003906,
+        "maxAttachmentError": 0,
+        "stage": "V2",
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      },
+      {
+        "maxRootError": 1.5446349382400513,
+        "id": "1250",
+        "samples": 146,
+        "maxJointError": 0.0029700989834964275,
+        "maxHorizontalTravel": 43.418949127197266,
+        "maxY": 346.65155029296875,
+        "held": false,
+        "parent": "Camera",
+        "travel": 43.418949127197266,
+        "minY": 336.70367431640625,
+        "maxAttachmentError": 0,
+        "stage": "V2",
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      },
+      {
+        "maxRootError": 0.0019533634185791016,
+        "id": "1250",
+        "samples": 149,
+        "maxJointError": 0.002762304386124015,
+        "maxHorizontalTravel": 43.268558502197266,
+        "maxY": 346.651611328125,
+        "held": true,
+        "parent": "Camera",
+        "travel": 43.268558502197266,
+        "minY": 336.6820373535156,
+        "maxAttachmentError": 0,
+        "stage": "V3",
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      },
+      {
+        "maxRootError": 1.170186996459961,
+        "id": "1250",
+        "samples": 149,
+        "maxJointError": 0.002183873439207673,
+        "maxHorizontalTravel": 43.271488189697266,
+        "maxY": 346.6515808105469,
+        "held": false,
+        "parent": "Camera",
+        "travel": 43.271488189697266,
+        "minY": 336.68505859375,
+        "maxAttachmentError": 0,
+        "stage": "V3",
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      },
+      {
+        "maxRootError": 0.0019533634185791016,
+        "id": "1239",
+        "samples": 148,
+        "maxJointError": 0.0024415969382971525,
+        "maxHorizontalTravel": 43.271488189697266,
+        "maxY": 346.6544494628906,
+        "held": true,
+        "parent": "Camera",
+        "travel": 43.271488189697266,
+        "minY": 336.68475341796875,
+        "maxAttachmentError": 0,
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      },
+      {
+        "maxRootError": 1.3347135782241821,
+        "id": "1239",
+        "samples": 149,
+        "maxJointError": 0.002013466553762555,
+        "maxHorizontalTravel": 43.570316314697266,
+        "maxY": 346.64984130859375,
+        "held": false,
+        "parent": "Camera",
+        "travel": 43.570316314697266,
+        "minY": 336.6850280761719,
+        "maxAttachmentError": 0,
+        "states": {
+          "Landed": true,
+          "Running": true,
+          "Freefall": true,
+          "Jumping": true
+        }
+      }
+    ],
+    "applied": true
+  },
+  "probeNotes": [
+    "Attachment error compares every weapon part to its displayed body attachment at Last+1000 render priority.",
+    "Root error is sampled between bound and unprioritized render callbacks; stowed Lightning body may update later in the same frame. It is not a measurement of final image lag."
+  ],
+  "preserved": [
+    "catalog/KitsuneSkin.luau",
+    "catalog/NativeAbilities.luau",
+    "catalog/NativeShop.luau",
+    "catalog/RobloxPrompt.luau",
+    "catalog/SessionSettings.luau",
+    "catalog/VisualizerSettings.luau",
+    "potassium_autoexec.luau"
+  ],
+  "limits": [
+    "Dark Blade stowed fallback restores 12.75 placement; native unequipped dummy unavailable.",
+    "No fresh separate-account run.",
+    "Dragon East physical original model remains unavailable."
+  ]
+}

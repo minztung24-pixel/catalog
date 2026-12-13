@@ -100,7 +100,11 @@ function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
     local back=attachment and attachment.Position or Vector3.new(0,0,body.Size.Z/2)
     -- shortcut: back-attachment fallback until the native unequipped dummy is streamed.
-    return CFrame.new(back+Vector3.new(0,body.Size.Y*.1,.12))*CFrame.Angles(0,0,math.rad(150))*CFrame.Angles(0,math.pi,0)*centerToHandle
+    return CFrame.new(back+Vector3.new(0,-body.Size.Y*.25,.12))*CFrame.Angles(0,0,math.rad(120))*CFrame.Angles(0,math.pi,0)*centerToHandle
+end
+function Sword.groupPose(poses,held,group)
+    local phase=poses and poses[held and "Equipped"or "Unequipped"]
+    return phase and phase[group]
 end
 function Sword.endpoint(frame,point,distance,planar)
     local near=Preview.aim(frame,point,distance,planar)
@@ -365,6 +369,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     end
     function driver:stop(a)
         Sword.cancelRequest(a)
+        if self.unwatch then self.unwatch();self.unwatch=nil;self.followDisplay=nil end
         if self.motion then self.motion:close();self.motion=nil end
         self:clearAura()
         if a.tool then a.tool:SetAttribute("BloxCatalogAuraActive",false)end
@@ -464,10 +469,25 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             end
         end end
         self.weapon.model.Parent=workspace.CurrentCamera
+        if self.followDisplay~=display then
+            if self.unwatch then self.unwatch()end
+            self.followDisplay=display
+            self.unwatch=Preview.watchPlacement(display,function()
+                if self.weapon and a.tool and a.tool.Parent and self.followDisplay==display then
+                    self:position(display,a.tool.Parent==player.Character)
+                end
+            end)
+        end
+        self:position(display,held)
+        self:aura(a,held)
+    end
+    function driver:position(display,held)
+        local body=display:FindFirstChild(held and "RightHand"or "UpperTorso")or display:FindFirstChild(held and "Right Arm"or "Torso")
+        if not body then return end
         local offset=held and Sword.grip(body,self.grip,self.itemId==1250 and self.stage)or self.back or Sword.backPose(body,self.weapon.centerToHandle)
         for _,entry in ipairs(self.weapon.parts)do
             local motor=entry.motor
-            local pose=self.poses and self.poses[held and "Equipped"or "Unequipped"][entry.group]
+            local pose=Sword.groupPose(self.poses,held,entry.group)
             if self.itemId~=1250 then
                 local groupBody=Sword.attachmentBody(display,self.itemId,held,entry.group)or body
                 local groupPose=pose and CFrame.new(table.unpack(pose))or (held and Sword.grip(groupBody)or offset)
@@ -475,7 +495,6 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 entry.part.CFrame=groupBody.CFrame*groupPose*(motor and entry.groupRootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.groupOffset)
             else entry.part.CFrame=body.CFrame*offset*(motor and entry.rootOffset*motor.C0*motor.Transform*motor.C1:Inverse()or entry.offset)end
         end
-        self:aura(a,held)
     end
     function driver:effect(path,payload)
         if not self.effects[path]then
