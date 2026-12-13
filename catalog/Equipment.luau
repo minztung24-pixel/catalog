@@ -188,17 +188,61 @@ function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
     return function()closed=true;connection:Disconnect()end
 end
 
-function Equipment.controlMotion(tool,notify,play)
+function Equipment.magnetBoneBinding(tool)
+    local id=tostring(tool:GetAttribute("ItemId"))
+    if not tool:GetAttribute("BloxCatalogOwned")or id~="1516"and id~="1525"then return end
     local fruit=tool:FindFirstChild("Fruit")
-    if not tool:GetAttribute("BloxCatalogOwned")or tostring(tool:GetAttribute("ItemId"))~="1409"
-        or not fruit or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
-    local motion={closed=false,epoch=0}
+    local root=fruit and fruit:FindFirstChild("RootPart")
+    local bone=root and root:FindFirstChild("Exhaust",true)
+    local part=fruit and fruit:FindFirstChild("ExhaustVFX")
+    local attachment=part and part:FindFirstChild("ExhaustBoneAttachment")
+    if not(bone and bone:IsA("Bone")and part and part:IsA("BasePart")and attachment and attachment:IsA("Attachment"))then return end
+    -- Native Magnet's RigidConstraint pairs this bone with this attachment. Older skin captures
+    -- lost the pair and acquired a Handle weld; their serialized align targets are world positions.
+    for _,node in ipairs(tool:GetDescendants())do
+        if node:IsA("WeldConstraint")or node:IsA("JointInstance")then
+            if node.Part0==part or node.Part1==part then node:Destroy()end
+        elseif node:IsA("RigidConstraint")and(node.Attachment0==attachment or node.Attachment1==attachment)then
+            node.Enabled=false
+        end
+    end
+    local binding={}
+    local anchored=part.Anchored;part.Anchored=true
+    function binding:sync()
+        if self.closed or not tool:IsDescendantOf(workspace)or not bone.Parent or not part.Parent then return end
+        for _,node in ipairs(attachment:GetChildren())do
+            if node:IsA("AlignPosition")or node:IsA("AlignOrientation")then node.Enabled=false end
+        end
+        -- Same transform as the game's Util.RigidConstraintFix PostSimulation update.
+        part.CFrame=bone.TransformedWorldCFrame*attachment.CFrame:Inverse()
+    end
+    binding.connection=game:GetService("RunService").PostSimulation:Connect(function()binding:sync()end)
+    function binding:close()
+        if self.closed then return end;self.closed=true
+        self.connection:Disconnect()
+        if part.Parent then part.Anchored=anchored end
+    end
+    binding:sync()
+    return binding
+end
+
+function Equipment.nativeFruitMotion(tool,notify,play,kind)
+    local fruit=tool:FindFirstChild("Fruit")
+    local id=tostring(tool:GetAttribute("ItemId"))
+    local magnet=kind=="Magnet"
+    if not tool:GetAttribute("BloxCatalogOwned")or not fruit then return nil end
+    if magnet then
+        if id~="1516"and id~="1525"or not fruit:FindFirstChildOfClass("AnimationController")or not fruit:FindFirstChild("MainController",true)then return nil end
+    elseif id~="1409"or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
+    local label=magnet and "Magnet"or "Control"
+    local group=magnet and "Magnet"or "ControlRework"
+    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool)}
     local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
     local function fail(message,epoch)
         if not active(epoch)then return end
         tool:SetAttribute("BloxCatalogAnimationStatus","Failed")
         tool:SetAttribute("BloxCatalogAnimationError",tostring(message))
-        notify("Control visual unavailable: "..tostring(message))
+        notify(label.." visual unavailable: "..tostring(message))
     end
     function motion:setActive(held)
         if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
@@ -209,11 +253,11 @@ function Equipment.controlMotion(tool,notify,play)
         local epoch=self.epoch
         task.defer(function()
             local ok,effect=pcall(function()
-                return play or require(game.ReplicatedStorage.EffectContainer.ControlRework.PhysicalFruit)
+                return play or require(game.ReplicatedStorage.EffectContainer[group].PhysicalFruit)
             end)
             if not active(epoch)then return end
             if not ok or type(effect)~="function"then fail(effect,epoch);return end
-            -- The native controller cleans up its orbit/FX when this owned Tool leaves Workspace.
+            -- Native controllers stop their track/FX when this owned fruit leaves Workspace or is destroyed.
             task.spawn(function()
                 local worked,message=pcall(effect,{Fruit=fruit})
                 if not worked then fail(message,epoch)end
@@ -225,8 +269,8 @@ function Equipment.controlMotion(tool,notify,play)
                         for _,track in ipairs(node:GetPlayingAnimationTracks())do
                             if track.IsPlaying and track.Length>0 then
                                 tool:SetAttribute("BloxCatalogAnimationStatus","Ready")
-                                tool:SetAttribute("BloxCatalogNativeFruitVisuals","ControlRework.PhysicalFruit")
-                                notify("Control native animation and FX ready")
+                                tool:SetAttribute("BloxCatalogNativeFruitVisuals",group..".PhysicalFruit")
+                                notify(label.." native animation and FX ready")
                                 return
                             end
                         end
@@ -239,13 +283,16 @@ function Equipment.controlMotion(tool,notify,play)
     end
     function motion:close()
         self.closed=true;self.held=false;self.epoch+=1
+        if self.bones then self.bones:close();self.bones=nil end
     end
     return motion
 end
+function Equipment.controlMotion(tool,notify,play)return Equipment.nativeFruitMotion(tool,notify,play,"Control")end
+function Equipment.magnetMotion(tool,notify,play)return Equipment.nativeFruitMotion(tool,notify,play,"Magnet")end
 
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEffect)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
-    local native=Equipment.controlMotion(tool,notify)
+    local native=Equipment.magnetMotion(tool,notify)or Equipment.controlMotion(tool,notify)
     if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8

@@ -25,5 +25,25 @@ return function(Equipment)
     tool.Parent=nil;motion:close();task.wait(.05);assert(finished==2)
     motion:setActive(true);task.wait();assert(calls==2,"Close prevents a delayed restart")
     tool:Destroy()
-    return "Owned native-Control guard, activation, no duplicates, unequip cleanup and restart passed"
+    local magnet=Instance.new("Tool");magnet:SetAttribute("ItemId",1516);magnet:SetAttribute("BloxCatalogOwned",true)
+    local fruit=Instance.new("Model",magnet);fruit.Name="Fruit"
+    Instance.new("AnimationController",fruit)
+    assert(not Equipment.magnetMotion(magnet,function()end,effect),"A partial Magnet rig must not enter the native controller")
+    local part=Instance.new("MeshPart",fruit)
+    local bone=Instance.new("Bone",part);bone.Name="MainController"
+    local calls,finished=0,0
+    local effect=function(args)
+        assert(args.Fruit==fruit);calls+=1
+        while fruit:IsDescendantOf(workspace)do task.wait()end
+        finished+=1
+    end
+    local motion=assert(Equipment.magnetMotion(magnet,function()end,effect))
+    motion:setActive(true);task.wait();assert(calls==0)
+    magnet.Parent=workspace;motion:setActive(true);motion:setActive(true);task.wait();assert(calls==1)
+    magnet.Parent=nil;motion:setActive(false);task.wait(.05);assert(finished==1)
+    magnet.Parent=workspace;motion:setActive(true);task.wait();assert(calls==2)
+    magnet.Parent=nil;motion:close();task.wait(.05);assert(finished==2)
+    motion:setActive(true);task.wait();assert(calls==2)
+    magnet:Destroy()
+    return "Native Control and Magnet guards, activation, no duplicates, unequip cleanup and restart passed"
 end

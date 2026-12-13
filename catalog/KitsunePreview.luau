@@ -24,10 +24,18 @@ function Preview.noContacts(model,collisionGroup)
     return close
 end
 Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
-function Preview.activeVisual(fallback)
-    local camera=workspace.CurrentCamera
+function Preview.activeVisual(fallback,camera,character)
+    camera=camera or workspace.CurrentCamera
+    character=character or game:GetService("Players").LocalPlayer.Character
+    -- Lightning gives each cast a unique model name; gear must follow the render's identity.
+    if camera then for _,model in ipairs(camera:GetChildren())do
+        local pointer=model:FindFirstChild("BloxCatalogCombatTool")
+        if model:GetAttribute("BloxCatalogCombatRender")and model:GetAttribute("BloxCatalogOwned")
+            and pointer and pointer:IsA("ObjectValue")and pointer.Value and pointer.Value.Parent==character
+            and(model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart"))then return model end
+    end end
     local visual=camera and camera:FindFirstChild("BloxCatalogKitsuneCombatVisual")
-    return visual and visual:GetAttribute("BloxCatalogOwned")and visual or fallback
+    return visual and not visual:GetAttribute("BloxCatalogCombatRender")and visual:GetAttribute("BloxCatalogOwned")and visual or fallback
 end
 function Preview.hideAppearance(model,saved,transformed)
     if not model then return end
@@ -449,6 +457,10 @@ function Preview.new(player,sourceFor,notify,driver)
         end
         if not self.borrowed then
         model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
+        model:SetAttribute("BloxCatalogCombatRender",true)
+        local pointer=model:FindFirstChild("BloxCatalogCombatTool")
+        if pointer then pointer:Destroy()end
+        pointer=Instance.new("ObjectValue",model);pointer.Name="BloxCatalogCombatTool";pointer.Value=self.tool
         local collection=game:GetService("CollectionService")
         local tagged=model:GetDescendants();table.insert(tagged,model)
         for _,node in ipairs(tagged)do for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end

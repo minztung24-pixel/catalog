@@ -1,0 +1,227 @@
+{
+  "version": "12.76",
+  "date": "2026-12-13",
+  "pythonBuildTests": 9,
+  "luauSuites": {
+    "NativeFruitVisuals": true,
+    "DarkBladePreview": true,
+    "PhysicalFruitMirror": true,
+    "FruitMotion": true,
+    "Equipment": true,
+    "MagnetBinding": true,
+    "FruitArchive": true,
+    "AvatarWearables": true,
+    "KitsunePreview": true
+  },
+  "magnetPhysicalFX": [
+    {
+      "id": "1516",
+      "phases": [
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 0,
+          "aura": 9,
+          "smoke": 0,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 3.2,
+          "aura": 9,
+          "smoke": 2,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 4.7,
+          "aura": 0,
+          "smoke": 2,
+          "boost": 8,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 5.3,
+          "aura": 9,
+          "smoke": 0,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        }
+      ],
+      "reEquip": true,
+      "clipLength": 10
+    },
+    {
+      "id": "1525",
+      "phases": [
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 0,
+          "aura": 9,
+          "smoke": 0,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 3.2,
+          "aura": 9,
+          "smoke": 2,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 4.7,
+          "aura": 0,
+          "smoke": 2,
+          "boost": 8,
+          "auraTotal": 9,
+          "boostTotal": 8
+        },
+        {
+          "smokeTotal": 2,
+          "boneError": 0,
+          "time": 5.3,
+          "aura": 9,
+          "smoke": 0,
+          "boost": 0,
+          "auraTotal": 9,
+          "boostTotal": 8
+        }
+      ],
+      "reEquip": true,
+      "clipLength": 10
+    }
+  ],
+  "portableMagnet": {
+    "ok": true,
+    "descendants": 153,
+    "validatedVisualRoundTrip": true,
+    "requests": [
+      "1516.rbxm",
+      "1516.json"
+    ]
+  },
+  "lightningStowedGear": {
+    "samples": 63,
+    "missingSword": 0,
+    "method": "M1/Z/F hold and release on owned preview actors; renamed render selection is also covered by an isolated regression."
+  },
+  "darkBladePhysics": [
+    {
+      "state": "Running",
+      "speed": 0.003329312661662698,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": false
+    },
+    {
+      "state": "Jumping",
+      "speed": 50.5474967956543,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": true
+    },
+    {
+      "state": "Freefall",
+      "speed": 47.27749252319336,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": true
+    },
+    {
+      "state": "Freefall",
+      "speed": 1.497488021850586,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": false
+    },
+    {
+      "state": "Landed",
+      "speed": 27.9173583984375,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": true
+    },
+    {
+      "state": "Running",
+      "speed": 5.097263813018799,
+      "parent": "Camera",
+      "stage": "V2",
+      "moving": true
+    },
+    {
+      "state": "Running",
+      "speed": 0.0024971915408968925,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": false
+    },
+    {
+      "state": "Jumping",
+      "speed": 50.54749298095703,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": true
+    },
+    {
+      "state": "Freefall",
+      "speed": 47.277488708496094,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": true
+    },
+    {
+      "state": "Freefall",
+      "speed": 1.4974842071533203,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": false
+    },
+    {
+      "state": "Landed",
+      "speed": 27.91774559020996,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": true
+    },
+    {
+      "state": "Running",
+      "speed": 3.8649749755859375,
+      "parent": "Camera",
+      "stage": "V3",
+      "moving": true
+    }
+  ],
+  "preserved": [
+    "catalog/KitsuneSkin.luau",
+    "catalog/NativeAbilities.luau",
+    "catalog/NativeShop.luau",
+    "catalog/RobloxPrompt.luau",
+    "catalog/SessionSettings.luau",
+    "catalog/VisualizerSettings.luau",
+    "potassium_autoexec.luau"
+  ],
+  "limits": [
+    "Dragon East physical fruit original model not found or packaged.",
+    "Dark Blade unequipped fallback is back-attachment calibration; no native stowed dummy was available.",
+    "No fresh separate-account run; portable file loading checked with an empty capture index.",
+    "Execution checks do not establish exact visual parity for every native branch."
+  ]
+}

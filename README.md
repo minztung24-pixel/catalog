@@ -10,7 +10,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/cata
 
 P hoặc Right Shift để ẩn/hiện cửa sổ. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
 
-Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. 49 mẫu Fruit/Skin đã xác minh tải theo từng trái từ GitHub và lưu cache; các mẫu riêng chưa đóng gói vẫn cần file trên máy.
+Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. 50 mẫu Fruit/Skin đã xác minh tải theo từng trái từ GitHub và lưu cache; các mẫu riêng chưa đóng gói vẫn cần file trên máy.
 
 ## Phát triển
 
@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.75**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.76**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](docs/RELEASE-v12.63.md).
 
@@ -59,3 +59,5 @@ Bản 12.73 sửa màu aura Dark Blade/CDK, vị trí cất CDK, Sanguine M1/chu
 Bản 12.74 giữ bốn quả cầu Lightning/Purple khi đổi vũ khí, sửa C và Z/V giữ lâu theo mẫu thật; bổ sung vệt chém M1 CDK, nhả phím nhanh và đồng bộ hoạt ảnh vũ khí. [Kiểm chứng và giới hạn](docs/RELEASE-v12.74.md).
 
 Bản 12.75 sửa di chuyển Lightning Z/F, giữ–thả Sanguine và X CDK; bổ sung các pha Kitsune/Galaxy, đầy đuôi để thử ngay và lựa chọn tộc/kiếm ngẫu nhiên cho clone. [Kiểm chứng và giới hạn](docs/RELEASE-v12.75.md).
+
+Bản 12.76 sửa chuyển động/hiệu ứng Magnet và skin sau Apply, vũ khí theo cơ thể skill Lightning, dáng cầm V2/V3 và vị trí cất Dark Blade; bổ sung model Magnet tải theo từng trái. [Kiểm chứng và giới hạn](docs/RELEASE-v12.76.md).

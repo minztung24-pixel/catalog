@@ -45,6 +45,7 @@ return {
     ["1430"]={modelSize=34873,metadataSize=16609},
     ["1431"]={modelSize=27442,metadataSize=14441},
     ["1447"]={modelSize=94530,metadataSize=60923},
+    ["1516"]={modelSize=138930,metadataSize=92195},
     ["1523"]={modelSize=36900,metadataSize=18332},
     ["1525"]={modelSize=113194,metadataSize=89688},
     ["814"]={modelSize=150454,metadataSize=15346},

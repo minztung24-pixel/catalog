@@ -1,4 +1,15 @@
 return function(Preview)
+    local camera=Instance.new("Folder");local character=Instance.new("Model")
+    local inactive=Instance.new("Model",camera);inactive:SetAttribute("BloxCatalogOwned",true);inactive:SetAttribute("BloxCatalogCombatRender",true)
+    Instance.new("Part",inactive).Name="HumanoidRootPart"
+    local render=Instance.new("Model",camera)
+    render.Name="BloxCatalogLightningCast_fixture";render:SetAttribute("BloxCatalogOwned",true)
+    render:SetAttribute("BloxCatalogCombatRender",true)
+    Instance.new("Part",render).Name="HumanoidRootPart"
+    local tool=Instance.new("Tool",character);local pointer=Instance.new("ObjectValue",render);pointer.Name="BloxCatalogCombatTool";pointer.Value=tool
+    assert(Preview.activeVisual(nil,camera,character)==render,"Stowed gear follows the equipped tool's renamed Lightning cast render")
+    tool.Parent=nil;assert(Preview.activeVisual(character,camera,character)==character,"Ignore stale renders after unequip")
+    tool:Destroy();character:Destroy();camera:Destroy()
     local before,after={},{}
     local actor={render={},renderSource=before,activeTrack={Looped=true,IsPlaying=true}}
     assert(Preview.sourceChanged(actor,after,true)and not Preview.sourceChanged(actor,after,false),"Apply rebuilds the preview body only after the new avatar is ready")

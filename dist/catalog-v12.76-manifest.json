@@ -1,0 +1,101 @@
+{
+  "version": "12.76",
+  "files": {
+    "README.md": {
+      "bytes": 7062,
+      "sha256": "f89de8eaec18c5f8b02693163760b60b4d34266a33a274376df58657073a82fc"
+    },
+    "catalog/README.md": {
+      "bytes": 6884,
+      "sha256": "5cc4a7d53f8d2409a2266933ed1231dd4f41d7c4dd48cdd150387063091b7918"
+    },
+    "load.lua": {
+      "bytes": 508,
+      "sha256": "99222a5bae49ad406060a3764c94db9d526c78c7c08ec223f21aeb7c277960b1"
+    },
+    "tools/build_catalog.py": {
+      "bytes": 16599,
+      "sha256": "936dfaa761d9245f41e856d7c8647fe8e3f17bc8c86a3f2dd5ba44f11acd74e6"
+    },
+    "catalog/UI.luau": {
+      "bytes": 74957,
+      "sha256": "64cadc73209657362f8365c57271ef329d9da362109232c742d47c8631b3d811"
+    },
+    "catalog/DarkBladePreview.luau": {
+      "bytes": 44728,
+      "sha256": "65a78bb9ba3ff402590a9732e8643e59ead2e726a87fd71c9da10977347d81d7"
+    },
+    "catalog/NativeWeaponPoses.luau": {
+      "bytes": 824,
+      "sha256": "4d3449493fca20e95f5a4024f5728879bb785b15e1a70472d0679a7df60e451b"
+    },
+    "catalog/Equipment.luau": {
+      "bytes": 34264,
+      "sha256": "160696ab2a734fd37aa727cf4701af93e097b9cb2b76f8be93c918fb03e784c3"
+    },
+    "catalog/PortableFruits.luau": {
+      "bytes": 2677,
+      "sha256": "53584a4f3fef1e489d71ccf12fa652717dd644b1a4a715e8b6cbd9f8b8b2c035"
+    },
+    "catalog/AvatarWearables.luau": {
+      "bytes": 17091,
+      "sha256": "ad11f8ef52765135a4ec854809c716e8ccda25f8f1aaa71bb7fa501e42b20516"
+    },
+    "catalog/KitsunePreview.luau": {
+      "bytes": 47449,
+      "sha256": "9dd99c857912cb0b3a771389dc5230a6c156d7f61de19ea8fec4817e1dc15513"
+    },
+    "tests/DarkBladePreview.spec.luau": {
+      "bytes": 27211,
+      "sha256": "39b404e9ac520a499815f833cf9445c3e9f4c6f0d204058c4c232a892109922d"
+    },
+    "tests/NativeFruitVisuals.spec.luau": {
+      "bytes": 2890,
+      "sha256": "0d043c11e30b4138a9e69f4be3c4b4815db4e2fb682b7f3f732295f39cd4caf6"
+    },
+    "tests/KitsunePreview.spec.luau": {
+      "bytes": 11584,
+      "sha256": "73416aaecbacb20ec9cec919925334f930c96ec9da095032aa0afb0e291b1bd6"
+    },
+    "tests/MagnetBinding.spec.luau": {
+      "bytes": 1977,
+      "sha256": "0636a1bf67e61fbde447cae608fabdd5c98ea440abd0aa0adaea8417b3b7f650"
+    },
+    "tests/PhysicalFruitMirror.spec.luau": {
+      "bytes": 1848,
+      "sha256": "66c2ab4afb1cc5847a533853c4783782fa67d86f1581a2b1cec37550ce324625"
+    },
+    "assets/fruits/1516.rbxm": {
+      "bytes": 138930,
+      "sha256": "29b9e6e6dfb6d89089acaaa592967282cf3fba6a80bf1e724d2d1688a3487ea3"
+    },
+    "assets/fruits/1516.json": {
+      "bytes": 92195,
+      "sha256": "12231ac11defd3af8865cd83559b25d0799f0e46b16b29ed56a7a4bc6d339311"
+    },
+    "client.lua": {
+      "bytes": 2514585,
+      "sha256": "b9ad357083507118c20e640a2b3804832cc52ff0c209f42b6ad764d5791782d9"
+    },
+    "dist/BloxCatalog.rbxmx": {
+      "bytes": 2660823,
+      "sha256": "6098b19cb33cd0317851997b9e19f72227a593731f10316b9457d260147bb091"
+    },
+    "dist/blox-catalog-sim-v12.lua": {
+      "bytes": 2514585,
+      "sha256": "b9ad357083507118c20e640a2b3804832cc52ff0c209f42b6ad764d5791782d9"
+    },
+    "dist/catalog-v12.76.lua": {
+      "bytes": 2514585,
+      "sha256": "b9ad357083507118c20e640a2b3804832cc52ff0c209f42b6ad764d5791782d9"
+    },
+    "docs/RELEASE-v12.76.md": {
+      "bytes": 1770,
+      "sha256": "5f9f86e54e143095887eab1c136e91cc4d0fe9e39563fa273ad02d9c947b2bb5"
+    },
+    "data/revision76-check-2026-12-13.json": {
+      "bytes": 5269,
+      "sha256": "49f6a7b11faaf0d4be77fdca4f6782eb7aace47d0824d86e353119146e684335"
+    }
+  }
+}

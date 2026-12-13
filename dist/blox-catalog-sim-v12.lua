@@ -1,4 +1,4 @@
--- Catalog v12.75 simulator. Snapshot place version 4632.
+-- Catalog v12.76 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -10321,7 +10321,8 @@ return {["Lightning-Lightning"] = {["Lvl"] = {["X"] = 90, ["C"] = 160, ["Z"] = 1
 
 end)()
 local NativeWeaponPoses = (function()
-return {["Cursed Dual Katana"] = {["Equipped"] = {["Left"] = {0.0989990234375, 0.285003662109375, -1.66400146484375, 1, 0, 0, 0, 0, 1, 0, -1, 0}, ["Right"] = {0.10400390625, -0.22698974609375, -2.063995361328125, 1, 0, 0, 0, 0, 1, 0, -1, 0}}, ["Unequipped"] = {["Left"] = {-1.02398681640625, 0.4659881591796875, 1.1719970703125, -1, 0, 0, 0, -0.17362427711486816, 0.9848119020462036, 0, 0.9848119020462036, 0.17362433671951294}, ["Right"] = {-1.072998046875, -0.177001953125, 1.1510009765625, -1, 0, 0, 0, -0.3420426845550537, 0.9396843910217285, 0, 0.9396843910217285, 0.3420426845550537}}}}
+-- Dark Blade held joint captured from a native weapon and normalized by its HRP size scale.
+return {["Dark Blade"] = {["Equipped"] = {["Right"] = {-0.02301025576889515, -0.2239990234375, 0.04400634765625, 0, 1, 0, 1, 0, 0, 0, 0, -1}}}, ["Cursed Dual Katana"] = {["Equipped"] = {["Left"] = {0.0989990234375, 0.285003662109375, -1.66400146484375, 1, 0, 0, 0, 0, 1, 0, -1, 0}, ["Right"] = {0.10400390625, -0.22698974609375, -2.063995361328125, 1, 0, 0, 0, 0, 1, 0, -1, 0}}, ["Unequipped"] = {["Left"] = {-1.02398681640625, 0.4659881591796875, 1.1719970703125, -1, 0, 0, 0, -0.17362427711486816, 0.9848119020462036, 0, 0.9848119020462036, 0.17362433671951294}, ["Right"] = {-1.072998046875, -0.177001953125, 1.1510009765625, -1, 0, 0, 0, -0.3420426845550537, 0.9396843910217285, 0, 0.9396843910217285, 0.3420426845550537}}}}
 
 end)()
 local PortableDraco = (function()
@@ -12128,7 +12129,10 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                     end
                     if changed then
                         if entry then restore(entry);entry.copy:Destroy()end
-                        entry={copy=copy(item),parts={},bones={},joints={},meshes={},surfaces={},fx={},hidden={},stamp=stamp,sourceParts=parts}
+                        local fruitTool=item:IsA("Tool")and item or item:FindFirstAncestorWhichIsA("Tool")
+                        local id=fruitTool and tostring(fruitTool:GetAttribute("ItemId"))
+                        entry={copy=copy(item),parts={},bones={},joints={},meshes={},surfaces={},fx={},hidden={},stamp=stamp,sourceParts=parts,
+                            liveFruitFX=fruitTool and Wearables.isFruitTool(fruitTool)and(id=="1516"or id=="1525")}
                         local function match(a,b)
                             if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
                             elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})
@@ -12187,7 +12191,14 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             end end
             for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
                 local enabled=pair.source.Enabled
-                if hideSource then
+                if hideSource and entry.liveFruitFX then
+                    -- Keep Magnet's native Enabled timeline readable while its applied-avatar copy is shown.
+                    -- Suppress only the original rendering; forcing Enabled=false loses every off transition.
+                    if pair.source:IsA("Light")then
+                        hide(entry,pair.source,"Brightness",0)
+                        pair.copy.Brightness=RaceV4.baseline(pair.source,"Brightness")
+                    else hide(entry,pair.source,"Transparency",NumberSequence.new(1))end
+                elseif hideSource then
                     enabled=hide(entry,pair.source,"Enabled",false)
                 else enabled=RaceV4.baseline(pair.source,"Enabled")end
                 pair.copy.Enabled=not hidden and enabled
@@ -12231,10 +12242,18 @@ function Preview.noContacts(model,collisionGroup)
     return close
 end
 Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
-function Preview.activeVisual(fallback)
-    local camera=workspace.CurrentCamera
+function Preview.activeVisual(fallback,camera,character)
+    camera=camera or workspace.CurrentCamera
+    character=character or game:GetService("Players").LocalPlayer.Character
+    -- Lightning gives each cast a unique model name; gear must follow the render's identity.
+    if camera then for _,model in ipairs(camera:GetChildren())do
+        local pointer=model:FindFirstChild("BloxCatalogCombatTool")
+        if model:GetAttribute("BloxCatalogCombatRender")and model:GetAttribute("BloxCatalogOwned")
+            and pointer and pointer:IsA("ObjectValue")and pointer.Value and pointer.Value.Parent==character
+            and(model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart"))then return model end
+    end end
     local visual=camera and camera:FindFirstChild("BloxCatalogKitsuneCombatVisual")
-    return visual and visual:GetAttribute("BloxCatalogOwned")and visual or fallback
+    return visual and not visual:GetAttribute("BloxCatalogCombatRender")and visual:GetAttribute("BloxCatalogOwned")and visual or fallback
 end
 function Preview.hideAppearance(model,saved,transformed)
     if not model then return end
@@ -12656,6 +12675,10 @@ function Preview.new(player,sourceFor,notify,driver)
         end
         if not self.borrowed then
         model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
+        model:SetAttribute("BloxCatalogCombatRender",true)
+        local pointer=model:FindFirstChild("BloxCatalogCombatTool")
+        if pointer then pointer:Destroy()end
+        pointer=Instance.new("ObjectValue",model);pointer.Name="BloxCatalogCombatTool";pointer.Value=self.tool
         local collection=game:GetService("CollectionService")
         local tagged=model:GetDescendants();table.insert(tagged,model)
         for _,node in ipairs(tagged)do for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end
@@ -13500,17 +13523,18 @@ end
 function Sword.hasAura(character)return character and character:FindFirstChild("HasBuso")~=nil end
 function Sword.grip(body,native,stage)
     if native then return native end
+    if stage==2 or stage==3 then
+        return CFrame.new(table.unpack(NativeWeaponPoses["Dark Blade"].Equipped.Right))
+    end
     local attachment=body:FindFirstChild("RightGripAttachment")
     local base=attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
-    -- shortcut: V2/V3 blade +Z calibrated against the rear-carry reference and native wrist clips; replace with a streamed native joint when available.
-    if stage==2 or stage==3 then return CFrame.new(base.Position)*CFrame.Angles(0,math.rad(-160),0)end
     return base
 end
 function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
     local back=attachment and attachment.Position or Vector3.new(0,0,body.Size.Z/2)
-    -- shortcut: calibrated to the Dark Blade reference image; a streamed native dummy takes precedence.
-    return CFrame.new(back+Vector3.new(0,-body.Size.Y*.25,.12))*CFrame.Angles(0,0,math.rad(120))*CFrame.Angles(0,math.pi,0)*centerToHandle
+    -- shortcut: back-attachment fallback until the native unequipped dummy is streamed.
+    return CFrame.new(back+Vector3.new(0,body.Size.Y*.1,.12))*CFrame.Angles(0,0,math.rad(150))*CFrame.Angles(0,math.pi,0)*centerToHandle
 end
 function Sword.endpoint(frame,point,distance,planar)
     local near=Preview.aim(frame,point,distance,planar)
@@ -16229,17 +16253,61 @@ function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
     return function()closed=true;connection:Disconnect()end
 end
 
-function Equipment.controlMotion(tool,notify,play)
+function Equipment.magnetBoneBinding(tool)
+    local id=tostring(tool:GetAttribute("ItemId"))
+    if not tool:GetAttribute("BloxCatalogOwned")or id~="1516"and id~="1525"then return end
     local fruit=tool:FindFirstChild("Fruit")
-    if not tool:GetAttribute("BloxCatalogOwned")or tostring(tool:GetAttribute("ItemId"))~="1409"
-        or not fruit or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
-    local motion={closed=false,epoch=0}
+    local root=fruit and fruit:FindFirstChild("RootPart")
+    local bone=root and root:FindFirstChild("Exhaust",true)
+    local part=fruit and fruit:FindFirstChild("ExhaustVFX")
+    local attachment=part and part:FindFirstChild("ExhaustBoneAttachment")
+    if not(bone and bone:IsA("Bone")and part and part:IsA("BasePart")and attachment and attachment:IsA("Attachment"))then return end
+    -- Native Magnet's RigidConstraint pairs this bone with this attachment. Older skin captures
+    -- lost the pair and acquired a Handle weld; their serialized align targets are world positions.
+    for _,node in ipairs(tool:GetDescendants())do
+        if node:IsA("WeldConstraint")or node:IsA("JointInstance")then
+            if node.Part0==part or node.Part1==part then node:Destroy()end
+        elseif node:IsA("RigidConstraint")and(node.Attachment0==attachment or node.Attachment1==attachment)then
+            node.Enabled=false
+        end
+    end
+    local binding={}
+    local anchored=part.Anchored;part.Anchored=true
+    function binding:sync()
+        if self.closed or not tool:IsDescendantOf(workspace)or not bone.Parent or not part.Parent then return end
+        for _,node in ipairs(attachment:GetChildren())do
+            if node:IsA("AlignPosition")or node:IsA("AlignOrientation")then node.Enabled=false end
+        end
+        -- Same transform as the game's Util.RigidConstraintFix PostSimulation update.
+        part.CFrame=bone.TransformedWorldCFrame*attachment.CFrame:Inverse()
+    end
+    binding.connection=game:GetService("RunService").PostSimulation:Connect(function()binding:sync()end)
+    function binding:close()
+        if self.closed then return end;self.closed=true
+        self.connection:Disconnect()
+        if part.Parent then part.Anchored=anchored end
+    end
+    binding:sync()
+    return binding
+end
+
+function Equipment.nativeFruitMotion(tool,notify,play,kind)
+    local fruit=tool:FindFirstChild("Fruit")
+    local id=tostring(tool:GetAttribute("ItemId"))
+    local magnet=kind=="Magnet"
+    if not tool:GetAttribute("BloxCatalogOwned")or not fruit then return nil end
+    if magnet then
+        if id~="1516"and id~="1525"or not fruit:FindFirstChildOfClass("AnimationController")or not fruit:FindFirstChild("MainController",true)then return nil end
+    elseif id~="1409"or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
+    local label=magnet and "Magnet"or "Control"
+    local group=magnet and "Magnet"or "ControlRework"
+    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool)}
     local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
     local function fail(message,epoch)
         if not active(epoch)then return end
         tool:SetAttribute("BloxCatalogAnimationStatus","Failed")
         tool:SetAttribute("BloxCatalogAnimationError",tostring(message))
-        notify("Control visual unavailable: "..tostring(message))
+        notify(label.." visual unavailable: "..tostring(message))
     end
     function motion:setActive(held)
         if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
@@ -16250,11 +16318,11 @@ function Equipment.controlMotion(tool,notify,play)
         local epoch=self.epoch
         task.defer(function()
             local ok,effect=pcall(function()
-                return play or require(game.ReplicatedStorage.EffectContainer.ControlRework.PhysicalFruit)
+                return play or require(game.ReplicatedStorage.EffectContainer[group].PhysicalFruit)
             end)
             if not active(epoch)then return end
             if not ok or type(effect)~="function"then fail(effect,epoch);return end
-            -- The native controller cleans up its orbit/FX when this owned Tool leaves Workspace.
+            -- Native controllers stop their track/FX when this owned fruit leaves Workspace or is destroyed.
             task.spawn(function()
                 local worked,message=pcall(effect,{Fruit=fruit})
                 if not worked then fail(message,epoch)end
@@ -16266,8 +16334,8 @@ function Equipment.controlMotion(tool,notify,play)
                         for _,track in ipairs(node:GetPlayingAnimationTracks())do
                             if track.IsPlaying and track.Length>0 then
                                 tool:SetAttribute("BloxCatalogAnimationStatus","Ready")
-                                tool:SetAttribute("BloxCatalogNativeFruitVisuals","ControlRework.PhysicalFruit")
-                                notify("Control native animation and FX ready")
+                                tool:SetAttribute("BloxCatalogNativeFruitVisuals",group..".PhysicalFruit")
+                                notify(label.." native animation and FX ready")
                                 return
                             end
                         end
@@ -16280,13 +16348,16 @@ function Equipment.controlMotion(tool,notify,play)
     end
     function motion:close()
         self.closed=true;self.held=false;self.epoch+=1
+        if self.bones then self.bones:close();self.bones=nil end
     end
     return motion
 end
+function Equipment.controlMotion(tool,notify,play)return Equipment.nativeFruitMotion(tool,notify,play,"Control")end
+function Equipment.magnetMotion(tool,notify,play)return Equipment.nativeFruitMotion(tool,notify,play,"Magnet")end
 
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEffect)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
-    local native=Equipment.controlMotion(tool,notify)
+    local native=Equipment.magnetMotion(tool,notify)or Equipment.controlMotion(tool,notify)
     if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8
@@ -16946,6 +17017,7 @@ return {
     ["1430"]={modelSize=34873,metadataSize=16609},
     ["1431"]={modelSize=27442,metadataSize=14441},
     ["1447"]={modelSize=94530,metadataSize=60923},
+    ["1516"]={modelSize=138930,metadataSize=92195},
     ["1523"]={modelSize=36900,metadataSize=18332},
     ["1525"]={modelSize=113194,metadataSize=89688},
     ["814"]={modelSize=150454,metadataSize=15346},
@@ -28121,8 +28193,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.75", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.75");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.76", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.76");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

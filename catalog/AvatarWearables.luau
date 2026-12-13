@@ -191,7 +191,10 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
                     end
                     if changed then
                         if entry then restore(entry);entry.copy:Destroy()end
-                        entry={copy=copy(item),parts={},bones={},joints={},meshes={},surfaces={},fx={},hidden={},stamp=stamp,sourceParts=parts}
+                        local fruitTool=item:IsA("Tool")and item or item:FindFirstAncestorWhichIsA("Tool")
+                        local id=fruitTool and tostring(fruitTool:GetAttribute("ItemId"))
+                        entry={copy=copy(item),parts={},bones={},joints={},meshes={},surfaces={},fx={},hidden={},stamp=stamp,sourceParts=parts,
+                            liveFruitFX=fruitTool and Wearables.isFruitTool(fruitTool)and(id=="1516"or id=="1525")}
                         local function match(a,b)
                             if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
                             elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})
@@ -250,7 +253,14 @@ function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
             end end
             for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
                 local enabled=pair.source.Enabled
-                if hideSource then
+                if hideSource and entry.liveFruitFX then
+                    -- Keep Magnet's native Enabled timeline readable while its applied-avatar copy is shown.
+                    -- Suppress only the original rendering; forcing Enabled=false loses every off transition.
+                    if pair.source:IsA("Light")then
+                        hide(entry,pair.source,"Brightness",0)
+                        pair.copy.Brightness=RaceV4.baseline(pair.source,"Brightness")
+                    else hide(entry,pair.source,"Transparency",NumberSequence.new(1))end
+                elseif hideSource then
                     enabled=hide(entry,pair.source,"Enabled",false)
                 else enabled=RaceV4.baseline(pair.source,"Enabled")end
                 pair.copy.Enabled=not hidden and enabled

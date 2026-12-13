@@ -89,17 +89,18 @@ end
 function Sword.hasAura(character)return character and character:FindFirstChild("HasBuso")~=nil end
 function Sword.grip(body,native,stage)
     if native then return native end
+    if stage==2 or stage==3 then
+        return CFrame.new(table.unpack(NativeWeaponPoses["Dark Blade"].Equipped.Right))
+    end
     local attachment=body:FindFirstChild("RightGripAttachment")
     local base=attachment and attachment.CFrame or CFrame.new(0,-body.Size.Y/2,0)*CFrame.Angles(-math.pi/2,0,0)
-    -- shortcut: V2/V3 blade +Z calibrated against the rear-carry reference and native wrist clips; replace with a streamed native joint when available.
-    if stage==2 or stage==3 then return CFrame.new(base.Position)*CFrame.Angles(0,math.rad(-160),0)end
     return base
 end
 function Sword.backPose(body,centerToHandle)
     local attachment=body:FindFirstChild("BodyBackAttachment")
     local back=attachment and attachment.Position or Vector3.new(0,0,body.Size.Z/2)
-    -- shortcut: calibrated to the Dark Blade reference image; a streamed native dummy takes precedence.
-    return CFrame.new(back+Vector3.new(0,-body.Size.Y*.25,.12))*CFrame.Angles(0,0,math.rad(120))*CFrame.Angles(0,math.pi,0)*centerToHandle
+    -- shortcut: back-attachment fallback until the native unequipped dummy is streamed.
+    return CFrame.new(back+Vector3.new(0,body.Size.Y*.1,.12))*CFrame.Angles(0,0,math.rad(150))*CFrame.Angles(0,math.pi,0)*centerToHandle
 end
 function Sword.endpoint(frame,point,distance,planar)
     local near=Preview.aim(frame,point,distance,planar)
