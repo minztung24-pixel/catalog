@@ -4,7 +4,12 @@ return function(Skin,Abilities)
     assert(not Skin.supports({id="1042",skinId="1046",baseFruitId="1393"}))
     local player=game.Players.LocalPlayer;local backpack=player.Backpack
     local permanent={id="374",name="Permanent Kitsune",category="Permanent"}
+    local existing={}
+    for _,folder in ipairs({backpack,player.Character})do for _,tool in ipairs(folder:GetChildren())do
+        if tool:IsA("Tool")and tool:GetAttribute("ItemId")==221 then existing[tool]=folder;tool.Parent=nil end
+    end end
     local real=Instance.new("Tool",backpack);real.Name="Kitsune-Kitsune";real.ToolTip="Blox Fruit";real.RequiresHandle=false
+    real:SetAttribute("BloxCatalogFixture",true)
     real:SetAttribute("ItemId",221)
     local ownership,transactions,cleared,shown=0,0,0,0
     local state={items={['374']={count=1},['1042']={count=1}}}
@@ -42,6 +47,8 @@ return function(Skin,Abilities)
         assert(binding:equip(permanent))
         assert(ownership==1 and transactions==0 and real.Parent==player.Character,"Base Kitsune keeps the existing genuine equip path")
     end)
-    binding:close(true);real:Destroy();frame:Destroy();assert(ok,message)
+    binding:close(true);real:Destroy();frame:Destroy()
+    for tool,parent in pairs(existing)do tool.Parent=parent end
+    assert(ok,message)
     return "Galaxy linking, stock validation, local-only Tools, rollback and base Permanent isolation passed"
 end

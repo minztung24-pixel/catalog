@@ -54,7 +54,7 @@ return function(Combat)
 
     local function actor()
         local tool=Instance.new("Tool")
-        local root=Instance.new("Part");root.Size=Vector3.new(2,2,1);root.CFrame=CFrame.new(0,5,0)
+        local root=Instance.new("Part");root.Size=Vector3.new(2,2,1);root.CFrame=CFrame.new(0,5,0);root.Anchored=true
         local a={tool=tool,renderRoot=root,holds={},played={},pending={},now=0,epoch=0,inputHeld={},workers={},comboIndex=0,lastM1=-math.huge,durations={},cooldowns={},aimGoal=Vector3.new(0,5,-20)}
         function a:playVisual(name)
             local track={name=name,Length=.6,weight=1,speed=1,TimePosition=0,IsPlaying=true}
@@ -88,7 +88,13 @@ return function(Combat)
         return a
     end
     local a=actor();local events={}
-    local function emit(path,payload)table.insert(events,{path=path,payload=payload})end
+    local function emit(path,payload)
+        table.insert(events,{path=path,payload=payload})
+        if path=="Ghoul.Tentacle"and not payload.Holding then
+            -- Fresh native miss FX anchors on entry and unanchors when release finishes.
+            payload.Root.Anchored=true;a.sanguineCast.releaseFXStarted=true
+        end
+    end
     local character=Instance.new("Model");character:SetAttribute("AttackSpeedMultiplier",2)
     for index=1,5 do
         local track=Combat.sanguineM1(a,definition,character,1,emit,index*.2)
@@ -102,9 +108,9 @@ return function(Combat)
 
     for _,key in ipairs({"Z","X","C"})do
         a=actor();local released=0
-        local hold=Combat.sanguineSkill(a,key,true,emit,function(goal,duration,effect)
+        local hold=Combat.sanguineSkill(a,key,true,emit,function(goal,duration,effect,complete)
             assert(duration==.2 and (goal-a.renderRoot.Position).Magnitude>=75)
-            effect(goal)
+            effect(goal);complete()
         end,function()released+=1 end)
         local effect=events[#events]
         assert(a.tapDelay==(key=="Z"and 1/60 or 0),"Native Sanguine taps do not have the generic .3-second hold")
@@ -115,13 +121,23 @@ return function(Combat)
         local chargeTrack=a.activeTrack
         local retarget=Vector3.new(25,12,-40);a.aimGoal=retarget
         a.sanguineCast.started=os.clock()-2.5
-        a.release();assert(not hold.Value and released==1)
+        a.release();assert(not hold.Value and released==(key=="C"and 0 or 1))
         if key=="C"then
             assert(#a.played==1 and a.activeTrack.speed==1 and a.activeTrack.TimePosition==.15,"C resumes the same pose instead of restarting TentacleFire")
-            a:advance(1);assert(a.activeTrack.speed==3 and a.activeTrack.weight==1)
+            local attack=events[#events]
+            assert(attack.path=="Ghoul.Tentacle"and attack.payload.Holding==nil and #attack.payload.HitTable==0)
+            assert(a.busyUntil==math.huge,"C retains the native position/gyro scope until release FX completes")
+            a:advance(1);assert(a.activeTrack.speed==1 and released==0,"C completion must not use a guessed one-second timer")
+            a.renderRoot.Anchored=false;a.sanguineCast:observe()
+            assert(a.activeTrack.speed==3 and a.activeTrack.weight==1 and released==1 and a.busyUntil~=math.huge)
         else
             assert(not chargeTrack.IsPlaying,"Z/X must explicitly stop the charge track on release")
             assert(a.activeTrack.name=="Ghoul"..key and a.activeTrack.speed==(key=="Z"and 1.35 or 1))
+            if key=="X"then
+                local attack=events[#events]
+                assert(attack.path=="Ghoul.Projectile"and attack.payload.Holding==nil and attack.payload.EndPosition,
+                    "Releasing the hold only fades charge FX; X needs its separate released attack payload")
+            end
         end
         a:advance(2);assert(not hold.Parent and #a.holds==0,"Released hold instances leave both the scene and cleanup list")
         if key=="Z"then
@@ -133,11 +149,13 @@ return function(Combat)
     -- Taps follow the same native phase contract; no invented charged X/C animation branch.
     for _,key in ipairs({"Z","X","C"})do
         a=actor();events={};local released=0
-        local hold=Combat.sanguineSkill(a,key,false,emit,function(_,_,effect)effect(a.aimGoal)end,function()released+=1 end)
+        local hold=Combat.sanguineSkill(a,key,false,emit,function(_,_,effect,complete)effect(a.aimGoal);complete()end,function()released+=1 end)
         assert(hold.Value and released==0,"The held FX payload must exist before even a tap releases")
         a:advance(1/60)
-        assert(not hold.Value and released==1)
-        if key=="C"then assert(#a.played==1 and a.activeTrack.speed==1)
+        assert(not hold.Value and released==(key=="C"and 0 or 1))
+        if key=="C"then
+            assert(#a.played==1 and a.activeTrack.speed==1)
+            a.renderRoot.Anchored=false;a.sanguineCast:observe();assert(released==1)
         else assert(#a.played==2 and a.activeTrack.name=="Ghoul"..key)end
         a:advance(6);assert(not a.sanguineCast and #a.holds==0 and not a.activeTrack)
         a:close()
@@ -186,6 +204,30 @@ return function(Combat)
     local charged=Combat.sanguineDashGoal(root,Vector3.new(0,0,-20),5)
     assert(math.abs((tap-root.Position).Magnitude-75)<.001 and math.abs((charged-root.Position).Magnitude-112.5)<.001,"Z uses the native charge-scaled range rather than the generic 60-stud aim cap")
     assert(charged.Y>root.Position.Y,"Z retains the native aim-height offset")
+    root:Destroy()
+
+    local frame=CFrame.new(5,3,8)
+    local distant=Vector3.new(50,90,-600)
+    local goal,aimed=Combat.sanguineAim(frame,distant)
+    assert(goal==distant and aimed.Position==frame.Position,
+        "Native Z/X/C mouse targets must not be clipped by the common 120-stud aim/raycast helper")
+    assert((aimed.LookVector-(distant-frame.Position).Unit).Magnitude<.001 and aimed.LookVector.Y>.1,
+        "Z/X/C keep native vertical aim, including looped charge tracks")
+    goal,aimed=Combat.sanguineAim(frame,frame.Position)
+    assert((goal-frame.Position).Magnitude>0 and aimed.LookVector==frame.LookVector,
+        "A zero-distance target must leave a finite forward aim")
+    root=Instance.new("Part");root.CFrame=frame
+    for _,key in ipairs({"X","C"})do
+        local attack=Combat.sanguineRelease(root,key,distant)
+        assert(attack.Root==root and attack.Holding==nil and attack.EndPosition)
+        assert(math.abs((attack.EndPosition-root.Position).Magnitude-(key=="X"and 120 or 102))<.001)
+        assert(((attack.EndPosition-root.Position).Unit-(distant-root.Position).Unit).Magnitude<.001)
+        if key=="C"then
+            assert(type(attack.HitTable)=="table"and not next(attack.HitTable)
+                and not attack.Chain and not attack.Burn and not attack.Vortex,
+                "Local C must select the native empty-victim miss branch, never server-owned targets")
+        end
+    end
     root:Destroy()
 
     character=Instance.new("Model")

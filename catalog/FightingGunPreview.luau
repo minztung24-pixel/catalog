@@ -108,6 +108,23 @@ function Combat.sanguineDashGoal(root,aim,elapsed)
     if direction.Magnitude<.001 then direction=root.CFrame.LookVector end
     return root.Position+direction.Unit*75*(1+.5*math.clamp(elapsed,0,1))
 end
+function Combat.sanguineAim(frame,point)
+    -- MovesetClientRunner.aim returns Mouse.Hit.Position; Z/X/C face this full 3D target.
+    -- Their range/collision decisions belong to the skill FX, not the generic preview aim ray.
+    if (point-frame.Position).Magnitude<.001 then point=frame.Position+frame.LookVector end
+    return point,CFrame.lookAt(frame.Position,point)
+end
+function Combat.sanguineRelease(root,key,point)
+    -- Fresh client75 FX separates Holding from the released attack. Shared caps are 120/102;
+    -- use a bounded local miss endpoint, without selecting or moving server-owned victims.
+    local delta=point-root.Position
+    if delta.Magnitude<.001 then delta=root.CFrame.LookVector end
+    local endpoint=root.Position+delta.Unit*math.min(delta.Magnitude,key=="X"and 120 or 102)
+    local payload={Root=root,EndPosition=endpoint}
+    if key=="C"then payload.HitTable={}end
+    -- Tentacle supplies its own MasterClock timestamp and random seed defaults.
+    return payload
+end
 function Combat.sanguineHold(character,key,bodyMover)
     local humanoid,root=character.Humanoid,character.HumanoidRootPart
     local saved=humanoid.AutoRotate
@@ -122,15 +139,45 @@ function Combat.sanguineHold(character,key,bodyMover)
             self.gyro:Set(CFrame.lookAt(root.Position,goal))
         end
     end
+    function scope:dash(velocity)
+        if self.position then
+            self.position:Destroy()
+            local index=table.find(self.movers,self.position);if index then table.remove(self.movers,index)end
+            self.position=nil
+        end
+        local mover=bodyMover.new(character):Create("BodyVelocity",{Velocity=velocity})
+        table.insert(self.movers,mover);return mover
+    end
     local ok,message=pcall(function()
         humanoid.AutoRotate=false
         local controller=bodyMover.new(character)
         scope.gyro=controller:Create("BodyGyro",{CFrame=root.CFrame});table.insert(scope.movers,scope.gyro)
         local kind=key=="X"and "BodyVelocity"or "BodyPosition"
-        table.insert(scope.movers,controller:Create(kind,key=="X"and {Velocity=Vector3.new(0,.0001,0)}or {Position=root.Position}))
+        local mover=controller:Create(kind,key=="X"and {Velocity=Vector3.new(0,.0001,0)}or {Position=root.Position})
+        table.insert(scope.movers,mover);if kind=="BodyPosition"then scope.position=mover end
     end)
     if not ok then scope:close();error(message)end
     return scope
+end
+function Combat.sanguineDashMotion(scope,root,target,ray,step,clock,current,effect)
+    -- Native Z emits its ray endpoint before movement, then trades the position lock for
+    -- velocity for at most .2s, probes each step, and brakes for one final Stepped frame.
+    local delta=target-root.Position
+    local direction=delta.Magnitude>.001 and delta.Unit or root.CFrame.LookVector
+    local _,endpoint=ray(root.Position,delta)
+    effect(endpoint)
+    step();if not current()then return false end
+    local velocity=direction*delta.Magnitude*5
+    local mover=scope:dash(velocity)
+    local started=clock();local previous=started-1/60
+    while clock()-started<.2 and current()do
+        local now=clock();local dt=now-previous
+        if ray(root.Position,direction*(5+root.Velocity.Magnitude*dt))then break end
+        previous=now;step()
+    end
+    if not current()then return false end
+    mover:Set(velocity*.1);step()
+    return current()
 end
 function Combat.stopSanguine(actor)
     if actor.sanguineCast then actor.sanguineCast:close()end
@@ -208,9 +255,22 @@ function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
         local track=playNative and playNative(name)or actor:playVisual(name)
         cast.tracks[track]=true;return track
     end
+    function cast:observe()
+        if self.key=="C"and self.released and self.releaseFXStarted and not self.cCompleted and not root.Anchored then
+            guarded(function()
+                self.cCompleted=true
+                local track=self.cTrack
+                if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                releaseMovement()
+                actor.busyUntil=os.clock()
+            end)
+        end
+    end
     local ok,message=xpcall(function()
         local track=play(key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
-        if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
+        if key=="C"then
+            cast.cTrack=track;track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15
+        end
         emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
         actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
             guarded(function()
@@ -226,25 +286,32 @@ function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
                 local goal=actor.aimGoal or root.Position+root.CFrame.LookVector
                 local direction=goal-root.Position
                 actor.sanguineDirection=direction.Magnitude>.001 and direction.Unit or root.CFrame.LookVector
-                releaseMovement()
+                if key=="X"then releaseMovement()end
                 if key=="Z"then
                     track:Stop(.1);play("GhoulZ"):AdjustSpeed(1.35)
                     local target=Combat.sanguineDashGoal(root,goal,os.clock()-cast.started)
                     actor.sanguineDirection=(target-root.Position).Unit
                     dash(target,.2,function(endpoint)
                         if cast:current()then emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end
-                    end)
-                    later(.2,function()
+                    end,function()
+                        if not cast:current()then return end
+                        releaseMovement()
                         -- No server-selected victim: complete the native miss branch.
                         emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
                     end)
-                elseif key=="X"then track:Stop(.1);play("GhoulX")
+                elseif key=="X"then
+                    track:Stop(.1);play("GhoulX")
+                    emit("Ghoul.Projectile",Combat.sanguineRelease(root,key,goal))
                 else
-                    -- Native C resumes the frozen track. Its final speed change follows the server
-                    -- return; one local second uses C.Shared.GrabDuration without inventing a victim.
+                    -- Native C resumes the same track. Its miss FX owns the display-root anchor
+                    -- lifetime; observe that completion instead of inventing a server-return timer.
                     track:AdjustSpeed(1)
-                    later(1,function()
-                        if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                    actor.busyUntil=math.huge
+                    local shot=Combat.sanguineRelease(root,key,goal)
+                    emit("Ghoul.Tentacle",shot)
+                    later(2.6,function()
+                        local chain=table.clone(shot);chain.Chain=true
+                        emit("Ghoul.Tentacle",chain)
                     end)
                 end
             end)
@@ -337,8 +404,26 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     local retained
     local driver={ownedRender=true,label="Combat",keys={M1=true,Z=true,X=true,C=true},effects={},hidden={},suppressed={}}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local baseAttach,baseDetach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    local baseAttach,baseDetach,baseRelease,baseAim=actor.attach,actor.detach,actor.releaseCharge,actor.aimAt
     local renderName="BloxCatalogCombat_"..game.HttpService:GenerateGUID(false)
+    function actor:aimAt(point,range,planar)
+        local cast,request=self.sanguineCast,driver.sanguineRequest
+        local key=cast and cast.key or request and not request.ready and request.key
+        if driver.sanguine and (key=="Z"or key=="X"or key=="C")then
+            local root=assert(self.renderRoot,"Aim visual unavailable")
+            assert(self.render~=player.Character and self.render~=sourceFor()
+                and root:IsDescendantOf(self.render)and self.render:GetAttribute("BloxCatalogOwned")==true,
+                "Sanguine aim requires the independent display root")
+            local goal,frame=Combat.sanguineAim(root.CFrame,point)
+            self.aimGoal=goal;self.aimYaw=frame.Rotation
+            -- Native held FX reads Root.CFrame when Holding changes, before the next render step.
+            Preview.place(self.render,root,frame)
+            self.tool:SetAttribute("BloxCatalogAimGoal",goal)
+            self.tool:SetAttribute("BloxCatalogAimDirection",frame.LookVector)
+            return goal
+        end
+        return baseAim(self,point,range,planar)
+    end
     function driver:animation(name)return name end
     function driver:updateUI()end
     function driver:push(goal,duration)
@@ -356,6 +441,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if self.sanguine and a.sanguineCast and (not a.sanguineCast:current()or os.clock()>=a.sanguineCast.deadline)then
             Combat.stopSanguine(a)
         end
+        if self.sanguine and a.sanguineCast then a.sanguineCast:observe()end
+        if self.sanguineCFrameRoot and self.sanguineCFrameRoot==a.renderRoot and a.render~=player.Character
+            and a.render~=sourceFor()and a.render:GetAttribute("BloxCatalogOwned")==true then
+            -- Native Tentacle unanchors its supplied root when its release finishes. It is a
+            -- manually placed display rig here; keep its physics isolated after observing that edge.
+            a.renderRoot.Anchored=true
+        end
+        local cast=self.sanguine and a.sanguineCast
+        if cast and a.sanguineAim and a.aimGoal
+            and (not cast.released or a.activeTrack and a.activeTrack.IsPlaying and not a.activeTrack.Looped)then
+            local delta=cast.released and a.sanguineDirection or a.aimGoal-frame.Position
+            if delta and delta.Magnitude>.001 then return CFrame.lookAt(frame.Position,frame.Position+delta)end
+        end
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()>=(a.activeUntil or 0))then a.aimYaw=nil end
         if self.sanguine and a.sanguineAim and a.aimYaw and a.aimGoal and a.activeTrack and not a.activeTrack.Looped then
             local delta=a.sanguineDirection or a.aimGoal-frame.Position
@@ -365,6 +463,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     end
     function driver:stop(a)
         self.sanguineRequest=nil
+        self.sanguineCFrameRoot=nil
         if a then Combat.stopSanguine(a)end
         if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
@@ -412,6 +511,9 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     and actor.render~=sourceFor()and root:IsDescendantOf(actor.render)
                     and actor.render:GetAttribute("BloxCatalogOwned")==true,
                     "Sanguine FX requires the independent display root")
+                if cast and cast.key=="C"and path=="Ghoul.Tentacle"and not payload.Holding then
+                    cast.releaseFXStarted=true;driver.sanguineCFrameRoot=root
+                end
                 driver:effect(path,payload)
             end,debug.traceback)
             if cast then cast.workers[running]=nil end
@@ -440,7 +542,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         local held=a.tool.Parent==player.Character
         if held and not a.render then a:visual()end
         if held and self.sanguine then
-            if self.sanguineHold then self.sanguineHold:update(a.aimGoal)end
+            if self.sanguineHold and a.sanguineCast and not a.sanguineCast.released then self.sanguineHold:update(a.aimGoal)end
             local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
             if not self.motion or self.motion.target~=a.animator or self.motion.source~=source then
                 if self.motion then self.motion:close();self.motion=nil end
@@ -639,8 +741,30 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 if driver.sanguineHold then driver.sanguineHold:close()end
                 local movement=Combat.sanguineHold(player.Character,key,driver.sanguineBodyMover or require(storage.Util.BodyMover))
                 driver.sanguineHold=movement
-                Combat.sanguineSkill(self,key,held,emit,function(target,duration,effect)
-                    local endpoint=driver:push(target,duration);effect(endpoint)
+                movement:update(goal)
+                Combat.sanguineSkill(self,key,held,emit,function(target,_,effect,complete)
+                    local cast=self.sanguineCast
+                    local thread=self:workVisual(function()
+                        local running=coroutine.running()
+                        local ok,message=xpcall(function()
+                            if not cast:current()then return end
+                            local physicalRoot=player.Character.HumanoidRootPart
+                            local ray=require(storage.Util.Ray)
+                            local function probe(origin,delta)
+                                return ray(origin,delta,{workspace.Characters,workspace.Enemies})
+                            end
+                            if Combat.sanguineDashMotion(movement,physicalRoot,target,probe,
+                                function()run.Stepped:Wait()end,os.clock,function()return cast:current()end,effect)then
+                                require(storage.Util.ClampCharacterPhysics)(physicalRoot,300)
+                                Preview.place(self.render,self.renderRoot,driver:frame(self,
+                                    Preview.displayFrame(player.Character,self.renderSource or player.Character)))
+                                complete()
+                            end
+                        end,debug.traceback)
+                        cast.workers[running]=nil
+                        if not ok then pcall(cast.close,cast);error(message)end
+                    end)
+                    if thread then cast.workers[thread]=true end
                 end,function()
                     movement:close()
                     if driver.sanguineHold==movement then driver.sanguineHold=nil end

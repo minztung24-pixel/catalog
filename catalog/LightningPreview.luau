@@ -1,6 +1,22 @@
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local Lightning={}
+function Lightning.motion(root,goal,duration,valid)
+    local origin,parent,started=root.CFrame,root.Parent,os.clock()
+    local motion={}
+    function motion:close()
+        self.closed=true
+        if self.connection then self.connection:Disconnect();self.connection=nil end
+    end
+    local function step()
+        if root.Parent~=parent or not root.Parent or root.Anchored or valid and not valid()then motion:close();return end
+        local alpha=duration>0 and math.clamp((os.clock()-started)/duration,0,1)or 1
+        root.CFrame=origin:Lerp(goal,math.sqrt(alpha));root.AssemblyLinearVelocity=Vector3.zero
+        if alpha>=1 then motion:close()end
+    end
+    if duration>0 then motion.connection=game.RunService.PreSimulation:Connect(step)end
+    step();return motion
+end
 function Lightning.supports(item)return item and item.id=="460"and item.skinId=="464"end
 function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
@@ -93,6 +109,20 @@ function Lightning.new(player,sourceFor,notify)
     end
     function driver:animation(name)return name end
     function driver:updateUI()end
+    function driver:move(a,skill,goal,duration)
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        if not root or root.Anchored then return end
+        if skill.movement then skill.movement:close()end
+        -- Apply can change the display body's floor height; keep the physical root's offset.
+        local offset=root.Position-a.renderRoot.Position
+        local destination=CFrame.new(goal.Position+offset)*goal.Rotation
+        local tool,epoch=a.tool,a.epoch
+        skill.movement=Lightning.motion(root,destination,duration,function()
+            return self.skill==skill and a.tool==tool and a.epoch==epoch
+                and player.Character==character and tool.Parent==character
+        end)
+    end
     local function removeResource(a,skill,node)
         skill.resources[node]=nil;a.proxies[node]=nil
         if node==skill.zProxy then Lightning.drainCharge(node)else node:Destroy()end
@@ -114,6 +144,7 @@ function Lightning.new(player,sourceFor,notify)
         local skill=self.skill;self.skill=nil
         if skill then
             skill.cancelled=not completed or not skill.released
+            if skill.movement then skill.movement:close();skill.movement=nil end
             if skill.hold then skill.hold.Value=false;skill.hold:Destroy()end
             if skill.zProxy then removeResource(a,skill,skill.zProxy)end
             local index=skill.hold and table.find(a.holds,skill.hold)
@@ -415,6 +446,7 @@ function Lightning.new(player,sourceFor,notify)
                             payload.timeUntilReachedEndPoint=duration
                             skill.rootDrivenUntil=os.clock()+duration+.05;skill.deadline=os.clock()+duration+1
                             later(.05,function()play("Lightning_R15_CLaunch")end)
+                            driver:move(self,skill,CFrame.new(destination)*frame.Rotation,duration)
                             emit("C",payload,skill)
                             later(duration,function()
                                 local ending=table.clone(payload);ending.Stage=4
@@ -479,13 +511,14 @@ function Lightning.new(player,sourceFor,notify)
                         local ending=CFrame.lookAt(destination,destination+horizontal)
                         payload.StartCFrame=CFrame.lookAt(root.Position,root.Position+delta.Unit)
                         payload.Position0=root.Position;payload.DashDist=distance
-                        root.CFrame=ending+Vector3.new(0,root.Size.Y*1.5,0)
+                        local landing=ending+Vector3.new(0,root.Size.Y*1.5,0)
+                        local charged=os.clock()-skill.started>=.2
+                        driver:move(self,skill,landing,charged and .1 or 0)
+                        root.CFrame=landing
                         skill.rootDrivenUntil=os.clock()+.2
-                        if os.clock()-skill.started>=.2 then
-                            payload.Stage=3;payload.StartCFrame2=payload.StartCFrame;payload.CaughtRoots={}
-                        end
-                        -- Native tap placement applies only to the preview root. Do not pass newCF:
-                        -- the native effect only applies that field for the real LocalPlayer.
+                        -- Captured held misses use Stage 2 as well; Stage 3 is a caught-target branch.
+                        if charged then payload.Position1=destination end
+                        -- Keep native FX isolated; movement is applied separately to the local root.
                     end
                     if key~="C"and key~="Z"then emit(key,payload,skill)end
                 end,debug.traceback)

@@ -1,0 +1,396 @@
+{
+  "version": "12.75",
+  "date": "2026-12-13",
+  "pythonBuildTests": 9,
+  "luauSuites": {
+    "VisualizerSettings": true,
+    "RaceV4": true,
+    "DarkBladePreview": true,
+    "Autoexec": true,
+    "RobloxPrompt": true,
+    "SanguineMotion": true,
+    "AvatarWearables": true,
+    "RaceVisibilityOverlap": true,
+    "GuitarMotion": true,
+    "KitsuneSkin": true,
+    "KitsuneCombat": true,
+    "SessionSettings": true,
+    "KitsunePreview": true,
+    "CloneGear": true,
+    "DualDash": true,
+    "NativeAbilities": true,
+    "LightningMotion": true,
+    "NativeShop": true,
+    "FightingGunPreview": true,
+    "CharacterStates": true,
+    "LightningPassive": true,
+    "LightningLifecycle": true
+  },
+  "nativeExecution": {
+    "combat": [
+      {
+        "ok": true,
+        "item": "1239",
+        "mode": "tap",
+        "moved": 31.719966888427734,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "tap",
+        "moved": 82.19669342041016,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "tap",
+        "moved": 0,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "tap",
+        "moved": 0.0005179004510864615,
+        "key": "C"
+      },
+      {
+        "ok": true,
+        "item": "449",
+        "mode": "tap",
+        "moved": 16.6868896484375,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "1239",
+        "mode": "hold",
+        "moved": 31.691608428955078,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "hold",
+        "moved": 94.53893280029297,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "hold",
+        "moved": 0.039720382541418076,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "1108",
+        "mode": "hold",
+        "moved": 0.0010375977726653218,
+        "key": "C"
+      },
+      {
+        "ok": true,
+        "item": "449",
+        "mode": "hold",
+        "moved": 16.686948776245117,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "449",
+        "skin": "460",
+        "mode": "hold",
+        "moved": 0,
+        "key": "Z"
+      }
+    ],
+    "kitsuneAndLongZ": [
+      {
+        "ok": true,
+        "item": "449",
+        "skin": "460",
+        "mode": "charged",
+        "moved": 18.89708709716797,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 0,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 4.76837158203125e-07,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 18.647756576538086,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 9.5367431640625e-07,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 9.5367431640625e-07,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 18.647668838500977,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 18.64763069152832,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 18.64767837524414,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "moved": 18.64772605895996,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 1.430511474609375e-06,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 4.76837158203125e-07,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 18.64764976501465,
+        "mode": "tap",
+        "fullMeter": true,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 0,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 9.5367431640625e-07,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 18.64764976501465,
+        "mode": "hold",
+        "fullMeter": true,
+        "key": "F"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 18.64777374267578,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "Z"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 18.647306442260742,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "X"
+      },
+      {
+        "ok": true,
+        "item": "374",
+        "skin": "1042",
+        "moved": 18.647525787353516,
+        "mode": "fox",
+        "fullMeter": true,
+        "key": "F"
+      }
+    ],
+    "clones": [
+      {
+        "ok": true,
+        "race": "Shark",
+        "sword": "Dark Blade V1",
+        "parts": 18
+      },
+      {
+        "ok": true,
+        "race": "Shark",
+        "sword": "Midnight Blade",
+        "parts": 16
+      },
+      {
+        "ok": true,
+        "race": "Shark",
+        "sword": "Cursed Dual Katana",
+        "parts": 18
+      },
+      {
+        "ok": true,
+        "race": "Draco",
+        "sword": "Dark Blade V1",
+        "parts": 25
+      },
+      {
+        "ok": true,
+        "race": "Draco",
+        "sword": "Midnight Blade",
+        "parts": 23
+      },
+      {
+        "ok": true,
+        "race": "Draco",
+        "sword": "Cursed Dual Katana",
+        "parts": 25
+      },
+      {
+        "ok": true,
+        "race": "Cyborg",
+        "sword": "Dark Blade V1",
+        "parts": 20
+      },
+      {
+        "ok": true,
+        "race": "Cyborg",
+        "sword": "Midnight Blade",
+        "parts": 18
+      },
+      {
+        "ok": true,
+        "race": "Cyborg",
+        "sword": "Cursed Dual Katana",
+        "parts": 20
+      }
+    ],
+    "ownedTargetContact": [
+      {
+        "palette": "base",
+        "key": "Z",
+        "ok": true
+      },
+      {
+        "palette": "base",
+        "key": "X",
+        "ok": true
+      },
+      {
+        "palette": "base",
+        "key": "F",
+        "ok": true
+      },
+      {
+        "palette": "galaxy",
+        "key": "Z",
+        "ok": true
+      },
+      {
+        "palette": "galaxy",
+        "key": "X",
+        "ok": true
+      },
+      {
+        "palette": "galaxy",
+        "key": "F",
+        "ok": true
+      },
+      {
+        "palette": "base",
+        "key": "ZMiss",
+        "ok": true
+      },
+      {
+        "palette": "galaxy",
+        "key": "ZMiss",
+        "ok": true
+      }
+    ],
+    "runtimeErrors": []
+  },
+  "method": "Genuine owned Sanguine/Lightning/CDK hidden while portable previews were exercised; Galaxy checked after Apply. Additional contact FX used owned fixture rigs and targets.",
+  "recordedContracts": {
+    "CDKX": "Charge offset (0,4,5); full charge spark ~1.05s; Sine Out dash, Lifetime=max(.15,Distance*.00075)",
+    "LightningF": "Miss is Stage2 for tap and hold; held payload adds Position1. Physical movement follows native landing offset.",
+    "Sanguine": "Z/X/C charge/release, movement and animation samples; C Chain observed 2.6s after release."
+  },
+  "preserved": [
+    "catalog/KitsuneSkin.luau",
+    "catalog/NativeAbilities.luau",
+    "catalog/NativeShop.luau",
+    "catalog/RobloxPrompt.luau",
+    "catalog/SessionSettings.luau",
+    "catalog/VisualizerSettings.luau",
+    "potassium_autoexec.luau"
+  ],
+  "limits": [
+    "No fresh separate-account run in this revision; portable paths forced on the owned account.",
+    "Intermediate CDK charge range interpolation not captured; tap/full threshold is used.",
+    "Owned Kitsune combat client was not streamed. Zigzag spacing, enhanced contact timing and local victim selection remain approximations against the native FX contracts.",
+    "Server damage, victim selection and Lightning orb consumption/recharge rules are not granted or reproduced.",
+    "Dark Blade V2/V3 fallback grip remains reference-calibrated if no native joint is streamed.",
+    "Execution and lifecycle checks do not establish exact visual parity for every native branch."
+  ]
+}

@@ -10,6 +10,8 @@ return function(Lightning)
     local source=character
     local actor=Lightning.new(player,function()return source end)
     local driver=actor.driver
+    local moves={}
+    function driver:move(_,skill,goal,duration)table.insert(moves,{skill=skill,goal=goal,duration=duration})end
     local tool=Instance.new("Tool",character);tool.RequiresHandle=false
     local render=Instance.new("Model");render:SetAttribute("BloxCatalogOwned",true)
     local root=Instance.new("Part",render);root.Name="HumanoidRootPart";root.Anchored=true
@@ -199,6 +201,7 @@ return function(Lightning)
                 elseif key=="F"then
                     local dash=assert(recorded("F",2))
                     assert(dash.DashDist<=115 and dash.Position0==sourceRoot.Position and not dash.newCF)
+                    assert(moves[#moves].duration==0 and (moves[#moves].goal.Position-root.Position).Magnitude<.001,"F tap requests real blink movement separately from its isolated FX")
                     assert(not recorded("F",3),"A tap must not dispatch the held chain branch")
                 end
                 complete();assert(not actor.inputHeld[key])
@@ -213,6 +216,7 @@ return function(Lightning)
             assert(pose("Lightning_R15_CHold").Priority==Enum.AnimationPriority.Idle and recorded("C",1))
             assert(actor:releaseCharge("Z"));flush()
             local dash=assert(recorded("C",2));assert(not recorded("Z",2),"Charged Z must not release the basic bolt")
+            assert(moves[#moves].duration==dash.timeUntilReachedEndPoint and moves[#moves].goal.Position==dash.endPoint,"Held Z moves the actual character along its aimed dragon dash")
             assert(math.abs(dash.distTravelledForward-180)<.001 and math.abs(dash.timeUntilReachedEndPoint-.5)<.001)
             advance(.05);assert(pose("Lightning_R15_CLaunch"))
             advance(.5);assert(recorded("C",4).Lifetime<=.25001)
@@ -221,7 +225,7 @@ return function(Lightning)
 
         ready();assert(actor:cast("F",true));flush();driver.skill.started=os.clock()-.25
         assert(actor:releaseCharge("F"));flush()
-        local chain=assert(recorded("F",3));assert(chain.StartCFrame2 and #chain.CaughtRoots==0)
+        local chain=assert(recorded("F",2));assert(chain.Position1 and not recorded("F",3),"A held miss must not invent the native caught-target branch")
         complete()
 
         ready();assert(actor:cast("M1",true));flush()

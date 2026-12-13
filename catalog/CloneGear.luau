@@ -2,10 +2,11 @@ local PortableModels = require(script.Parent.PortableModels)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local NativeWeaponPoses = require(script.Parent.NativeWeaponPoses)
 local Gear={}
 function Gear.pick(random)
-    return {race="Draco",wingColor="Green",
-        sword=random:NextInteger(1,2)==1 and "Dark Blade V1"or "Midnight Blade",gun="Skull Guitar"}
+    return {race=({"Shark","Draco","Cyborg"})[random:NextInteger(1,3)],wingColor="Green",
+        sword=({"Dark Blade V1","Midnight Blade","Cursed Dual Katana"})[random:NextInteger(1,3)],gun="Skull Guitar"}
 end
 function Gear.new(model,random)
     local choice=Gear.pick(random or Random.new())
@@ -13,11 +14,11 @@ function Gear.new(model,random)
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
         AvatarWearables.stripRaceAccessories(model)
-        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.wingColor);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
-        local race=PortableModels.load("draco")
+        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        local race=PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
-            if item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
+            if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
             local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")
@@ -26,14 +27,15 @@ function Gear.new(model,random)
                 part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
                 table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame)})
             end end
-            local idle=item:FindFirstChild("Idle",true);local controller=item:FindFirstChildOfClass("AnimationController")
+            local idle=item:FindFirstChild("Idle",true)or item.Name=="CyborgWingsV3"and item:FindFirstChildWhichIsA("Animation",true)
+            local controller=item:FindFirstChildOfClass("AnimationController")
             if idle and controller then
                 local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
                 local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
             end
         end
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
-        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or "midnight"})do
+        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
             local source=PortableModels.load(key)
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
             source:Destroy();weapon.model.Parent=folder
@@ -41,7 +43,14 @@ function Gear.new(model,random)
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
             else frame=DarkBladePreview.backPose(body,weapon.centerToHandle)end
-            for _,entry in ipairs(weapon.parts)do table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+            for _,entry in ipairs(weapon.parts)do
+                if key=="dual"then
+                    local poses=NativeWeaponPoses["Cursed Dual Katana"].Unequipped
+                    local hip=assert(DarkBladePreview.attachmentBody(model,1239,false,entry.group),"Clone katana hip unavailable")
+                    local pose=assert(poses[entry.group],"Clone katana group unavailable")
+                    table.insert(self.entries,{part=entry.part,body=hip,frame=CFrame.new(table.unpack(pose))*entry.groupOffset})
+                else table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+            end
         end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end

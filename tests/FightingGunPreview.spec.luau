@@ -85,6 +85,16 @@ return function(Combat)
         end}
     end}
     function actor:visual()return render,renderRoot end
+    local nativeAim=actor.aimAt
+    local sourceFrame=sourceRoot.CFrame
+    local target=Vector3.new(10,80,-500)
+    for _,key in ipairs({"Z","X","C"})do
+        driver.sanguineRequest={key=key,ready=false}
+        assert(nativeAim(actor,target,120,false)==target and renderRoot.CFrame.LookVector.Y>.1,
+            "Z/X/C must face the display root toward the raw elevated target before FX reads it")
+    end
+    assert(sourceRoot.CFrame==sourceFrame and not sourceRoot.Anchored,"Aiming must never place the real source root")
+    driver.sanguineRequest=nil
     function actor:aimAt(goal)self.aimGoal=goal;return goal end
     local function clipTrack(name,looped)
         local track={name=name,IsPlaying=true,Looped=looped==true,Length=.5,speed=1}
@@ -122,11 +132,15 @@ return function(Combat)
         end
     end
     function driver:effect(path,payload)
-        table.insert(effects,{path=path,root=payload.Root,hold=payload.Holding})
+        table.insert(effects,{path=path,root=payload.Root,hold=payload.Holding,endpoint=payload.EndPosition,hitTable=payload.HitTable})
         if not payload.Root and pauseSetup then coroutine.yield()end
         if payload.Root then
             assert(payload.Root==renderRoot and payload.Root~=sourceRoot)
             if path=="Ghoul.Projectile"then error("native held FX fixture failure")end
+            if path=="Ghoul.Tentacle"and not payload.Holding then
+                assert(payload.EndPosition and type(payload.HitTable)=="table"and not next(payload.HitTable))
+                payload.Root.Anchored=true
+            end
         end
     end
     assert(actor:cast("X",true));flush()
@@ -154,7 +168,11 @@ return function(Combat)
     actor.inputHeld.C=true;flush()
     assert(actor.sanguineCast.released and not actor.charge and actor.sanguineCast.hold.Value==false,
         "An early InputEnd must not turn into a 12-second hold belonging to a later press")
-    assert(actor.activeTrack.speed==1 and humanoid.AutoRotate,"Early C release resumes its frozen pose and releases physics")
+    assert(actor.activeTrack.speed==1 and not humanoid.AutoRotate and effects[#effects].endpoint,
+        "Early C release must emit its separate miss payload and retain position until native FX completion")
+    renderRoot.Anchored=false;driver:frame(actor,sourceRoot.CFrame)
+    assert(actor.activeTrack.speed==3 and humanoid.AutoRotate and renderRoot.Anchored,
+        "Native C completion releases real movement while the private display root stays anchored")
     driver:stop(actor)
 
     -- The same edge must survive a yielding first-time native setup/require.
@@ -164,7 +182,9 @@ return function(Combat)
     local pending=assert(next(actor.workers));assert(coroutine.status(pending)=="suspended")
     actor.inputHeld.C=nil;assert(actor:releaseCharge("C"));actor.inputHeld.C=true
     pauseSetup=false;table.insert(queue,pending);flush()
-    assert(actor.sanguineCast.released and not actor.charge and humanoid.AutoRotate)
+    assert(actor.sanguineCast.released and not actor.charge and not humanoid.AutoRotate)
+    renderRoot.Anchored=false;driver:frame(actor,sourceRoot.CFrame)
+    assert(humanoid.AutoRotate)
     driver:stop(actor)
 
     -- Stop before setup runs must not recreate the cancelled pending cast on the same rig/epoch.

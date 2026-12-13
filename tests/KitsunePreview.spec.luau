@@ -101,6 +101,7 @@ return function(Preview)
         local source=Instance.new("Model")
         local root=Instance.new("Part",source);root.Name="HumanoidRootPart";root.Transparency=1
         Instance.new("Humanoid",source)
+        Instance.new("Part",source).Name="Left Arm";Instance.new("Part",source).Name="Right Arm"
         local oldRace=Instance.new("Model",source);oldRace.Name="FishmanAccessory";oldRace:SetAttribute("BloxCatalogVisualHidden",true)
         local fin=Instance.new("Part",oldRace);fin.Name="Handle"
         Instance.new("ParticleEmitter",fin)

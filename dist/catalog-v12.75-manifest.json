@@ -1,0 +1,105 @@
+{
+  "version": "12.75",
+  "files": {
+    "README.md": {
+      "bytes": 6784,
+      "sha256": "68ad0a02da2e74d849a3528d138631eb184efb831ed80d59bbf44bcbf8ec5c27"
+    },
+    "catalog/README.md": {
+      "bytes": 6603,
+      "sha256": "3b7e8a723145ae9b0446058f360c76e9f39419b2cd07e02d6adda8f7fe2fbe4c"
+    },
+    "load.lua": {
+      "bytes": 508,
+      "sha256": "d73e4c7b306fb3859072d0939f50ac37f0b75cd8976f00906170f37f40f446bb"
+    },
+    "tools/build_catalog.py": {
+      "bytes": 16599,
+      "sha256": "68add895d63b6f46949a97bf897f6b79214454628b62d1b8078276e8a67fcaa1"
+    },
+    "catalog/UI.luau": {
+      "bytes": 74957,
+      "sha256": "4cf80f11ef10fe938559d262a83dcc8376aea64af8710b31e4aaf36173c75236"
+    },
+    "catalog/CloneGear.luau": {
+      "bytes": 4611,
+      "sha256": "43cc993bedc5cff7b4769bab7c0e2fc8536a8e796f7944ab690794aac1c227fa"
+    },
+    "catalog/DarkBladePreview.luau": {
+      "bytes": 44873,
+      "sha256": "e947d803aa12df3932eaa0c228d88d53642b2e17d08add7d37181ef0a2c57af5"
+    },
+    "catalog/FightingGunPreview.luau": {
+      "bytes": 49308,
+      "sha256": "e86b646855ea4b3c7d6d6357b1423411e70474536b2a50373d24a66377599044"
+    },
+    "catalog/KitsunePreview.luau": {
+      "bytes": 46455,
+      "sha256": "4190c68a5f74d2b7e91a2bdb52790ef97ac8c4806d673bc17a72afb66e4f355b"
+    },
+    "catalog/LightningPreview.luau": {
+      "bytes": 33348,
+      "sha256": "c7be22346994f052cb185159af10857a5021aa319972d81cd8d81d4b6fda447f"
+    },
+    "tests/CloneGear.spec.luau": {
+      "bytes": 505,
+      "sha256": "a72b5411ec538ef1d89231f3d3855be5c33781e2e1ddf92b22bb01fcdf212592"
+    },
+    "tests/DualDash.spec.luau": {
+      "bytes": 2874,
+      "sha256": "324e583bdc5f992a9bb497d91ac5a6dbb8172d9376aff0b27108b0f1855f5827"
+    },
+    "tests/FightingGunPreview.spec.luau": {
+      "bytes": 13345,
+      "sha256": "d91be5b375238c6d003706e167d59158b14a05836e639eb57bc142b7dd75b7f1"
+    },
+    "tests/KitsuneCombat.spec.luau": {
+      "bytes": 7756,
+      "sha256": "38a76f3d131ceeeab0f7aac4cd8e94ccde944695a48f862993acd5ed39798093"
+    },
+    "tests/KitsunePreview.spec.luau": {
+      "bytes": 10578,
+      "sha256": "b92a7cdfd33107f09a32db4bd5016ede07735f111b1ad9003f4e49fddb1b3f9a"
+    },
+    "tests/KitsuneSkin.spec.luau": {
+      "bytes": 4471,
+      "sha256": "1b935a0ae95ca7e01fa395991b6c2824891e651d192add0acb0084e46d2a9a91"
+    },
+    "tests/LightningLifecycle.spec.luau": {
+      "bytes": 21125,
+      "sha256": "9c150b0a7eabcb3bd9430c078015f63c31cfc5ec0f96d6ca851ad4f5cbbe06ee"
+    },
+    "tests/LightningMotion.spec.luau": {
+      "bytes": 1329,
+      "sha256": "7f21dad7f656be1c89e4695d9a0e8e136fae531334189a508d11775294963e0c"
+    },
+    "tests/SanguineMotion.spec.luau": {
+      "bytes": 16500,
+      "sha256": "a2dadfffb61fd6f221c8913306930c049b8cfc69a66dc1204317d452f063f631"
+    },
+    "client.lua": {
+      "bytes": 2509697,
+      "sha256": "0a9243b4e705bb2058a2350c924cba398d432a58ca3702c9cc14b8d110d0d8ed"
+    },
+    "dist/BloxCatalog.rbxmx": {
+      "bytes": 2656007,
+      "sha256": "451bdd0a16d421bbf6ec1b62820c63ee057b4cebdb163ae03415512ec3e87bcf"
+    },
+    "dist/blox-catalog-sim-v12.lua": {
+      "bytes": 2509697,
+      "sha256": "0a9243b4e705bb2058a2350c924cba398d432a58ca3702c9cc14b8d110d0d8ed"
+    },
+    "dist/catalog-v12.75.lua": {
+      "bytes": 2509697,
+      "sha256": "0a9243b4e705bb2058a2350c924cba398d432a58ca3702c9cc14b8d110d0d8ed"
+    },
+    "docs/RELEASE-v12.75.md": {
+      "bytes": 2742,
+      "sha256": "7c3fd4b147f092f68863c4993b8245553a0c8a49fe1a1e54336f310c56ee797c"
+    },
+    "data/revision75-check-2026-12-13.json": {
+      "bytes": 9414,
+      "sha256": "7343ad6b417168066c629987c21eb00f5d0f474c3fdf9cef43784c1629335f99"
+    }
+  }
+}

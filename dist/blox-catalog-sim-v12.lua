@@ -1,4 +1,4 @@
--- Catalog v12.74 simulator. Snapshot place version 4632.
+-- Catalog v12.75 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -12334,6 +12334,161 @@ function Preview.payload(player,root,goal,transformed)
         index=1,raycastHitSomething=false,timeUntilImpact=.35,victimDetonateDelay=.6,
         fireDamageFor=2,delayUntilExplosion=.6,dashFor=.5,dashOriginPos=origin,dashTargetPos=goal}
 end
+function Preview.holdPose(actor,track,holding)
+    -- Keep the authored final charge pose, rather than replaying its wind-up or letting it end.
+    local function step()
+        if not holding.Parent or not holding.Value then return end
+        if track.Length>0 and track.TimePosition>=math.max(0,track.Length-.05)then
+            track:AdjustSpeed(0)
+        else actor:deferVisual(1/60,step)end
+    end
+    actor:deferVisual(1/60,step)
+end
+function Preview.zigzag(frame,goal)
+    -- shortcut: native FX accepts these segments but the owned Kitsune client path was not streamed; replace spacing with a captured cast.
+    local delta=goal-frame.Position
+    if delta.Magnitude<.001 then delta=frame.LookVector end
+    local points={}
+    for index=0,3 do
+        local position=frame.Position+delta*index/3+frame.RightVector*(index==1 and 3 or index==2 and -3 or 0)
+        points[#points+1]=CFrame.lookAt(position,position+delta.Unit)
+    end
+    return points
+end
+function Preview.foxLocomotion(state,velocity)
+    if state==Enum.HumanoidStateType.Jumping then return "KitsuneJump",false end
+    if state==Enum.HumanoidStateType.Freefall then return "KitsuneFall",true end
+    return Vector3.new(velocity.X,0,velocity.Z).Magnitude>2 and "KitsuneRun"or "KitsuneIdle",true
+end
+function Preview.foxDash(frame,direction)
+    local localDir=frame:VectorToObjectSpace(direction)
+    if math.abs(localDir.X)>math.abs(localDir.Z)then return localDir.X>0 and "FullKitsuneDashRight"or "FullKitsuneDashLeft"end
+    return localDir.Z>0 and "FullKitsuneDashBack"or "FullKitsuneDashForward"
+end
+function Preview.effectHands(model)
+    local scope={parts={}}
+    for _,side in ipairs({{name="LeftHand",arm="Left Arm",bone="Arm.L.001"},{name="RightHand",arm="Right Arm",bone="Arm.R.001"}})do
+        if not model:FindFirstChild(side.name)then
+            local source=model:FindFirstChild(side.bone,true)or model:FindFirstChild(side.arm)
+            assert(source and (source:IsA("Bone")or source:IsA("BasePart")),"Missing effect attachment "..side.name)
+            local hand=Instance.new("Part");hand.Name=side.name;hand.Size=Vector3.one*.25;hand.Transparency=1;hand.Anchored=true
+            hand.CanCollide=false;hand.CanQuery=false;hand.CanTouch=false;hand:SetAttribute("BloxCatalogOwned",true)
+            hand.Parent=model;table.insert(scope.parts,{part=hand,source=source})
+        end
+    end
+    function scope:sync()
+        for _,entry in ipairs(self.parts)do
+            entry.part.CFrame=entry.source:IsA("Bone")and entry.source.TransformedWorldCFrame or entry.source.CFrame*CFrame.new(0,-entry.source.Size.Y/2+.25,0)
+        end
+    end
+    function scope:close()for _,entry in ipairs(self.parts)do entry.part:Destroy()end;table.clear(self.parts)end
+    scope:sync();return scope
+end
+function Preview.skill(actor,key,held,context)
+    -- shortcut: victim-dependent enhanced timings are local previews; upgrade them when owned Kitsune hit traces are available.
+    local play,emit,later=context.play,context.emit,context.later
+    local root,player=actor.renderRoot,context.player
+    local function payload()
+        local shot=Preview.payload(player,root,actor.aimGoal,actor.transformed==true)
+        shot.raycastHitSomething=actor.aimHit~=nil
+        local target=actor.aimHit and actor.aimHit.Instance:FindFirstAncestorOfClass("Model")
+        shot.victimRoot=target and target:FindFirstChildOfClass("Humanoid")and target:FindFirstChild("HumanoidRootPart")or nil
+        return shot
+    end
+    local function charging(animation,effect,release)
+        local hold=Instance.new("BoolValue",actor.tool);hold.Value=true;table.insert(actor.holds,hold)
+        local track=play(animation)
+        Preview.holdPose(actor,track,hold)
+        local complete,released=effect==nil or effect=="FCharge",false
+        local function fire()
+            if not complete or not released then return end
+            released=false
+            track:AdjustSpeed(1)
+            release(payload())
+            later(1,function()hold:Destroy()end)
+        end
+        local chargePayload={player=player,hrp=root,holding=hold,transformed=actor.transformed==true}
+        if effect=="X"then chargePayload.ID=1;chargePayload.Character=actor.render;chargePayload.HoldValue=hold end
+        if effect then emit(effect,chargePayload,function()complete=true;fire()end)end
+        actor:chargeVisual(key,held,.3,function()
+            hold.Value=false;released=true;fire()
+        end)
+    end
+    if key=="Z"then
+        if actor.transformed then
+            charging("KitsuneZCharge",nil,function(shot)
+            play("KitsuneZSpinMiss");emit("ZTransformed",shot)
+            context.dash(shot.goalPos,shot.dashFor)
+            -- The enhanced contact/pellet phase is separate from the initial dash effect.
+            later(shot.dashFor,function()
+                local impact=table.clone(shot)
+                impact.delayBeforeThrow=.2;impact.delayBeforePelletExplosion=.6
+                impact.victimOrigin=shot.victimRoot and shot.victimRoot.Position or shot.goalPos
+                impact.fireDir=(shot.goalPos-shot.originPos).Unit
+                impact.victimTargetPos=impact.victimOrigin+impact.fireDir*20
+                impact.victimFliesFor=.5
+                impact.numPellets=3;impact.pelletFliesFor=.35
+                impact.pelletOriginPos=shot.goalPos;impact.pelletTargetPositions={}
+                for index=1,impact.numPellets do impact.pelletTargetPositions[index]=impact.victimTargetPos+root.CFrame.RightVector*((index-2)*4)end
+                emit("ZTransformedHit",impact)
+            end)
+            end)
+        else
+            charging("CharKitsuneZCharge","ZCharge",function(shot)
+                play("CharKitsuneZFire")
+                for index=1,3 do local orb=table.clone(shot);orb.index=index;emit("Z",orb)end
+            end)
+        end
+    elseif key=="X"then
+        if actor.transformed then
+            charging("KitsuneXCharge",nil,function(shot)
+            play("KitsuneXForward")
+            local model,proxy=context.makeProxy()
+            actor.busyUntil=os.clock()+1.8;actor.activeUntil=actor.busyUntil+.2
+            emit("XTransformed",{player=player,ID=2,Character=model,LookCF=proxy.CFrame,Distance=(shot.goalPos-shot.originPos).Magnitude,Duration=.4},function()
+                if not shot.victimRoot then context.finishProxy(model);actor.busyUntil=os.clock();return end
+                play("KitsuneXUpward")
+                local origin=proxy.Position
+                local rise=CFrame.lookAt(origin,origin+Vector3.yAxis,Vector3.zAxis)
+                local fall=CFrame.lookAt(origin+Vector3.yAxis*12,origin,Vector3.zAxis)
+                emit("XTransformed",{player=player,ID=3,Character=model,RiseCF=rise,FallCF=fall,
+                    RiseDistance=12,FallDistance=12,RiseDuration=.25,FallDuration=.35,
+                    Timestamp=workspace:GetServerTimeNow(),Grounded=true},function()
+                    play("KitsuneXLand");emit("XTransformed",{player=player,ID=4,CFrame=proxy.CFrame})
+                    context.finishProxy(model)
+                    actor.busyUntil=os.clock()+.2;actor.activeUntil=os.clock()+.4
+                end)
+            end)
+            end)
+        else
+            charging("CharKitsuneXFire1","X",function(shot)
+                play("CharKitsuneXFire1")
+                local points=Preview.zigzag(root.CFrame,shot.goalPos)
+                emit("X",{player=player,ID=2,DashPoints=points,DurationPer=.12})
+                later(.36,function()emit("X",{player=player,ID=3,CFrame=points[#points]})end)
+            end)
+        end
+    elseif key=="F"then
+        charging(actor.transformed and "KitsuneFCharge"or "CharKitsuneFCharge","FCharge",function(shot)
+            play(actor.transformed and "KitsuneFDash"or "CharKitsuneFLeap")
+            emit(actor.transformed and "FTransformed"or "F",shot)
+            context.dash(shot.goalPos,shot.dashFor)
+            later(shot.dashFor,function()
+                play(actor.transformed and "KitsuneFSlash"or "CharKitsuneFSlash")
+                shot.missed=not shot.victimRoot
+                emit(actor.transformed and "FSlashesTransformed"or "FSlashes",shot)
+                actor.activeUntil=os.clock()+.8;actor.busyUntil=os.clock()+.65
+                if shot.victimRoot then
+                    for index=1,actor.transformed and 4 or 3 do
+                        local impact=table.clone(shot);impact.index=index
+                        later((index-1)*.125,function()emit("FHit",impact)end)
+                    end
+                end
+            end)
+        end)
+    else return false end
+    return true
+end
 function Preview.new(player,sourceFor,notify,driver)
     local self={tracks={},workers={},holds={},proxies={},connections={},hidden={},cooldowns={},durations={},uiSaved={},inputHeld={},epoch=0,comboIndex=0,lastM1=-math.huge,meter=0}
     self.driver=driver
@@ -12352,7 +12507,7 @@ function Preview.new(player,sourceFor,notify,driver)
         local hit=workspace:Raycast(root.Position,goal-root.Position,params)
         if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
         local frame=Preview.facing(root.CFrame,goal)
-        self.aimYaw=frame.Rotation;self.aimGoal=goal
+        self.aimYaw=frame.Rotation;self.aimGoal=goal;self.aimHit=hit
         Preview.place(self.render,root,frame)
         self.tool:SetAttribute("BloxCatalogAimGoal",goal)
         self.tool:SetAttribute("BloxCatalogAimDirection",frame.LookVector)
@@ -12376,6 +12531,7 @@ function Preview.new(player,sourceFor,notify,driver)
     end
     function self:updateUI(now)
         if not self.tool then return end
+        if not driver then self.meter=100 end
         self.tool:SetAttribute("BloxCatalogTailMeter",self.meter)
         local pg=player:FindFirstChildOfClass("PlayerGui");local main=pg and pg:FindFirstChild("Main")
         local skills=main and main:FindFirstChild("Skills");local rows=skills and skills:FindFirstChild(self.tool.Name)
@@ -12422,7 +12578,7 @@ function Preview.new(player,sourceFor,notify,driver)
         self.workers[thread]=true
         return thread
     end
-    local function emit(name,payload)
+    local function emit(name,payload,complete)
         if driver then driver:effect(name,payload);return end
         if self.skin then
             payload=self.skin:payload(payload,self.tool)
@@ -12441,6 +12597,7 @@ function Preview.new(player,sourceFor,notify,driver)
             if current()and self.epoch==epoch then
                 if self.skin and name=="Untransform"then self.skin:untransform(effects[name],payload)
                 else effects[name](payload)end
+                if complete and current()and self.epoch==epoch then complete()end
             end
             end)
             if not ok and current()and self.epoch==epoch then report(message)end
@@ -12451,11 +12608,12 @@ function Preview.new(player,sourceFor,notify,driver)
     end
     local function destroyRender()
         restoreHidden()
+        if self.effectHands then self.effectHands:close();self.effectHands=nil end
         if self.auraDisplay then self.auraDisplay:close();self.auraDisplay=nil end
         if self.contactCleanup then self.contactCleanup();self.contactCleanup=nil end
         for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
         table.clear(self.tracks)
-        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil;self.aimGoal=nil;self.aimTrackUntil=nil
+        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil;self.aimGoal=nil;self.aimHit=nil;self.aimTrackUntil=nil
         if self.render then
             if self.borrowed then
                 self.render:SetAttribute("BloxCatalogCombatPose",nil)
@@ -12540,10 +12698,12 @@ function Preview.new(player,sourceFor,notify,driver)
             self.auraDisplay:refresh();self.auraDisplay:sync();self.auraRefreshAt=os.clock()
         end
         if self.transformed then
+            if not driver and not model:FindFirstChild("Kitsune")then Instance.new("Folder",model).Name="Kitsune"end
             model:SetAttribute("VisualFloorDistance",driver and driver.floorDistance or root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
         end
         local frame=Preview.displayFrame(player.Character,self.transformed and model or source)
         if self.borrowed then model:SetAttribute("BloxCatalogCombatFrame",frame)else Preview.place(model,root,frame)end
+        if not driver then self.effectHands=Preview.effectHands(model)end
         if not self.transformed then
             local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
             local sourceAnimator=humanoid and humanoid:FindFirstChildOfClass("Animator")
@@ -12569,6 +12729,9 @@ function Preview.new(player,sourceFor,notify,driver)
         if driver then name=driver:animation(name,self.transformed)end
         if self.skin and self.transformed then
             local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",
+                KitsuneJump="RedKitsuneJump",KitsuneFall="RedKitsuneFall",KitsuneGeppo="RedKitsuneGeppo",
+                FullKitsuneDashForward="RedFullKitsuneDashForward",FullKitsuneDashBack="RedFullKitsuneDashBack",
+                FullKitsuneDashLeft="RedFullKitsuneDashLeft",FullKitsuneDashRight="RedFullKitsuneDashRight",
                 KitsuneCCharge="RedKitsuneCChargeTransformed",KitsuneCFire="RedKitsuneCReleaseTransformed",
                 KitsuneXForward="RedFullKitsuneDashForward",KitsuneXUpward="RedKitsuneJump",KitsuneXLand="RedKitsuneGround",
                 KitsuneFDash="RedFullKitsuneDashForward",KitsuneFSlash="RedKitsuneM1_5"})[name]
@@ -12592,6 +12755,7 @@ function Preview.new(player,sourceFor,notify,driver)
         entry.track.Looped=looped==true;entry.track.Priority=looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action4
         if not looped then self.idleName=nil end
         entry.track:Play(driver and .1 or .08)
+        if not driver then entry.track:AdjustSpeed(1)end
         self.tool:SetAttribute("BloxCatalogCombatAnimation",name)
         return entry.track
     end
@@ -12611,10 +12775,23 @@ function Preview.new(player,sourceFor,notify,driver)
         root.Anchored=true;root.Transparency=1;root.CanCollide=false;root.CanTouch=false;root.CanQuery=false
         local humanoid=Instance.new("Humanoid",model);humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
         model.Parent=workspace.CurrentCamera;self.proxies[model]=true;self.dashRoot=root
+        local character,epoch=player.Character,self.epoch
+        local physical=character.HumanoidRootPart;local offset=physical.Position-self.renderRoot.Position
+        if self.dashFollow then self.dashFollow:Disconnect()end
+        if not driver then self.dashFollow=run.PreSimulation:Connect(function()
+            if self.epoch~=epoch or player.Character~=character or self.dashRoot~=root or not root.Parent or not physical.Parent or physical.Anchored then
+                if self.dashFollow then self.dashFollow:Disconnect();self.dashFollow=nil end
+                return
+            end
+            physical.CFrame=root.CFrame+offset;physical.AssemblyLinearVelocity=Vector3.zero
+        end)end
         return model,root
     end
     local function finishProxy(model)
-        if self.dashRoot and self.dashRoot.Parent==model then self.dashRoot=nil end
+        if self.dashRoot and self.dashRoot.Parent==model then
+            self.dashRoot=nil
+            if self.dashFollow then self.dashFollow:Disconnect();self.dashFollow=nil end
+        end
         self.proxies[model]=nil;model:Destroy()
     end
     local function dash(goal,duration)
@@ -12624,10 +12801,13 @@ function Preview.new(player,sourceFor,notify,driver)
         later(duration+.5,function()finishProxy(model)end)
     end
     function self:releaseCharge(key)
+        local request=not driver and self.kitsuneRequest
+        if request and request.key==key and not request.ready then request.ended=true;return true end
         local charge=self.charge
         if not charge or charge.key~=key then return false end
         if self.renderRoot then self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)end
         self.charge=nil
+        if request and request.key==key then self.kitsuneRequest=nil end
         local now=os.clock();self.cooldowns[key]=now+self.durations[key]
         self.busyUntil=now+.85;self.activeUntil=now+1.2
         local ok,message=pcall(charge.release)
@@ -12652,6 +12832,7 @@ function Preview.new(player,sourceFor,notify,driver)
         if not current()or not Preview.keys[key]then return false end
         local now=os.clock()
         if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
+        if not driver then self.meter=100 end
         if key=="V"and not self.transformed and self.meter<100 then
             if notify then notify("Kitsune: cần đầy thanh đuôi để biến hình")end;return false
         end
@@ -12659,11 +12840,13 @@ function Preview.new(player,sourceFor,notify,driver)
         self.durations[key]=duration;self.cooldowns[key]=now+duration
         local locked=key=="M1"and .3 or key=="V"and 1 or key=="X"and self.transformed and 1.4 or .85
         self.busyUntil=now+locked;self.activeUntil=now+(key=="M1"and .65 or locked+.35)
+        local request={key=key,ready=false,ended=false}
+        self.kitsuneRequest=request
         worker(function()
-            if not current()then return end
+            if not current()or self.kitsuneRequest~=request then return end
             if key=="V"then
                 Preview.transform(self,makeRender)
-                if self.transformed then self.meter=math.max(0,self.meter-Preview.meterCost.V)end
+                self.meter=100
                 emit(self.transformed and "V"or "Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
                 if self.transformed then play("KitsuneIdle",true)end
             else
@@ -12675,63 +12858,17 @@ function Preview.new(player,sourceFor,notify,driver)
                 local goal,hit=self:aimAt(player:GetMouse().Hit.Position,range,planar)
                 local payload=Preview.payload(player,root,goal,self.transformed==true)
                 payload.raycastHitSomething=hit~=nil
-                local target=hit and hit.Instance:FindFirstAncestorOfClass("Model")
-                local landed=target and target:FindFirstChildOfClass("Humanoid")~=nil
-                -- shortcut: local contact grants meter; server damage scaling is unavailable in a visual preview.
-                local cost=self.transformed and key=="C"and 25 or Preview.meterCost[key]or 0
-                self.meter=math.clamp(self.meter+(landed and 5 or -cost),0,100)
+                self.meter=100
                 local prefix=self.transformed and "Kitsune"or "CharKitsune"
-                if key=="M1"then
+                if key=="Z"or key=="X"or key=="F"then
+                    Preview.skill(self,key,held,{player=player,play=play,emit=emit,later=later,dash=dash,
+                        makeProxy=makeProxy,finishProxy=finishProxy})
+                elseif key=="M1"then
                     self.comboIndex=Preview.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
                     payload.index=self.comboIndex;payload.playerOnGround=player.Character.Humanoid.FloorMaterial~=Enum.Material.Air
-                    play(prefix.."M1_"..self.comboIndex)
+                    play(prefix.."M1_"..self.comboIndex..(self.transformed and self.comboIndex==5 and not payload.playerOnGround and "Air"or ""))
                     if self.skin then later(.1,function()emit("M1Combo",payload)end)
                     else emit("M1Combo",payload)end
-                elseif key=="Z"then
-                    if self.transformed then
-                        play("KitsuneZSpinMiss");emit("ZTransformed",payload);dash(payload.goalPos,payload.dashFor)
-                    else
-                        local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
-                        play("CharKitsuneZCharge");emit("ZCharge",{player=player,hrp=root,holding=hold})
-                        charge(key,held,.3,function()
-                            hold.Value=false;play("CharKitsuneZFire")
-                            payload=Preview.payload(player,root,self.aimGoal,false)
-                            for index=1,3 do local shot=table.clone(payload);shot.index=index;emit("Z",shot)end
-                            later(1,function()hold:Destroy()end)
-                        end)
-                    end
-                elseif key=="X"then
-                    if self.transformed then
-                        play("KitsuneXForward")
-                        local model,proxy=makeProxy()
-                        emit("XTransformed",{player=player,ID=2,Character=model,LookCF=proxy.CFrame,Distance=36,Duration=.4})
-                        later(.45,function()
-                            if not landed then finishProxy(model);return end
-                            play("KitsuneXUpward")
-                            local origin=proxy.Position
-                            emit("XTransformed",{player=player,ID=3,Character=model,
-                                RiseCF=CFrame.lookAt(origin,origin+Vector3.yAxis,Vector3.zAxis),
-                                FallCF=CFrame.lookAt(origin+Vector3.yAxis*12,origin,Vector3.zAxis),
-                                RiseDistance=12,FallDistance=12,RiseDuration=.25,FallDuration=.35,
-                                Timestamp=workspace:GetServerTimeNow(),Grounded=true})
-                            later(.65,function()
-                                play("KitsuneXLand");emit("XTransformed",{player=player,ID=4,CFrame=proxy.CFrame})
-                                finishProxy(model)
-                            end)
-                        end)
-                    else
-                        play("CharKitsuneXFire1")
-                        local delta=payload.goalPos-payload.originPos
-                        local direction=delta.Unit
-                        local points={}
-                        for index=0,3 do
-                            local position=payload.originPos+direction*delta.Magnitude*index/3
-                                +root.CFrame.RightVector*(index==1 and 3 or index==2 and -3 or 0)
-                            points[#points+1]=CFrame.lookAt(position,position+direction)
-                        end
-                        emit("X",{player=player,ID=2,DashPoints=points,DurationPer=.12})
-                        later(.5,function()emit("X",{player=player,ID=3,CFrame=points[#points]})end)
-                    end
                 elseif key=="C"then
                     local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                     play(prefix.."CCharge")
@@ -12741,12 +12878,15 @@ function Preview.new(player,sourceFor,notify,driver)
                         hold.Value=false;play(prefix.."CFire");emit("C",payload)
                         later(1,function()hold:Destroy()end)
                     end)
-                elseif key=="F"then
-                    play(self.transformed and "KitsuneFDash"or "CharKitsuneFLeap")
-                    emit(self.transformed and "FTransformed"or "F",payload)
-                    dash(payload.goalPos,payload.dashFor)
-                    later(.5,function()play(prefix.."FSlash")end)
+
                 end
+            end
+            if self.kitsuneRequest==request then
+                request.ready=true
+                if not self.charge then self.kitsuneRequest=nil
+                elseif request.ended then later(0,function()
+                    if self.kitsuneRequest==request then self:releaseCharge(key)end
+                end)end
             end
             if current()then
                 self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
@@ -12758,12 +12898,13 @@ function Preview.new(player,sourceFor,notify,driver)
     function self:stopRender()
         if driver then driver:stop(self)end
         self.epoch+=1
-        self.charge=nil;self.busyUntil=0;table.clear(self.inputHeld)
+        if self.dashFollow then self.dashFollow:Disconnect();self.dashFollow=nil end
+        self.charge=nil;self.kitsuneRequest=nil;self.busyUntil=0;table.clear(self.inputHeld)
         for key,deadline in pairs(self.cooldowns)do if deadline==math.huge then self.cooldowns[key]=os.clock()+self.durations[key]end end
         for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;table.clear(self.holds)
         for thread in pairs(self.workers)do pcall(task.cancel,thread)end;table.clear(self.workers)
         for model in pairs(self.proxies)do model:Destroy()end;table.clear(self.proxies);self.dashRoot=nil
-        self.transformed=false;self.activeTrack=nil;destroyRender()
+        self.transformed=false;self.foxState=nil;self.activeTrack=nil;destroyRender()
         restoreUI()
     end
     function self:detach()
@@ -12789,8 +12930,18 @@ function Preview.new(player,sourceFor,notify,driver)
             return Enum.ContextActionResult.Sink
         end,false,10001,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
         table.insert(self.connections,tool.Unequipped:Connect(function()self:stopRender()end))
+        if not driver then
+            table.insert(self.connections,input.InputBegan:Connect(function(io,processed)
+                if processed or io.KeyCode~=Enum.KeyCode.Q or input:GetFocusedTextBox()or not current()or not self.transformed or not self.renderRoot or os.clock()<(self.busyUntil or 0)then return end
+                local physical=player.Character.HumanoidRootPart
+                local direction=player.Character.Humanoid.MoveDirection
+                if direction.Magnitude<.01 then direction=physical.CFrame.LookVector end
+                play(Preview.foxDash(physical.CFrame,direction));self.idleName=nil;self.activeUntil=os.clock()+.3
+                emit("QAerial",{player=player,hrp=self.renderRoot,originPos=self.renderRoot.Position,travelDir=direction})
+            end))
+        end
         table.insert(self.connections,run.RenderStepped:Connect(function(dt)
-            local now=os.clock();if not driver then self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)end
+            local now=os.clock();if not driver then self.meter=100 end
             if not current()then
                 if driver then driver:update(self,dt)end
                 self:updateTailState();restoreUI();return
@@ -12804,6 +12955,7 @@ function Preview.new(player,sourceFor,notify,driver)
             if self.charge or now<(self.aimTrackUntil or 0)then
                 self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)
             end
+            if not driver and not self.charge and not self.dashRoot and now>(self.activeUntil or 0)then self.aimYaw=nil end
             local source=self.transformed and self.render or sourceFor()
             if not self.transformed and source~=self.renderSource then self:stopRender();return end
             if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
@@ -12813,6 +12965,7 @@ function Preview.new(player,sourceFor,notify,driver)
             if driver then frame=driver:frame(self,frame,dt)end
             if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
             else Preview.place(self.render,self.renderRoot,frame)end
+            if self.effectHands then self.effectHands:sync()end
             hideSource()
             if self.auraDisplay then
                 if now-(self.auraRefreshAt or 0)>.1 then self.auraDisplay:refresh();self.auraRefreshAt=now end
@@ -12825,9 +12978,13 @@ function Preview.new(player,sourceFor,notify,driver)
                 end
                 if self.transformed then
                     if driver then driver:locomotion(self,root,now)else
-                        local moving=root.AssemblyLinearVelocity.Magnitude>2
-                        local name=moving and "KitsuneRun"or "KitsuneIdle"
-                        if self.idleName~=name then self.idleName=name;play(name,true)end
+                        local state=character.Humanoid:GetState()
+                        local name,looped=Preview.foxLocomotion(state,root.AssemblyLinearVelocity)
+                        if state==Enum.HumanoidStateType.Jumping and self.foxState~=state then
+                            emit("Jump",{player=player,hrp=self.renderRoot,originPos=self.renderRoot.Position})
+                        end
+                        self.foxState=state
+                        if self.idleName~=name then play(name,looped);self.idleName=name end
                     end
                 else self.activeTrack=nil;destroyRender()end
             end
@@ -13289,6 +13446,7 @@ function Sword.swingFX(actor,weapon,definition,move,combo,track)
 end
 function Sword.cancelRequest(actor)
     local request=actor.swordRequest
+    if request and request.motion then request.motion:close();request.motion=nil end
     if request and not request.released then
         if actor.charge and actor.charge.key==request.key then actor.charge=nil end
         local hold=request.hold
@@ -13402,8 +13560,60 @@ function Sword.attachmentBody(display,itemId,held,group)
 end
 Sword.dualSkills={
     Z={minHold=.15,maxHold=2,holdDelay=.17,holdPosition=.22,releaseSpeed=3,distance=240,life=1,swingDelay=.05},
-    X={holdDelay=.25,holdPosition=.3,releaseDelay=.1,releasePosition=.4,releaseSpeed=1.6,distance=175,life=.4},
+    X={holdDelay=.25,holdPosition=.3,releaseDelay=.1,releasePosition=.4,releaseSpeed=1.6,distance=175,chargeTime=.8,chargedBoost=250,distMult=.00075},
 }
+function Sword.dualAim(frame,point)
+    if point.Y<frame.Y-2 then point+=Vector3.yAxis*4 end
+    return (point-frame.Position).Magnitude>.001 and point or frame.Position+frame.LookVector
+end
+function Sword.dualDash(frame,point,elapsed,cast)
+    local timing=Sword.dualSkills.X
+    -- shortcut: only tap/full-charge range was captured; replace the threshold when an intermediate native server trace is available.
+    local charged=elapsed>=timing.holdDelay+timing.chargeTime
+    local distance=timing.distance+(charged and timing.chargedBoost or 0)
+    local aim=Sword.dualAim(frame,point)
+    local direction=(aim-frame.Position).Unit
+    local hit=cast and cast(frame.Position,direction*distance)
+    if hit then distance=math.clamp(hit.Distance,0,distance)end
+    return CFrame.lookAt(frame.Position,frame.Position+direction),distance,math.max(.15,distance*timing.distMult)
+end
+function Sword.dualMotion(character,aim,BodyMover,valid)
+    local root=assert(character:FindFirstChild("HumanoidRootPart"))
+    local humanoid=assert(character:FindFirstChildOfClass("Humanoid"))
+    local original=humanoid.AutoRotate;humanoid.AutoRotate=false
+    local scope={};local gyro,position
+    function scope:close()
+        if self.closed then return end;self.closed=true
+        if self.connection then self.connection:Disconnect()end
+        if position then position:Destroy();position=nil end
+        if self.hover then self.hover:Destroy();self.hover=nil end
+        if gyro then gyro:Destroy()end
+        if humanoid.Parent then humanoid.AutoRotate=original end
+    end
+    function scope:release()
+        if position then position:Destroy();position=nil end
+        self.hover=BodyMover.new(character):Create("BodyVelocity",{Duration=4,Velocity=Vector3.new(0,.01,0)})
+    end
+    function scope:dash(goal,duration)
+        self.origin=root.CFrame;self.goal=goal;self.started=os.clock();self.duration=duration
+    end
+    local ok,message=pcall(function()
+    gyro=BodyMover.new(character):Create("BodyGyro",{CFrame=CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim()))})
+    position=BodyMover.new(character):Create("BodyPosition",{Position=(CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim()))*CFrame.new(0,4,5)).Position})
+    scope.connection=game.RunService.PreSimulation:Connect(function()
+        if not root.Parent or not humanoid.Parent or valid and not valid()then scope:close();return end
+        gyro:Set(CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim())))
+        if scope.goal then
+            if root.Anchored then scope:close();return end
+            local alpha=math.clamp((os.clock()-scope.started)/scope.duration,0,1)
+            root.CFrame=scope.origin:Lerp(scope.goal,math.sin(alpha*math.pi/2));root.AssemblyLinearVelocity=Vector3.zero
+            if alpha>=1 then scope:close()end
+        end
+    end)
+    end)
+    if not ok then scope:close();error(message)end
+    return scope
+end
 function Sword.dualHold(actor,track,holding,timing)
     track.Priority=Enum.AnimationPriority.Action
     actor:deferVisual(timing.holdDelay,function()
@@ -13541,7 +13751,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     local renderName="BloxCatalogDarkBlade_"..game:GetService("HttpService"):GenerateGUID(false)
     local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={},ownedRender=true}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local attach,detach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    local attach,detach,baseRelease,baseAim=actor.attach,actor.detach,actor.releaseCharge,actor.aimAt
+    function actor:aimAt(point,range,planar)
+        if driver.itemId~=1239 or not self.swordRequest or self.swordRequest.key~="X"then return baseAim(self,point,range,planar)end
+        local root=self.renderRoot;point=Sword.dualAim(root.CFrame,point)
+        self.aimGoal=point;self.aimYaw=Preview.facing(root.CFrame,point).Rotation
+        self.tool:SetAttribute("BloxCatalogAimGoal",point)
+        return point
+    end
     function actor:releaseCharge(key)return Sword.releaseRequested(self,key,baseRelease)end
     function driver:animation(name)return name end
     function driver:updateUI()end
@@ -13792,6 +14009,16 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 local timing=Sword.dualSkills[key]
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 request.hold=hold
+                if key=="X"then
+                    request.motion=Sword.dualMotion(player.Character,function()return player:GetMouse().Hit.Position end,require(storage.Util.BodyMover),function()
+                        return not self.closed and self.tool==tool and self.epoch==epoch and self.swordRequest==request and tool.Parent==player.Character
+                    end)
+                    self:deferVisual(timing.holdDelay+timing.chargeTime,function()
+                        if self.swordRequest==request and hold.Parent and hold.Value then
+                            driver:emit(self,"CursedDualKatana.X",{ActionID=4,Character=model,Player=player})
+                        end
+                    end)
+                end
                 local track=self:playVisual("CursedDualKatana"..key)
                 local releasePose=Sword.dualHold(self,track,hold,timing)
                 local stamp=require(storage.Util).MasterClock:GetTime()
@@ -13810,8 +14037,24 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                         game.TweenService:Create(position,TweenInfo.new(timing.life),{Value=destination}):Play()
                         self:deferVisual(timing.life+.2,function()position:Destroy();self.proxies[position]=nil end)
                     else
-                        driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=frame,UserRoot=root,Lifetime=timing.life,Distance=timing.distance,Timestamp=stamp,Player=player})
-                        driver:push(frame.LookVector*timing.distance/timing.life,timing.life)
+                        request.motion:release()
+                        self:deferVisual(timing.releaseDelay,function()
+                            if self.swordRequest~=request or request.motion.closed then return end
+                            local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+                            params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin"),workspace:FindFirstChild("Characters"),workspace:FindFirstChild("Enemies")}
+                            local start,distance,life=Sword.dualDash(root.CFrame,player:GetMouse().Hit.Position,(request.endedAt or os.clock())-now,function(origin,delta)
+                                return workspace:Raycast(origin,delta,params)
+                            end)
+                            local physical=player.Character.HumanoidRootPart
+                            request.motion:dash(start*CFrame.new(0,0,-distance)+(physical.Position-root.Position),life)
+                            -- The native FX tweens its own root. Keep that tween separate from the display rig's placement loop.
+                            local proxy=Instance.new("Model",workspace.CurrentCamera);proxy.Name="BloxCatalogCDKDash";self.proxies[proxy]=true
+                            local effectRoot=Instance.new("Part",proxy);effectRoot.Name="HumanoidRootPart";effectRoot.CFrame=start;effectRoot.Anchored=true
+                            effectRoot.Transparency=1;effectRoot.CanCollide=false;effectRoot.CanQuery=false;effectRoot.CanTouch=false
+                            driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=start,UserRoot=effectRoot,Lifetime=life,Distance=distance,Timestamp=stamp,Player=player})
+                            self.activeUntil=os.clock()+life+.3;self.busyUntil=os.clock()+life
+                            self:deferVisual(life+1,function()proxy:Destroy();self.proxies[proxy]=nil end)
+                        end)
                     end
                     self:deferVisual(3,function()hold:Destroy()end)
                 end)
@@ -13861,7 +14104,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     self:chargeVisual(key,held,.35,release)
                 else release()end
             end
-            Sword.readyRequest(self,request,driver.itemId==1239 and key=="Z"and Sword.dualSkills.Z.minHold or 0)
+            Sword.readyRequest(self,request,driver.itemId==1239 and (key=="Z"and Sword.dualSkills.Z.minHold or key=="X"and Sword.dualSkills.X.holdDelay)or 0)
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key);self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)
         return true
@@ -13982,6 +14225,23 @@ function Combat.sanguineDashGoal(root,aim,elapsed)
     if direction.Magnitude<.001 then direction=root.CFrame.LookVector end
     return root.Position+direction.Unit*75*(1+.5*math.clamp(elapsed,0,1))
 end
+function Combat.sanguineAim(frame,point)
+    -- MovesetClientRunner.aim returns Mouse.Hit.Position; Z/X/C face this full 3D target.
+    -- Their range/collision decisions belong to the skill FX, not the generic preview aim ray.
+    if (point-frame.Position).Magnitude<.001 then point=frame.Position+frame.LookVector end
+    return point,CFrame.lookAt(frame.Position,point)
+end
+function Combat.sanguineRelease(root,key,point)
+    -- Fresh client75 FX separates Holding from the released attack. Shared caps are 120/102;
+    -- use a bounded local miss endpoint, without selecting or moving server-owned victims.
+    local delta=point-root.Position
+    if delta.Magnitude<.001 then delta=root.CFrame.LookVector end
+    local endpoint=root.Position+delta.Unit*math.min(delta.Magnitude,key=="X"and 120 or 102)
+    local payload={Root=root,EndPosition=endpoint}
+    if key=="C"then payload.HitTable={}end
+    -- Tentacle supplies its own MasterClock timestamp and random seed defaults.
+    return payload
+end
 function Combat.sanguineHold(character,key,bodyMover)
     local humanoid,root=character.Humanoid,character.HumanoidRootPart
     local saved=humanoid.AutoRotate
@@ -13996,15 +14256,45 @@ function Combat.sanguineHold(character,key,bodyMover)
             self.gyro:Set(CFrame.lookAt(root.Position,goal))
         end
     end
+    function scope:dash(velocity)
+        if self.position then
+            self.position:Destroy()
+            local index=table.find(self.movers,self.position);if index then table.remove(self.movers,index)end
+            self.position=nil
+        end
+        local mover=bodyMover.new(character):Create("BodyVelocity",{Velocity=velocity})
+        table.insert(self.movers,mover);return mover
+    end
     local ok,message=pcall(function()
         humanoid.AutoRotate=false
         local controller=bodyMover.new(character)
         scope.gyro=controller:Create("BodyGyro",{CFrame=root.CFrame});table.insert(scope.movers,scope.gyro)
         local kind=key=="X"and "BodyVelocity"or "BodyPosition"
-        table.insert(scope.movers,controller:Create(kind,key=="X"and {Velocity=Vector3.new(0,.0001,0)}or {Position=root.Position}))
+        local mover=controller:Create(kind,key=="X"and {Velocity=Vector3.new(0,.0001,0)}or {Position=root.Position})
+        table.insert(scope.movers,mover);if kind=="BodyPosition"then scope.position=mover end
     end)
     if not ok then scope:close();error(message)end
     return scope
+end
+function Combat.sanguineDashMotion(scope,root,target,ray,step,clock,current,effect)
+    -- Native Z emits its ray endpoint before movement, then trades the position lock for
+    -- velocity for at most .2s, probes each step, and brakes for one final Stepped frame.
+    local delta=target-root.Position
+    local direction=delta.Magnitude>.001 and delta.Unit or root.CFrame.LookVector
+    local _,endpoint=ray(root.Position,delta)
+    effect(endpoint)
+    step();if not current()then return false end
+    local velocity=direction*delta.Magnitude*5
+    local mover=scope:dash(velocity)
+    local started=clock();local previous=started-1/60
+    while clock()-started<.2 and current()do
+        local now=clock();local dt=now-previous
+        if ray(root.Position,direction*(5+root.Velocity.Magnitude*dt))then break end
+        previous=now;step()
+    end
+    if not current()then return false end
+    mover:Set(velocity*.1);step()
+    return current()
 end
 function Combat.stopSanguine(actor)
     if actor.sanguineCast then actor.sanguineCast:close()end
@@ -14082,9 +14372,22 @@ function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
         local track=playNative and playNative(name)or actor:playVisual(name)
         cast.tracks[track]=true;return track
     end
+    function cast:observe()
+        if self.key=="C"and self.released and self.releaseFXStarted and not self.cCompleted and not root.Anchored then
+            guarded(function()
+                self.cCompleted=true
+                local track=self.cTrack
+                if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                releaseMovement()
+                actor.busyUntil=os.clock()
+            end)
+        end
+    end
     local ok,message=xpcall(function()
         local track=play(key=="Z"and "GhoulZCharge"or key=="X"and "GhoulXCharge"or "TentacleFire")
-        if key=="C"then track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15 end
+        if key=="C"then
+            cast.cTrack=track;track:AdjustWeight(10,.1);track:AdjustSpeed(0);track.TimePosition=.15
+        end
         emit(key=="Z"and "Ghoul.Grab"or key=="X"and "Ghoul.Projectile"or "Ghoul.Tentacle",{Root=root,Holding=hold})
         actor:chargeVisual(key,held,key=="Z"and 1/60 or 0,function()
             guarded(function()
@@ -14100,25 +14403,32 @@ function Combat.sanguineSkill(actor,key,held,emit,dash,releaseMotion,playNative)
                 local goal=actor.aimGoal or root.Position+root.CFrame.LookVector
                 local direction=goal-root.Position
                 actor.sanguineDirection=direction.Magnitude>.001 and direction.Unit or root.CFrame.LookVector
-                releaseMovement()
+                if key=="X"then releaseMovement()end
                 if key=="Z"then
                     track:Stop(.1);play("GhoulZ"):AdjustSpeed(1.35)
                     local target=Combat.sanguineDashGoal(root,goal,os.clock()-cast.started)
                     actor.sanguineDirection=(target-root.Position).Unit
                     dash(target,.2,function(endpoint)
                         if cast:current()then emit("Ghoul.Grab",{Root=root,DashPosition=endpoint})end
-                    end)
-                    later(.2,function()
+                    end,function()
+                        if not cast:current()then return end
+                        releaseMovement()
                         -- No server-selected victim: complete the native miss branch.
                         emit("Ghoul.Grab",{Hit=false,Grab=true,Root=root,DashPosition=root.Position,DashCFrame=root.CFrame})
                     end)
-                elseif key=="X"then track:Stop(.1);play("GhoulX")
+                elseif key=="X"then
+                    track:Stop(.1);play("GhoulX")
+                    emit("Ghoul.Projectile",Combat.sanguineRelease(root,key,goal))
                 else
-                    -- Native C resumes the frozen track. Its final speed change follows the server
-                    -- return; one local second uses C.Shared.GrabDuration without inventing a victim.
+                    -- Native C resumes the same track. Its miss FX owns the display-root anchor
+                    -- lifetime; observe that completion instead of inventing a server-return timer.
                     track:AdjustSpeed(1)
-                    later(1,function()
-                        if actor.activeTrack==track then track:AdjustWeight(1);track:AdjustSpeed(3)end
+                    actor.busyUntil=math.huge
+                    local shot=Combat.sanguineRelease(root,key,goal)
+                    emit("Ghoul.Tentacle",shot)
+                    later(2.6,function()
+                        local chain=table.clone(shot);chain.Chain=true
+                        emit("Ghoul.Tentacle",chain)
                     end)
                 end
             end)
@@ -14211,8 +14521,26 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     local retained
     local driver={ownedRender=true,label="Combat",keys={M1=true,Z=true,X=true,C=true},effects={},hidden={},suppressed={}}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local baseAttach,baseDetach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    local baseAttach,baseDetach,baseRelease,baseAim=actor.attach,actor.detach,actor.releaseCharge,actor.aimAt
     local renderName="BloxCatalogCombat_"..game.HttpService:GenerateGUID(false)
+    function actor:aimAt(point,range,planar)
+        local cast,request=self.sanguineCast,driver.sanguineRequest
+        local key=cast and cast.key or request and not request.ready and request.key
+        if driver.sanguine and (key=="Z"or key=="X"or key=="C")then
+            local root=assert(self.renderRoot,"Aim visual unavailable")
+            assert(self.render~=player.Character and self.render~=sourceFor()
+                and root:IsDescendantOf(self.render)and self.render:GetAttribute("BloxCatalogOwned")==true,
+                "Sanguine aim requires the independent display root")
+            local goal,frame=Combat.sanguineAim(root.CFrame,point)
+            self.aimGoal=goal;self.aimYaw=frame.Rotation
+            -- Native held FX reads Root.CFrame when Holding changes, before the next render step.
+            Preview.place(self.render,root,frame)
+            self.tool:SetAttribute("BloxCatalogAimGoal",goal)
+            self.tool:SetAttribute("BloxCatalogAimDirection",frame.LookVector)
+            return goal
+        end
+        return baseAim(self,point,range,planar)
+    end
     function driver:animation(name)return name end
     function driver:updateUI()end
     function driver:push(goal,duration)
@@ -14230,6 +14558,19 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if self.sanguine and a.sanguineCast and (not a.sanguineCast:current()or os.clock()>=a.sanguineCast.deadline)then
             Combat.stopSanguine(a)
         end
+        if self.sanguine and a.sanguineCast then a.sanguineCast:observe()end
+        if self.sanguineCFrameRoot and self.sanguineCFrameRoot==a.renderRoot and a.render~=player.Character
+            and a.render~=sourceFor()and a.render:GetAttribute("BloxCatalogOwned")==true then
+            -- Native Tentacle unanchors its supplied root when its release finishes. It is a
+            -- manually placed display rig here; keep its physics isolated after observing that edge.
+            a.renderRoot.Anchored=true
+        end
+        local cast=self.sanguine and a.sanguineCast
+        if cast and a.sanguineAim and a.aimGoal
+            and (not cast.released or a.activeTrack and a.activeTrack.IsPlaying and not a.activeTrack.Looped)then
+            local delta=cast.released and a.sanguineDirection or a.aimGoal-frame.Position
+            if delta and delta.Magnitude>.001 then return CFrame.lookAt(frame.Position,frame.Position+delta)end
+        end
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()>=(a.activeUntil or 0))then a.aimYaw=nil end
         if self.sanguine and a.sanguineAim and a.aimYaw and a.aimGoal and a.activeTrack and not a.activeTrack.Looped then
             local delta=a.sanguineDirection or a.aimGoal-frame.Position
@@ -14239,6 +14580,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     end
     function driver:stop(a)
         self.sanguineRequest=nil
+        self.sanguineCFrameRoot=nil
         if a then Combat.stopSanguine(a)end
         if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
@@ -14286,6 +14628,9 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     and actor.render~=sourceFor()and root:IsDescendantOf(actor.render)
                     and actor.render:GetAttribute("BloxCatalogOwned")==true,
                     "Sanguine FX requires the independent display root")
+                if cast and cast.key=="C"and path=="Ghoul.Tentacle"and not payload.Holding then
+                    cast.releaseFXStarted=true;driver.sanguineCFrameRoot=root
+                end
                 driver:effect(path,payload)
             end,debug.traceback)
             if cast then cast.workers[running]=nil end
@@ -14314,7 +14659,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         local held=a.tool.Parent==player.Character
         if held and not a.render then a:visual()end
         if held and self.sanguine then
-            if self.sanguineHold then self.sanguineHold:update(a.aimGoal)end
+            if self.sanguineHold and a.sanguineCast and not a.sanguineCast.released then self.sanguineHold:update(a.aimGoal)end
             local source=player.Character.Humanoid:FindFirstChildOfClass("Animator")
             if not self.motion or self.motion.target~=a.animator or self.motion.source~=source then
                 if self.motion then self.motion:close();self.motion=nil end
@@ -14513,8 +14858,30 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                 if driver.sanguineHold then driver.sanguineHold:close()end
                 local movement=Combat.sanguineHold(player.Character,key,driver.sanguineBodyMover or require(storage.Util.BodyMover))
                 driver.sanguineHold=movement
-                Combat.sanguineSkill(self,key,held,emit,function(target,duration,effect)
-                    local endpoint=driver:push(target,duration);effect(endpoint)
+                movement:update(goal)
+                Combat.sanguineSkill(self,key,held,emit,function(target,_,effect,complete)
+                    local cast=self.sanguineCast
+                    local thread=self:workVisual(function()
+                        local running=coroutine.running()
+                        local ok,message=xpcall(function()
+                            if not cast:current()then return end
+                            local physicalRoot=player.Character.HumanoidRootPart
+                            local ray=require(storage.Util.Ray)
+                            local function probe(origin,delta)
+                                return ray(origin,delta,{workspace.Characters,workspace.Enemies})
+                            end
+                            if Combat.sanguineDashMotion(movement,physicalRoot,target,probe,
+                                function()run.Stepped:Wait()end,os.clock,function()return cast:current()end,effect)then
+                                require(storage.Util.ClampCharacterPhysics)(physicalRoot,300)
+                                Preview.place(self.render,self.renderRoot,driver:frame(self,
+                                    Preview.displayFrame(player.Character,self.renderSource or player.Character)))
+                                complete()
+                            end
+                        end,debug.traceback)
+                        cast.workers[running]=nil
+                        if not ok then pcall(cast.close,cast);error(message)end
+                    end)
+                    if thread then cast.workers[thread]=true end
                 end,function()
                     movement:close()
                     if driver.sanguineHold==movement then driver.sanguineHold=nil end
@@ -14579,6 +14946,22 @@ local LightningPreview = (function()
 local KitsunePreview = KitsunePreview
 local FightingGunPreview = FightingGunPreview
 local Lightning={}
+function Lightning.motion(root,goal,duration,valid)
+    local origin,parent,started=root.CFrame,root.Parent,os.clock()
+    local motion={}
+    function motion:close()
+        self.closed=true
+        if self.connection then self.connection:Disconnect();self.connection=nil end
+    end
+    local function step()
+        if root.Parent~=parent or not root.Parent or root.Anchored or valid and not valid()then motion:close();return end
+        local alpha=duration>0 and math.clamp((os.clock()-started)/duration,0,1)or 1
+        root.CFrame=origin:Lerp(goal,math.sqrt(alpha));root.AssemblyLinearVelocity=Vector3.zero
+        if alpha>=1 then motion:close()end
+    end
+    if duration>0 then motion.connection=game.RunService.PreSimulation:Connect(step)end
+    step();return motion
+end
 function Lightning.supports(item)return item and item.id=="460"and item.skinId=="464"end
 function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
@@ -14671,6 +15054,20 @@ function Lightning.new(player,sourceFor,notify)
     end
     function driver:animation(name)return name end
     function driver:updateUI()end
+    function driver:move(a,skill,goal,duration)
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        if not root or root.Anchored then return end
+        if skill.movement then skill.movement:close()end
+        -- Apply can change the display body's floor height; keep the physical root's offset.
+        local offset=root.Position-a.renderRoot.Position
+        local destination=CFrame.new(goal.Position+offset)*goal.Rotation
+        local tool,epoch=a.tool,a.epoch
+        skill.movement=Lightning.motion(root,destination,duration,function()
+            return self.skill==skill and a.tool==tool and a.epoch==epoch
+                and player.Character==character and tool.Parent==character
+        end)
+    end
     local function removeResource(a,skill,node)
         skill.resources[node]=nil;a.proxies[node]=nil
         if node==skill.zProxy then Lightning.drainCharge(node)else node:Destroy()end
@@ -14692,6 +15089,7 @@ function Lightning.new(player,sourceFor,notify)
         local skill=self.skill;self.skill=nil
         if skill then
             skill.cancelled=not completed or not skill.released
+            if skill.movement then skill.movement:close();skill.movement=nil end
             if skill.hold then skill.hold.Value=false;skill.hold:Destroy()end
             if skill.zProxy then removeResource(a,skill,skill.zProxy)end
             local index=skill.hold and table.find(a.holds,skill.hold)
@@ -14993,6 +15391,7 @@ function Lightning.new(player,sourceFor,notify)
                             payload.timeUntilReachedEndPoint=duration
                             skill.rootDrivenUntil=os.clock()+duration+.05;skill.deadline=os.clock()+duration+1
                             later(.05,function()play("Lightning_R15_CLaunch")end)
+                            driver:move(self,skill,CFrame.new(destination)*frame.Rotation,duration)
                             emit("C",payload,skill)
                             later(duration,function()
                                 local ending=table.clone(payload);ending.Stage=4
@@ -15057,13 +15456,14 @@ function Lightning.new(player,sourceFor,notify)
                         local ending=CFrame.lookAt(destination,destination+horizontal)
                         payload.StartCFrame=CFrame.lookAt(root.Position,root.Position+delta.Unit)
                         payload.Position0=root.Position;payload.DashDist=distance
-                        root.CFrame=ending+Vector3.new(0,root.Size.Y*1.5,0)
+                        local landing=ending+Vector3.new(0,root.Size.Y*1.5,0)
+                        local charged=os.clock()-skill.started>=.2
+                        driver:move(self,skill,landing,charged and .1 or 0)
+                        root.CFrame=landing
                         skill.rootDrivenUntil=os.clock()+.2
-                        if os.clock()-skill.started>=.2 then
-                            payload.Stage=3;payload.StartCFrame2=payload.StartCFrame;payload.CaughtRoots={}
-                        end
-                        -- Native tap placement applies only to the preview root. Do not pass newCF:
-                        -- the native effect only applies that field for the real LocalPlayer.
+                        -- Captured held misses use Stage 2 as well; Stage 3 is a caught-target branch.
+                        if charged then payload.Position1=destination end
+                        -- Keep native FX isolated; movement is applied separately to the local root.
                     end
                     if key~="C"and key~="Z"then emit(key,payload,skill)end
                 end,debug.traceback)
@@ -21039,10 +21439,11 @@ local PortableModels = PortableModels
 local DarkBladePreview = DarkBladePreview
 local AvatarWearables = AvatarWearables
 local FightingGunPreview = FightingGunPreview
+local NativeWeaponPoses = NativeWeaponPoses
 local Gear={}
 function Gear.pick(random)
-    return {race="Draco",wingColor="Green",
-        sword=random:NextInteger(1,2)==1 and "Dark Blade V1"or "Midnight Blade",gun="Skull Guitar"}
+    return {race=({"Shark","Draco","Cyborg"})[random:NextInteger(1,3)],wingColor="Green",
+        sword=({"Dark Blade V1","Midnight Blade","Cursed Dual Katana"})[random:NextInteger(1,3)],gun="Skull Guitar"}
 end
 function Gear.new(model,random)
     local choice=Gear.pick(random or Random.new())
@@ -21050,11 +21451,11 @@ function Gear.new(model,random)
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
         AvatarWearables.stripRaceAccessories(model)
-        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.wingColor);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
-        local race=PortableModels.load("draco")
+        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        local race=PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
-            if item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
+            if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
             local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")
@@ -21063,14 +21464,15 @@ function Gear.new(model,random)
                 part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
                 table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame)})
             end end
-            local idle=item:FindFirstChild("Idle",true);local controller=item:FindFirstChildOfClass("AnimationController")
+            local idle=item:FindFirstChild("Idle",true)or item.Name=="CyborgWingsV3"and item:FindFirstChildWhichIsA("Animation",true)
+            local controller=item:FindFirstChildOfClass("AnimationController")
             if idle and controller then
                 local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
                 local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
             end
         end
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
-        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or "midnight"})do
+        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
             local source=PortableModels.load(key)
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
             source:Destroy();weapon.model.Parent=folder
@@ -21078,7 +21480,14 @@ function Gear.new(model,random)
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
             else frame=DarkBladePreview.backPose(body,weapon.centerToHandle)end
-            for _,entry in ipairs(weapon.parts)do table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+            for _,entry in ipairs(weapon.parts)do
+                if key=="dual"then
+                    local poses=NativeWeaponPoses["Cursed Dual Katana"].Unequipped
+                    local hip=assert(DarkBladePreview.attachmentBody(model,1239,false,entry.group),"Clone katana hip unavailable")
+                    local pose=assert(poses[entry.group],"Clone katana group unavailable")
+                    table.insert(self.entries,{part=entry.part,body=hip,frame=CFrame.new(table.unpack(pose))*entry.groupOffset})
+                else table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+            end
         end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end
@@ -27712,8 +28121,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.74", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.74");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.75", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.75");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

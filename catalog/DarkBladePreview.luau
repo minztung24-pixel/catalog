@@ -35,6 +35,7 @@ function Sword.swingFX(actor,weapon,definition,move,combo,track)
 end
 function Sword.cancelRequest(actor)
     local request=actor.swordRequest
+    if request and request.motion then request.motion:close();request.motion=nil end
     if request and not request.released then
         if actor.charge and actor.charge.key==request.key then actor.charge=nil end
         local hold=request.hold
@@ -148,8 +149,60 @@ function Sword.attachmentBody(display,itemId,held,group)
 end
 Sword.dualSkills={
     Z={minHold=.15,maxHold=2,holdDelay=.17,holdPosition=.22,releaseSpeed=3,distance=240,life=1,swingDelay=.05},
-    X={holdDelay=.25,holdPosition=.3,releaseDelay=.1,releasePosition=.4,releaseSpeed=1.6,distance=175,life=.4},
+    X={holdDelay=.25,holdPosition=.3,releaseDelay=.1,releasePosition=.4,releaseSpeed=1.6,distance=175,chargeTime=.8,chargedBoost=250,distMult=.00075},
 }
+function Sword.dualAim(frame,point)
+    if point.Y<frame.Y-2 then point+=Vector3.yAxis*4 end
+    return (point-frame.Position).Magnitude>.001 and point or frame.Position+frame.LookVector
+end
+function Sword.dualDash(frame,point,elapsed,cast)
+    local timing=Sword.dualSkills.X
+    -- shortcut: only tap/full-charge range was captured; replace the threshold when an intermediate native server trace is available.
+    local charged=elapsed>=timing.holdDelay+timing.chargeTime
+    local distance=timing.distance+(charged and timing.chargedBoost or 0)
+    local aim=Sword.dualAim(frame,point)
+    local direction=(aim-frame.Position).Unit
+    local hit=cast and cast(frame.Position,direction*distance)
+    if hit then distance=math.clamp(hit.Distance,0,distance)end
+    return CFrame.lookAt(frame.Position,frame.Position+direction),distance,math.max(.15,distance*timing.distMult)
+end
+function Sword.dualMotion(character,aim,BodyMover,valid)
+    local root=assert(character:FindFirstChild("HumanoidRootPart"))
+    local humanoid=assert(character:FindFirstChildOfClass("Humanoid"))
+    local original=humanoid.AutoRotate;humanoid.AutoRotate=false
+    local scope={};local gyro,position
+    function scope:close()
+        if self.closed then return end;self.closed=true
+        if self.connection then self.connection:Disconnect()end
+        if position then position:Destroy();position=nil end
+        if self.hover then self.hover:Destroy();self.hover=nil end
+        if gyro then gyro:Destroy()end
+        if humanoid.Parent then humanoid.AutoRotate=original end
+    end
+    function scope:release()
+        if position then position:Destroy();position=nil end
+        self.hover=BodyMover.new(character):Create("BodyVelocity",{Duration=4,Velocity=Vector3.new(0,.01,0)})
+    end
+    function scope:dash(goal,duration)
+        self.origin=root.CFrame;self.goal=goal;self.started=os.clock();self.duration=duration
+    end
+    local ok,message=pcall(function()
+    gyro=BodyMover.new(character):Create("BodyGyro",{CFrame=CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim()))})
+    position=BodyMover.new(character):Create("BodyPosition",{Position=(CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim()))*CFrame.new(0,4,5)).Position})
+    scope.connection=game.RunService.PreSimulation:Connect(function()
+        if not root.Parent or not humanoid.Parent or valid and not valid()then scope:close();return end
+        gyro:Set(CFrame.lookAt(root.Position,Sword.dualAim(root.CFrame,aim())))
+        if scope.goal then
+            if root.Anchored then scope:close();return end
+            local alpha=math.clamp((os.clock()-scope.started)/scope.duration,0,1)
+            root.CFrame=scope.origin:Lerp(scope.goal,math.sin(alpha*math.pi/2));root.AssemblyLinearVelocity=Vector3.zero
+            if alpha>=1 then scope:close()end
+        end
+    end)
+    end)
+    if not ok then scope:close();error(message)end
+    return scope
+end
 function Sword.dualHold(actor,track,holding,timing)
     track.Priority=Enum.AnimationPriority.Action
     actor:deferVisual(timing.holdDelay,function()
@@ -287,7 +340,14 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     local renderName="BloxCatalogDarkBlade_"..game:GetService("HttpService"):GenerateGUID(false)
     local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={},ownedRender=true}
     local actor=Preview.new(player,sourceFor,notify,driver)
-    local attach,detach,baseRelease=actor.attach,actor.detach,actor.releaseCharge
+    local attach,detach,baseRelease,baseAim=actor.attach,actor.detach,actor.releaseCharge,actor.aimAt
+    function actor:aimAt(point,range,planar)
+        if driver.itemId~=1239 or not self.swordRequest or self.swordRequest.key~="X"then return baseAim(self,point,range,planar)end
+        local root=self.renderRoot;point=Sword.dualAim(root.CFrame,point)
+        self.aimGoal=point;self.aimYaw=Preview.facing(root.CFrame,point).Rotation
+        self.tool:SetAttribute("BloxCatalogAimGoal",point)
+        return point
+    end
     function actor:releaseCharge(key)return Sword.releaseRequested(self,key,baseRelease)end
     function driver:animation(name)return name end
     function driver:updateUI()end
@@ -538,6 +598,16 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                 local timing=Sword.dualSkills[key]
                 local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
                 request.hold=hold
+                if key=="X"then
+                    request.motion=Sword.dualMotion(player.Character,function()return player:GetMouse().Hit.Position end,require(storage.Util.BodyMover),function()
+                        return not self.closed and self.tool==tool and self.epoch==epoch and self.swordRequest==request and tool.Parent==player.Character
+                    end)
+                    self:deferVisual(timing.holdDelay+timing.chargeTime,function()
+                        if self.swordRequest==request and hold.Parent and hold.Value then
+                            driver:emit(self,"CursedDualKatana.X",{ActionID=4,Character=model,Player=player})
+                        end
+                    end)
+                end
                 local track=self:playVisual("CursedDualKatana"..key)
                 local releasePose=Sword.dualHold(self,track,hold,timing)
                 local stamp=require(storage.Util).MasterClock:GetTime()
@@ -556,8 +626,24 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                         game.TweenService:Create(position,TweenInfo.new(timing.life),{Value=destination}):Play()
                         self:deferVisual(timing.life+.2,function()position:Destroy();self.proxies[position]=nil end)
                     else
-                        driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=frame,UserRoot=root,Lifetime=timing.life,Distance=timing.distance,Timestamp=stamp,Player=player})
-                        driver:push(frame.LookVector*timing.distance/timing.life,timing.life)
+                        request.motion:release()
+                        self:deferVisual(timing.releaseDelay,function()
+                            if self.swordRequest~=request or request.motion.closed then return end
+                            local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+                            params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin"),workspace:FindFirstChild("Characters"),workspace:FindFirstChild("Enemies")}
+                            local start,distance,life=Sword.dualDash(root.CFrame,player:GetMouse().Hit.Position,(request.endedAt or os.clock())-now,function(origin,delta)
+                                return workspace:Raycast(origin,delta,params)
+                            end)
+                            local physical=player.Character.HumanoidRootPart
+                            request.motion:dash(start*CFrame.new(0,0,-distance)+(physical.Position-root.Position),life)
+                            -- The native FX tweens its own root. Keep that tween separate from the display rig's placement loop.
+                            local proxy=Instance.new("Model",workspace.CurrentCamera);proxy.Name="BloxCatalogCDKDash";self.proxies[proxy]=true
+                            local effectRoot=Instance.new("Part",proxy);effectRoot.Name="HumanoidRootPart";effectRoot.CFrame=start;effectRoot.Anchored=true
+                            effectRoot.Transparency=1;effectRoot.CanCollide=false;effectRoot.CanQuery=false;effectRoot.CanTouch=false
+                            driver:emit(self,"CursedDualKatana.X",{ActionID=2,StartCFrame=start,UserRoot=effectRoot,Lifetime=life,Distance=distance,Timestamp=stamp,Player=player})
+                            self.activeUntil=os.clock()+life+.3;self.busyUntil=os.clock()+life
+                            self:deferVisual(life+1,function()proxy:Destroy();self.proxies[proxy]=nil end)
+                        end)
                     end
                     self:deferVisual(3,function()hold:Destroy()end)
                 end)
@@ -607,7 +693,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
                     self:chargeVisual(key,held,.35,release)
                 else release()end
             end
-            Sword.readyRequest(self,request,driver.itemId==1239 and key=="Z"and Sword.dualSkills.Z.minHold or 0)
+            Sword.readyRequest(self,request,driver.itemId==1239 and (key=="Z"and Sword.dualSkills.Z.minHold or key=="X"and Sword.dualSkills.X.holdDelay)or 0)
             self.tool:SetAttribute("BloxCatalogLastLocalSkill",key);self.tool:SetAttribute("BloxCatalogCombatError",nil)
         end)
         return true
