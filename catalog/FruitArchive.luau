@@ -14,7 +14,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=67")end,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=78")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path,Decompile=false,ShowStatus=false})
@@ -83,7 +83,7 @@ function FruitArchive.new(ops,onResult)
         if not present then
             local bundle=PortableFruits[item.id]
             if not bundle then return nil end
-            local file="blox-catalog-captured-fruit-"..item.id.."-67.rbxm"
+            local file="blox-catalog-captured-fruit-"..item.id.."-78.rbxm"
             entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
             local ok,message=pcall(function()
                 local cached=ops.exists(file)and ops.exists(entry.metadata)

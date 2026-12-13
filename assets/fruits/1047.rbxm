@@ -9,37 +9,32 @@
 <string name="Name">Ember</string>
 <string name="ToolTip">Fruits</string>
 </Properties>
-<Item class="BoolValue" referent="RBX2">
-<Properties>
-<string name="Name">Keep</string>
-</Properties>
-</Item>
-<Item class="Model" referent="RBX3">
+<Item class="Model" referent="RBX2">
 <Properties>
 <token name="ModelStreamingMode">2</token>
 <string name="Name">Fruit</string>
-<Ref name="PrimaryPart">RBX4</Ref>
+<Ref name="PrimaryPart">RBX3</Ref>
 </Properties>
-<Item class="Folder" referent="RBX5">
+<Item class="Folder" referent="RBX4">
 <Properties>
 <string name="Name">InitialPoses</string>
 </Properties>
 </Item>
-<Item class="AnimationController" referent="RBX6">
+<Item class="AnimationController" referent="RBX5">
 <Properties>
 </Properties>
-<Item class="Animator" referent="RBX7">
+<Item class="Animator" referent="RBX6">
 <Properties>
 </Properties>
 </Item>
 </Item>
-<Item class="Animation" referent="RBX8">
+<Item class="Animation" referent="RBX7">
 <Properties>
 <Content name="AnimationId"><url>rbxassetid://96038340477884</url></Content>
 <string name="Name">Idle</string>
 </Properties>
 </Item>
-<Item class="MeshPart" referent="RBX9">
+<Item class="MeshPart" referent="RBX8">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.256225585938</X>
@@ -95,13 +90,13 @@
 <Z>2.071891784668</Z>
 </Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX10">
+<Item class="SurfaceAppearance" referent="RBX9">
 <Properties>
 <Content name="RoughnessMap"><url>rbxassetid://18955022488</url></Content>
 <Content name="TexturePack"><url>rbxassetid://70522411779678</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX11">
+<Item class="Motor6D" referent="RBX10">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -119,12 +114,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">dino.027Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX9</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX8</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX12">
+<Item class="MeshPart" referent="RBX11">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.287170410156</X>
@@ -181,7 +176,7 @@
 <Z>0.001000000047</Z>
 </Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX13">
+<Item class="Motor6D" referent="RBX12">
 <Properties>
 <CoordinateFrame name="C0">
 <X>-0.000000029802</X>
@@ -199,12 +194,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">dino.021Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX12</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX11</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX14">
+<Item class="MeshPart" referent="RBX13">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.286743164062</X>
@@ -260,7 +255,7 @@
 <Z>0.022119641304</Z>
 </Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX15">
+<Item class="Motor6D" referent="RBX14">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -278,12 +273,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">dino.020Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX14</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX13</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX16">
+<Item class="MeshPart" referent="RBX15">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.255065917969</X>
@@ -338,13 +333,13 @@
 <Z>0.132650226355</Z>
 </Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX17">
+<Item class="SurfaceAppearance" referent="RBX16">
 <Properties>
 <Content name="RoughnessMap"><url>rbxassetid://18955022488</url></Content>
 <Content name="TexturePack"><url>rbxassetid://70522411779678</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX18">
+<Item class="Motor6D" referent="RBX17">
 <Properties>
 <CoordinateFrame name="C0">
 <X>-0.000000007451</X>
@@ -362,12 +357,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.022Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX16</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX15</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX19">
+<Item class="MeshPart" referent="RBX18">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.287353515625</X>
@@ -422,13 +417,13 @@
 <Z>0.279367029667</Z>
 </Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX20">
+<Item class="SurfaceAppearance" referent="RBX19">
 <Properties>
 <Content name="RoughnessMap"><url>rbxassetid://18955022488</url></Content>
 <Content name="TexturePack"><url>rbxassetid://70522411779678</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX21">
+<Item class="Motor6D" referent="RBX20">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -446,12 +441,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.021Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX19</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX18</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX22">
+<Item class="MeshPart" referent="RBX21">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.268798828125</X>
@@ -506,13 +501,13 @@
 <Z>0.580878615379</Z>
 </Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX23">
+<Item class="SurfaceAppearance" referent="RBX22">
 <Properties>
 <Content name="RoughnessMap"><url>rbxassetid://18955022488</url></Content>
 <Content name="TexturePack"><url>rbxassetid://70522411779678</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX24">
+<Item class="Motor6D" referent="RBX23">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000059605</X>
@@ -530,12 +525,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.003Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX22</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX21</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX25">
+<Item class="MeshPart" referent="RBX24">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.255065917969</X>
@@ -590,13 +585,13 @@
 <Z>0.378805935383</Z>
 </Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX26">
+<Item class="SurfaceAppearance" referent="RBX25">
 <Properties>
 <Content name="RoughnessMap"><url>rbxassetid://18955022571</url></Content>
 <Content name="TexturePack"><url>rbxassetid://92788643639118</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX27">
+<Item class="Motor6D" referent="RBX26">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000029802</X>
@@ -614,12 +609,12 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.004Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX25</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX24</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="Part" referent="RBX4">
+<Item class="Part" referent="RBX3">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-577.255310058594</X>
@@ -648,7 +643,7 @@
 </Vector3>
 <float name="Transparency">1.000000000000</float>
 </Properties>
-<Item class="Bone" referent="RBX28">
+<Item class="Bone" referent="RBX27">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -666,7 +661,7 @@
 </CoordinateFrame>
 <string name="Name">Body1</string>
 </Properties>
-<Item class="Bone" referent="RBX29">
+<Item class="Bone" referent="RBX28">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -684,7 +679,7 @@
 </CoordinateFrame>
 <string name="Name">Body2</string>
 </Properties>
-<Item class="Bone" referent="RBX30">
+<Item class="Bone" referent="RBX29">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.858036935329</X>
@@ -702,7 +697,7 @@
 </CoordinateFrame>
 <string name="Name">Fur2(Ignore).R</string>
 </Properties>
-<Item class="Bone" referent="RBX31">
+<Item class="Bone" referent="RBX30">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -722,7 +717,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX32">
+<Item class="Bone" referent="RBX31">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-1.076368570328</X>
@@ -740,7 +735,7 @@
 </CoordinateFrame>
 <string name="Name">Fur2.L</string>
 </Properties>
-<Item class="Bone" referent="RBX33">
+<Item class="Bone" referent="RBX32">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000149012</X>
@@ -760,7 +755,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX34">
+<Item class="Bone" referent="RBX33">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.858036696911</X>
@@ -778,7 +773,7 @@
 </CoordinateFrame>
 <string name="Name">Fur2(Ignore).L</string>
 </Properties>
-<Item class="Bone" referent="RBX35">
+<Item class="Bone" referent="RBX34">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000178814</X>
@@ -798,7 +793,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX36">
+<Item class="Bone" referent="RBX35">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>1.076369047165</X>
@@ -816,7 +811,7 @@
 </CoordinateFrame>
 <string name="Name">Fur2.R</string>
 </Properties>
-<Item class="Bone" referent="RBX37">
+<Item class="Bone" referent="RBX36">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000238419</X>
@@ -836,7 +831,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX38">
+<Item class="Bone" referent="RBX37">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -854,7 +849,7 @@
 </CoordinateFrame>
 <string name="Name">Body3</string>
 </Properties>
-<Item class="Bone" referent="RBX39">
+<Item class="Bone" referent="RBX38">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -872,7 +867,7 @@
 </CoordinateFrame>
 <string name="Name">Body4</string>
 </Properties>
-<Item class="Bone" referent="RBX40">
+<Item class="Bone" referent="RBX39">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000003031</X>
@@ -890,7 +885,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory1</string>
 </Properties>
-<Item class="Bone" referent="RBX41">
+<Item class="Bone" referent="RBX40">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -908,7 +903,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory2</string>
 </Properties>
-<Item class="Bone" referent="RBX42">
+<Item class="Bone" referent="RBX41">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -926,7 +921,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory3</string>
 </Properties>
-<Item class="Bone" referent="RBX43">
+<Item class="Bone" referent="RBX42">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -944,7 +939,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory4</string>
 </Properties>
-<Item class="Bone" referent="RBX44">
+<Item class="Bone" referent="RBX43">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -962,7 +957,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory5</string>
 </Properties>
-<Item class="Bone" referent="RBX45">
+<Item class="Bone" referent="RBX44">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -980,7 +975,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory6</string>
 </Properties>
-<Item class="Bone" referent="RBX46">
+<Item class="Bone" referent="RBX45">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -998,7 +993,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory7</string>
 </Properties>
-<Item class="Bone" referent="RBX47">
+<Item class="Bone" referent="RBX46">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.101475767791</X>
@@ -1016,7 +1011,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory1.L</string>
 </Properties>
-<Item class="Bone" referent="RBX48">
+<Item class="Bone" referent="RBX47">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000119209</X>
@@ -1036,7 +1031,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX49">
+<Item class="Bone" referent="RBX48">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.101475678384</X>
@@ -1054,7 +1049,7 @@
 </CoordinateFrame>
 <string name="Name">Accessory1.R</string>
 </Properties>
-<Item class="Bone" referent="RBX50">
+<Item class="Bone" referent="RBX49">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000298023</X>
@@ -1081,7 +1076,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX51">
+<Item class="Bone" referent="RBX50">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.472173273563</X>
@@ -1100,7 +1095,7 @@
 <string name="Name">Horn.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX52">
+<Item class="Bone" referent="RBX51">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.472173243761</X>
@@ -1120,7 +1115,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX53">
+<Item class="Bone" referent="RBX52">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.542580366135</X>
@@ -1138,7 +1133,7 @@
 </CoordinateFrame>
 <string name="Name">EyeController.L</string>
 </Properties>
-<Item class="Bone" referent="RBX54">
+<Item class="Bone" referent="RBX53">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.180792644620</X>
@@ -1157,7 +1152,7 @@
 <string name="Name">EyeLower3.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX55">
+<Item class="Bone" referent="RBX54">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.212145760655</X>
@@ -1176,7 +1171,7 @@
 <string name="Name">EyeLower2.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX56">
+<Item class="Bone" referent="RBX55">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.212076529860</X>
@@ -1195,7 +1190,7 @@
 <string name="Name">EyeLower1.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX57">
+<Item class="Bone" referent="RBX56">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.032424319535</X>
@@ -1214,7 +1209,7 @@
 <string name="Name">EyeLower4.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX58">
+<Item class="Bone" referent="RBX57">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.169203072786</X>
@@ -1233,7 +1228,7 @@
 <string name="Name">EyeCornerUpper.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX59">
+<Item class="Bone" referent="RBX58">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.187974542379</X>
@@ -1252,7 +1247,7 @@
 <string name="Name">EyeCornerLower.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX60">
+<Item class="Bone" referent="RBX59">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.007603373379</X>
@@ -1271,7 +1266,7 @@
 <string name="Name">EyeUpper1.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX61">
+<Item class="Bone" referent="RBX60">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.091552674770</X>
@@ -1290,7 +1285,7 @@
 <string name="Name">EyeUpper2.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX62">
+<Item class="Bone" referent="RBX61">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.183788999915</X>
@@ -1309,7 +1304,7 @@
 <string name="Name">EyeUpper3.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX63">
+<Item class="Bone" referent="RBX62">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.205998510122</X>
@@ -1329,7 +1324,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX64">
+<Item class="Bone" referent="RBX63">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.542580842972</X>
@@ -1347,7 +1342,7 @@
 </CoordinateFrame>
 <string name="Name">EyeController.R</string>
 </Properties>
-<Item class="Bone" referent="RBX65">
+<Item class="Bone" referent="RBX64">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.180792629719</X>
@@ -1366,7 +1361,7 @@
 <string name="Name">EyeLower3.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX66">
+<Item class="Bone" referent="RBX65">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.212145745754</X>
@@ -1385,7 +1380,7 @@
 <string name="Name">EyeLower2.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX67">
+<Item class="Bone" referent="RBX66">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.212076544762</X>
@@ -1404,7 +1399,7 @@
 <string name="Name">EyeLower1.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX68">
+<Item class="Bone" referent="RBX67">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.032424345613</X>
@@ -1423,7 +1418,7 @@
 <string name="Name">EyeLower4.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX69">
+<Item class="Bone" referent="RBX68">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.169203132391</X>
@@ -1442,7 +1437,7 @@
 <string name="Name">EyeCornerUpper.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX70">
+<Item class="Bone" referent="RBX69">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.187974572182</X>
@@ -1461,7 +1456,7 @@
 <string name="Name">EyeCornerLower.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX71">
+<Item class="Bone" referent="RBX70">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.007603388280</X>
@@ -1480,7 +1475,7 @@
 <string name="Name">EyeUpper1.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX72">
+<Item class="Bone" referent="RBX71">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.091552600265</X>
@@ -1499,7 +1494,7 @@
 <string name="Name">EyeUpper2.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX73">
+<Item class="Bone" referent="RBX72">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.183789014816</X>
@@ -1518,7 +1513,7 @@
 <string name="Name">EyeUpper3.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX74">
+<Item class="Bone" referent="RBX73">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.205998569727</X>
@@ -1538,7 +1533,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX75">
+<Item class="Bone" referent="RBX74">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.206841796637</X>
@@ -1556,7 +1551,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow.L</string>
 </Properties>
-<Item class="Bone" referent="RBX76">
+<Item class="Bone" referent="RBX75">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000119209</X>
@@ -1574,7 +1569,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow05.L</string>
 </Properties>
-<Item class="Bone" referent="RBX77">
+<Item class="Bone" referent="RBX76">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1592,7 +1587,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow1.L</string>
 </Properties>
-<Item class="Bone" referent="RBX78">
+<Item class="Bone" referent="RBX77">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1610,7 +1605,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow2.L</string>
 </Properties>
-<Item class="Bone" referent="RBX79">
+<Item class="Bone" referent="RBX78">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001290440559</X>
@@ -1628,7 +1623,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow3B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX80">
+<Item class="Bone" referent="RBX79">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1646,7 +1641,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow4B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX81">
+<Item class="Bone" referent="RBX80">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1664,7 +1659,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow5B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX82">
+<Item class="Bone" referent="RBX81">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1682,7 +1677,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow6B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX83">
+<Item class="Bone" referent="RBX82">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000238419</X>
@@ -1705,7 +1700,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX84">
+<Item class="Bone" referent="RBX83">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000685453415</X>
@@ -1723,7 +1718,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow3A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX85">
+<Item class="Bone" referent="RBX84">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1741,7 +1736,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow4A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX86">
+<Item class="Bone" referent="RBX85">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1759,7 +1754,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow5A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX87">
+<Item class="Bone" referent="RBX86">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000357628</X>
@@ -1785,7 +1780,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX88">
+<Item class="Bone" referent="RBX87">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.206842407584</X>
@@ -1803,7 +1798,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow.R</string>
 </Properties>
-<Item class="Bone" referent="RBX89">
+<Item class="Bone" referent="RBX88">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000119209</X>
@@ -1821,7 +1816,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow05.R</string>
 </Properties>
-<Item class="Bone" referent="RBX90">
+<Item class="Bone" referent="RBX89">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1839,7 +1834,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow1.R</string>
 </Properties>
-<Item class="Bone" referent="RBX91">
+<Item class="Bone" referent="RBX90">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000357628</X>
@@ -1857,7 +1852,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow2.R</string>
 </Properties>
-<Item class="Bone" referent="RBX92">
+<Item class="Bone" referent="RBX91">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001290202141</X>
@@ -1875,7 +1870,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow3B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX93">
+<Item class="Bone" referent="RBX92">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000238419</X>
@@ -1893,7 +1888,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow4B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX94">
+<Item class="Bone" referent="RBX93">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -1911,7 +1906,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow5B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX95">
+<Item class="Bone" referent="RBX94">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1929,7 +1924,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow6B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX96">
+<Item class="Bone" referent="RBX95">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1952,7 +1947,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX97">
+<Item class="Bone" referent="RBX96">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000685811043</X>
@@ -1970,7 +1965,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow3A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX98">
+<Item class="Bone" referent="RBX97">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -1988,7 +1983,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow4A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX99">
+<Item class="Bone" referent="RBX98">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -2006,7 +2001,7 @@
 </CoordinateFrame>
 <string name="Name">Eyebrow5A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX100">
+<Item class="Bone" referent="RBX99">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000119209</X>
@@ -2032,7 +2027,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX101">
+<Item class="Bone" referent="RBX100">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.962644100189</X>
@@ -2050,7 +2045,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair1A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX102">
+<Item class="Bone" referent="RBX101">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -2068,7 +2063,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair2A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX103">
+<Item class="Bone" referent="RBX102">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000089407</X>
@@ -2086,7 +2081,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair3A.R</string>
 </Properties>
-<Item class="Bone" referent="RBX104">
+<Item class="Bone" referent="RBX103">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -2108,7 +2103,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX105">
+<Item class="Bone" referent="RBX104">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>1.157857060432</X>
@@ -2126,7 +2121,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair1B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX106">
+<Item class="Bone" referent="RBX105">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -2144,7 +2139,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair2B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX107">
+<Item class="Bone" referent="RBX106">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -2162,7 +2157,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair3B.R</string>
 </Properties>
-<Item class="Bone" referent="RBX108">
+<Item class="Bone" referent="RBX107">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000029802</X>
@@ -2184,7 +2179,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX109">
+<Item class="Bone" referent="RBX108">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.962643921375</X>
@@ -2202,7 +2197,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair1A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX110">
+<Item class="Bone" referent="RBX109">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -2220,7 +2215,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair2A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX111">
+<Item class="Bone" referent="RBX110">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000029802</X>
@@ -2238,7 +2233,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair3A.L</string>
 </Properties>
-<Item class="Bone" referent="RBX112">
+<Item class="Bone" referent="RBX111">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000089407</X>
@@ -2260,7 +2255,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX113">
+<Item class="Bone" referent="RBX112">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-1.157856822014</X>
@@ -2278,7 +2273,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair1B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX114">
+<Item class="Bone" referent="RBX113">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000059605</X>
@@ -2296,7 +2291,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair2B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX115">
+<Item class="Bone" referent="RBX114">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000059605</X>
@@ -2314,7 +2309,7 @@
 </CoordinateFrame>
 <string name="Name">SideHair3B.L</string>
 </Properties>
-<Item class="Bone" referent="RBX116">
+<Item class="Bone" referent="RBX115">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000149012</X>
@@ -2337,7 +2332,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX117">
+<Item class="Bone" referent="RBX116">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.941862285137</X>
@@ -2355,7 +2350,7 @@
 </CoordinateFrame>
 <string name="Name">Fur1(Ignore).L</string>
 </Properties>
-<Item class="Bone" referent="RBX118">
+<Item class="Bone" referent="RBX117">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000059605</X>
@@ -2375,7 +2370,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX119">
+<Item class="Bone" referent="RBX118">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.941862642765</X>
@@ -2393,7 +2388,7 @@
 </CoordinateFrame>
 <string name="Name">Fur1(Ignore).R</string>
 </Properties>
-<Item class="Bone" referent="RBX120">
+<Item class="Bone" referent="RBX119">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000029802</X>
@@ -2413,7 +2408,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX121">
+<Item class="Bone" referent="RBX120">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000251448</X>
@@ -2431,7 +2426,7 @@
 </CoordinateFrame>
 <string name="Name">MouthController</string>
 </Properties>
-<Item class="Bone" referent="RBX122">
+<Item class="Bone" referent="RBX121">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001118063927</X>
@@ -2449,7 +2444,7 @@
 </CoordinateFrame>
 <string name="Name">MouthTop6.L</string>
 </Properties>
-<Item class="Bone" referent="RBX123">
+<Item class="Bone" referent="RBX122">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000249981880</X>
@@ -2469,7 +2464,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX124">
+<Item class="Bone" referent="RBX123">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000925898552</X>
@@ -2488,7 +2483,7 @@
 <string name="Name">MouthTop4.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX125">
+<Item class="Bone" referent="RBX124">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001173973083</X>
@@ -2507,7 +2502,7 @@
 <string name="Name">MouthBot7.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX126">
+<Item class="Bone" referent="RBX125">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001127719879</X>
@@ -2525,7 +2520,7 @@
 </CoordinateFrame>
 <string name="Name">MouthBot2.L</string>
 </Properties>
-<Item class="Bone" referent="RBX127">
+<Item class="Bone" referent="RBX126">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001499891281</X>
@@ -2545,7 +2540,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX128">
+<Item class="Bone" referent="RBX127">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001136898994</X>
@@ -2563,7 +2558,7 @@
 </CoordinateFrame>
 <string name="Name">MouthBot4.L</string>
 </Properties>
-<Item class="Bone" referent="RBX129">
+<Item class="Bone" referent="RBX128">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000250101089</X>
@@ -2583,7 +2578,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX130">
+<Item class="Bone" referent="RBX129">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000381350517</X>
@@ -2602,7 +2597,7 @@
 <string name="Name">MouthBot1.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX131">
+<Item class="Bone" referent="RBX130">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000385522842</X>
@@ -2621,7 +2616,7 @@
 <string name="Name">MouthTop3.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX132">
+<Item class="Bone" referent="RBX131">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001040577888</X>
@@ -2640,7 +2635,7 @@
 <string name="Name">MouthTop5.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX133">
+<Item class="Bone" referent="RBX132">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001204967499</X>
@@ -2659,7 +2654,7 @@
 <string name="Name">MouthTop8.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX134">
+<Item class="Bone" referent="RBX133">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001213192940</X>
@@ -2677,7 +2672,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner1.L</string>
 </Properties>
-<Item class="Bone" referent="RBX135">
+<Item class="Bone" referent="RBX134">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -2695,7 +2690,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner2.L</string>
 </Properties>
-<Item class="Bone" referent="RBX136">
+<Item class="Bone" referent="RBX135">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000249981880</X>
@@ -2713,7 +2708,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner3.L</string>
 </Properties>
-<Item class="Bone" referent="RBX137">
+<Item class="Bone" referent="RBX136">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -2731,7 +2726,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner4.L</string>
 </Properties>
-<Item class="Bone" referent="RBX138">
+<Item class="Bone" referent="RBX137">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000249981880</X>
@@ -2754,7 +2749,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX139">
+<Item class="Bone" referent="RBX138">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000537633896</X>
@@ -2772,7 +2767,7 @@
 </CoordinateFrame>
 <string name="Name">MouthTop1.L</string>
 </Properties>
-<Item class="Bone" referent="RBX140">
+<Item class="Bone" referent="RBX139">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000249981880</X>
@@ -2792,7 +2787,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX141">
+<Item class="Bone" referent="RBX140">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.001107096672</X>
@@ -2811,7 +2806,7 @@
 <string name="Name">MouthBot6.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX142">
+<Item class="Bone" referent="RBX141">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000249981880</X>
@@ -2830,7 +2825,7 @@
 <string name="Name">MouthBot</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX143">
+<Item class="Bone" referent="RBX142">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -2849,7 +2844,7 @@
 <string name="Name">MouthTop</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX144">
+<Item class="Bone" referent="RBX143">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001118063927</X>
@@ -2867,7 +2862,7 @@
 </CoordinateFrame>
 <string name="Name">MouthTop6.R</string>
 </Properties>
-<Item class="Bone" referent="RBX145">
+<Item class="Bone" referent="RBX144">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -2887,7 +2882,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX146">
+<Item class="Bone" referent="RBX145">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000675916672</X>
@@ -2906,7 +2901,7 @@
 <string name="Name">MouthTop4.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX147">
+<Item class="Bone" referent="RBX146">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001173973083</X>
@@ -2925,7 +2920,7 @@
 <string name="Name">MouthBot7.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX148">
+<Item class="Bone" referent="RBX147">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000627756119</X>
@@ -2943,7 +2938,7 @@
 </CoordinateFrame>
 <string name="Name">MouthBot2.R</string>
 </Properties>
-<Item class="Bone" referent="RBX149">
+<Item class="Bone" referent="RBX148">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000119209</X>
@@ -2963,7 +2958,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX150">
+<Item class="Bone" referent="RBX149">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000886917114</X>
@@ -2981,7 +2976,7 @@
 </CoordinateFrame>
 <string name="Name">MouthBot4.R</string>
 </Properties>
-<Item class="Bone" referent="RBX151">
+<Item class="Bone" referent="RBX150">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000500082970</X>
@@ -3001,7 +2996,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX152">
+<Item class="Bone" referent="RBX151">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000131368637</X>
@@ -3020,7 +3015,7 @@
 <string name="Name">MouthBot1.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX153">
+<Item class="Bone" referent="RBX152">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000135540962</X>
@@ -3039,7 +3034,7 @@
 <string name="Name">MouthTop3.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX154">
+<Item class="Bone" referent="RBX153">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000540614128</X>
@@ -3058,7 +3053,7 @@
 <string name="Name">MouthTop5.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX155">
+<Item class="Bone" referent="RBX154">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001454949379</X>
@@ -3077,7 +3072,7 @@
 <string name="Name">MouthTop8.R</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX156">
+<Item class="Bone" referent="RBX155">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.001213192940</X>
@@ -3095,7 +3090,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner1.R</string>
 </Properties>
-<Item class="Bone" referent="RBX157">
+<Item class="Bone" referent="RBX156">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -3113,7 +3108,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner2.R</string>
 </Properties>
-<Item class="Bone" referent="RBX158">
+<Item class="Bone" referent="RBX157">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -3131,7 +3126,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner3.R</string>
 </Properties>
-<Item class="Bone" referent="RBX159">
+<Item class="Bone" referent="RBX158">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000249981880</X>
@@ -3149,7 +3144,7 @@
 </CoordinateFrame>
 <string name="Name">MouthCorner4.R</string>
 </Properties>
-<Item class="Bone" referent="RBX160">
+<Item class="Bone" referent="RBX159">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000249981880</X>
@@ -3172,7 +3167,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX161">
+<Item class="Bone" referent="RBX160">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000037670135</X>
@@ -3190,7 +3185,7 @@
 </CoordinateFrame>
 <string name="Name">MouthTop1.R</string>
 </Properties>
-<Item class="Bone" referent="RBX162">
+<Item class="Bone" referent="RBX161">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000249981880</X>
@@ -3210,7 +3205,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="Bone" referent="RBX163">
+<Item class="Bone" referent="RBX162">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000607132912</X>
@@ -3233,7 +3228,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="Part" referent="RBX164">
+<Item class="Part" referent="RBX163">
 <Properties>
 <token name="BottomSurface">0</token>
 <CoordinateFrame name="CFrame">
@@ -3266,10 +3261,10 @@
 <token name="TopSurface">0</token>
 <float name="Transparency">1.000000000000</float>
 </Properties>
-<Item class="Attachment" referent="RBX165">
+<Item class="Attachment" referent="RBX164">
 <Properties>
 </Properties>
-<Item class="ParticleEmitter" referent="RBX166">
+<Item class="ParticleEmitter" referent="RBX165">
 <Properties>
 <float name="Brightness">10.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3290,7 +3285,7 @@
 <NumberSequence name="Transparency">0 1 0 0.200498 0.9875 0.0125 0.402242 1 0 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX167">
+<Item class="ParticleEmitter" referent="RBX166">
 <Properties>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
 <token name="FlipbookMode">1</token>
@@ -3309,7 +3304,7 @@
 <NumberSequence name="Transparency">0 1 0 0.211706 0.98125 0 0.489415 0.9875 0 0.798257 0.975 0 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX168">
+<Item class="ParticleEmitter" referent="RBX167">
 <Properties>
 <float name="Brightness">10.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3330,7 +3325,7 @@
 <NumberSequence name="Transparency">0 1 0 0.200498 0.9875 0.0125 0.402242 0.9875 0.0125 0.626401 0.9875 0.0125 0.84807 0.99375 0.00625002 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX169">
+<Item class="ParticleEmitter" referent="RBX168">
 <Properties>
 <float name="Brightness">3.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3349,7 +3344,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="ParticleEmitter" referent="RBX170">
+<Item class="ParticleEmitter" referent="RBX169">
 <Properties>
 <float name="Brightness">3.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3370,7 +3365,7 @@
 <NumberSequence name="Transparency">0 1 0 0.499377 0.98125 0.01875 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX171">
+<Item class="ParticleEmitter" referent="RBX170">
 <Properties>
 <float name="Brightness">3.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3392,7 +3387,7 @@
 <NumberSequence name="Transparency">0 1 0 0.499377 0.98125 0.01875 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX172">
+<Item class="ParticleEmitter" referent="RBX171">
 <Properties>
 <float name="Brightness">3.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3413,7 +3408,7 @@
 <NumberSequence name="Transparency">0 1 0 0.499377 0.98125 0.01875 1 1 0 </NumberSequence>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX173">
+<Item class="ParticleEmitter" referent="RBX172">
 <Properties>
 <float name="Brightness">5.000000000000</float>
 <ColorSequence name="Color">0 1 0.352941 0.0980392 0 0.484429 1 0.352941 0.0980392 0 1 1 0.352941 0.0980392 0 </ColorSequence>
@@ -3432,7 +3427,7 @@
 <Content name="Texture"><url>rbxassetid://18758904407</url></Content>
 </Properties>
 </Item>
-<Item class="WeldConstraint" referent="RBX174">
+<Item class="WeldConstraint" referent="RBX173">
 <Properties>
 <CoordinateFrame name="CFrame0">
 <X>0.005462646484</X>
@@ -3462,22 +3457,22 @@
 <R21>0.000000000000</R21>
 <R22>1.000000000000</R22>
 </CoordinateFrame>
-<Ref name="Part0Internal">RBX164</Ref>
-<Ref name="Part1Internal">RBX4</Ref>
+<Ref name="Part0Internal">RBX163</Ref>
+<Ref name="Part1Internal">RBX3</Ref>
 </Properties>
 </Item>
 </Item>
 </Item>
-<Item class="Folder" referent="RBX175">
+<Item class="Folder" referent="RBX174">
 <Properties>
 <string name="Name">Welded</string>
 </Properties>
 </Item>
-<Item class="Folder" referent="RBX176">
+<Item class="Folder" referent="RBX175">
 <Properties>
 </Properties>
 </Item>
-<Item class="Part" referent="RBX177">
+<Item class="Part" referent="RBX176">
 <Properties>
 <token name="BottomSurface">0</token>
 <CoordinateFrame name="CFrame">
@@ -3515,7 +3510,7 @@
 <token name="TopSurface">0</token>
 <float name="Transparency">1.000000000000</float>
 </Properties>
-<Item class="Weld" referent="RBX178">
+<Item class="Weld" referent="RBX177">
 <Properties>
 <CoordinateFrame name="C1">
 <X>-0.008575439453</X>
@@ -3531,8 +3526,8 @@
 <R21>0.000000000000</R21>
 <R22>1.000000000000</R22>
 </CoordinateFrame>
-<Ref name="Part0">RBX177</Ref>
-<Ref name="Part1">RBX4</Ref>
+<Ref name="Part0">RBX176</Ref>
+<Ref name="Part1">RBX3</Ref>
 </Properties>
 </Item>
 </Item>

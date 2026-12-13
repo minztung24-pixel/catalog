@@ -1,0 +1,2252 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Tool" referent="RBX1">
+<Properties>
+<bool name="CanBeDropped">false</bool>
+<token name="ModelStreamingMode">1</token>
+<string name="Name">Hellfire (Gas)</string>
+<string name="ToolTip">Fruits</string>
+</Properties>
+<Item class="Part" referent="RBX2">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-388.292236328125</X>
+<Y>83.658325195312</Y>
+<Z>6206.370605468750</Z>
+<R00>-0.965929746628</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804798126</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804798126</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929746628</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.388235300779</R>
+<G>0.372549027205</G>
+<B>0.384313732386</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<float name="Reflectance">0.400000005960</float>
+<int name="RootPriority">-127</int>
+<Vector3 name="Size">
+<X>1.600000023842</X>
+<Y>1.600000023842</Y>
+<Z>1.600000023842</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Weld" referent="RBX3">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.000000000000</Z>
+<R00>-0.965929746628</R00>
+<R01>0.000000000000</R01>
+<R02>-0.258804798126</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.258804798126</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929746628</R22>
+</CoordinateFrame>
+<CoordinateFrame name="C1">
+<X>0.000000000000</X>
+<Y>0.686981201172</Y>
+<Z>0.722656250000</Z>
+<R00>-0.965929746628</R00>
+<R01>0.000000000000</R01>
+<R02>-0.258804798126</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.258804798126</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929746628</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX2</Ref>
+<Ref name="Part1">RBX4</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX5">
+<Properties>
+<token name="ModelStreamingMode">2</token>
+<string name="Name">Fruit</string>
+<Ref name="PrimaryPart">RBX4</Ref>
+</Properties>
+<Item class="MeshPart" referent="RBX6">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.479125976562</X>
+<Y>83.648712158203</Y>
+<Z>6207.068359375000</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>1.975987434387</X>
+<Y>1.366932153702</Y>
+<Z>1.793097257614</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://73818122774301</url></Content>
+<string name="Name">Body</string>
+<SharedString name="PhysicalConfigData">Rjc2QTk0NjQ5NTM3Njc1Nw==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-0.677366375923</Y>
+<Z>-0.000412970781</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.975987434387</X>
+<Y>1.366932153702</Y>
+<Z>1.793097257614</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX7">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>0.677366375923</Y>
+<Z>0.000412970781</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">BodyMotor6D</string>
+<Ref name="Part0">RBX4</Ref>
+<Ref name="Part1">RBX6</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX8">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://126167221867372</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://133168942688446</url></Content>
+<Content name="TexturePack"><url>rbxassetid://83740591309418</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX9">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.708160400391</X>
+<Y>83.988517761230</Y>
+<Z>6207.923339843750</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>1.219863891602</X>
+<Y>0.409243822098</Y>
+<Z>0.003373861313</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://118032278228620</url></Content>
+<string name="Name">Eye</string>
+<SharedString name="PhysicalConfigData">QzQ1OEI0MDJFMDQzQjM4NQ==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-1.017175197601</Y>
+<Z>0.884480595589</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.219863891602</X>
+<Y>0.409243822098</Y>
+<Z>0.003373861313</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX10">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>1.017175197601</Y>
+<Z>-0.884480595589</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">EyeMotor6D</string>
+<Ref name="Part0">RBX4</Ref>
+<Ref name="Part1">RBX9</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX11">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://76422528590297</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://133168942688446</url></Content>
+<Content name="TexturePack"><url>rbxassetid://95699879000235</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX12">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.427612304688</X>
+<Y>84.877182006836</Y>
+<Z>6206.936035156250</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>1.773227691650</X>
+<Y>1.766387581825</Y>
+<Z>1.971665620804</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://120141747047900</url></Content>
+<string name="Name">Hair.001</string>
+<SharedString name="PhysicalConfigData">QjY0RTAyQjIyRUE0RDZBRA==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.015533089638</X>
+<Y>-1.905836343765</Y>
+<Z>-0.141508311033</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>1.773227691650</X>
+<Y>1.766387581825</Y>
+<Z>1.971665620804</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX13">
+<Properties>
+<CoordinateFrame name="C0">
+<X>-0.015533089638</X>
+<Y>1.905836343765</Y>
+<Z>0.141508311033</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Hair.001Motor6D</string>
+<Ref name="Part0">RBX4</Ref>
+<Ref name="Part1">RBX12</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX14">
+<Properties>
+<Content name="ColorMap"><url>rbxassetid://137601421742211</url></Content>
+<Content name="TexturePack"><url>rbxassetid://106667646949810</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX15">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.481536865234</X>
+<Y>84.077774047852</Y>
+<Z>6207.077636718750</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>2.116072654724</X>
+<Y>1.890830636024</Y>
+<Z>1.977705478668</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://132140281549101</url></Content>
+<string name="Name">Part2</string>
+<SharedString name="PhysicalConfigData">RTk3NzUyOTkyRTVBNDEyMQ==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>0.000000000000</X>
+<Y>-1.106429815292</Y>
+<Z>0.008856981993</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>2.116072654724</X>
+<Y>1.890830636024</Y>
+<Z>1.977705478668</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX16">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000000000</X>
+<Y>1.106429815292</Y>
+<Z>-0.008856981993</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Part2Motor6D</string>
+<Ref name="Part0">RBX4</Ref>
+<Ref name="Part1">RBX15</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX17">
+<Properties>
+<token name="AlphaMode">1</token>
+<Content name="ColorMap"><url>rbxassetid://76422528590297</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://133168942688446</url></Content>
+<Content name="TexturePack"><url>rbxassetid://134152532587107</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="MeshPart" referent="RBX18">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.479248046875</X>
+<Y>84.120750427246</Y>
+<Z>6207.068847656250</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="HasSkinnedMesh">true</bool>
+<Vector3 name="InitialSize">
+<X>3.751606941223</X>
+<Y>1.283351182938</Y>
+<Z>1.240272641182</Z>
+</Vector3>
+<bool name="Massless">true</bool>
+<Content name="MeshId"><url>rbxassetid://75328657349281</url></Content>
+<string name="Name">Part3</string>
+<SharedString name="PhysicalConfigData">NUM0QkRDNTNCRTU5MzJCRA==</SharedString>
+<BinaryString name="PhysicsData"><![CDATA[]]></BinaryString>
+<CoordinateFrame name="PivotOffset">
+<X>-0.000000238419</X>
+<Y>-1.149409174919</Y>
+<Z>-0.000000238419</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>-1.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>3.751606941223</X>
+<Y>1.283351182938</Y>
+<Z>1.240272641182</Z>
+</Vector3>
+</Properties>
+<Item class="Motor6D" referent="RBX19">
+<Properties>
+<CoordinateFrame name="C0">
+<X>0.000000238419</X>
+<Y>1.149409174919</Y>
+<Z>0.000000238419</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<float name="MaxVelocity">0.100000001490</float>
+<string name="Name">Part3Motor6D</string>
+<Ref name="Part0">RBX4</Ref>
+<Ref name="Part1">RBX18</Ref>
+</Properties>
+</Item>
+<Item class="SurfaceAppearance" referent="RBX20">
+<Properties>
+<token name="AlphaMode">1</token>
+<Content name="ColorMap"><url>rbxassetid://83969690445514</url></Content>
+<Content name="RoughnessMap"><url>rbxassetid://133168942688446</url></Content>
+<Content name="TexturePack"><url>rbxassetid://118403408690848</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX21">
+<Properties>
+<string name="Name">InitialPoses</string>
+</Properties>
+</Item>
+<Item class="AnimationController" referent="RBX22">
+<Properties>
+</Properties>
+<Item class="Animator" referent="RBX23">
+<Properties>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX4">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-388.479248046875</X>
+<Y>82.971343994141</Y>
+<Z>6207.068847656250</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">RootPart</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>2.000000000000</X>
+<Y>2.000000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Bone" referent="RBX24">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000313401222</X>
+<Y>0.013905048370</Y>
+<Z>0.014441850595</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body1</string>
+</Properties>
+<Item class="Bone" referent="RBX25">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.372770220041</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body2</string>
+</Properties>
+<Item class="Bone" referent="RBX26">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.548246622086</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Body3</string>
+</Properties>
+<Item class="Bone" referent="RBX27">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.458013653755</X>
+<Y>0.109851479530</Y>
+<Z>-0.894872188568</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>1.000000000000</R02>
+<R10>-1.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeController.L</string>
+</Properties>
+<Item class="Bone" referent="RBX28">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.032278656960</X>
+<Y>0.000000059605</Y>
+<Z>-0.133939176798</Z>
+<R00>0.968968272209</R00>
+<R01>0.000000000000</R01>
+<R02>-0.247185081244</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.247185081244</R20>
+<R21>0.000000000000</R21>
+<R22>0.968968272209</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower3.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX29">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.124940335751</X>
+<Y>0.000000059605</Y>
+<Z>-0.092844337225</Z>
+<R00>0.909225583076</R00>
+<R01>0.000000000000</R01>
+<R02>0.416303843260</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.416303843260</R20>
+<R21>0.000000000000</R21>
+<R22>0.909225583076</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower2.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX30">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.232734918594</X>
+<Y>0.000000059605</Y>
+<Z>0.179579973221</Z>
+<R00>0.540785491467</R00>
+<R01>0.000000000000</R01>
+<R02>0.841160595417</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.841160595417</R20>
+<R21>0.000000000000</R21>
+<R22>0.540785491467</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower1.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX31">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.076256394386</X>
+<Y>0.000000000000</Y>
+<Z>0.279436558485</Z>
+<R00>-0.069316267967</R00>
+<R01>0.000000000000</R01>
+<R02>-0.997594714165</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.997594714165</R20>
+<R21>0.000000000000</R21>
+<R22>-0.069316267967</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper1.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX32">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.023645401001</X>
+<Y>0.000000059605</Y>
+<Z>0.209065943956</Z>
+<R00>-0.803949356079</R00>
+<R01>0.000000000000</R01>
+<R02>-0.594697713852</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.594697713852</R20>
+<R21>0.000000000000</R21>
+<R22>-0.803949356079</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper2.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX33">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.137999415398</X>
+<Y>0.000000000000</Y>
+<Z>0.072959542274</Z>
+<R00>-0.922188162804</R00>
+<R01>0.000000000000</R01>
+<R02>-0.386741429567</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.386741429567</R20>
+<R21>0.000000000000</R21>
+<R22>-0.922188162804</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper4.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX34">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.173817873001</X>
+<Y>0.000000000000</Y>
+<Z>-0.121831864119</Z>
+<R00>-0.913800835609</R00>
+<R01>0.000000000000</R01>
+<R02>0.406162619591</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.406162619591</R20>
+<R21>0.000000000000</R21>
+<R22>-0.913800835609</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper5.L</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX35">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.458640456200</X>
+<Y>0.109851479530</Y>
+<Z>-0.894872188568</Z>
+<R00>0.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>-1.000000000000</R02>
+<R10>1.000000000000</R10>
+<R11>0.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>-1.000000000000</R21>
+<R22>0.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">EyeController.R</string>
+</Properties>
+<Item class="Bone" referent="RBX36">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.032278776169</X>
+<Y>0.000000000000</Y>
+<Z>-0.133939117193</Z>
+<R00>0.944975793362</R00>
+<R01>0.000000000000</R01>
+<R02>-0.327140301466</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.327140301466</R20>
+<R21>0.000000000000</R21>
+<R22>0.944975793362</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower3.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX37">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.124940335751</X>
+<Y>0.000000059605</Y>
+<Z>-0.092844337225</Z>
+<R00>0.909225583076</R00>
+<R01>0.000000000000</R01>
+<R02>-0.416303843260</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.416303843260</R20>
+<R21>0.000000000000</R21>
+<R22>0.909225583076</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower2.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX38">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.232734858990</X>
+<Y>0.000000059605</Y>
+<Z>0.179579943419</Z>
+<R00>0.959106326103</R00>
+<R01>0.000000000000</R01>
+<R02>-0.283045977354</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.283045977354</R20>
+<R21>0.000000000000</R21>
+<R22>0.959106326103</R22>
+</CoordinateFrame>
+<string name="Name">EyeLower1.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX39">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.076256394386</X>
+<Y>0.000000000000</Y>
+<Z>0.279436558485</Z>
+<R00>-0.069316267967</R00>
+<R01>0.000000000000</R01>
+<R02>0.997594714165</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.997594714165</R20>
+<R21>0.000000000000</R21>
+<R22>-0.069316267967</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper1.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX40">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.023645401001</X>
+<Y>0.000000000000</Y>
+<Z>0.209066018462</Z>
+<R00>-0.757541656494</R00>
+<R01>0.000000000000</R01>
+<R02>0.652786850929</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.652786850929</R20>
+<R21>0.000000000000</R21>
+<R22>-0.757541656494</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper2.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX41">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.137999415398</X>
+<Y>0.000000000000</Y>
+<Z>0.072959572077</Z>
+<R00>-0.967290282249</R00>
+<R01>0.000000000000</R01>
+<R02>0.253671944141</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.253671944141</R20>
+<R21>0.000000000000</R21>
+<R22>-0.967290282249</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper4.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX42">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.173817873001</X>
+<Y>-0.000000059605</Y>
+<Z>-0.121831804514</Z>
+<R00>-0.996644616127</R00>
+<R01>0.000000000000</R01>
+<R02>0.081850834191</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.081850834191</R20>
+<R21>0.000000000000</R21>
+<R22>-0.996644616127</R22>
+</CoordinateFrame>
+<string name="Name">EyeUpper5.R</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX43">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000931</X>
+<Y>0.414891481400</Y>
+<Z>0.000000003725</Z>
+<R00>0.996211767197</R00>
+<R01>-0.086960487068</R01>
+<R02>-0.000026304275</R02>
+<R10>0.084782183170</R10>
+<R11>0.971324503422</R11>
+<R12>-0.222127586603</R12>
+<R20>0.019341873005</R20>
+<R21>0.221283882856</R21>
+<R22>0.975017547607</R22>
+</CoordinateFrame>
+<string name="Name">Body2.003</string>
+</Properties>
+<Item class="Bone" referent="RBX44">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000014901</X>
+<Y>0.599625587463</Y>
+<Z>-0.000000029802</Z>
+<R00>0.998178780079</R00>
+<R01>-0.037061270326</R01>
+<R02>-0.047598630190</R02>
+<R10>0.005127649754</R10>
+<R11>0.838299214840</R11>
+<R12>-0.545186400414</R12>
+<R20>0.060107190162</R20>
+<R21>0.543949365616</R21>
+<R22>0.836962521076</R22>
+</CoordinateFrame>
+<string name="Name">Body2.004</string>
+</Properties>
+<Item class="Bone" referent="RBX45">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000007451</X>
+<Y>0.395173549652</Y>
+<Z>0.000000119209</Z>
+<R00>0.990322947502</R00>
+<R01>0.136826694012</R01>
+<R02>0.023214180022</R02>
+<R10>-0.138580992818</R10>
+<R11>0.965956509113</R11>
+<R12>0.218456655741</R12>
+<R20>0.007466817275</R20>
+<R21>-0.219559699297</R21>
+<R22>0.975570440292</R22>
+</CoordinateFrame>
+<string name="Name">Body2.005</string>
+</Properties>
+<Item class="Bone" referent="RBX46">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000059605</X>
+<Y>0.261873483658</Y>
+<Z>-0.000000238419</Z>
+<R00>0.985286355019</R00>
+<R01>-0.170808196068</R01>
+<R02>-0.005947820842</R02>
+<R10>0.159565389156</R10>
+<R11>0.906850397587</R11>
+<R12>0.390078485012</R12>
+<R20>-0.061234820634</R20>
+<R21>-0.385288059711</R21>
+<R22>0.920762360096</R22>
+</CoordinateFrame>
+<string name="Name">Body2.006</string>
+</Properties>
+<Item class="Bone" referent="RBX47">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000119209</X>
+<Y>0.237312793732</Y>
+<Z>-0.000000327826</Z>
+<R00>0.878487229347</R00>
+<R01>-0.474066525698</R01>
+<R02>0.059338998049</R02>
+<R10>0.462454289198</R10>
+<R11>0.874940633774</R11>
+<R12>0.143579065800</R12>
+<R20>-0.119984127581</R20>
+<R21>-0.098690807819</R21>
+<R22>0.987858295441</R22>
+</CoordinateFrame>
+<string name="Name">Body2.007</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX48">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.330608159304</X>
+<Y>0.206700682640</Y>
+<Z>-0.072779297829</Z>
+<R00>-0.113993883133</R00>
+<R01>0.333637595177</R01>
+<R02>0.935783863068</R02>
+<R10>-0.787859201431</R10>
+<R11>0.543446421623</R11>
+<R12>-0.289730668068</R12>
+<R20>-0.605213403702</R20>
+<R21>-0.770293474197</R21>
+<R22>0.200909897685</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.009</string>
+</Properties>
+<Item class="Bone" referent="RBX49">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000119209</X>
+<Y>0.154411077499</Y>
+<Z>-0.000000059605</Z>
+<R00>0.954916238785</R00>
+<R01>0.212565362453</R01>
+<R02>-0.207246199250</R02>
+<R10>-0.052740558982</R10>
+<R11>0.808452963829</R11>
+<R12>0.586193084717</R12>
+<R20>0.292153120041</R20>
+<R21>-0.548834979534</R21>
+<R22>0.783215641975</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.009</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX50">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.452857196331</X>
+<Y>0.285380959511</Y>
+<Z>0.250094890594</Z>
+<R00>-0.131070613861</R00>
+<R01>-0.165445968509</R01>
+<R02>0.977470397949</R02>
+<R10>-0.338949471712</R10>
+<R11>0.934036791325</R11>
+<R12>0.112644143403</R12>
+<R20>-0.931629657745</R20>
+<R21>-0.316548705101</R21>
+<R22>-0.178502589464</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.002</string>
+</Properties>
+<Item class="Bone" referent="RBX51">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000178814</X>
+<Y>0.182724714279</Y>
+<Z>0.000000264496</Z>
+<R00>0.987645983696</R00>
+<R01>0.156624153256</R01>
+<R02>0.004926767200</R02>
+<R10>-0.151542335749</R10>
+<R11>0.962657570839</R11>
+<R12>-0.224333211780</R12>
+<R20>-0.039878785610</R20>
+<R21>0.220815181732</R21>
+<R22>0.974500060081</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.002</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX52">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.287849992514</X>
+<Y>0.338482260704</Y>
+<Z>0.526556491852</Z>
+<R00>-0.000084638596</R00>
+<R01>-0.094104707241</R01>
+<R02>0.995562255383</R02>
+<R10>0.221164613962</R10>
+<R11>0.970906913280</R11>
+<R12>0.091792978346</R12>
+<R20>-0.975236475468</R20>
+<R21>0.220190927386</R21>
+<R22>0.020730454475</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.006</string>
+</Properties>
+<Item class="Bone" referent="RBX53">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000357628</X>
+<Y>0.177496910095</Y>
+<Z>0.000000022352</Z>
+<R00>0.931656360626</R00>
+<R01>-0.361135900021</R01>
+<R02>-0.039965730160</R02>
+<R10>0.359504461288</R10>
+<R11>0.932167947292</R11>
+<R12>-0.042654797435</R12>
+<R20>0.052658956498</R20>
+<R21>0.025371758267</R21>
+<R22>0.998290181160</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.006</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX54">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.554717481136</X>
+<Y>0.218153834343</Y>
+<Z>0.291387677193</Z>
+<R00>-0.064912080765</R00>
+<R01>0.242765888572</R01>
+<R02>0.967910766602</R02>
+<R10>-0.704042255878</R10>
+<R11>0.676246941090</R11>
+<R12>-0.216828420758</R12>
+<R20>-0.707185208797</R20>
+<R21>-0.695524871349</R21>
+<R22>0.127020835876</R22>
+</CoordinateFrame>
+<string name="Name">HairA1.001</string>
+</Properties>
+<Item class="Bone" referent="RBX55">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.162482500076</Y>
+<Z>-0.000000879169</Z>
+<R00>0.986761450768</R00>
+<R01>0.071196705103</R01>
+<R02>-0.145715117455</R02>
+<R10>-0.004124358296</R10>
+<R11>0.909211933613</R11>
+<R12>0.416313230991</R12>
+<R20>0.162126049399</R20>
+<R21>-0.410200864077</R21>
+<R22>0.897468924522</R22>
+</CoordinateFrame>
+<string name="Name">HairA2.001</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX56">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.589723706245</X>
+<Y>0.325977325439</Y>
+<Z>-0.307500153780</Z>
+<R00>0.038101077080</R00>
+<R01>0.234934806824</R01>
+<R02>0.971264064312</R02>
+<R10>0.036555550992</R10>
+<R11>0.970991551876</R11>
+<R12>-0.236302897334</R12>
+<R20>-0.998605012894</R20>
+<R21>0.044508490711</R21>
+<R22>0.028407651931</R22>
+</CoordinateFrame>
+<string name="Name">HairA1</string>
+</Properties>
+<Item class="Bone" referent="RBX57">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000178814</X>
+<Y>0.147307038307</Y>
+<Z>-0.000000059605</Z>
+<R00>0.992685735226</R00>
+<R01>0.007812920958</R01>
+<R02>-0.120473824441</R02>
+<R10>-0.049990106374</R10>
+<R11>0.934935450554</R11>
+<R12>-0.351278722286</R12>
+<R20>0.109890736639</R20>
+<R21>0.354731887579</R21>
+<R22>0.928487658501</R22>
+</CoordinateFrame>
+<string name="Name">HairA2</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX58">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.526117980480</X>
+<Y>0.454946756363</Y>
+<Z>-0.345056444407</Z>
+<R00>-0.049702651799</R00>
+<R01>-0.069673590362</R01>
+<R02>0.996330976486</R02>
+<R10>0.098463319242</R10>
+<R11>0.992362499237</R11>
+<R12>0.074307993054</R12>
+<R20>-0.993898749352</R20>
+<R21>0.101795345545</R21>
+<R22>-0.042462754995</R22>
+</CoordinateFrame>
+<string name="Name">HairB1</string>
+</Properties>
+<Item class="Bone" referent="RBX59">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.155129909515</Y>
+<Z>0.000000059605</Z>
+<R00>0.980097651482</R00>
+<R01>-0.198476582766</R01>
+<R02>0.003961071372</R02>
+<R10>0.197499111295</R10>
+<R11>0.976899564266</R11>
+<R12>0.081617131829</R12>
+<R20>-0.020068660378</R20>
+<R21>-0.079210445285</R21>
+<R22>0.996655881405</R22>
+</CoordinateFrame>
+<string name="Name">HairB2</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX60">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.056370444596</X>
+<Y>0.489518284798</Y>
+<Z>-0.470607310534</Z>
+<R00>0.049693584442</R00>
+<R01>0.414815783501</R01>
+<R02>0.908547461033</R02>
+<R10>-0.058388665318</R10>
+<R11>0.909322082996</R11>
+<R12>-0.411975890398</R12>
+<R20>-0.997056365013</R20>
+<R21>-0.032576311380</R21>
+<R22>0.069408014417</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.001</string>
+</Properties>
+<Item class="Bone" referent="RBX61">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000119209</X>
+<Y>0.203327655792</Y>
+<Z>0.000000298023</Z>
+<R00>0.998458981514</R00>
+<R01>-0.003580155782</R01>
+<R02>-0.055379420519</R02>
+<R10>-0.005815604702</R10>
+<R11>0.985671937466</R11>
+<R12>-0.168573483825</R12>
+<R20>0.055189456791</R20>
+<R21>0.168635770679</R21>
+<R22>0.984132170677</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.001</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX62">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.692290842533</X>
+<Y>0.416721940041</Y>
+<Z>0.405284136534</Z>
+<R00>-0.071755766869</R00>
+<R01>0.620925247669</R01>
+<R02>0.780578613281</R02>
+<R10>0.201879277825</R10>
+<R11>0.775439620018</R11>
+<R12>-0.598279356956</R12>
+<R20>-0.976778328419</R20>
+<R21>0.114652656019</R21>
+<R22>-0.180994197726</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.004</string>
+</Properties>
+<Item class="Bone" referent="RBX63">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000119209</X>
+<Y>0.190890192986</Y>
+<Z>-0.000000178814</Z>
+<R00>0.972181379795</R00>
+<R01>0.056728258729</R01>
+<R02>-0.227255970240</R02>
+<R10>-0.134117290378</R10>
+<R11>0.930252552032</R11>
+<R12>-0.341529965401</R12>
+<R20>0.192031040788</R20>
+<R21>0.362508028746</R21>
+<R22>0.911982417107</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.004</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX64">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.229051798582</X>
+<Y>0.360572814941</Y>
+<Z>0.709799885750</Z>
+<R00>0.002731502056</R00>
+<R01>0.140327572823</R01>
+<R02>0.990101337433</R02>
+<R10>0.863535523415</R10>
+<R11>0.498961627483</R11>
+<R12>-0.073100417852</R12>
+<R20>-0.504280626774</R20>
+<R21>0.855187356472</R21>
+<R22>-0.119814932346</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.005</string>
+</Properties>
+<Item class="Bone" referent="RBX65">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000357628</X>
+<Y>0.160992503166</Y>
+<Z>0.000000044703</Z>
+<R00>0.962999045849</R00>
+<R01>-0.267516553402</R01>
+<R02>-0.032676920295</R02>
+<R10>0.269086182117</R10>
+<R11>0.961165249348</R11>
+<R12>0.061269566417</R12>
+<R20>0.015017299913</R20>
+<R21>-0.067795440555</R21>
+<R22>0.997586250305</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.005</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX66">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.776452064514</X>
+<Y>0.333080410957</Y>
+<Z>-0.010261833668</Z>
+<R00>-0.015110852197</R00>
+<R01>-0.280240684748</R01>
+<R02>0.959810853004</R02>
+<R10>-0.036742400378</R10>
+<R11>0.959427714348</R11>
+<R12>0.279550403357</R12>
+<R20>-0.999210596085</R20>
+<R21>-0.031041506678</R21>
+<R22>-0.024794485420</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.007</string>
+</Properties>
+<Item class="Bone" referent="RBX67">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.127786040306</Y>
+<Z>-0.000000059605</Z>
+<R00>0.994377315044</R00>
+<R01>0.078042753041</R01>
+<R02>0.071575537324</R02>
+<R10>-0.052043206990</R10>
+<R11>0.948812663555</R11>
+<R12>-0.311522215605</R12>
+<R20>-0.092223815620</R20>
+<R21>0.306045591831</R21>
+<R22>0.947539389133</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.007</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX68">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.798680365086</X>
+<Y>0.180635809898</Y>
+<Z>-0.021025627851</Z>
+<R00>-0.050791978836</R00>
+<R01>0.229586660862</R01>
+<R02>0.971962034702</R02>
+<R10>-0.202708572149</R10>
+<R11>0.950590550900</R11>
+<R12>-0.235131502151</R12>
+<R20>-0.977921009064</R20>
+<R21>-0.208967804909</R21>
+<R22>-0.001743189991</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.008</string>
+</Properties>
+<Item class="Bone" referent="RBX69">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000052154</X>
+<Y>0.119155049324</Y>
+<Z>-0.000000119209</Z>
+<R00>0.996435344219</R00>
+<R01>0.075405143201</R01>
+<R02>0.037824839354</R02>
+<R10>-0.081323958933</R10>
+<R11>0.977814137936</R11>
+<R12>0.193043708801</R12>
+<R20>-0.022429177538</R20>
+<R21>-0.195431634784</R21>
+<R22>0.980460822582</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.008</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX70">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.633761167526</X>
+<Y>0.543838500977</Y>
+<Z>0.427298426628</Z>
+<R00>-0.037998795509</R00>
+<R01>-0.268196076155</R01>
+<R02>0.962614655495</R02>
+<R10>0.045410118997</R10>
+<R11>0.961851775646</R11>
+<R12>0.269776076078</R12>
+<R20>-0.998245477676</R20>
+<R21>0.053963612765</R21>
+<R22>-0.024370394647</R22>
+</CoordinateFrame>
+<string name="Name">HairB1.003</string>
+</Properties>
+<Item class="Bone" referent="RBX71">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000119209</X>
+<Y>0.196091771126</Y>
+<Z>-0.000000005588</Z>
+<R00>0.941811203957</R00>
+<R01>0.333453655243</R01>
+<R02>0.042430840433</R02>
+<R10>-0.303489208221</R10>
+<R11>0.897791504860</R11>
+<R12>-0.319162607193</R12>
+<R20>-0.144519969821</R20>
+<R21>0.287713587284</R21>
+<R22>0.946749687195</R22>
+</CoordinateFrame>
+<string name="Name">HairB2.003</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX72">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.969894409180</X>
+<Y>0.267614006996</Y>
+<Z>-0.530033946037</Z>
+<R00>0.000014722347</R00>
+<R01>0.291715145111</R01>
+<R02>0.956505298615</R02>
+<R10>0.000002190471</R10>
+<R11>-0.956505298615</R11>
+<R12>0.291715145111</R12>
+<R20>1.000000000000</R20>
+<R21>-0.000002199535</R21>
+<R22>-0.000014720997</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX73">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.242721378803</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R.001</string>
+</Properties>
+<Item class="Bone" referent="RBX74">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.242721050978</Y>
+<Z>-0.000000119209</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R.002</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX75">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.969894468784</X>
+<Y>0.267614126205</Y>
+<Z>0.506307780743</Z>
+<R00>0.000014722347</R00>
+<R01>0.291715145111</R01>
+<R02>0.956505298615</R02>
+<R10>0.000002190471</R10>
+<R11>-0.956505298615</R11>
+<R12>0.291715145111</R12>
+<R20>1.000000000000</R20>
+<R21>-0.000002199535</R21>
+<R22>-0.000014720997</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R.003</string>
+</Properties>
+<Item class="Bone" referent="RBX76">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.242721199989</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R.005</string>
+</Properties>
+<Item class="Bone" referent="RBX77">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.242721110582</Y>
+<Z>-0.000000119209</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.R.004</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX78">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.969267606735</X>
+<Y>0.267614006996</Y>
+<Z>-0.530033886433</Z>
+<R00>0.000014722347</R00>
+<R01>-0.291715145111</R01>
+<R02>-0.956505298615</R02>
+<R10>-0.000002190471</R10>
+<R11>-0.956505298615</R11>
+<R12>0.291715145111</R12>
+<R20>-1.000000000000</R20>
+<R21>-0.000002199535</R21>
+<R22>-0.000014720997</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX79">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000119209</X>
+<Y>0.242721378803</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L.001</string>
+</Properties>
+<Item class="Bone" referent="RBX80">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.242720961571</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L.002</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX81">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.969267666340</X>
+<Y>0.267614126205</Y>
+<Z>0.506307840347</Z>
+<R00>0.000014722347</R00>
+<R01>-0.291715145111</R01>
+<R02>-0.956505298615</R02>
+<R10>-0.000002190471</R10>
+<R11>-0.956505298615</R11>
+<R12>0.291715145111</R12>
+<R20>-1.000000000000</R20>
+<R21>-0.000002199535</R21>
+<R22>-0.000014720997</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L.003</string>
+</Properties>
+<Item class="Bone" referent="RBX82">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000119209</X>
+<Y>0.242721199989</Y>
+<Z>-0.000000238419</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L.005</string>
+</Properties>
+<Item class="Bone" referent="RBX83">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000059605</X>
+<Y>0.242721289396</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Chain1.L.004</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX84">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-1.032602190971</X>
+<Y>0.276579260826</Y>
+<Z>-0.000000110827</Z>
+<R00>-0.414400815964</R00>
+<R01>-0.910094439983</R01>
+<R02>0.000000000000</R02>
+<R10>0.910094439983</R10>
+<R11>-0.414400815964</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999880791</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth1.L</string>
+</Properties>
+<Item class="Bone" referent="RBX85">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000238419</X>
+<Y>0.233569622040</Y>
+<Z>-0.000000000931</Z>
+<R00>0.998586237431</R00>
+<R01>0.053155578673</R01>
+<R02>0.000000000000</R02>
+<R10>-0.053155578673</R10>
+<R11>0.998586237431</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth2.L</string>
+</Properties>
+<Item class="Bone" referent="RBX86">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.220509886742</Y>
+<Z>0.000000000000</Z>
+<R00>0.999785423279</R00>
+<R01>-0.020716171712</R01>
+<R02>0.000000000000</R02>
+<R10>0.020716171712</R10>
+<R11>0.999785423279</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth3.L</string>
+</Properties>
+<Item class="Bone" referent="RBX87">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.229265809059</Y>
+<Z>0.000000000931</Z>
+<R00>0.999934077263</R00>
+<R01>0.011480640620</R01>
+<R02>0.000000000000</R02>
+<R10>-0.011480640620</R10>
+<R11>0.999934077263</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth4.L</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX88">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>1.033228993416</X>
+<Y>0.276579260826</Y>
+<Z>-0.000000110827</Z>
+<R00>-0.414400815964</R00>
+<R01>0.910094439983</R01>
+<R02>0.000000000000</R02>
+<R10>-0.910094439983</R10>
+<R11>-0.414400815964</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999880791</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth1.R</string>
+</Properties>
+<Item class="Bone" referent="RBX89">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.000000238419</X>
+<Y>0.233569622040</Y>
+<Z>-0.000000000931</Z>
+<R00>0.998586237431</R00>
+<R01>-0.053155578673</R01>
+<R02>0.000000000000</R02>
+<R10>0.053155578673</R10>
+<R11>0.998586237431</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth2.R</string>
+</Properties>
+<Item class="Bone" referent="RBX90">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.220509886742</Y>
+<Z>0.000000000000</Z>
+<R00>0.999785423279</R00>
+<R01>0.020716171712</R01>
+<R02>0.000000000000</R02>
+<R10>-0.020716171712</R10>
+<R11>0.999785423279</R11>
+<R12>-0.000000000000</R12>
+<R20>-0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000119209</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth3.R</string>
+</Properties>
+<Item class="Bone" referent="RBX91">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>0.229265809059</Y>
+<Z>0.000000000931</Z>
+<R00>0.999934077263</R00>
+<R01>-0.011480640620</R01>
+<R02>0.000000000000</R02>
+<R10>0.011480640620</R10>
+<R11>0.999934077263</R11>
+<R12>-0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>0.999999940395</R22>
+</CoordinateFrame>
+<string name="Name">sidecloth4.R</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="RBX92">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>-0.821409881115</X>
+<Y>0.333174139261</Y>
+<Z>-0.000000046566</Z>
+<R00>-0.925789356232</R00>
+<R01>-0.378040075302</R01>
+<R02>0.000000000000</R02>
+<R10>0.378040075302</R10>
+<R11>-0.925789356232</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000238419</R22>
+</CoordinateFrame>
+<string name="Name">Cloth1.L</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX93">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000546634197</X>
+<Y>0.321780115366</Y>
+<Z>0.853277564049</Z>
+<R00>0.002983868122</R00>
+<R01>-0.000006206468</R01>
+<R02>0.999995589256</R02>
+<R10>0.239583194256</R10>
+<R11>-0.970875620842</R11>
+<R12>-0.000720913580</R12>
+<R20>0.970871269703</R20>
+<R21>0.239584282041</R21>
+<R22>-0.002895477926</R22>
+</CoordinateFrame>
+<string name="Name">ClothBack</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX94">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.822036683559</X>
+<Y>0.333174139261</Y>
+<Z>-0.000000046566</Z>
+<R00>-0.925789356232</R00>
+<R01>0.378040075302</R01>
+<R02>0.000000000000</R02>
+<R10>-0.378040075302</R10>
+<R11>-0.925789356232</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000238419</R22>
+</CoordinateFrame>
+<string name="Name">Cloth1.R</string>
+</Properties>
+</Item>
+<Item class="Bone" referent="RBX95">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000546634197</X>
+<Y>0.223021000624</Y>
+<Z>-0.877662062645</Z>
+<R00>-0.003007888794</R00>
+<R01>0.000041486226</R01>
+<R02>-0.999995529652</R02>
+<R10>0.013000899926</R10>
+<R11>-0.999915480614</R11>
+<R12>-0.000080588346</R12>
+<R20>-0.999911010265</R20>
+<R21>-0.013001082465</R21>
+<R22>0.003007095074</R22>
+</CoordinateFrame>
+<string name="Name">ClothBack.001</string>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Animation" referent="RBX96">
+<Properties>
+<Content name="AnimationId"><url>rbxassetid://97932201497443</url></Content>
+<string name="Name">Idle</string>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX97">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-388.480651855469</X>
+<Y>83.471343994141</Y>
+<Z>6207.063964843750</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.839215695858</R>
+<G>0.427450984716</G>
+<B>0.152941182256</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">Aura</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>0.256035923958</X>
+<Y>0.256035923958</Y>
+<Z>0.256035923958</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+</Properties>
+<Item class="Attachment" referent="RBX98">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>1.000000000000</Y>
+<Z>0.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<string name="Name">Attachment3</string>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX99">
+<Properties>
+<float name="Brightness">4.500000000000</float>
+<ColorSequence name="Color">0 1 0.55749 0.14902 0 0.621762 1 0.389176 0.305882 0 1 1 0.299451 0.203922 0 </ColorSequence>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.25 0.35 </NumberRange>
+<string name="Name">Particle_1</string>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 0.65 0 1 0.65 0 </NumberSequence>
+<NumberRange name="Speed">2.5 2.5 </NumberRange>
+<Content name="Texture"><url>rbxassetid://14721909120</url></Content>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX100">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 1 0.396078 0.313725 0 1 0.34902 0.0936471 0.0588235 0 </ColorSequence>
+<float name="Drag">15.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<bool name="FlipbookStartRandom">true</bool>
+<NumberRange name="Lifetime">0.25 0.5 </NumberRange>
+<string name="Name">Particle_2</string>
+<token name="Orientation">2</token>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 1.3 0 1 1.3 0 </NumberSequence>
+<NumberRange name="Speed">1.625 4.55 </NumberRange>
+<NumberSequence name="Squash">0 0.25 0 1 0.25 0 </NumberSequence>
+<Content name="Texture"><url>rbxassetid://13734357071</url></Content>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX101">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 1 0.55749 0.14902 0 0.621762 1 0.389176 0.305882 0 1 1 0.299451 0.203922 0 </ColorSequence>
+<float name="Drag">15.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<bool name="FlipbookStartRandom">true</bool>
+<NumberRange name="Lifetime">0.25 0.5 </NumberRange>
+<string name="Name">Particle_3</string>
+<token name="Orientation">2</token>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 1.3 0 1 1.3 0 </NumberSequence>
+<NumberRange name="Speed">1.625 4.55 </NumberRange>
+<Content name="Texture"><url>rbxassetid://14928223380</url></Content>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX102">
+<Properties>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 1 0.282196 0.184314 0 0.540587 1 0.382275 0.298039 0 1 1 0.33051 0.239216 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.25 0.5 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_4</string>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberRange name="Speed">1 5 </NumberRange>
+<Content name="Texture"><url>rbxassetid://14721909120</url></Content>
+</Properties>
+</Item>
+</Item>
+<Item class="Attachment" referent="RBX103">
+<Properties>
+<CoordinateFrame name="CFrame">
+<X>0.000000000000</X>
+<Y>-0.150000005960</Y>
+<Z>-1.000000000000</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX104">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>2.000000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 1 0.26149 0.160784 0 0.621762 1 0.26149 0.160784 0 1 1 0.299451 0.203922 0 </ColorSequence>
+<float name="Drag">5.000000000000</float>
+<token name="EmissionDirection">0</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<bool name="FlipbookStartRandom">true</bool>
+<NumberRange name="Lifetime">1 1 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_1</string>
+<token name="Orientation">2</token>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<token name="ShapeInOut">2</token>
+<NumberSequence name="Size">0 0 0 1 0.75 0 </NumberSequence>
+<NumberRange name="Speed">3 3 </NumberRange>
+<Content name="Texture"><url>rbxassetid://14928223380</url></Content>
+</Properties>
+</Item>
+<Item class="ParticleEmitter" referent="RBX105">
+<Properties>
+<Vector3 name="Acceleration">
+<X>0.000000000000</X>
+<Y>2.000000000000</Y>
+<Z>1.000000000000</Z>
+</Vector3>
+<float name="Brightness">5.000000000000</float>
+<ColorSequence name="Color">0 1 0.278745 0.180392 0 0.540587 1 0.278745 0.180392 0 1 1 0.296 0.2 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="EmissionDirection">0</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<bool name="FlipbookStartRandom">true</bool>
+<NumberRange name="Lifetime">1 1.25 </NumberRange>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_4</string>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<token name="ShapeInOut">2</token>
+<NumberSequence name="Size">0 0 0 1 1 0 </NumberSequence>
+<NumberRange name="Speed">1.5 3.5 </NumberRange>
+<Content name="Texture"><url>rbxassetid://14721909120</url></Content>
+<NumberSequence name="Transparency">0 1 0 0.222914 0.70625 0.29375 0.425903 0 0 1 0 0 </NumberSequence>
+</Properties>
+</Item>
+</Item>
+<Item class="WeldConstraint" referent="RBX106">
+<Properties>
+<CoordinateFrame name="CFrame0">
+<X>-0.002624511719</X>
+<Y>-0.499999880791</Y>
+<Z>-0.004373550415</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<CoordinateFrame name="CFrame1">
+<X>0.002624511719</X>
+<Y>0.499999880791</Y>
+<Z>0.004373550415</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0Internal">RBX97</Ref>
+<Ref name="Part1Internal">RBX4</Ref>
+</Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX107">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-388.480712890625</X>
+<Y>83.971336364746</Y>
+<Z>6207.063964843750</Z>
+<R00>-0.965929985046</R00>
+<R01>0.000000000000</R01>
+<R02>0.258804857731</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>-0.258804857731</R20>
+<R21>0.000000000000</R21>
+<R22>-0.965929985046</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CastShadow">false</bool>
+<Color3 name="Color">
+<R>0.839215695858</R>
+<G>0.427450984716</G>
+<B>0.152941182256</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<token name="Material">272</token>
+<string name="Name">Aura2</string>
+<int name="RootPriority">-110</int>
+<Vector3 name="Size">
+<X>0.256035923958</X>
+<Y>0.256035923958</Y>
+<Z>0.256035923958</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+</Properties>
+<Item class="ParticleEmitter" referent="RBX108">
+<Properties>
+<float name="Brightness">3.000000000000</float>
+<ColorSequence name="Color">0 1 0.413333 0.333333 0 0.48532 1 0.40298 0.321569 0 1 1 0.282196 0.184314 0 </ColorSequence>
+<float name="Drag">7.000000000000</float>
+<token name="EmissionDirection">2</token>
+<token name="FlipbookLayout">2</token>
+<token name="FlipbookMode">1</token>
+<NumberRange name="Lifetime">0.25 0.35 </NumberRange>
+<float name="LightEmission">0.250000000000</float>
+<bool name="LockedToPart">true</bool>
+<string name="Name">Particle_1</string>
+<float name="Rate">10.000000000000</float>
+<NumberRange name="Rotation">-360 360 </NumberRange>
+<NumberSequence name="Size">0 2.5 0 1 2.5 0 </NumberSequence>
+<NumberRange name="Speed">0.065 3.25 </NumberRange>
+<Vector2 name="SpreadAngle">
+<X>360.000000000000</X>
+<Y>360.000000000000</Y>
+</Vector2>
+<Content name="Texture"><url>rbxassetid://14721909120</url></Content>
+<NumberSequence name="Transparency">0 0.95 0.05 0.508095 0.93125 0.0245953 1 0.9625 0.0375 </NumberSequence>
+<float name="ZOffset">-0.250000000000</float>
+</Properties>
+</Item>
+<Item class="WeldConstraint" referent="RBX109">
+<Properties>
+<CoordinateFrame name="CFrame0">
+<X>-0.002685546875</X>
+<Y>-0.999992370605</Y>
+<Z>-0.004394531250</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<CoordinateFrame name="CFrame1">
+<X>0.002685546875</X>
+<Y>0.999992370605</Y>
+<Z>0.004394531250</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0Internal">RBX107</Ref>
+<Ref name="Part1Internal">RBX4</Ref>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX110">
+<Properties>
+<string name="Name">Welded</string>
+</Properties>
+</Item>
+</Item>
+<SharedStrings>
+<SharedString md5="QzQ1OEI0MDJFMDQzQjM4NQ==">Q1NHUEhTCAAAAAIAKLUv/WBQAE0HAEQLAQAAABYAAAAoTwwIAQAAgCQcv2iIUb4AHN26gCQcP2iIUT4AHN06BbUUUGbLtgq/fwAAJ0gCP4uy9j3rEN26R+AVG7DHPSzyFj9YGI68yRQOP/XYwr2/v0fgFb98f/m+XasOPusQ3bp8f/k+Oom0Pnv+070AHN26oW3/Pi1AqRrAyT7pjaC9XvLAPqkVOb46SVKRPmiIUb5e8sC+Oom0vhrAyb6hbf++J0gCv4uy9j3rEN26GSjgLqBgHmCSBNKNASOThckFck5d45A7j59k8AKUX8c+yKegXsgv/mgmgDsFjIncweSP</SharedString>
+<SharedString md5="NUM0QkRDNTNCRTU5MzJCRA==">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</SharedString>
+<SharedString md5="RTk3NzUyOTkyRTVBNDEyMQ==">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</SharedString>
+<SharedString md5="QjY0RTAyQjIyRUE0RDZBRA==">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</SharedString>
+<SharedString md5="Rjc2QTk0NjQ5NTM3Njc1Nw==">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</SharedString>
+</SharedStrings>
+</roblox>

@@ -1,0 +1,457 @@
+{
+  "version": "12.78",
+  "date": "2026-12-13",
+  "models": 53,
+  "fruits": 45,
+  "fruitSkins": 8,
+  "pythonBuildTests": 9,
+  "roundTrip": {
+    "models": [
+      {
+        "name": "Galaxy",
+        "category": "Fruit Skins",
+        "id": "1042",
+        "restart": true,
+        "nodes": 136,
+        "cold": true
+      },
+      {
+        "name": "Ember",
+        "category": "Fruit Skins",
+        "id": "1047",
+        "restart": true,
+        "nodes": 177,
+        "cold": true
+      },
+      {
+        "name": "Fiend (Yeti)",
+        "category": "Fruit Skins",
+        "id": "1060",
+        "restart": true,
+        "nodes": 107,
+        "cold": true
+      },
+      {
+        "name": "Quake",
+        "category": "Fruits",
+        "id": "1389",
+        "restart": true,
+        "nodes": 61,
+        "cold": true
+      },
+      {
+        "name": "Rocket",
+        "category": "Fruits",
+        "id": "1390",
+        "restart": true,
+        "nodes": 98,
+        "cold": true
+      },
+      {
+        "name": "Magma",
+        "category": "Fruits",
+        "id": "1391",
+        "restart": true,
+        "nodes": 82,
+        "cold": true
+      },
+      {
+        "name": "Ice",
+        "category": "Fruits",
+        "id": "1392",
+        "restart": true,
+        "nodes": 29,
+        "cold": true
+      },
+      {
+        "name": "Buddha",
+        "category": "Fruits",
+        "id": "1393",
+        "restart": true,
+        "nodes": 88,
+        "cold": true
+      },
+      {
+        "name": "Flame",
+        "category": "Fruits",
+        "id": "1394",
+        "restart": true,
+        "nodes": 143,
+        "cold": true
+      },
+      {
+        "name": "Dark",
+        "category": "Fruits",
+        "id": "1395",
+        "restart": true,
+        "nodes": 88,
+        "cold": true
+      },
+      {
+        "name": "Rubber",
+        "category": "Fruits",
+        "id": "1396",
+        "restart": true,
+        "nodes": 107,
+        "cold": true
+      },
+      {
+        "name": "Bomb",
+        "category": "Fruits",
+        "id": "1397",
+        "restart": true,
+        "nodes": 82,
+        "cold": true
+      },
+      {
+        "name": "Spike",
+        "category": "Fruits",
+        "id": "1398",
+        "restart": true,
+        "nodes": 165,
+        "cold": true
+      },
+      {
+        "name": "Blade",
+        "category": "Fruits",
+        "id": "1399",
+        "restart": true,
+        "nodes": 29,
+        "cold": true
+      },
+      {
+        "name": "Smoke",
+        "category": "Fruits",
+        "id": "1400",
+        "restart": true,
+        "nodes": 182,
+        "cold": true
+      },
+      {
+        "name": "Phoenix",
+        "category": "Fruits",
+        "id": "1401",
+        "restart": true,
+        "nodes": 172,
+        "cold": true
+      },
+      {
+        "name": "Spring",
+        "category": "Fruits",
+        "id": "1402",
+        "restart": true,
+        "nodes": 63,
+        "cold": true
+      },
+      {
+        "name": "Spider",
+        "category": "Fruits",
+        "id": "1403",
+        "restart": true,
+        "nodes": 141,
+        "cold": true
+      },
+      {
+        "name": "Sand",
+        "category": "Fruits",
+        "id": "1404",
+        "restart": true,
+        "nodes": 164,
+        "cold": true
+      },
+      {
+        "name": "Gravity",
+        "category": "Fruits",
+        "id": "1405",
+        "restart": true,
+        "nodes": 53,
+        "cold": true
+      },
+      {
+        "name": "Pain",
+        "category": "Fruits",
+        "id": "1406",
+        "restart": true,
+        "nodes": 70,
+        "cold": true
+      },
+      {
+        "name": "Light",
+        "category": "Fruits",
+        "id": "1407",
+        "restart": true,
+        "nodes": 72,
+        "cold": true
+      },
+      {
+        "name": "Love",
+        "category": "Fruits",
+        "id": "1408",
+        "restart": true,
+        "nodes": 76,
+        "cold": true
+      },
+      {
+        "name": "Control",
+        "category": "Fruits",
+        "id": "1409",
+        "restart": true,
+        "nodes": 219,
+        "cold": true
+      },
+      {
+        "name": "Venom",
+        "category": "Fruits",
+        "id": "1410",
+        "restart": true,
+        "nodes": 110,
+        "cold": true
+      },
+      {
+        "name": "Spin",
+        "category": "Fruits",
+        "id": "1411",
+        "restart": true,
+        "nodes": 37,
+        "cold": true
+      },
+      {
+        "name": "Ghost",
+        "category": "Fruits",
+        "id": "1412",
+        "restart": true,
+        "nodes": 104,
+        "cold": true
+      },
+      {
+        "name": "Shadow",
+        "category": "Fruits",
+        "id": "1413",
+        "restart": true,
+        "nodes": 125,
+        "cold": true
+      },
+      {
+        "name": "Portal",
+        "category": "Fruits",
+        "id": "1414",
+        "restart": true,
+        "nodes": 83,
+        "cold": true
+      },
+      {
+        "name": "Spirit",
+        "category": "Fruits",
+        "id": "1415",
+        "restart": true,
+        "nodes": 62,
+        "cold": true
+      },
+      {
+        "name": "Blizzard",
+        "category": "Fruits",
+        "id": "1416",
+        "restart": true,
+        "nodes": 69,
+        "cold": true
+      },
+      {
+        "name": "Dough",
+        "category": "Fruits",
+        "id": "1417",
+        "restart": true,
+        "nodes": 127,
+        "cold": true
+      },
+      {
+        "name": "Mammoth",
+        "category": "Fruits",
+        "id": "1418",
+        "restart": true,
+        "nodes": 75,
+        "cold": true
+      },
+      {
+        "name": "Sound",
+        "category": "Fruits",
+        "id": "1419",
+        "restart": true,
+        "nodes": 39,
+        "cold": true
+      },
+      {
+        "name": "T-Rex",
+        "category": "Fruits",
+        "id": "1420",
+        "restart": true,
+        "nodes": 54,
+        "cold": true
+      },
+      {
+        "name": "Diamond",
+        "category": "Fruits",
+        "id": "1421",
+        "restart": true,
+        "nodes": 22,
+        "cold": true
+      },
+      {
+        "name": "Gas",
+        "category": "Fruits",
+        "id": "1422",
+        "restart": true,
+        "nodes": 172,
+        "cold": true
+      },
+      {
+        "name": "Kitsune",
+        "category": "Fruits",
+        "id": "1423",
+        "restart": true,
+        "nodes": 179,
+        "cold": true
+      },
+      {
+        "name": "Yeti",
+        "category": "Fruits",
+        "id": "1424",
+        "restart": true,
+        "nodes": 147,
+        "cold": true
+      },
+      {
+        "name": "Eagle",
+        "category": "Fruits",
+        "id": "1425",
+        "restart": true,
+        "nodes": 102,
+        "cold": true
+      },
+      {
+        "name": "Creation",
+        "category": "Fruits",
+        "id": "1426",
+        "restart": true,
+        "nodes": 276,
+        "cold": true
+      },
+      {
+        "name": "Lightning",
+        "category": "Fruits",
+        "id": "1427",
+        "restart": true,
+        "nodes": 57,
+        "cold": true
+      },
+      {
+        "name": "Tiger",
+        "category": "Fruits",
+        "id": "1430",
+        "restart": true,
+        "nodes": 60,
+        "cold": true
+      },
+      {
+        "name": "Meme",
+        "category": "Fruits",
+        "id": "1431",
+        "restart": true,
+        "nodes": 54,
+        "cold": true
+      },
+      {
+        "name": "Dragon",
+        "category": "Fruits",
+        "id": "1447",
+        "restart": true,
+        "nodes": 178,
+        "cold": true
+      },
+      {
+        "name": "Magnet",
+        "category": "Fruits",
+        "id": "1516",
+        "restart": true,
+        "nodes": 154,
+        "cold": true
+      },
+      {
+        "name": "Starlight Gravity",
+        "category": "Fruit Skins",
+        "id": "1523",
+        "restart": true,
+        "nodes": 60,
+        "cold": true
+      },
+      {
+        "name": "Arcsteel Magnet",
+        "category": "Fruit Skins",
+        "id": "1525",
+        "restart": true,
+        "nodes": 151,
+        "cold": true
+      },
+      {
+        "name": "Hellfire (Gas)",
+        "category": "Fruit Skins",
+        "id": "1601",
+        "restart": true,
+        "nodes": 110,
+        "cold": true
+      },
+      {
+        "name": "Topaz Diamond",
+        "category": "Fruit Skins",
+        "id": "469",
+        "restart": true,
+        "nodes": 22,
+        "cold": true
+      },
+      {
+        "name": "Werewolf (Tiger)",
+        "category": "Fruit Skins",
+        "id": "814",
+        "restart": true,
+        "nodes": 61,
+        "cold": true
+      },
+      {
+        "name": "Dragon (West)",
+        "category": "Fruits",
+        "id": "884",
+        "restart": true,
+        "nodes": 276,
+        "cold": true
+      },
+      {
+        "name": "Dragon (East)",
+        "category": "Fruits",
+        "id": "885",
+        "restart": true,
+        "nodes": 204,
+        "cold": true
+      }
+    ],
+    "restartWithoutNativeSource": true,
+    "fetches": 106,
+    "phase": "complete",
+    "ok": true,
+    "coldIndexEmpty": true
+  },
+  "preserved": [
+    "catalog/KitsuneSkin.luau",
+    "catalog/NativeAbilities.luau",
+    "catalog/NativeShop.luau",
+    "catalog/RobloxPrompt.luau",
+    "catalog/SessionSettings.luau",
+    "catalog/VisualizerSettings.luau",
+    "potassium_autoexec.luau",
+    "catalog/DarkBladePreview.luau",
+    "catalog/KitsunePreview.luau"
+  ],
+  "limits": [
+    "Physical models currently available only; unavailable catalog entries are not substituted.",
+    "Empyrean local file contains Galaxy and is not packaged as Empyrean.",
+    "File restart was simulated with a new archive and empty capture index; no user game session was closed."
+  ]
+}

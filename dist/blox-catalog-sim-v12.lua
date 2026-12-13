@@ -1,4 +1,4 @@
--- Catalog v12.77 simulator. Snapshot place version 4632.
+-- Catalog v12.78 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -17001,58 +17001,61 @@ return FruitVisuals
 
 end)()
 local PortableFruits = (function()
--- Sanitized physical snapshots; downloaded per item.
+-- Validated physical Fruit and Skin snapshots; downloaded per item.
 return {
-    ["1042"]={modelSize=72016,metadataSize=37413},
-    ["1047"]={modelSize=92763,metadataSize=60890},
+    ["469"]={modelSize=17410,metadataSize=8754},
+    ["814"]={modelSize=150454,metadataSize=15346},
+    ["884"]={modelSize=240401,metadataSize=102436},
+    ["885"]={modelSize=134071,metadataSize=94325},
+    ["1042"]={modelSize=71904,metadataSize=37366},
+    ["1047"]={modelSize=92651,metadataSize=60840},
     ["1060"]={modelSize=100781,metadataSize=33315},
-    ["1389"]={modelSize=37021,metadataSize=21229},
-    ["1390"]={modelSize=53389,metadataSize=30769},
-    ["1391"]={modelSize=52313,metadataSize=34287},
-    ["1392"]={modelSize=24157,metadataSize=16456},
+    ["1389"]={modelSize=37034,metadataSize=21222},
+    ["1390"]={modelSize=55904,metadataSize=30855},
+    ["1391"]={modelSize=51030,metadataSize=34076},
+    ["1392"]={modelSize=24908,metadataSize=15073},
     ["1393"]={modelSize=48092,metadataSize=23317},
-    ["1394"]={modelSize=216677,metadataSize=40677},
-    ["1395"]={modelSize=47386,metadataSize=16524},
-    ["1396"]={modelSize=52959,metadataSize=27648},
-    ["1397"]={modelSize=52319,metadataSize=30131},
-    ["1398"]={modelSize=83340,metadataSize=48282},
-    ["1399"]={modelSize=17867,metadataSize=7467},
-    ["1400"]={modelSize=90115,metadataSize=42515},
-    ["1401"]={modelSize=100982,metadataSize=41753},
-    ["1402"]={modelSize=35249,metadataSize=14067},
-    ["1403"]={modelSize=73499,metadataSize=35654},
-    ["1404"]={modelSize=84636,metadataSize=49556},
-    ["1405"]={modelSize=201343,metadataSize=15269},
+    ["1394"]={modelSize=216727,metadataSize=41584},
+    ["1395"]={modelSize=48331,metadataSize=17963},
+    ["1396"]={modelSize=52405,metadataSize=26708},
+    ["1397"]={modelSize=49877,metadataSize=30055},
+    ["1398"]={modelSize=85355,metadataSize=49708},
+    ["1399"]={modelSize=17843,metadataSize=7449},
+    ["1400"]={modelSize=88849,metadataSize=42471},
+    ["1401"]={modelSize=95553,metadataSize=43072},
+    ["1402"]={modelSize=33117,metadataSize=14673},
+    ["1403"]={modelSize=73794,metadataSize=35962},
+    ["1404"]={modelSize=85395,metadataSize=49512},
+    ["1405"]={modelSize=201351,metadataSize=15280},
     ["1406"]={modelSize=38542,metadataSize=16637},
-    ["1407"]={modelSize=45599,metadataSize=20452},
-    ["1408"]={modelSize=42921,metadataSize=20223},
+    ["1407"]={modelSize=44218,metadataSize=20386},
+    ["1408"]={modelSize=44911,metadataSize=21918},
     ["1409"]={modelSize=129888,metadataSize=109712},
-    ["1410"]={modelSize=61704,metadataSize=32372},
-    ["1411"]={modelSize=19825,metadataSize=9764},
-    ["1412"]={modelSize=54300,metadataSize=33136},
-    ["1413"]={modelSize=65878,metadataSize=34878},
-    ["1414"]={modelSize=50327,metadataSize=21071},
+    ["1410"]={modelSize=64124,metadataSize=34146},
+    ["1411"]={modelSize=20936,metadataSize=10701},
+    ["1412"]={modelSize=54247,metadataSize=32028},
+    ["1413"]={modelSize=65975,metadataSize=32550},
+    ["1414"]={modelSize=53004,metadataSize=23238},
     ["1415"]={modelSize=41699,metadataSize=15006},
-    ["1416"]={modelSize=43650,metadataSize=24087},
-    ["1417"]={modelSize=75572,metadataSize=45775},
+    ["1416"]={modelSize=41855,metadataSize=22859},
+    ["1417"]={modelSize=74216,metadataSize=45679},
     ["1418"]={modelSize=40953,metadataSize=17295},
-    ["1419"]={modelSize=31168,metadataSize=19113},
-    ["1420"]={modelSize=28320,metadataSize=15477},
-    ["1421"]={modelSize=18158,metadataSize=8763},
+    ["1419"]={modelSize=29010,metadataSize=19234},
+    ["1420"]={modelSize=28361,metadataSize=16352},
+    ["1421"]={modelSize=17337,metadataSize=7531},
     ["1422"]={modelSize=90692,metadataSize=57338},
     ["1423"]={modelSize=90442,metadataSize=49821},
-    ["1424"]={modelSize=193770,metadataSize=48513},
-    ["1425"]={modelSize=154972,metadataSize=40756},
+    ["1424"]={modelSize=193714,metadataSize=47400},
+    ["1425"]={modelSize=155146,metadataSize=40721},
     ["1426"]={modelSize=691418,metadataSize=53717},
-    ["1427"]={modelSize=41008,metadataSize=21216},
-    ["1430"]={modelSize=34873,metadataSize=16609},
-    ["1431"]={modelSize=27442,metadataSize=14441},
-    ["1447"]={modelSize=94530,metadataSize=60923},
-    ["1516"]={modelSize=138930,metadataSize=92195},
-    ["1523"]={modelSize=36900,metadataSize=18332},
+    ["1427"]={modelSize=35909,metadataSize=20597},
+    ["1430"]={modelSize=105680,metadataSize=15174},
+    ["1431"]={modelSize=27331,metadataSize=14391},
+    ["1447"]={modelSize=94418,metadataSize=60653},
+    ["1516"]={modelSize=138930,metadataSize=92136},
+    ["1523"]={modelSize=36789,metadataSize=18282},
     ["1525"]={modelSize=113194,metadataSize=89688},
-    ["814"]={modelSize=150454,metadataSize=15346},
-    ["884"]={modelSize=248789,metadataSize=102829},
+    ["1601"]={modelSize=90364,metadataSize=35921},
 }
 
 end)()
@@ -17073,7 +17076,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=67")end,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=78")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path,Decompile=false,ShowStatus=false})
@@ -17142,7 +17145,7 @@ function FruitArchive.new(ops,onResult)
         if not present then
             local bundle=PortableFruits[item.id]
             if not bundle then return nil end
-            local file="blox-catalog-captured-fruit-"..item.id.."-67.rbxm"
+            local file="blox-catalog-captured-fruit-"..item.id.."-78.rbxm"
             entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
             local ok,message=pcall(function()
                 local cached=ops.exists(file)and ops.exists(entry.metadata)
@@ -28224,8 +28227,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.77", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.77");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.78", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.78");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

@@ -1314,12 +1314,7 @@
 </Item>
 </Item>
 </Item>
-<Item class="BoolValue" referent="RBX58">
-<Properties>
-<string name="Name">Keep</string>
-</Properties>
-</Item>
-<Item class="Part" referent="RBX59">
+<Item class="Part" referent="RBX58">
 <Properties>
 <token name="BottomSurface">0</token>
 <CoordinateFrame name="CFrame">
@@ -1357,7 +1352,7 @@
 <token name="TopSurface">0</token>
 <float name="Transparency">1.000000000000</float>
 </Properties>
-<Item class="Weld" referent="RBX60">
+<Item class="Weld" referent="RBX59">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -1387,12 +1382,12 @@
 <R21>0.000000000000</R21>
 <R22>0.000000000000</R22>
 </CoordinateFrame>
-<Ref name="Part0">RBX59</Ref>
+<Ref name="Part0">RBX58</Ref>
 <Ref name="Part1">RBX5</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="Folder" referent="RBX61">
+<Item class="Folder" referent="RBX60">
 <Properties>
 <string name="Name">Welded</string>
 </Properties>

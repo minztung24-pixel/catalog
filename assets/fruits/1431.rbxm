@@ -1078,12 +1078,7 @@
 </Properties>
 </Item>
 </Item>
-<Item class="BoolValue" referent="RBX54">
-<Properties>
-<string name="Name">Keep</string>
-</Properties>
-</Item>
-<Item class="Folder" referent="RBX55">
+<Item class="Folder" referent="RBX54">
 <Properties>
 <string name="Name">Welded</string>
 </Properties>

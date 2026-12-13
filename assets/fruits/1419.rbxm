@@ -9,96 +9,46 @@
 <string name="Name">Sound</string>
 <string name="ToolTip">Fruits</string>
 </Properties>
-<Item class="Part" referent="RBX2">
-<Properties>
-<token name="BottomSurface">0</token>
-<CoordinateFrame name="CFrame">
-<X>-12511.316406250000</X>
-<Y>337.844970703125</Y>
-<Z>-7505.195800781250</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
-</CoordinateFrame>
-<bool name="CanCollide">false</bool>
-<bool name="CanQuery">false</bool>
-<bool name="CanTouch">false</bool>
-<Color3 name="Color">
-<R>0.388235300779</R>
-<G>0.372549027205</G>
-<B>0.384313732386</B>
-</Color3>
-<bool name="EnableFluidForces">false</bool>
-<bool name="Massless">true</bool>
-<string name="Name">Handle</string>
-<float name="Reflectance">0.400000005960</float>
-<int name="RootPriority">-127</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
-<Vector3 name="Size">
-<X>2.250000000000</X>
-<Y>2.250000000000</Y>
-<Z>2.250000000000</Z>
-</Vector3>
-<token name="TopSurface">0</token>
-<float name="Transparency">1.000000000000</float>
-<Vector3 name="Velocity">
-<X>-38.610298156738</X>
-<Y>0.000854492188</Y>
-<Z>-53.180503845215</Z>
-</Vector3>
-</Properties>
-<Item class="Weld" referent="RBX3">
-<Properties>
-<CoordinateFrame name="C1">
-<X>0.000000000000</X>
-<Y>0.000000000000</Y>
-<Z>0.750000059605</Z>
-<R00>1.000000000000</R00>
-<R01>0.000000000000</R01>
-<R02>0.000000000000</R02>
-<R10>0.000000000000</R10>
-<R11>1.000000000000</R11>
-<R12>0.000000000000</R12>
-<R20>0.000000000000</R20>
-<R21>0.000000000000</R21>
-<R22>1.000000000000</R22>
-</CoordinateFrame>
-<Ref name="Part0">RBX2</Ref>
-<Ref name="Part1">RBX4</Ref>
-</Properties>
-</Item>
-</Item>
-<Item class="Model" referent="RBX5">
+<Item class="Model" referent="RBX2">
 <Properties>
 <token name="ModelStreamingMode">2</token>
 <string name="Name">Fruit</string>
-<Ref name="PrimaryPart">RBX4</Ref>
+<Ref name="PrimaryPart">RBX3</Ref>
 </Properties>
-<Item class="MeshPart" referent="RBX6">
+<Item class="Folder" referent="RBX4">
+<Properties>
+<string name="Name">InitialPoses</string>
+</Properties>
+</Item>
+<Item class="AnimationController" referent="RBX5">
+<Properties>
+</Properties>
+<Item class="Animator" referent="RBX6">
+<Properties>
+</Properties>
+</Item>
+</Item>
+<Item class="Animation" referent="RBX7">
+<Properties>
+<Content name="AnimationId"><url>rbxassetid://15123679712</url></Content>
+<string name="Name">Idle</string>
+</Properties>
+</Item>
+<Item class="MeshPart" referent="RBX8">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12511.904296875000</X>
-<Y>338.240417480469</Y>
-<Z>-7505.443359375000</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.654083251953</X>
+<Y>51.431407928467</Y>
+<Z>7106.663085937500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -130,24 +80,14 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>1.716368794441</X>
 <Y>1.402879238129</Y>
 <Z>1.522362828255</Z>
 </Vector3>
 <Content name="TextureID"><url>rbxassetid://14661873609</url></Content>
-<Vector3 name="Velocity">
-<X>-38.863765716553</X>
-<Y>0.000854492188</Y>
-<Z>-52.578582763672</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX7">
+<Item class="Motor6D" referent="RBX9">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -165,26 +105,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.042Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX6</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX8</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX8">
+<Item class="MeshPart" referent="RBX10">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12511.877929687500</X>
-<Y>338.437774658203</Y>
-<Z>-7505.208007812500</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.656219482422</X>
+<Y>51.739517211914</Y>
+<Z>7106.666015625000</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -216,23 +156,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>2.106021642685</X>
 <Y>0.918072402477</Y>
 <Z>0.604677557945</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-38.622795104980</X>
-<Y>0.000854492188</Y>
-<Z>-52.605579376221</Z>
-</Vector3>
 </Properties>
-<Item class="SurfaceAppearance" referent="RBX9">
+<Item class="SurfaceAppearance" referent="RBX11">
 <Properties>
 <Content name="ColorMap"><url>rbxassetid://14661873583</url></Content>
 <Content name="MetalnessMap"><url>rbxassetid://14661873412</url></Content>
@@ -240,7 +170,7 @@
 <Content name="TexturePack"><url>rbxassetid://14661873670</url></Content>
 </Properties>
 </Item>
-<Item class="Motor6D" referent="RBX10">
+<Item class="Motor6D" referent="RBX12">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.000000000000</X>
@@ -258,26 +188,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cylinder.003Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX8</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX10</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX11">
+<Item class="MeshPart" referent="RBX13">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12511.809570312500</X>
-<Y>338.896759033203</Y>
-<Z>-7504.680664062500</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.645294189453</X>
+<Y>52.442108154297</Y>
+<Z>7106.672851562500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -315,23 +245,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>0.856504976749</X>
 <Y>0.591399490833</Y>
 <Z>0.117260083556</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-38.082866668701</X>
-<Y>0.000854492188</Y>
-<Z>-52.675571441650</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX12">
+<Item class="Motor6D" referent="RBX14">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.015779480338</X>
@@ -349,26 +269,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.007Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX11</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX13</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX13">
+<Item class="MeshPart" referent="RBX15">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12512.504882812500</X>
-<Y>338.366394042969</Y>
-<Z>-7505.987792968750</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.664703369141</X>
+<Y>51.053039550781</Y>
+<Z>7105.935058593750</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -405,23 +325,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>0.161612868309</X>
 <Y>0.289159506559</Y>
 <Z>0.147491142154</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-39.421192169189</X>
-<Y>0.000854492188</Y>
-<Z>-51.963665008545</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX14">
+<Item class="Motor6D" referent="RBX16">
 <Properties>
 <CoordinateFrame name="C0">
 <X>-0.000000170432</X>
@@ -439,26 +349,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.009Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX13</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX15</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX15">
+<Item class="MeshPart" referent="RBX17">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12511.809570312500</X>
-<Y>338.896789550781</Y>
-<Z>-7504.680664062500</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.645233154297</X>
+<Y>52.442108154297</Y>
+<Z>7106.672851562500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -496,23 +406,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>0.864337742329</X>
 <Y>0.599491298199</Y>
 <Z>0.123919576406</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-38.082866668701</X>
-<Y>0.000854492188</Y>
-<Z>-52.675571441650</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX16">
+<Item class="Motor6D" referent="RBX18">
 <Properties>
 <CoordinateFrame name="C0">
 <X>0.015822328627</X>
@@ -530,26 +430,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cube.010Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX15</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX17</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX17">
+<Item class="MeshPart" referent="RBX19">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12512.541992187500</X>
-<Y>338.624420166016</Y>
-<Z>-7505.760253906250</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.668548583984</X>
+<Y>51.389518737793</Y>
+<Z>7105.854980468750</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -586,23 +486,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>1.331208944321</X>
 <Y>0.545759558678</Y>
 <Z>0.029668182135</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-39.188220977783</X>
-<Y>0.000854492188</Y>
-<Z>-51.925666809082</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX18">
+<Item class="Motor6D" referent="RBX20">
 <Properties>
 <CoordinateFrame name="C0">
 <X>-0.000000089407</X>
@@ -620,26 +510,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cylinder.005Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX17</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX19</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="MeshPart" referent="RBX19">
+<Item class="MeshPart" referent="RBX21">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12512.533203125000</X>
-<Y>338.618621826172</Y>
-<Z>-7505.756347656250</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.668334960938</X>
+<Y>51.389408111572</Y>
+<Z>7105.866210937500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -677,23 +567,13 @@
 <R22>0.000000000000</R22>
 </CoordinateFrame>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>1.489900588989</X>
 <Y>0.704451143742</Y>
 <Z>0.148025348783</Z>
 </Vector3>
-<Vector3 name="Velocity">
-<X>-39.184223175049</X>
-<Y>0.000854492188</Y>
-<Z>-51.934665679932</Z>
-</Vector3>
 </Properties>
-<Item class="Motor6D" referent="RBX20">
+<Item class="Motor6D" referent="RBX22">
 <Properties>
 <CoordinateFrame name="C0">
 <X>-0.000000067055</X>
@@ -711,39 +591,26 @@
 </CoordinateFrame>
 <float name="MaxVelocity">0.100000001490</float>
 <string name="Name">Cylinder.006Motor6D</string>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX19</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX21</Ref>
 </Properties>
 </Item>
 </Item>
-<Item class="Folder" referent="RBX21">
-<Properties>
-<string name="Name">InitialPoses</string>
-</Properties>
-</Item>
-<Item class="AnimationController" referent="RBX22">
-<Properties>
-</Properties>
-<Item class="Animator" referent="RBX23">
-<Properties>
-</Properties>
-</Item>
-</Item>
-<Item class="Part" referent="RBX4">
+<Item class="Part" referent="RBX3">
 <Properties>
 <CoordinateFrame name="CFrame">
-<X>-12511.905273437500</X>
-<Y>338.230987548828</Y>
-<Z>-7505.454589843750</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.653991699219</X>
+<Y>51.416671752930</Y>
+<Z>7106.663085937500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -752,24 +619,14 @@
 <bool name="Massless">true</bool>
 <string name="Name">RootPart</string>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>1.500000000000</X>
 <Y>1.500000000000</Y>
 <Z>0.750000000000</Z>
 </Vector3>
 <float name="Transparency">1.000000000000</float>
-<Vector3 name="Velocity">
-<X>-38.875263214111</X>
-<Y>0.000854492188</Y>
-<Z>-52.577583312988</Z>
-</Vector3>
 </Properties>
-<Item class="Bone" referent="RBX24">
+<Item class="Bone" referent="RBX23">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.000000000000</X>
@@ -786,7 +643,7 @@
 <R22>1.000000000000</R22>
 </CoordinateFrame>
 </Properties>
-<Item class="Bone" referent="RBX25">
+<Item class="Bone" referent="RBX24">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.000000000000</X>
@@ -805,7 +662,7 @@
 <string name="Name">Bone.002</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX26">
+<Item class="Bone" referent="RBX25">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>-0.392933130264</X>
@@ -824,7 +681,7 @@
 <string name="Name">Bone.002.L</string>
 </Properties>
 </Item>
-<Item class="Bone" referent="RBX27">
+<Item class="Bone" referent="RBX26">
 <Properties>
 <CoordinateFrame name="CFrame">
 <X>0.392933160067</X>
@@ -845,22 +702,22 @@
 </Item>
 </Item>
 </Item>
-<Item class="Part" referent="RBX28">
+<Item class="Part" referent="RBX27">
 <Properties>
 <token name="BottomSurface">0</token>
 <CoordinateFrame name="CFrame">
-<X>-12511.905273437500</X>
-<Y>338.230987548828</Y>
-<Z>-7505.454589843750</Z>
-<R00>0.614013850689</R00>
-<R01>0.084261201322</R01>
-<R02>0.784784615040</R02>
-<R10>0.569947540760</R10>
-<R11>0.640505969524</R11>
-<R12>-0.514696002007</R12>
-<R20>-0.546028256416</R20>
-<R21>0.763316631317</R21>
-<R22>0.345255106688</R22>
+<X>-308.653991699219</X>
+<Y>51.416671752930</Y>
+<Z>7106.663085937500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
 </CoordinateFrame>
 <bool name="CanCollide">false</bool>
 <bool name="CanQuery">false</bool>
@@ -870,11 +727,6 @@
 <bool name="Massless">true</bool>
 <string name="Name">Aura1</string>
 <int name="RootPriority">-110</int>
-<Vector3 name="RotVelocity">
-<X>0.000000000000</X>
-<Y>1.023866772652</Y>
-<Z>0.000000000000</Z>
-</Vector3>
 <Vector3 name="Size">
 <X>1.500000000000</X>
 <Y>1.500000000000</Y>
@@ -882,13 +734,8 @@
 </Vector3>
 <token name="TopSurface">0</token>
 <float name="Transparency">1.000000000000</float>
-<Vector3 name="Velocity">
-<X>-38.875263214111</X>
-<Y>0.000854492188</Y>
-<Z>-52.577583312988</Z>
-</Vector3>
 </Properties>
-<Item class="ParticleEmitter" referent="RBX29">
+<Item class="ParticleEmitter" referent="RBX28">
 <Properties>
 <float name="Brightness">3.500000000000</float>
 <ColorSequence name="Color">0 0.713726 0.364706 1 0 1 0.713726 0.364706 1 0 </ColorSequence>
@@ -909,7 +756,7 @@
 <Content name="Texture"><url>rbxassetid://15027759463</url></Content>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX30">
+<Item class="ParticleEmitter" referent="RBX29">
 <Properties>
 <float name="Brightness">3.500000000000</float>
 <ColorSequence name="Color">0 0.713726 0.364706 1 0 1 0.713726 0.364706 1 0 </ColorSequence>
@@ -930,7 +777,7 @@
 <Content name="Texture"><url>rbxassetid://15027789941</url></Content>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX31">
+<Item class="ParticleEmitter" referent="RBX30">
 <Properties>
 <float name="Brightness">3.500000000000</float>
 <ColorSequence name="Color">0 0.713726 0.364706 1 0 1 0.713726 0.364706 1 0 </ColorSequence>
@@ -951,7 +798,7 @@
 <Content name="Texture"><url>rbxassetid://15027825628</url></Content>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX32">
+<Item class="ParticleEmitter" referent="RBX31">
 <Properties>
 <float name="Brightness">3.500000000000</float>
 <ColorSequence name="Color">0 0.713726 0.364706 1 0 1 0.713726 0.364706 1 0 </ColorSequence>
@@ -972,7 +819,7 @@
 <Content name="Texture"><url>rbxassetid://15027945079</url></Content>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX33">
+<Item class="ParticleEmitter" referent="RBX32">
 <Properties>
 <float name="Brightness">3.500000000000</float>
 <ColorSequence name="Color">0 0.713726 0.364706 1 0 1 0.713726 0.364706 1 0 </ColorSequence>
@@ -993,16 +840,16 @@
 <Content name="Texture"><url>rbxassetid://15028032254</url></Content>
 </Properties>
 </Item>
-<Item class="Weld" referent="RBX34">
+<Item class="Weld" referent="RBX33">
 <Properties>
-<Ref name="Part0">RBX4</Ref>
-<Ref name="Part1">RBX28</Ref>
+<Ref name="Part0">RBX3</Ref>
+<Ref name="Part1">RBX27</Ref>
 </Properties>
 </Item>
-<Item class="Attachment" referent="RBX35">
+<Item class="Attachment" referent="RBX34">
 <Properties>
 </Properties>
-<Item class="ParticleEmitter" referent="RBX36">
+<Item class="ParticleEmitter" referent="RBX35">
 <Properties>
 <float name="Brightness">0.000000000000</float>
 <ColorSequence name="Color">0 1 1 1 0 0.554404 0.376471 0.74902 1 0 1 0.258824 0.654902 1 0 </ColorSequence>
@@ -1024,7 +871,7 @@
 <Content name="Texture"><url>rbxassetid://13681366618</url></Content>
 </Properties>
 </Item>
-<Item class="ParticleEmitter" referent="RBX37">
+<Item class="ParticleEmitter" referent="RBX36">
 <Properties>
 <float name="Brightness">0.000000000000</float>
 <ColorSequence name="Color">0 1 1 1 0 0.554404 0.376471 0.74902 1 0 1 0.258824 0.654902 1 0 </ColorSequence>
@@ -1048,17 +895,70 @@
 </Item>
 </Item>
 </Item>
-<Item class="Animation" referent="RBX38">
-<Properties>
-<Content name="AnimationId"><url>rbxassetid://15123679712</url></Content>
-<string name="Name">Idle</string>
-</Properties>
 </Item>
-</Item>
-<Item class="Folder" referent="RBX39">
+<Item class="Folder" referent="RBX37">
 <Properties>
 <string name="Name">Welded</string>
 </Properties>
+</Item>
+<Item class="Part" referent="RBX38">
+<Properties>
+<token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame">
+<X>-308.640258789062</X>
+<Y>51.409423828125</Y>
+<Z>7107.413085937500</Z>
+<R00>0.999808430672</R00>
+<R01>-0.006896509789</R01>
+<R02>0.018317468464</R02>
+<R10>0.007074424066</R10>
+<R11>0.999928236008</R11>
+<R12>-0.009665842168</R12>
+<R20>-0.018249493092</R20>
+<R21>0.009793575853</R21>
+<R22>0.999785482883</R22>
+</CoordinateFrame>
+<bool name="CanCollide">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="CanTouch">false</bool>
+<Color3 name="Color">
+<R>0.388235300779</R>
+<G>0.372549027205</G>
+<B>0.384313732386</B>
+</Color3>
+<bool name="EnableFluidForces">false</bool>
+<bool name="Massless">true</bool>
+<string name="Name">Handle</string>
+<float name="Reflectance">0.400000005960</float>
+<int name="RootPriority">-127</int>
+<Vector3 name="Size">
+<X>2.250000000000</X>
+<Y>2.250000000000</Y>
+<Z>2.250000000000</Z>
+</Vector3>
+<token name="TopSurface">0</token>
+<float name="Transparency">1.000000000000</float>
+</Properties>
+<Item class="Weld" referent="RBX39">
+<Properties>
+<CoordinateFrame name="C1">
+<X>0.000000000000</X>
+<Y>0.000000000000</Y>
+<Z>0.750000059605</Z>
+<R00>1.000000000000</R00>
+<R01>0.000000000000</R01>
+<R02>0.000000000000</R02>
+<R10>0.000000000000</R10>
+<R11>1.000000000000</R11>
+<R12>0.000000000000</R12>
+<R20>0.000000000000</R20>
+<R21>0.000000000000</R21>
+<R22>1.000000000000</R22>
+</CoordinateFrame>
+<Ref name="Part0">RBX38</Ref>
+<Ref name="Part1">RBX3</Ref>
+</Properties>
+</Item>
 </Item>
 </Item>
 <SharedStrings>

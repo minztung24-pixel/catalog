@@ -1,0 +1,853 @@
+{
+  "version": "12.78",
+  "models": [
+    {
+      "id": "469",
+      "name": "Topaz Diamond",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 17410,
+          "sha256": "29d9ace2f86cee30fbdb528128049838c56e891de256b4c397a5aa63008069df"
+        },
+        "json": {
+          "bytes": 8754,
+          "sha256": "3f93f93c9347bed229ef64af6297a68e8feb163ec6c029e81820321efc5c3db0"
+        }
+      },
+      "nodes": 22
+    },
+    {
+      "id": "814",
+      "name": "Werewolf (Tiger)",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 150454,
+          "sha256": "4fa427d7506e6243e7c18234db8f84e90eb623a3233a083ef12b6af03b7480d8"
+        },
+        "json": {
+          "bytes": 15346,
+          "sha256": "2cf269bd78890e430d651099f46923dbd25a1f73cea54fbddd3df423b9a557d2"
+        }
+      },
+      "nodes": 61
+    },
+    {
+      "id": "884",
+      "name": "Dragon (West)",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 240401,
+          "sha256": "85491adb280bdd04b4a58bf1e31950f373fa33fcd19058e0bd9cef0b05f54e87"
+        },
+        "json": {
+          "bytes": 102436,
+          "sha256": "822578772fb633f88a6052c4fd97a40179d401d68252c92300e2be104c4fac87"
+        }
+      },
+      "nodes": 276
+    },
+    {
+      "id": "885",
+      "name": "Dragon (East)",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 134071,
+          "sha256": "a65c2cb969acb292dab45c982685a2352910655b4c5b9f59038f0feac8bead66"
+        },
+        "json": {
+          "bytes": 94325,
+          "sha256": "26c33e52203e338353e3838617c7a449f0da0f4c7cf204b11cf1a025ac632596"
+        }
+      },
+      "nodes": 204
+    },
+    {
+      "id": "1042",
+      "name": "Galaxy",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 71904,
+          "sha256": "13326851d3179975dc036bba46588c1a3f04939cfef6d695b3fa99137c084081"
+        },
+        "json": {
+          "bytes": 37366,
+          "sha256": "51109a4c4c1cab203f95d208ce832f7e33d737f96c65f59a5a6ac611bb535431"
+        }
+      },
+      "nodes": 136
+    },
+    {
+      "id": "1047",
+      "name": "Ember",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 92651,
+          "sha256": "f064ab2664302e1be01fdab9d7eb03674604f3c27678676f4e3e7775f0b670e0"
+        },
+        "json": {
+          "bytes": 60840,
+          "sha256": "fb7a8ad0113a03cb1878694512aaf28dd41a714ae73c61c9b68297d360afbe59"
+        }
+      },
+      "nodes": 177
+    },
+    {
+      "id": "1060",
+      "name": "Fiend (Yeti)",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 100781,
+          "sha256": "7f2b8ad461ceb2da12d0207f736f3893cbb6497921c5d15e5928ad34de601892"
+        },
+        "json": {
+          "bytes": 33315,
+          "sha256": "02a0641062fab0d04e441e062acfae261cc8699fab99ece0200c499224a51d2b"
+        }
+      },
+      "nodes": 107
+    },
+    {
+      "id": "1389",
+      "name": "Quake",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 37034,
+          "sha256": "30749cac1c06bebaeaa335ce324afaa7bba65d87f48d33dc55af622b2003dad0"
+        },
+        "json": {
+          "bytes": 21222,
+          "sha256": "7e6d1e0c9b97ba4a4a1b25b38a51b9e2e1242304442ac58a6d59bddab3f1c3c4"
+        }
+      },
+      "nodes": 61
+    },
+    {
+      "id": "1390",
+      "name": "Rocket",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 55904,
+          "sha256": "b699055bb8cd4d31e0fc871dd2b29799f03d55148645438b681519bc62843ce3"
+        },
+        "json": {
+          "bytes": 30855,
+          "sha256": "7b867aa8a9a7ce875f5eda94bc7ace5c89bebddf37d8a11eebc834f2466b29ae"
+        }
+      },
+      "nodes": 98
+    },
+    {
+      "id": "1391",
+      "name": "Magma",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 51030,
+          "sha256": "c3e9f227f6f1a3f4f644cc995db323f7f18c3be8c183c3d7bf49fec0f2aa654d"
+        },
+        "json": {
+          "bytes": 34076,
+          "sha256": "a82c8e050a71c8ed1997b03fd0e3f0748a867b73f4de5188c93d581964bb9e24"
+        }
+      },
+      "nodes": 82
+    },
+    {
+      "id": "1392",
+      "name": "Ice",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 24908,
+          "sha256": "81d171392aad781b86d169dd16637078bae464e909faa88df2eda708de01ba07"
+        },
+        "json": {
+          "bytes": 15073,
+          "sha256": "7012022a06aaac5e5170cd7ba9b3367228ee79301ac56dfd94a00b1e3eec2ce5"
+        }
+      },
+      "nodes": 29
+    },
+    {
+      "id": "1393",
+      "name": "Buddha",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 48092,
+          "sha256": "5de5ffb60c26d228146fd8f3574a81b5c4e4a74ccf6c89a461990d9bcf191fec"
+        },
+        "json": {
+          "bytes": 23317,
+          "sha256": "dc529f1636b02681e0411069bcc298b4604b68eb5e9577bdebbe7fe47d59f762"
+        }
+      },
+      "nodes": 88
+    },
+    {
+      "id": "1394",
+      "name": "Flame",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 216727,
+          "sha256": "6e9e6c538f6f885f8e93bc5476011a14232725929e482ce17758846a174bfed7"
+        },
+        "json": {
+          "bytes": 41584,
+          "sha256": "e48804ce81db4a780a320e12d6d0da5e19c9371ead8373fb6c61e82a64ba5259"
+        }
+      },
+      "nodes": 143
+    },
+    {
+      "id": "1395",
+      "name": "Dark",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 48331,
+          "sha256": "000cc3fad5f5f4164067e5c2b4556d688cb200bedd0c4dab9dd70cfdfd1223c5"
+        },
+        "json": {
+          "bytes": 17963,
+          "sha256": "b4463dfad6765f730e27d8bb5552f7fb1671abe3df3f0a813294dd9c67838ac5"
+        }
+      },
+      "nodes": 88
+    },
+    {
+      "id": "1396",
+      "name": "Rubber",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 52405,
+          "sha256": "d8e9fb83619dab4e323b2cb3dd3521f958c85bcd208c097e63b84beaa863b3e4"
+        },
+        "json": {
+          "bytes": 26708,
+          "sha256": "375dd27f7726af5e49636f16518f28c3b4dd16a64b9f4686d9073f7e64b8716a"
+        }
+      },
+      "nodes": 107
+    },
+    {
+      "id": "1397",
+      "name": "Bomb",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 49877,
+          "sha256": "eb21a4dd366352d5650d49316919f91c4743e22514348eada5bb9d5cc2bfbcfc"
+        },
+        "json": {
+          "bytes": 30055,
+          "sha256": "94eaccc049f9021a4c489c1d9ff8fb6163f36b89aa22ca126bfd57d9936deb93"
+        }
+      },
+      "nodes": 82
+    },
+    {
+      "id": "1398",
+      "name": "Spike",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 85355,
+          "sha256": "aadf3199b2ab12779adfd0c19f4b51f83a5bf373353828b833a4c39629a9c3dc"
+        },
+        "json": {
+          "bytes": 49708,
+          "sha256": "509c786b73b05691c6d0d5f9b740c18a5afc5d17c3fbbbff7695b9498267c6f6"
+        }
+      },
+      "nodes": 165
+    },
+    {
+      "id": "1399",
+      "name": "Blade",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 17843,
+          "sha256": "734234dcec29b04b47cabd69e012e50109d89e547a51abeae77e08b8ed41cbce"
+        },
+        "json": {
+          "bytes": 7449,
+          "sha256": "11a4b6b43d09cdd79f96573234bcb8d989a1bcb2f01c6869ee5fa0ec90c4bfaa"
+        }
+      },
+      "nodes": 29
+    },
+    {
+      "id": "1400",
+      "name": "Smoke",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 88849,
+          "sha256": "f18b2ddee3a918f56c11080131f41e3a4219ad037cb9fc9362e7c93e8a64ae26"
+        },
+        "json": {
+          "bytes": 42471,
+          "sha256": "5e50a5f239bd008faddee61bdc005fbe116f5ed65bf35f44410e33f87a14b61d"
+        }
+      },
+      "nodes": 182
+    },
+    {
+      "id": "1401",
+      "name": "Phoenix",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 95553,
+          "sha256": "f92b3d7132410447bbb28287e631833d4dcabc3a1a58f680d2128f0d0b9ce926"
+        },
+        "json": {
+          "bytes": 43072,
+          "sha256": "c754f3d4c878e9884b8c308e50ca32dc6b70ff9bdbc9dea0f2f8b5fd148704a7"
+        }
+      },
+      "nodes": 172
+    },
+    {
+      "id": "1402",
+      "name": "Spring",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 33117,
+          "sha256": "533fd837c770cc9b5c9fe0b1543641b9eabf48c8c57e95a2994e0b838872fbf3"
+        },
+        "json": {
+          "bytes": 14673,
+          "sha256": "e551c37a0c971002afec7d5a2fe94fcc1632c32ab6d97b5b74654a0136ccabc1"
+        }
+      },
+      "nodes": 63
+    },
+    {
+      "id": "1403",
+      "name": "Spider",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 73794,
+          "sha256": "07afd804efa339c678e5b78d9dc01c38a35e5397cf90764d9a51ae27efd7cc93"
+        },
+        "json": {
+          "bytes": 35962,
+          "sha256": "46c48b67cce44e8f906e2d128c2e9a99820f623ae9c540a36523bdfbe74eaf87"
+        }
+      },
+      "nodes": 141
+    },
+    {
+      "id": "1404",
+      "name": "Sand",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 85395,
+          "sha256": "3958b109a55cff9207322847719959f3afd3b416b76e26149828704762f31c1c"
+        },
+        "json": {
+          "bytes": 49512,
+          "sha256": "7699eeac82767aa33c47012166716b73daf75b1fda06ce02eb15b09069cb93e3"
+        }
+      },
+      "nodes": 164
+    },
+    {
+      "id": "1405",
+      "name": "Gravity",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 201351,
+          "sha256": "93baab6cb8079a6091947821789272a5c8b1c171a53c8e663810c5b7ec31c6fd"
+        },
+        "json": {
+          "bytes": 15280,
+          "sha256": "d90e70821813f634fa3d8c6f03db12a274bdb9b688cea0d69e2789f02b50952a"
+        }
+      },
+      "nodes": 53
+    },
+    {
+      "id": "1406",
+      "name": "Pain",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 38542,
+          "sha256": "ece40028dfa1e2bfdaaea383c206b929c44ec64af888bab16ccc4fd599a6f29f"
+        },
+        "json": {
+          "bytes": 16637,
+          "sha256": "78bb8d0cdc4a2ba8423a3f7b228c1e4800d65fe3817cca297761529fc2142da6"
+        }
+      },
+      "nodes": 70
+    },
+    {
+      "id": "1407",
+      "name": "Light",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 44218,
+          "sha256": "2f5d5fc9e0c4eb58b7d270d421b377b9b7edda64656b8beb8fd757ed8814dd89"
+        },
+        "json": {
+          "bytes": 20386,
+          "sha256": "e3701e7515b50cceb78aadbd1cb8852abf66aac2a4eaa5773bc68d094ea65b16"
+        }
+      },
+      "nodes": 72
+    },
+    {
+      "id": "1408",
+      "name": "Love",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 44911,
+          "sha256": "4ed025d66bc24c1e1a59d3fb0751e77e81a76b018afa9b945c91a1c6e142d52f"
+        },
+        "json": {
+          "bytes": 21918,
+          "sha256": "ad12fc0f37c1d99ddb72056aef29acd096887241c40b63ea8b74b5d47609a90d"
+        }
+      },
+      "nodes": 76
+    },
+    {
+      "id": "1409",
+      "name": "Control",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 129888,
+          "sha256": "5beba81550810f4df9c70b2c298630968dadc83a6c5b2ba926a136cb10d82977"
+        },
+        "json": {
+          "bytes": 109712,
+          "sha256": "ecb9bd85efde57b8679d99e56852d56c897c96c342c05bb9d8d6c9868c394ae2"
+        }
+      },
+      "nodes": 219
+    },
+    {
+      "id": "1410",
+      "name": "Venom",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 64124,
+          "sha256": "69a7af2ca8fb24217f4e7a712407b212f7c96bf7a402c486b4c834f0713d46bc"
+        },
+        "json": {
+          "bytes": 34146,
+          "sha256": "9890440fab1bb56c68cdd7dbe10222bf8cf95f426f5e4566ab7840d7eaa45275"
+        }
+      },
+      "nodes": 110
+    },
+    {
+      "id": "1411",
+      "name": "Spin",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 20936,
+          "sha256": "62246d388aac803a5ef46321b59872ceae1cb9676d40aa9599baafb0b66a4232"
+        },
+        "json": {
+          "bytes": 10701,
+          "sha256": "daf9af0c4718c433481ad36b32d5e4a80c71b9837f21701432f10a7426a82894"
+        }
+      },
+      "nodes": 37
+    },
+    {
+      "id": "1412",
+      "name": "Ghost",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 54247,
+          "sha256": "113a30973f2ae696fb4b6c2b427b5c0e9456f9c56c7d57ded13aca1d11243858"
+        },
+        "json": {
+          "bytes": 32028,
+          "sha256": "879a4e63a429bceb8bfad5e9b2d37e7cda7b4ef9745caad61982627c11b71ff8"
+        }
+      },
+      "nodes": 104
+    },
+    {
+      "id": "1413",
+      "name": "Shadow",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 65975,
+          "sha256": "e8ed79a5f8923382ec044cb38c218c29bd2f9aede3c288bcfff526f0552f3853"
+        },
+        "json": {
+          "bytes": 32550,
+          "sha256": "24cb9fb1a021fd0960d9363f4b05c315be0232add96ce6c101cc6b91f42eafb5"
+        }
+      },
+      "nodes": 125
+    },
+    {
+      "id": "1414",
+      "name": "Portal",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 53004,
+          "sha256": "334d8dbbd1d5cc1ee07321ca34a9d6a28dc68c8a65b9eaed2fe37388bdf128e1"
+        },
+        "json": {
+          "bytes": 23238,
+          "sha256": "156ad932b516d5611162d39ad41f2b9027433744c56e78ae4405492a6ba393d6"
+        }
+      },
+      "nodes": 83
+    },
+    {
+      "id": "1415",
+      "name": "Spirit",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 41699,
+          "sha256": "0ec1a17f88b237863ab04bba3108787af3327aa83ee3996a8a62b164a11e3b73"
+        },
+        "json": {
+          "bytes": 15006,
+          "sha256": "ab4643736133ffc0d7ffbb83c496108ce52feb47a74b47b28d56424ce9d3dc40"
+        }
+      },
+      "nodes": 62
+    },
+    {
+      "id": "1416",
+      "name": "Blizzard",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 41855,
+          "sha256": "6185c3dd4d6ad55e93eca148048cf14c01e0948b98bbf0c1d89737d13d99857c"
+        },
+        "json": {
+          "bytes": 22859,
+          "sha256": "7dc2b2b4ed99ca69c23865f1631c19c57ae4c0350bc2f5da3dff88f39486abb9"
+        }
+      },
+      "nodes": 69
+    },
+    {
+      "id": "1417",
+      "name": "Dough",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 74216,
+          "sha256": "85896cb57ec500cdf2b804a2c8a3eb93318ecfa91d73973f7bd8767464f56159"
+        },
+        "json": {
+          "bytes": 45679,
+          "sha256": "6960de4d2f2f6a237f1689dc11b5ac312137ff00a5537556e2a394d002991be6"
+        }
+      },
+      "nodes": 127
+    },
+    {
+      "id": "1418",
+      "name": "Mammoth",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 40953,
+          "sha256": "dd4b9de1b756707250de043b3ac8c13930df16d9344dd92d24a73b2d65e0b39b"
+        },
+        "json": {
+          "bytes": 17295,
+          "sha256": "d6e83e3acbcc58bdc07bcb2934f8dc149303eb7681eddaf42e6ac2c8469eb1ad"
+        }
+      },
+      "nodes": 75
+    },
+    {
+      "id": "1419",
+      "name": "Sound",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 29010,
+          "sha256": "9a68de2c6303e062eb146118ecd6b8ade1f00ab1d3573036f9dae237cfccf0d1"
+        },
+        "json": {
+          "bytes": 19234,
+          "sha256": "b53ba82df964bcba0e3f0f5957f4e7434f655af98426a34866635634a60988fe"
+        }
+      },
+      "nodes": 39
+    },
+    {
+      "id": "1420",
+      "name": "T-Rex",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 28361,
+          "sha256": "6bd43dac3210a991fd5ec274ae62ad4fdd9758d56d384b02c0a5ce8c60100461"
+        },
+        "json": {
+          "bytes": 16352,
+          "sha256": "d9e01524fa3ae1bb3221ea55810a46da0b3e6824ed305041ac4ca73c9aafae77"
+        }
+      },
+      "nodes": 54
+    },
+    {
+      "id": "1421",
+      "name": "Diamond",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 17337,
+          "sha256": "c39b37f4051cd5b0ce05c2f34c751c3a7e194b2f96d86cd84667fdce7c722f2e"
+        },
+        "json": {
+          "bytes": 7531,
+          "sha256": "8d5166fca110153ab7848799c28020bc9dffb6d64e2394116bb2a7f4e4cba2e2"
+        }
+      },
+      "nodes": 22
+    },
+    {
+      "id": "1422",
+      "name": "Gas",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 90692,
+          "sha256": "579d4ede8213c444bc268f0a19ae45faa8aeaca37f8438c5868cdc687d9fc3dc"
+        },
+        "json": {
+          "bytes": 57338,
+          "sha256": "8e27329024c68079680670feff20929a7f8ca7158a0f01c70249fcb9932e7abb"
+        }
+      },
+      "nodes": 172
+    },
+    {
+      "id": "1423",
+      "name": "Kitsune",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 90442,
+          "sha256": "e4bc7e34b81451a305091d55f76ffd969434eaa36ed972391c89b6e855e8e16a"
+        },
+        "json": {
+          "bytes": 49821,
+          "sha256": "7ebe8fb735f46b3d67cddfb62c5cdb765833297e7ee1361de197a6e49ef1e58d"
+        }
+      },
+      "nodes": 179
+    },
+    {
+      "id": "1424",
+      "name": "Yeti",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 193714,
+          "sha256": "72ba83ad9268f7c5a9e57e4d62b38c4e724d681068ab8226bfebe2183efe9329"
+        },
+        "json": {
+          "bytes": 47400,
+          "sha256": "aaeef70b9fa2a60f325ede0aecf439de36f3b0e930f5febb24340d9df9458fb9"
+        }
+      },
+      "nodes": 147
+    },
+    {
+      "id": "1425",
+      "name": "Eagle",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 155146,
+          "sha256": "26a343dbd5302730b976ab0e7d10bcc340cb88a01050cc7a0f4bd5ed5d6957c6"
+        },
+        "json": {
+          "bytes": 40721,
+          "sha256": "d036c986d253ffbfbb21918e7a817fe74bee3acfa77187a86a599abcb94ab14c"
+        }
+      },
+      "nodes": 102
+    },
+    {
+      "id": "1426",
+      "name": "Creation",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 691418,
+          "sha256": "d3b137d83411bcf2b37411d061ab3d3cdaef53df57103b54eb95661a3c24d438"
+        },
+        "json": {
+          "bytes": 53717,
+          "sha256": "ee4dbfafa7d7d7e8a5fd02a759efbef501b9fcd1e1183a5b3c6d05765cad21c0"
+        }
+      },
+      "nodes": 276
+    },
+    {
+      "id": "1427",
+      "name": "Lightning",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 35909,
+          "sha256": "ec03b6df47fb0ce9e6d7e1c7352d4b6e0c03549185856af4dffdb635371ecf65"
+        },
+        "json": {
+          "bytes": 20597,
+          "sha256": "b7c9569364ee5767472f7a343180362dbe92360f83694454663449e27e06f1a3"
+        }
+      },
+      "nodes": 57
+    },
+    {
+      "id": "1430",
+      "name": "Tiger",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 105680,
+          "sha256": "43dcdca6d5fe20987fddf7a8f011bb9c664e36063a3af247e2caffd55e77c525"
+        },
+        "json": {
+          "bytes": 15174,
+          "sha256": "fab6b40287f7f6c39f52429b413da845f1316b7525306a766eef928ce87d3e2b"
+        }
+      },
+      "nodes": 60
+    },
+    {
+      "id": "1431",
+      "name": "Meme",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 27331,
+          "sha256": "d6b1970fa2a3c20ceaac145cbb8d32189010d74b96595c3eda08b21e83acfb1b"
+        },
+        "json": {
+          "bytes": 14391,
+          "sha256": "69f26f7cea176900b69674a535d20b8f4898d594558ffc65605f9c23b8c97f2a"
+        }
+      },
+      "nodes": 54
+    },
+    {
+      "id": "1447",
+      "name": "Dragon",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 94418,
+          "sha256": "89f131e1b42cfbc96cc4c3fddb4f81081ca2dbcf370cbc979ee48ce5f34fe6a2"
+        },
+        "json": {
+          "bytes": 60653,
+          "sha256": "2597e47099ef5539be3c0e9515ed6c0f687e1b8623b1908e26f274d47ca20d49"
+        }
+      },
+      "nodes": 178
+    },
+    {
+      "id": "1516",
+      "name": "Magnet",
+      "category": "Fruits",
+      "files": {
+        "rbxm": {
+          "bytes": 138930,
+          "sha256": "6fe1ce33ca0418683e8163fab503bbaa4f26b6945e3420351cd866ab42faf25f"
+        },
+        "json": {
+          "bytes": 92136,
+          "sha256": "035982f058b5fbd704ab7f0e5dd82907ec2d9827c620158e2eea07406d85b1b9"
+        }
+      },
+      "nodes": 154
+    },
+    {
+      "id": "1523",
+      "name": "Starlight Gravity",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 36789,
+          "sha256": "b799b4125bc42997c833c038c45d0d1264552780c086945e3422e0491a342b19"
+        },
+        "json": {
+          "bytes": 18282,
+          "sha256": "be19b07f6e829abbfce9a5a844fa940109c6640aed810f82ad7b5cbe14160b6d"
+        }
+      },
+      "nodes": 60
+    },
+    {
+      "id": "1525",
+      "name": "Arcsteel Magnet",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 113194,
+          "sha256": "8a34c492dcd93324a37369de0ce9635c1fd50251aa8e87496b60175c14362309"
+        },
+        "json": {
+          "bytes": 89688,
+          "sha256": "14bcd48e35944b5dccbed5a3a879d49ac86837d00326dc9c31b05540e5d26c59"
+        }
+      },
+      "nodes": 151
+    },
+    {
+      "id": "1601",
+      "name": "Hellfire (Gas)",
+      "category": "Fruit Skins",
+      "files": {
+        "rbxm": {
+          "bytes": 90364,
+          "sha256": "07b058ca80049a4446555e56135cb380f2c27685760196de04ca64ac3bd4f05b"
+        },
+        "json": {
+          "bytes": 35921,
+          "sha256": "61f172db21cc5251cab71acf9e84fce32e2365912403a7958000022973ac04e8"
+        }
+      },
+      "nodes": 110
+    }
+  ]
+}
