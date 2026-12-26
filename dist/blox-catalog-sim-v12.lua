@@ -1,4 +1,4 @@
--- Catalog v12.78 simulator. Snapshot place version 4632.
+-- Catalog v12.79 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -28227,22 +28227,20 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.78", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.78");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.79", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.79");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
-    local openButton, visualizer, resize
+    local visualizer, resize
     local function setVisible(visible)
+        gui.Enabled = visible
         panel.Visible = visible
         if modal then modal.Visible = visible end
-        openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
     button(panel, "Hide", "Hide · P", UDim2.new(1, -104, 0, 4), UDim2.fromOffset(54, 34), function() setVisible(false) end)
     button(panel, "Close", "X", UDim2.new(1, -40, 0, 4), UDim2.fromOffset(32, 34), function() gui:Destroy() end, colors.red)
-    openButton = button(gui, "Reopen", "Catalog · P", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
-    openButton.Visible = false
     local nav = make("Frame", panel, {Name = "Navigation", BackgroundTransparency = 1})
     local info = text(panel, "SnapshotInfo", Catalog.count .. " records / local simulation", UDim2.new(), UDim2.new(), 11, true)
     local search = box(panel, "Search", "Search name / ID / rarity", UDim2.new(), UDim2.new())
@@ -28431,7 +28429,6 @@ function UI.start()
         local ok,message=trade:open()
         if not ok then tell(message);return false end
         gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
-        setVisible(true)
         return true
     end
     task.spawn(function()
@@ -29133,7 +29130,6 @@ function UI.start()
         if key.KeyCode==Enum.KeyCode.P then setVisible(gui:GetAttribute("Hidden")==true);return end
         if processed then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
     local dragging, origin, start

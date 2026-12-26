@@ -1,0 +1,14 @@
+{
+  "version": "12.79",
+  "buildTestsPassed": 9,
+  "onlyExpectedClientChanges": true,
+  "clientBlob": "4d3fc47b9ad7e312cc97f0e1f7258479182c6bbf",
+  "liveKeyboardTest": false,
+  "behavior": {
+    "hideDisablesCatalogGui": true,
+    "reopenFloatingButtonRemoved": true,
+    "onlyPToggles": true,
+    "typingDoesNotToggle": true,
+    "pendingTradeDoesNotUnhide": true
+  }
+}

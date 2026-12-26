@@ -8,7 +8,7 @@ Giao diện quản lý danh mục và xem trước hiển thị trên client.
 loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua"))()
 ```
 
-P hoặc Right Shift để ẩn/hiện cửa sổ. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
+P hoặc Hide · P ẩn hoàn toàn giao diện Catalog, không để lại nút nổi. Nhấn P lần nữa để hiện bảng. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
 
 Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. 53 mẫu Fruit/Skin đã xác minh tải theo từng trái từ GitHub và lưu cache; các mẫu riêng chưa đóng gói vẫn cần file trên máy.
 
@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.78**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.79**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](docs/RELEASE-v12.63.md).
 
@@ -65,3 +65,5 @@ Bản 12.76 sửa chuyển động/hiệu ứng Magnet và skin sau Apply, vũ k
 Bản 12.77 sửa Dark Blade ngừng bám người khi cất, khôi phục vị trí cất cũ và đồng bộ kiếm ngay sau cơ thể hiển thị di chuyển. [Kiểm chứng](docs/RELEASE-v12.77.md).
 
 Bản 12.78 lưu 53 model vật lý đang có (45 Fruit, 8 Fruit Skin), gồm Dragon East, Topaz Diamond và Hellfire Gas; tải lại từ GitHub theo từng mẫu. [Kiểm chứng lưu và nạp lại](docs/RELEASE-v12.78.md).
+
+Bản 12.79: P/Hide · P ẩn hoàn toàn Catalog và hộp con; bỏ nút nổi Catalog · P. Chỉ P mở lại, thao tác Trade đang chờ không tự hiện lại bảng.
