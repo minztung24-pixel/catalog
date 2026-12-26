@@ -1,7 +1,8 @@
 local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value>=0 and value<=max and value%1==0 end
 function Session.snapshot(state,flags)
-    local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil}
+    local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls}}
     if state.allShop then data.allShop={enabled=state.allShop.enabled,added=table.clone(state.allShop.added)}end
     for id,row in pairs(state.items)do
         local tool=row.tool or row.nativeTool
@@ -14,6 +15,18 @@ function Session.snapshot(state,flags)
 end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
+    if type(data.rollProgress)=="table"and integer(data.rollProgress.rolls,9007199254740981)then state.rollProgress={rolls=data.rollProgress.rolls}end
+    if type(data.rollOdds)=="table"and #data.rollOdds<=100 then
+        local rows,total,seen={},0,{}
+        for _,row in ipairs(data.rollOdds)do
+            local item=type(row)=="table"and catalog[row.id]
+            local value=type(row)=="table"and row.weight
+            if not item or not (item.category=="Fruits"or item.isPhysicalFruit)or seen[row.id]
+                or type(value)~="number"or value~=value or value<0 or value>100 then rows={};total=0;break end
+            seen[row.id]=true;total+=value;table.insert(rows,{id=row.id,weight=value})
+        end
+        if #rows>0 and math.abs(total-100)<.001 then state.rollOdds=rows end
+    end
     local pending={}
     if type(data.items)=="table"then for id,saved in pairs(data.items)do
         local item=type(id)=="string"and catalog[id]

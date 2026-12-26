@@ -6,7 +6,13 @@ function Skin.supports(item)
 end
 function Skin.hotbar(frame,appearance)
     appearance=appearance or Skin.icon
-    local icon=assert(frame:FindFirstChild("Image"),"Missing native hotbar image")
+    local icon=frame:FindFirstChild("Image",true)or frame:FindFirstChild("Icon",true)
+    if not icon then
+        for _,node in ipairs(frame:GetDescendants())do
+            if node:IsA("ImageLabel")and node.Image~=""and node.Name~="Outline"then icon=node;break end
+        end
+    end
+    assert(icon and (icon:IsA("ImageLabel")or icon:IsA("ImageButton")),"Missing native hotbar image")
     local saved={Image=icon.Image,ImageRectOffset=icon.ImageRectOffset,ImageRectSize=icon.ImageRectSize}
     local wanted={Image=appearance.icon,ImageRectOffset=Vector2.new(table.unpack(appearance.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(appearance.iconRectSize))}
     local connections={}

@@ -5,6 +5,45 @@ local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
 
+function NativeShop.giftContext(caption,ownName)
+    local username=caption:match("^Gifting%s*%[([A-Za-z0-9_]+)%]")
+    local name=caption:match("<([^<>]+)>")
+    if caption:match("^Storing%s*<")then username=ownName end
+    if name then name=name:gsub("}%s*$",""):match("^%s*(.-)%s*$")end
+    return username,name
+end
+
+function NativeShop.present(fn,...)
+    assert(type(fn)=="function","Native UI presentation method unavailable")
+    if type(getfenv)~="function"or type(setfenv)~="function"then return fn(...)end
+    local original=getfenv(fn)
+    setfenv(fn,setmetatable({require=require},{__index=original}))
+    local result=table.pack(pcall(fn,...))
+    setfenv(fn,original)
+    if not result[1]then error(result[2],0)end
+    return table.unpack(result,2,result.n)
+end
+
+function NativeShop.notify(message)
+    local storage=game:GetService("ReplicatedStorage")
+    local notification=storage:FindFirstChild("Notification")
+    if notification then
+        local ok,displayed=pcall(function()return require(notification).new(message):Display()end)
+        if ok and displayed~=false then return true end
+    end
+    -- The modern Notify path lazily requires CaveDungeon from its caller's
+    -- script context. Feed its existing queue directly when that context is
+    -- unavailable; rendering and expiry still belong to the game controller.
+    local ok,err=pcall(function()
+        local feed=require(storage.Controllers.UI.NotificationFeed)
+        local queue=require(storage.React.Util.NotificationQueue)
+        assert(feed.IsInitialized and type(feed._Entries)=="table"and type(feed._NextId)=="number"and feed._OnEntriesChanged,"Native notification feed unavailable")
+        local entries=queue.push(feed._Entries,{Type="Default",Text=message},feed._NextId,os.clock(),nil)
+        feed._NextId+=1;feed._Entries=entries;feed._OnEntriesChanged:Fire()
+    end)
+    return ok,not ok and tostring(err)or nil
+end
+
 function NativeShop.giftProducts(products,config)
     local result={}
     for name,product in pairs(products)do
@@ -112,10 +151,8 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
         if not button or not button:IsA("GuiButton") or not label or not label:IsA("TextLabel") then return nil end
         local username,name
         if context and context:IsA("TextLabel")then
-            username=context.Text:match("^Gifting%s*%[([A-Za-z0-9_]+)%]")
-            name=context.Text:match("<([^<>]+)>%s*$")
-            -- The observed native context appends a literal } inside the product delimiter.
-            if name then name=name:gsub("}%s*$",""):match("^%s*(.-)%s*$")end
+            local player=game:GetService("Players").LocalPlayer
+            username,name=NativeShop.giftContext(context.Text,player and player.Name)
         end
         local item=productNamed(name)
         local plain=label.Text:gsub("<[^>]*>","")
@@ -134,6 +171,21 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
     end
     local function active()
         return not binding.closed and state.balance.applied and enabled()
+    end
+    function binding:openGift(item)
+        if not active()then return false,"Apply visual balance first."end
+        local ok,err=pcall(function()
+            local storage=game:GetService("ReplicatedStorage")
+            local shop=require(storage.Shop)
+            local product
+            for _,candidate in pairs(shop.mapToLegacy(shop.LIBRARY.ALL))do
+                if candidate.gift==true and tonumber(candidate.ItemId)==tonumber(item.id)then product=candidate;break end
+            end
+            assert(product,"This item has no native gift product.")
+            local controller=require(storage.Controllers.UI.GiftWindow)
+            NativeShop.present(controller.Open,controller,{shopData=product,purchaseLocation="Shop",onClose=function()end})
+        end)
+        return ok,not ok and tostring(err)or nil
     end
     local function scheduleNotices(q)
         if q and active()then pendingNotice={balance=q.balance,username=q.username,itemName=q.item.name,elapsed=0}end
@@ -171,12 +223,20 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             end
         end)
     end
+    local validQuote
     local function show(completed)
         local q=quote
         view=RobloxPrompt.open(playerGui,{
             productName=q.item.name:gsub("^Permanent%s+",""),icon=q.item.icon,
             iconRectOffset=q.item.iconRectOffset,iconRectSize=q.item.iconRectSize,
             balance=state.balance.robux,price=q.price,cost=q.cost,
+            plusOffer=not q.discount,
+            onPlus=function()
+                if binding.phase~="Confirm"or not validQuote()then return end
+                closeDialog()
+                state.balance.plusDiscount=true;q.discount=true;q.cost=Inventory.shopPrice(state,q.price)
+                show(false);onChange("Visual Plus enabled.")
+            end,
             discountLabel=q.discount and q.cost<q.price and ("Saving "..(q.price-q.cost).." with Plus")or nil,
             resultText="You have successfully bought "..q.item.name:gsub("^Permanent%s+","").."."
         },completed,function()binding:confirm()end,function()binding:cancel(true)end)
@@ -193,7 +253,7 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             and price==quote.price and state.balance==quote.balance and state.balance.robux==quote.available
             and state.balance.plusDiscount==quote.discount
     end
-    local function validQuote()
+    validQuote=function()
         local frame=active() and window()
         if not frame then return false end
         local button,_,item,username,price=selection(frame)
@@ -238,6 +298,10 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
                 show(true)
                 if q.screen and q.screen.Parent then q.screen.Enabled=false end
                 closeNativeGift(q)
+                if self.onPurchase then
+                    local called,why=pcall(self.onPurchase,q.item,q.username,q.price)
+                    if not called then onChange(tostring(why))end
+                end
                 message="Simulated gift: "..q.item.name.." → "..q.username..". Not delivered."
             else dismiss()end
             onChange(message)
@@ -256,7 +320,7 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
         local frame=active() and window()
         if not frame then return false end
         local button,_,item,username,price=selection(frame)
-        local message="Select a player and a native giftable product. Store and non-giftable products are unavailable in this preview."
+        local message="Select a player or Store, and a native giftable product."
         if button==original and item and username then
             local cost=Inventory.shopPrice(state,price)
             if not cost then message="Shop price unavailable."

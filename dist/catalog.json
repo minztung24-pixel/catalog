@@ -1,13 +1,13 @@
 {
   "manifest": {
-    "placeId": 2753915549,
-    "placeVersion": 4632,
-    "sourceSha256": "9b9fd3684ffc24b004fddb2d3496c5e972469746fb200980d9ffc6556d3a168a",
-    "sourceRecords": 1190,
-    "items": 440,
+    "placeId": 7449423635,
+    "placeVersion": 478,
+    "sourceSha256": "2fe672cc95c6a1d1148578688fa3b479b1b47e6842558c31d5c90e9ddf4fd503",
+    "sourceRecords": 1359,
+    "items": 471,
     "categories": {
       "Fruits": {
-        "items": 47,
+        "items": 48,
         "missingRarity": 0,
         "missingIcon": 0
       },
@@ -17,12 +17,12 @@
         "missingIcon": 0
       },
       "Fruit Skins": {
-        "items": 133,
+        "items": 158,
         "missingRarity": 0,
         "missingIcon": 0
       },
       "Premium": {
-        "items": 30,
+        "items": 33,
         "missingRarity": 0,
         "missingIcon": 7
       },
@@ -42,7 +42,7 @@
         "missingIcon": 21
       },
       "Wardrobe": {
-        "items": 89,
+        "items": 91,
         "missingRarity": 0,
         "missingIcon": 0
       }
@@ -60,7 +60,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Grants the user a body of blades, offering immunity to sword attacks and sharp striking abilities.",
         "missing": [],
@@ -86,14 +86,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Grants the user control over violent blizzards, allowing them to cloak themselves in freezing winds and dominate enemies with crushing cold.",
         "missing": [],
         "source": "ItemConfig:1416",
         "iconRectOffset": [
-          1,
-          305
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -110,14 +110,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Provides the user with a wide range of explosive attacks.",
         "missing": [],
         "source": "ItemConfig:1397",
         "iconRectOffset": [
-          1,
-          609
+          609,
+          1
         ],
         "iconRectSize": [
           150,
@@ -136,14 +136,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Transforms the user into a giant Buddha, increasing the user's size, power, and defense, making it perfect for farming.",
         "missing": [],
         "source": "ItemConfig:1393",
         "iconRectOffset": [
-          1,
-          305
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -160,14 +160,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1428",
         "iconRectOffset": [
-          1,
-          1
+          457,
+          153
         ],
         "iconRectSize": [
           150,
@@ -184,14 +184,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Allows the user to control objects and enemies within a specified area.",
         "missing": [],
         "source": "ItemConfig:1409",
         "iconRectOffset": [
-          1,
-          609
+          305,
+          457
         ],
         "iconRectSize": [
           150,
@@ -208,14 +208,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Creates barriers for defense and can trap enemies.",
         "missing": [],
         "source": "ItemConfig:1426",
         "iconRectOffset": [
-          305,
-          145
+          609,
+          305
         ],
         "iconRectSize": [
           150,
@@ -232,20 +232,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Provides darkness-based abilities which pull enemies in closer to you.",
         "missing": [],
         "source": "ItemConfig:1395",
         "iconRectOffset": [
-          609,
-          149
+          457,
+          457
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1751",
+        "isDefaultSkin": true
       },
       {
         "id": "1421",
@@ -256,14 +258,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "Turns the user into diamond, enhancing defense and providing sharp attacks.",
         "missing": [],
         "source": "ItemConfig:1421",
         "iconRectOffset": [
-          1,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -282,7 +284,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "Provides sticky and flexible dough-based attacks.",
         "missing": [],
@@ -306,14 +308,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.",
         "missing": [],
         "source": "ItemConfig:1447",
         "iconRectOffset": [
-          457,
-          1
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -330,7 +332,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.",
         "missing": [],
@@ -350,6 +352,32 @@
         "baseFruitName": "Dragon"
       },
       {
+        "id": "1777",
+        "name": "Dragon (North)",
+        "category": "Fruits",
+        "nameSource": "Display.Name",
+        "storageKey": "Dragon (North)-Dragon (North)",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://89526778936014",
+        "title": "",
+        "description": "Eat this fruit to unlock the North Dragon form.",
+        "missing": [],
+        "source": "ItemConfig:1777",
+        "iconRectOffset": [
+          153,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1779",
+        "isDefaultSkin": true
+      },
+      {
         "id": "884",
         "name": "Dragon (West)",
         "category": "Fruits",
@@ -358,14 +386,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.",
         "missing": [],
         "source": "ItemConfig:884",
         "iconRectOffset": [
           153,
-          1
+          609
         ],
         "iconRectSize": [
           150,
@@ -384,14 +412,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "Gives the user wings and bird-like attacks.",
         "missing": [],
         "source": "ItemConfig:1425",
         "iconRectOffset": [
-          761,
-          1
+          609,
+          153
         ],
         "iconRectSize": [
           150,
@@ -410,14 +438,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Enables the user to control and create fire, forcing enemies to steer clear if they don't want to burn.",
         "missing": [],
         "source": "ItemConfig:1394",
         "iconRectOffset": [
-          305,
-          153
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -434,14 +462,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Allows the user to exhale clouds of explosive gas and transform into a powerful gaseous knight.",
         "missing": [],
         "source": "ItemConfig:1422",
         "iconRectOffset": [
           153,
-          609
+          1
         ],
         "iconRectSize": [
           150,
@@ -458,14 +486,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Allows the user to transcend the barrier between life and death, granting an extra life and paranormal abilities.",
         "missing": [],
         "source": "ItemConfig:1412",
         "iconRectOffset": [
-          305,
-          153
+          457,
+          1
         ],
         "iconRectSize": [
           150,
@@ -484,14 +512,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Allows the user to manipulate gravity, controlling the battlefield.",
         "missing": [],
         "source": "ItemConfig:1405",
         "iconRectOffset": [
           153,
-          457
+          153
         ],
         "iconRectSize": [
           150,
@@ -510,20 +538,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Allows the user to manipulate ice, freezing their foes in place.",
         "missing": [],
         "source": "ItemConfig:1392",
         "iconRectOffset": [
-          305,
-          449
+          609,
+          153
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1748",
+        "isDefaultSkin": true
       },
       {
         "id": "1423",
@@ -534,14 +564,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Grants fox-like abilities, with amazing agility and blue fire-based attacks. Damage enemies to fully transform into the mythical Kitsune.",
         "missing": [],
         "source": "ItemConfig:1423",
         "iconRectOffset": [
-          609,
-          453
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -558,20 +588,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Grants light-speed movement and powerful light-based attacks.",
         "missing": [],
         "source": "ItemConfig:1407",
         "iconRectOffset": [
-          609,
-          153
+          457,
+          305
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1754",
+        "isDefaultSkin": true
       },
       {
         "id": "1427",
@@ -582,13 +614,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Provides electric-based attacks, which have stun based effects.",
         "missing": [],
         "source": "ItemConfig:1427",
         "iconRectOffset": [
-          305,
+          761,
           305
         ],
         "iconRectSize": [
@@ -608,14 +640,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Use charming abilities to debuff enemies, and to summon your Besto Friendo.",
         "missing": [],
         "source": "ItemConfig:1408",
         "iconRectOffset": [
-          609,
-          153
+          761,
+          609
         ],
         "iconRectSize": [
           150,
@@ -632,14 +664,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Grants magma-based attacks that deal high damage and burn enemies.",
         "missing": [],
         "source": "ItemConfig:1391",
         "iconRectOffset": [
-          305,
-          305
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -656,14 +688,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1516",
         "iconRectOffset": [
-          305,
-          609
+          1,
+          305
         ],
         "iconRectSize": [
           150,
@@ -682,14 +714,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Transforms the user into a mammoth, providing strength and size.",
         "missing": [],
         "source": "ItemConfig:1418",
         "iconRectOffset": [
-          609,
-          153
+          1,
+          609
         ],
         "iconRectSize": [
           150,
@@ -706,14 +738,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1431",
         "iconRectOffset": [
-          305,
-          305
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -730,14 +762,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1429",
         "iconRectOffset": [
-          305,
-          609
+          609,
+          1
         ],
         "iconRectSize": [
           150,
@@ -754,14 +786,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Inflicts pain-based attacks, causing damage over time.",
         "missing": [],
         "source": "ItemConfig:1406",
         "iconRectOffset": [
-          305,
-          601
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -780,14 +812,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Grants regenerative abilities, powerful fire-based attacks, and the ability to transform into a full body Phoenix.",
         "missing": [],
         "source": "ItemConfig:1401",
         "iconRectOffset": [
-          457,
-          457
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -804,13 +836,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Allows the user to instantly travel to any location or create a portal to a dimension of their own.",
         "missing": [],
         "source": "ItemConfig:1414",
         "iconRectOffset": [
-          761,
+          609,
           305
         ],
         "iconRectSize": [
@@ -830,14 +862,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Provides the ability to create shockwaves, dealing massive area damage.",
         "missing": [],
         "source": "ItemConfig:1389",
         "iconRectOffset": [
           457,
-          761
+          609
         ],
         "iconRectSize": [
           150,
@@ -854,20 +886,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "Grants explosive movement abilities, allowing quick travel and attacks.",
         "missing": [],
         "source": "ItemConfig:1390",
         "iconRectOffset": [
-          457,
-          457
+          761,
+          761
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1745",
+        "isDefaultSkin": true
       },
       {
         "id": "1396",
@@ -878,14 +912,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants the user a rubber body, immune to electric attacks and stretchy enough to deal a barrage of offensive attacks.",
         "missing": [],
         "source": "ItemConfig:1396",
         "iconRectOffset": [
-          457,
-          761
+          1,
+          153
         ],
         "iconRectSize": [
           150,
@@ -902,14 +936,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants control over sand, with abilities to trap and attack.",
         "missing": [],
         "source": "ItemConfig:1404",
         "iconRectOffset": [
-          457,
-          609
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -926,14 +960,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants life-leeching abilities, useful for tactical takedowns of your enemies.",
         "missing": [],
         "source": "ItemConfig:1413",
         "iconRectOffset": [
-          1,
-          753
+          457,
+          1
         ],
         "iconRectSize": [
           150,
@@ -950,14 +984,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Offers the user an arsenal of smoke attacks, and is useful for grinding as a new player.",
         "missing": [],
         "source": "ItemConfig:1400",
         "iconRectOffset": [
-          305,
-          753
+          761,
+          1
         ],
         "iconRectSize": [
           150,
@@ -974,14 +1008,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Use instrument based attacks or ride along sheets of music to power-up this Fruit.",
         "missing": [],
         "source": "ItemConfig:1419",
         "iconRectOffset": [
-          609,
-          757
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -998,14 +1032,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants spider-like abilities, including web attacks and agility.",
         "missing": [],
         "source": "ItemConfig:1403",
         "iconRectOffset": [
-          457,
-          609
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -1022,14 +1056,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants the user sharp spikes on their body, full of offensive attacks skills.",
         "missing": [],
         "source": "ItemConfig:1398",
         "iconRectOffset": [
-          609,
-          457
+          457,
+          153
         ],
         "iconRectSize": [
           150,
@@ -1046,14 +1080,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Provides spinning attacks which will injure enemies with razor sharp wind slashes.",
         "missing": [],
         "source": "ItemConfig:1411",
         "iconRectOffset": [
-          609,
-          609
+          761,
+          153
         ],
         "iconRectSize": [
           150,
@@ -1070,13 +1104,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Grants the user the ability to manipulate spirits, which can offer the user heavenly buffs to themselves or disastrous traps to their enemies.",
         "missing": [],
         "source": "ItemConfig:1415",
         "iconRectOffset": [
-          609,
+          305,
           457
         ],
         "iconRectSize": [
@@ -1094,14 +1128,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Offers spring-like movement and bouncing attacks.",
         "missing": [],
         "source": "ItemConfig:1402",
         "iconRectOffset": [
-          609,
-          609
+          305,
+          761
         ],
         "iconRectSize": [
           150,
@@ -1118,14 +1152,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110064643445844",
         "title": "",
         "description": "Transforms the user into a T-Rex, granting powerful close-range attacks.",
         "missing": [],
         "source": "ItemConfig:1420",
         "iconRectOffset": [
-          761,
-          609
+          1,
+          293
         ],
         "iconRectSize": [
           150,
@@ -1142,20 +1176,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Allows the user to turn into a tiger, granting enhanced agility and powerful melee attacks.",
         "missing": [],
         "source": "ItemConfig:1430",
         "iconRectOffset": [
           761,
-          609
+          305
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1742",
+        "isDefaultSkin": true
       },
       {
         "id": "1410",
@@ -1166,20 +1202,22 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Transforms the user into a venomous hydra, granting the user poison-based attacks that damage over time.",
         "missing": [],
         "source": "ItemConfig:1410",
         "iconRectOffset": [
           609,
-          609
+          457
         ],
         "iconRectSize": [
           150,
           150
         ],
-        "isPhysicalFruit": true
+        "isPhysicalFruit": true,
+        "skinId": "1768",
+        "isDefaultSkin": true
       },
       {
         "id": "1424",
@@ -1190,7 +1228,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "Allows the user to turn into a hulking snow beast with cold attacks and ground-shaking strength.",
         "missing": [],
@@ -1216,7 +1254,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1239,7 +1277,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1262,7 +1300,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1285,7 +1323,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1308,7 +1346,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1331,7 +1369,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1354,7 +1392,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1377,7 +1415,7 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
@@ -1400,13 +1438,13 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:351",
         "iconRectOffset": [
-          305,
+          457,
           153
         ],
         "iconRectSize": [
@@ -1423,14 +1461,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:373",
         "iconRectOffset": [
           305,
-          457
+          609
         ],
         "iconRectSize": [
           150,
@@ -1446,14 +1484,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:399",
         "iconRectOffset": [
-          305,
-          761
+          457,
+          305
         ],
         "iconRectSize": [
           150,
@@ -1469,14 +1507,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:355",
         "iconRectOffset": [
-          305,
-          761
+          457,
+          305
         ],
         "iconRectSize": [
           150,
@@ -1492,13 +1530,13 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:356",
         "iconRectOffset": [
-          457,
+          761,
           305
         ],
         "iconRectSize": [
@@ -1515,14 +1553,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://132340862139016",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:401",
         "iconRectOffset": [
-          609,
-          305
+          457,
+          457
         ],
         "iconRectSize": [
           150,
@@ -1538,14 +1576,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://80065135231779",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:347",
         "iconRectOffset": [
-          761,
-          761
+          1,
+          153
         ],
         "iconRectSize": [
           150,
@@ -1561,14 +1599,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:363",
         "iconRectOffset": [
           1,
-          1
+          305
         ],
         "iconRectSize": [
           150,
@@ -1584,14 +1622,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:341",
         "iconRectOffset": [
           1,
-          153
+          457
         ],
         "iconRectSize": [
           150,
@@ -1607,14 +1645,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:365",
         "iconRectOffset": [
           1,
-          457
+          761
         ],
         "iconRectSize": [
           150,
@@ -1630,13 +1668,13 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:359",
         "iconRectOffset": [
-          153,
+          457,
           1
         ],
         "iconRectSize": [
@@ -1653,14 +1691,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:374",
         "iconRectOffset": [
-          457,
-          1
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -1676,14 +1714,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:345",
         "iconRectOffset": [
           153,
-          153
+          609
         ],
         "iconRectSize": [
           150,
@@ -1699,14 +1737,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:449",
         "iconRectOffset": [
           153,
-          305
+          761
         ],
         "iconRectSize": [
           150,
@@ -1722,14 +1760,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:342",
         "iconRectOffset": [
-          457,
-          153
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -1745,14 +1783,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:349",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          457
         ],
         "iconRectSize": [
           150,
@@ -1768,14 +1806,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1517",
         "iconRectOffset": [
-          761,
-          153
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -1791,14 +1829,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:354",
         "iconRectOffset": [
-          305,
-          457
+          457,
+          305
         ],
         "iconRectSize": [
           150,
@@ -1814,14 +1852,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:606",
         "iconRectOffset": [
-          305,
-          761
+          457,
+          457
         ],
         "iconRectSize": [
           150,
@@ -1837,14 +1875,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:361",
         "iconRectOffset": [
           457,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -1860,14 +1898,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://96990014888749",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:370",
         "iconRectOffset": [
           761,
-          457
+          761
         ],
         "iconRectSize": [
           150,
@@ -1883,14 +1921,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:368",
         "iconRectOffset": [
-          609,
-          609
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -1906,13 +1944,13 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:366",
         "iconRectOffset": [
-          761,
+          1,
           609
         ],
         "iconRectSize": [
@@ -1929,13 +1967,13 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://78342233451690",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:357",
         "iconRectOffset": [
-          761,
+          1,
           761
         ],
         "iconRectSize": [
@@ -1952,14 +1990,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:369",
         "iconRectOffset": [
-          1,
-          1
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -1975,14 +2013,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:353",
         "iconRectOffset": [
-          1,
-          153
+          153,
+          305
         ],
         "iconRectSize": [
           150,
@@ -1998,14 +2036,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:367",
         "iconRectOffset": [
-          1,
-          305
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -2021,14 +2059,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:379",
         "iconRectOffset": [
           153,
-          1
+          609
         ],
         "iconRectSize": [
           150,
@@ -2044,14 +2082,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:346",
         "iconRectOffset": [
           153,
-          153
+          761
         ],
         "iconRectSize": [
           150,
@@ -2067,14 +2105,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:380",
         "iconRectOffset": [
-          153,
-          305
+          305,
+          1
         ],
         "iconRectSize": [
           150,
@@ -2090,14 +2128,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:378",
         "iconRectOffset": [
           305,
-          1
+          153
         ],
         "iconRectSize": [
           150,
@@ -2113,14 +2151,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:360",
         "iconRectOffset": [
           305,
-          153
+          305
         ],
         "iconRectSize": [
           150,
@@ -2136,14 +2174,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:383",
         "iconRectOffset": [
           305,
-          305
+          457
         ],
         "iconRectSize": [
           150,
@@ -2159,14 +2197,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:381",
         "iconRectOffset": [
-          457,
-          1
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -2182,14 +2220,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:375",
         "iconRectOffset": [
-          457,
-          153
+          305,
+          761
         ],
         "iconRectSize": [
           150,
@@ -2205,14 +2243,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:834",
         "iconRectOffset": [
           457,
-          305
+          1
         ],
         "iconRectSize": [
           150,
@@ -2228,14 +2266,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:348",
         "iconRectOffset": [
-          609,
-          1
+          457,
+          457
         ],
         "iconRectSize": [
           150,
@@ -2251,14 +2289,14 @@
         "idType": "Redeemable",
         "gameCategory": "Blox Fruit",
         "rarity": "Premium",
-        "icon": "rbxassetid://98034993389282",
+        "icon": "rbxassetid://105129273008870",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:343",
         "iconRectOffset": [
           609,
-          305
+          153
         ],
         "iconRectSize": [
           150,
@@ -2276,14 +2314,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "Agony <Pain>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:480",
         "iconRectOffset": [
-          305,
-          601
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -2302,7 +2340,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "Arcsteel <Magnet>",
         "description": "",
         "missing": [],
@@ -2328,7 +2366,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
@@ -2356,7 +2394,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "Azura <Bomb>",
         "description": "",
         "missing": [],
@@ -2382,7 +2420,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "",
         "description": "",
         "missing": [],
@@ -2408,7 +2446,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Black <Dragon (East)>",
         "description": "",
         "missing": [],
@@ -2432,14 +2470,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Black <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:278",
         "iconRectOffset": [
-          1,
-          761
+          305,
+          1
         ],
         "iconRectSize": [
           150,
@@ -2456,7 +2494,7 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [],
@@ -2479,14 +2517,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:962",
         "iconRectOffset": [
-          1,
-          761
+          305,
+          1
         ],
         "iconRectSize": [
           150,
@@ -2502,7 +2540,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "Blade <Blade>",
         "description": "",
         "missing": [],
@@ -2528,7 +2566,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Blood Moon <Dragon (East)>",
         "description": "",
         "missing": [],
@@ -2552,14 +2590,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Blood Moon <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:286",
         "iconRectOffset": [
-          153,
-          153
+          609,
+          1
         ],
         "iconRectSize": [
           150,
@@ -2576,14 +2614,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Blue <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:269",
         "iconRectOffset": [
           153,
-          457
+          153
         ],
         "iconRectSize": [
           150,
@@ -2600,7 +2638,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Blue <Dragon (East)>",
         "description": "",
         "missing": [],
@@ -2624,13 +2662,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://127577198064021",
         "title": "Blue <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:461",
         "iconRectOffset": [
-          305,
+          761,
           305
         ],
         "iconRectSize": [
@@ -2650,14 +2688,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://110116075183960",
         "title": "Blue <Portal>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:466",
         "iconRectOffset": [
           457,
-          609
+          457
         ],
         "iconRectSize": [
           150,
@@ -2676,14 +2714,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:953",
         "iconRectOffset": [
           153,
-          457
+          153
         ],
         "iconRectSize": [
           150,
@@ -2699,7 +2737,7 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [],
@@ -2722,13 +2760,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Blue Sky <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:410",
         "iconRectOffset": [
-          457,
+          761,
           1
         ],
         "iconRectSize": [
@@ -2746,11 +2784,34 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:997",
+        "iconRectOffset": [
+          761,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1747",
+        "name": "Bluesteel",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "ROCKETSKINblue",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Common",
+        "icon": "rbxassetid://124003259858578",
+        "title": "Bluesteel <Rocket>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1747",
         "iconRectOffset": [
           457,
           1
@@ -2758,7 +2819,36 @@
         "iconRectSize": [
           150,
           150
-        ]
+        ],
+        "physicalId": 1746,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1746",
+        "name": "Bluesteel Rocket",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Bluesteel Rocket",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Common",
+        "icon": "rbxassetid://124003259858578",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1746",
+        "iconRectOffset": [
+          457,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1747",
+        "isDefaultSkin": false
       },
       {
         "id": "527",
@@ -2769,14 +2859,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://124003259858578",
         "title": "Bomb <Bomb>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:527",
         "iconRectOffset": [
-          1,
-          609
+          609,
+          1
         ],
         "iconRectSize": [
           150,
@@ -2795,14 +2885,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://124003259858578",
         "title": "Celebration <Bomb>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:536",
         "iconRectOffset": [
-          1,
-          1
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -2821,14 +2911,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:539",
         "iconRectOffset": [
-          1,
-          1
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -2847,14 +2937,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://124003259858578",
         "title": "Celestial <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:500",
         "iconRectOffset": [
-          1,
-          609
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -2873,14 +2963,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:498",
         "iconRectOffset": [
-          1,
-          609
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -2899,14 +2989,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://89526778936014",
         "title": "Crimson <Empyrean (Kitsune)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1045",
         "iconRectOffset": [
           305,
-          297
+          609
         ],
         "iconRectSize": [
           150,
@@ -2917,6 +3007,84 @@
         "hiddenInCatalog": true
       },
       {
+        "id": "1751",
+        "name": "Dark",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "DARKSKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Uncommon",
+        "icon": "rbxassetid://124003259858578",
+        "title": "Dark <Dark>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1751",
+        "iconRectOffset": [
+          457,
+          457
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1395,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1765",
+        "name": "Daydream",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "PORTALSKINdaydream",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://124003259858578",
+        "title": "Daydream <Portal>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1765",
+        "iconRectOffset": [
+          457,
+          761
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1764,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1764",
+        "name": "Daydream Portal",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Daydream Portal",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://124003259858578",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1764",
+        "iconRectOffset": [
+          457,
+          761
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1765",
+        "isDefaultSkin": false
+      },
+      {
         "id": "452",
         "name": "Diamond",
         "category": "Fruit Skins",
@@ -2925,14 +3093,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "Diamond <Diamond>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:452",
         "iconRectOffset": [
-          457,
-          1
+          761,
+          609
         ],
         "iconRectSize": [
           150,
@@ -2951,7 +3119,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://89526778936014",
         "title": "Divine <Portal>",
         "description": "",
         "missing": [],
@@ -2977,7 +3145,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://89526778936014",
         "title": "Divine <Portal>",
         "description": "",
         "missing": [],
@@ -3003,14 +3171,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Eagle <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:406",
         "iconRectOffset": [
-          761,
-          1
+          153,
+          305
         ],
         "iconRectSize": [
           150,
@@ -3029,14 +3197,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://114779220475839",
         "title": "Eclipse <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:271",
         "iconRectOffset": [
-          153,
-          761
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3053,7 +3221,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Eclipse <Dragon (East)>",
         "description": "",
         "missing": [],
@@ -3077,7 +3245,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Ember <Dragon (East)>",
         "description": "",
         "missing": [],
@@ -3101,14 +3269,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://114779220475839",
         "title": "Ember <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:298",
         "iconRectOffset": [
-          305,
-          153
+          457,
+          305
         ],
         "iconRectSize": [
           150,
@@ -3127,14 +3295,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://89526778936014",
         "title": "Ember <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1047",
         "iconRectOffset": [
-          1,
-          297
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -3155,14 +3323,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Emerald <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:256",
         "iconRectOffset": [
-          305,
-          305
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3179,14 +3347,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Emerald <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:300",
         "iconRectOffset": [
-          761,
-          305
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3203,14 +3371,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "Emerald <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:456",
         "iconRectOffset": [
-          609,
-          1
+          761,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3229,14 +3397,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:940",
         "iconRectOffset": [
-          305,
-          305
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3252,14 +3420,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:984",
         "iconRectOffset": [
-          761,
-          305
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3275,14 +3443,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:471",
         "iconRectOffset": [
-          609,
-          1
+          761,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3301,14 +3469,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1041",
         "iconRectOffset": [
           305,
-          297
+          609
         ],
         "iconRectSize": [
           150,
@@ -3329,14 +3497,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Falcon <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:408",
         "iconRectOffset": [
           153,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -3353,14 +3521,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:995",
         "iconRectOffset": [
           153,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -3376,14 +3544,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "Fiend <Fiend (Yeti)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1063",
         "iconRectOffset": [
-          153,
-          457
+          609,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3402,14 +3570,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1060",
         "iconRectOffset": [
-          153,
-          457
+          609,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3430,14 +3598,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Frostbite <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:261",
         "iconRectOffset": [
-          305,
-          609
+          457,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3454,14 +3622,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Frostbite <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:290",
         "iconRectOffset": [
-          457,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -3478,14 +3646,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:945",
         "iconRectOffset": [
-          305,
-          609
+          457,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3501,19 +3669,71 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:974",
         "iconRectOffset": [
-          457,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
           150
         ]
+      },
+      {
+        "id": "1771",
+        "name": "Frostbound",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Frostbound Dragon (North)",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://127577198064021",
+        "title": "Frostbound <Dragon (North)>",
+        "description": "Eat this fruit to unlock the North Dragon form and its Frostbound skin.",
+        "missing": [],
+        "source": "ItemConfig:1771",
+        "iconRectOffset": [
+          1,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1780",
+        "isDefaultSkin": false
+      },
+      {
+        "id": "1780",
+        "name": "Frostbound",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "NSTDSKINfrostbound",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://127577198064021",
+        "title": "Frostbound <Dragon (North)>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1780",
+        "iconRectOffset": [
+          1,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1771,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
       },
       {
         "id": "489",
@@ -3524,14 +3744,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "Frustration <Pain>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:489",
         "iconRectOffset": [
-          153,
-          305
+          1,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3550,14 +3770,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:492",
         "iconRectOffset": [
-          153,
-          305
+          1,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3576,14 +3796,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "Galaxy <Empyrean (Kitsune)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1042",
         "iconRectOffset": [
-          153,
-          457
+          1,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3604,14 +3824,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "Galaxy <Empyrean (Kitsune)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1046",
         "iconRectOffset": [
-          153,
-          457
+          1,
+          761
         ],
         "iconRectSize": [
           150,
@@ -3630,14 +3850,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://127577198064021",
         "title": "Ghost <Ghost>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1535",
         "iconRectOffset": [
-          305,
-          153
+          457,
+          1
         ],
         "iconRectSize": [
           150,
@@ -3656,14 +3876,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "Glacier <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:499",
         "iconRectOffset": [
-          153,
-          305
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3682,14 +3902,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:496",
         "iconRectOffset": [
-          153,
-          305
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3708,14 +3928,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Golden Moss <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:405",
         "iconRectOffset": [
-          153,
-          609
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3732,14 +3952,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:992",
         "iconRectOffset": [
-          153,
-          609
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3755,14 +3975,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "Gravity <Gravity>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1533",
         "iconRectOffset": [
           153,
-          457
+          153
         ],
         "iconRectSize": [
           150,
@@ -3781,14 +4001,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Green <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:272",
         "iconRectOffset": [
           609,
-          457
+          609
         ],
         "iconRectSize": [
           150,
@@ -3807,14 +4027,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://114779220475839",
         "title": "Green <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:289",
         "iconRectOffset": [
-          457,
-          1
+          609,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3833,14 +4053,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "Green <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:465",
         "iconRectOffset": [
-          305,
-          153
+          153,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3848,6 +4068,32 @@
         ],
         "physicalId": 462,
         "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1779",
+        "name": "Green",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "NSTDSKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Common",
+        "icon": "rbxassetid://89526778936014",
+        "title": "Green <Dragon (North)>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1779",
+        "iconRectOffset": [
+          153,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1777,
+        "isDefaultSkin": true,
         "hiddenInCatalog": true
       },
       {
@@ -3859,14 +4105,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:462",
         "iconRectOffset": [
-          305,
-          153
+          153,
+          609
         ],
         "iconRectSize": [
           150,
@@ -3885,14 +4131,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://127577198064021",
         "title": "Hellfire <Hellfire (Gas)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1604",
         "iconRectOffset": [
-          1,
-          449
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3911,14 +4157,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "Allows the user to unleash hellish flames and transform into an infernal revenant wielding a blazing chainsaw.",
         "missing": [],
         "source": "ItemConfig:1601",
         "iconRectOffset": [
-          1,
-          449
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -3931,6 +4177,58 @@
         "baseFruitName": "Gas"
       },
       {
+        "id": "1748",
+        "name": "Ice",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "ICESKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Uncommon",
+        "icon": "rbxassetid://127577198064021",
+        "title": "Ice <Ice>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1748",
+        "iconRectOffset": [
+          609,
+          153
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1392,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1754",
+        "name": "Light",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "LIGHTSKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Rare",
+        "icon": "rbxassetid://127577198064021",
+        "title": "Light <Light>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1754",
+        "iconRectOffset": [
+          457,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1407,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
+      },
+      {
         "id": "1540",
         "name": "Lime",
         "category": "Fruit Skins",
@@ -3939,14 +4237,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://124003259858578",
         "title": "Lime <Blade>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1540",
         "iconRectOffset": [
           1,
-          153
+          761
         ],
         "iconRectSize": [
           150,
@@ -3965,14 +4263,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://124003259858578",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1526",
         "iconRectOffset": [
           1,
-          153
+          761
         ],
         "iconRectSize": [
           150,
@@ -3991,14 +4289,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://110116075183960",
         "title": "Magnet <Magnet>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1537",
         "iconRectOffset": [
-          305,
-          609
+          1,
+          305
         ],
         "iconRectSize": [
           150,
@@ -4017,14 +4315,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "Matrix <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:497",
         "iconRectOffset": [
-          153,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4043,14 +4341,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:502",
         "iconRectOffset": [
-          153,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4058,6 +4356,58 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "497",
+        "isDefaultSkin": false
+      },
+      {
+        "id": "1750",
+        "name": "Moonstone",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "ICESKINpurple",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Uncommon",
+        "icon": "rbxassetid://110116075183960",
+        "title": "Moonstone <Ice>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1750",
+        "iconRectOffset": [
+          457,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1749,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1749",
+        "name": "Moonstone Ice",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Moonstone Ice",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Uncommon",
+        "icon": "rbxassetid://110116075183960",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1749",
+        "iconRectOffset": [
+          457,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1750",
         "isDefaultSkin": false
       },
       {
@@ -4069,7 +4419,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "Nuclear <Bomb>",
         "description": "",
         "missing": [],
@@ -4095,7 +4445,7 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "",
         "description": "",
         "missing": [],
@@ -4121,14 +4471,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Orange <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:295",
         "iconRectOffset": [
-          457,
-          305
+          761,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4145,13 +4495,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "Orange <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:297",
         "iconRectOffset": [
-          609,
+          761,
           609
         ],
         "iconRectSize": [
@@ -4169,14 +4519,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "Orange <Portal>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:457",
         "iconRectOffset": [
-          1,
-          601
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4195,13 +4545,13 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:981",
         "iconRectOffset": [
-          609,
+          761,
           609
         ],
         "iconRectSize": [
@@ -4218,14 +4568,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:979",
         "iconRectOffset": [
-          457,
-          305
+          761,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4241,13 +4591,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Orange Creamsicle <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:409",
         "iconRectOffset": [
-          305,
+          609,
           153
         ],
         "iconRectSize": [
@@ -4265,13 +4615,13 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:996",
         "iconRectOffset": [
-          305,
+          609,
           153
         ],
         "iconRectSize": [
@@ -4288,14 +4638,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:463",
         "iconRectOffset": [
-          1,
-          601
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4314,14 +4664,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Parrot <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:404",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -4338,14 +4688,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:991",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -4361,14 +4711,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Phoenix Sky <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:268",
         "iconRectOffset": [
-          457,
-          609
+          305,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4385,14 +4735,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://74004189486784",
         "title": "Phoenix Sky <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:274",
         "iconRectOffset": [
-          761,
-          609
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -4409,13 +4759,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://110116075183960",
         "title": "Pink <Portal>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:453",
         "iconRectOffset": [
-          609,
+          457,
           305
         ],
         "iconRectSize": [
@@ -4435,13 +4785,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:458",
         "iconRectOffset": [
-          609,
+          457,
           305
         ],
         "iconRectSize": [
@@ -4461,14 +4811,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Purple <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:291",
         "iconRectOffset": [
           1,
-          1
+          305
         ],
         "iconRectSize": [
           150,
@@ -4485,14 +4835,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Purple <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:293",
         "iconRectOffset": [
-          609,
-          1
+          305,
+          761
         ],
         "iconRectSize": [
           150,
@@ -4509,20 +4859,46 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "Purple <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:464",
         "iconRectOffset": [
-          609,
-          153
+          457,
+          609
         ],
         "iconRectSize": [
           150,
           150
         ],
         "physicalId": 460,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1756",
+        "name": "Purple",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "LIGHTSKINpurple",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Rare",
+        "icon": "rbxassetid://103457795482016",
+        "title": "Purple <Light>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1756",
+        "iconRectOffset": [
+          153,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1755,
         "isDefaultSkin": false,
         "hiddenInCatalog": true
       },
@@ -4535,14 +4911,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:975",
         "iconRectOffset": [
           1,
-          1
+          305
         ],
         "iconRectSize": [
           150,
@@ -4558,19 +4934,45 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:977",
         "iconRectOffset": [
-          609,
-          1
+          305,
+          761
         ],
         "iconRectSize": [
           150,
           150
         ]
+      },
+      {
+        "id": "1755",
+        "name": "Purple Light",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Purple Light",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Rare",
+        "icon": "rbxassetid://103457795482016",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1755",
+        "iconRectOffset": [
+          153,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1756",
+        "isDefaultSkin": false
       },
       {
         "id": "460",
@@ -4581,14 +4983,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:460",
         "iconRectOffset": [
-          609,
-          153
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -4596,6 +4998,58 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "464",
+        "isDefaultSkin": false
+      },
+      {
+        "id": "1770",
+        "name": "Ravenous",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "VENOMSKINravenous",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://110116075183960",
+        "title": "Ravenous <Venom>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1770",
+        "iconRectOffset": [
+          609,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1769,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1769",
+        "name": "Ravenous Venom",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Ravenous Venom",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://110116075183960",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1769",
+        "iconRectOffset": [
+          609,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1770",
         "isDefaultSkin": false
       },
       {
@@ -4607,7 +5061,7 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Red <Dragon (West)>",
         "description": "",
         "missing": [],
@@ -4631,14 +5085,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Red <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:301",
         "iconRectOffset": [
           1,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -4655,14 +5109,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "Red <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:537",
         "iconRectOffset": [
-          305,
-          305
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4681,14 +5135,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:985",
         "iconRectOffset": [
           1,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -4704,7 +5158,7 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
@@ -4727,14 +5181,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:540",
         "iconRectOffset": [
-          305,
-          305
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4753,14 +5207,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "Requiem <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:501",
         "iconRectOffset": [
-          153,
-          761
+          761,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4779,14 +5233,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:495",
         "iconRectOffset": [
-          153,
-          761
+          761,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4797,6 +5251,84 @@
         "isDefaultSkin": false
       },
       {
+        "id": "1767",
+        "name": "Retro",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "PORTALSKINgreen",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://110116075183960",
+        "title": "Retro <Portal>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1767",
+        "iconRectOffset": [
+          761,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1766,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1766",
+        "name": "Retro Portal",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Retro Portal",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://110116075183960",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1766",
+        "iconRectOffset": [
+          761,
+          609
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1767",
+        "isDefaultSkin": false
+      },
+      {
+        "id": "1745",
+        "name": "Rocket",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "ROCKETSKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Common",
+        "icon": "rbxassetid://110116075183960",
+        "title": "Rocket <Rocket>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1745",
+        "iconRectOffset": [
+          761,
+          761
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1390,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
+      },
+      {
         "id": "472",
         "name": "Rose Quartz",
         "category": "Fruit Skins",
@@ -4805,14 +5337,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "Rose Quartz <Diamond>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:472",
         "iconRectOffset": [
-          305,
-          1
+          1,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4831,14 +5363,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:470",
         "iconRectOffset": [
-          305,
-          1
+          1,
+          153
         ],
         "iconRectSize": [
           150,
@@ -4857,14 +5389,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "Ruby <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:455",
         "iconRectOffset": [
-          609,
-          1
+          1,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4883,14 +5415,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:468",
         "iconRectOffset": [
-          609,
-          305
+          1,
+          457
         ],
         "iconRectSize": [
           150,
@@ -4909,13 +5441,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "Runic <Fiend (Yeti)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1532",
         "iconRectOffset": [
-          153,
+          761,
           761
         ],
         "iconRectSize": [
@@ -4935,13 +5467,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1522",
         "iconRectOffset": [
-          153,
+          761,
           761
         ],
         "iconRectSize": [
@@ -4961,14 +5493,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "Sadness <Pain>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:474",
         "iconRectOffset": [
-          609,
-          605
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -4987,14 +5519,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:479",
         "iconRectOffset": [
-          609,
-          605
+          153,
+          761
         ],
         "iconRectSize": [
           150,
@@ -5013,14 +5545,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Rare",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "Scarlet <Ghost>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1536",
         "iconRectOffset": [
-          153,
-          305
+          761,
+          1
         ],
         "iconRectSize": [
           150,
@@ -5039,11 +5571,63 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Rare",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1524",
+        "iconRectOffset": [
+          761,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1536",
+        "isDefaultSkin": false
+      },
+      {
+        "id": "1744",
+        "name": "Snow Leopard",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "TIGERSKINsnowleopard",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://95347327983259",
+        "title": "Snow Leopard <Tiger>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1744",
+        "iconRectOffset": [
+          153,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1743,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1743",
+        "name": "Snow Leopard Tiger",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Snow Leopard Tiger",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://95347327983259",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1743",
         "iconRectOffset": [
           153,
           305
@@ -5053,7 +5637,7 @@
           150
         ],
         "isPhysicalFruit": true,
-        "skinId": "1536",
+        "skinId": "1744",
         "isDefaultSkin": false
       },
       {
@@ -5065,14 +5649,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "Starlight <Gravity>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1534",
         "iconRectOffset": [
           153,
-          761
+          457
         ],
         "iconRectSize": [
           150,
@@ -5091,14 +5675,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://77505335507737",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1523",
         "iconRectOffset": [
           153,
-          761
+          457
         ],
         "iconRectSize": [
           150,
@@ -5111,6 +5695,58 @@
         "baseFruitName": "Gravity"
       },
       {
+        "id": "1753",
+        "name": "Sundown",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "DARKSKINorange",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Rare",
+        "icon": "rbxassetid://95347327983259",
+        "title": "Sundown <Dark>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1753",
+        "iconRectOffset": [
+          609,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1752,
+        "isDefaultSkin": false,
+        "hiddenInCatalog": true
+      },
+      {
+        "id": "1752",
+        "name": "Sundown Dark",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "Sundown Dark",
+        "idType": "PhysicalMoveset",
+        "gameCategory": "Blox Fruit",
+        "rarity": "Rare",
+        "icon": "rbxassetid://95347327983259",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1752",
+        "iconRectOffset": [
+          609,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "isPhysicalFruit": true,
+        "skinId": "1753",
+        "isDefaultSkin": false
+      },
+      {
         "id": "538",
         "name": "Super Spirit",
         "category": "Fruit Skins",
@@ -5119,14 +5755,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110116075183960",
         "title": "Super Spirit <Pain>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:538",
         "iconRectOffset": [
-          457,
-          305
+          761,
+          153
         ],
         "iconRectSize": [
           150,
@@ -5145,14 +5781,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:541",
         "iconRectOffset": [
-          457,
-          305
+          761,
+          153
         ],
         "iconRectSize": [
           150,
@@ -5171,14 +5807,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "Thermite <Bomb>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:528",
         "iconRectOffset": [
-          529,
-          1
+          1,
+          145
         ],
         "iconRectSize": [
           130,
@@ -5197,14 +5833,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Common",
-        "icon": "rbxassetid://98614986419454",
+        "icon": "rbxassetid://110064643445844",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:511",
         "iconRectOffset": [
-          529,
-          1
+          1,
+          145
         ],
         "iconRectSize": [
           130,
@@ -5215,6 +5851,32 @@
         "isDefaultSkin": false
       },
       {
+        "id": "1742",
+        "name": "Tiger",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "TIGERSKINtiger",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://95347327983259",
+        "title": "Tiger <Tiger>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1742",
+        "iconRectOffset": [
+          761,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1430,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
+      },
+      {
         "id": "473",
         "name": "Topaz",
         "category": "Fruit Skins",
@@ -5223,14 +5885,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "Topaz <Diamond>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:473",
         "iconRectOffset": [
-          153,
-          153
+          1,
+          761
         ],
         "iconRectSize": [
           150,
@@ -5249,14 +5911,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://89526778936014",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:469",
         "iconRectOffset": [
-          153,
-          153
+          1,
+          761
         ],
         "iconRectSize": [
           150,
@@ -5275,14 +5937,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110116075183960",
         "title": "Torment <Pain>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:490",
         "iconRectOffset": [
-          305,
-          761
+          609,
+          153
         ],
         "iconRectSize": [
           150,
@@ -5301,14 +5963,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://107963440655746",
+        "icon": "rbxassetid://110116075183960",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:491",
         "iconRectOffset": [
-          305,
-          761
+          609,
+          153
         ],
         "iconRectSize": [
           150,
@@ -5327,14 +5989,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Velvet <Eagle>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:407",
         "iconRectOffset": [
           305,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -5351,19 +6013,45 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:994",
         "iconRectOffset": [
           305,
-          305
+          609
         ],
         "iconRectSize": [
           150,
           150
         ]
+      },
+      {
+        "id": "1768",
+        "name": "Venom",
+        "category": "Fruit Skins",
+        "nameSource": "Display.Name",
+        "storageKey": "VENOMSKINdefault",
+        "idType": "Skin",
+        "gameCategory": "Fruit Skin",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://95347327983259",
+        "title": "Venom <Venom>",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1768",
+        "iconRectOffset": [
+          609,
+          457
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ],
+        "physicalId": 1410,
+        "isDefaultSkin": true,
+        "hiddenInCatalog": true
       },
       {
         "id": "258",
@@ -5374,14 +6062,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Violet Night <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:258",
         "iconRectOffset": [
-          609,
-          609
+          457,
+          457
         ],
         "iconRectSize": [
           150,
@@ -5398,14 +6086,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Violet Night <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:299",
         "iconRectOffset": [
-          1,
-          609
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -5422,14 +6110,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://95347327983259",
         "title": "Werewolf <Werewolf (Tiger)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:818",
         "iconRectOffset": [
-          609,
-          457
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -5448,14 +6136,14 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Mythical",
-        "icon": "rbxassetid://73607799898606",
+        "icon": "rbxassetid://95347327983259",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:814",
         "iconRectOffset": [
-          609,
-          457
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -5476,14 +6164,14 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "Yellow <Dragon (West)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:257",
         "iconRectOffset": [
-          761,
-          1
+          457,
+          761
         ],
         "iconRectSize": [
           150,
@@ -5500,13 +6188,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "Yellow <Dragon (East)>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:267",
         "iconRectOffset": [
-          153,
+          457,
           1
         ],
         "iconRectSize": [
@@ -5524,13 +6212,13 @@
         "idType": "Skin",
         "gameCategory": "Fruit Skin",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "Yellow <Lightning>",
         "description": "",
         "missing": [],
         "source": "ItemConfig:451",
         "iconRectOffset": [
-          305,
+          609,
           609
         ],
         "iconRectSize": [
@@ -5550,14 +6238,14 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://99780179842020",
+        "icon": "rbxassetid://131062037699288",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:941",
         "iconRectOffset": [
-          761,
-          1
+          457,
+          761
         ],
         "iconRectSize": [
           150,
@@ -5573,13 +6261,13 @@
         "idType": "Redeemable",
         "gameCategory": "Fruit Skin",
         "rarity": "Premium",
-        "icon": "rbxassetid://117543571365965",
+        "icon": "rbxassetid://74004189486784",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:951",
         "iconRectOffset": [
-          153,
+          457,
           1
         ],
         "iconRectSize": [
@@ -5596,13 +6284,13 @@
         "idType": "PhysicalMoveset",
         "gameCategory": "Blox Fruit",
         "rarity": "Legendary",
-        "icon": "rbxassetid://80555823838184",
+        "icon": "rbxassetid://127577198064021",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:450",
         "iconRectOffset": [
-          305,
+          609,
           609
         ],
         "iconRectSize": [
@@ -5624,14 +6312,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:235",
         "iconRectOffset": [
-          761,
-          1
+          153,
+          153
         ],
         "iconRectSize": [
           150,
@@ -5647,7 +6335,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5670,7 +6358,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5693,7 +6381,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5716,7 +6404,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5739,7 +6427,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5762,7 +6450,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5785,7 +6473,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5808,13 +6496,13 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:242",
         "iconRectOffset": [
-          457,
+          609,
           609
         ],
         "iconRectSize": [
@@ -5831,7 +6519,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5854,7 +6542,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://135762750597397",
+        "icon": "rbxassetid://86678599748129",
         "title": "",
         "description": "",
         "missing": [],
@@ -5877,7 +6565,7 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
@@ -5900,14 +6588,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "A mythical blade, forged from the darkest of metals and wielded by the strongest swordsman in the world.",
         "missing": [],
         "source": "ItemConfig:255",
         "iconRectOffset": [
           305,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -5940,14 +6628,37 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://121377270390409",
+        "icon": "rbxassetid://79070068362905",
         "title": "",
         "description": "Redeemable on trade for <Dragon (West)> or <Dragon (East)>",
         "missing": [],
         "source": "ItemConfig:240",
         "iconRectOffset": [
           153,
-          609
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1759",
+        "name": "Elemental Hero Bundle",
+        "category": "Premium",
+        "nameSource": "Index.StorageKey",
+        "storageKey": "Elemental Hero Bundle",
+        "idType": "Redeemable",
+        "gameCategory": "Premium",
+        "rarity": "Premium",
+        "icon": "rbxassetid://87263380957876",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1759",
+        "iconRectOffset": [
+          305,
+          1
         ],
         "iconRectSize": [
           150,
@@ -5963,13 +6674,13 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:245",
         "iconRectOffset": [
-          305,
+          457,
           1
         ],
         "iconRectSize": [
@@ -5986,13 +6697,13 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:233",
         "iconRectOffset": [
-          609,
+          761,
           1
         ],
         "iconRectSize": [
@@ -6009,14 +6720,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://114364018523801",
+        "icon": "rbxassetid://136121478375554",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:398",
         "iconRectOffset": [
-          1,
-          761
+          457,
+          153
         ],
         "iconRectSize": [
           150,
@@ -6032,14 +6743,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://114364018523801",
+        "icon": "rbxassetid://71303541857072",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:396",
         "iconRectOffset": [
-          609,
-          457
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -6055,14 +6766,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:241",
         "iconRectOffset": [
           305,
-          457
+          761
         ],
         "iconRectSize": [
           150,
@@ -6078,14 +6789,60 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:237",
         "iconRectOffset": [
-          305,
-          609
+          457,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1758",
+        "name": "Toxic Bundle",
+        "category": "Premium",
+        "nameSource": "Index.StorageKey",
+        "storageKey": "Toxic Bundle",
+        "idType": "Redeemable",
+        "gameCategory": "Premium",
+        "rarity": "Premium",
+        "icon": "rbxassetid://87263380957876",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1758",
+        "iconRectOffset": [
+          609,
+          305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1757",
+        "name": "Ultimate Bundle 2026",
+        "category": "Premium",
+        "nameSource": "Index.StorageKey",
+        "storageKey": "Ultimate Bundle 2026",
+        "idType": "Redeemable",
+        "gameCategory": "Premium",
+        "rarity": "Premium",
+        "icon": "rbxassetid://87263380957876",
+        "title": "",
+        "description": "",
+        "missing": [],
+        "source": "ItemConfig:1757",
+        "iconRectOffset": [
+          457,
+          457
         ],
         "iconRectSize": [
           150,
@@ -6101,14 +6858,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:340",
         "iconRectOffset": [
-          153,
-          761
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -6158,14 +6915,14 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://107105053432142",
+        "icon": "rbxassetid://87263380957876",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:339",
         "iconRectOffset": [
           457,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -6181,13 +6938,13 @@
         "idType": "Redeemable",
         "gameCategory": "Premium",
         "rarity": "Premium",
-        "icon": "rbxassetid://109883260983667",
+        "icon": "rbxassetid://132131451939033",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:338",
         "iconRectOffset": [
-          153,
+          761,
           1
         ],
         "iconRectSize": [
@@ -7656,7 +8413,7 @@
         "idType": "Ability",
         "gameCategory": "Ability",
         "rarity": "Unknown",
-        "icon": "rbxassetid://126465832526701",
+        "icon": "rbxassetid://114779220475839",
         "title": "",
         "description": "",
         "missing": [
@@ -9147,7 +9904,7 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A helmet infused with unending frost and holiday cheer.",
         "missing": [],
@@ -9170,7 +9927,7 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "This mask can somehow steal life energy.",
         "missing": [],
@@ -9178,6 +9935,29 @@
         "iconRectOffset": [
           1,
           305
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1774",
+        "name": "Gingerbread Crown",
+        "category": "Wardrobe",
+        "nameSource": "Index.StorageKey",
+        "storageKey": "Gingerbread Crown",
+        "idType": "Accessory",
+        "gameCategory": "Accessory",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://125373620764940",
+        "title": "",
+        "description": "A crown baked from gingerbread.",
+        "missing": [],
+        "source": "ItemConfig:1774",
+        "iconRectOffset": [
+          1,
+          609
         ],
         "iconRectSize": [
           150,
@@ -9193,13 +9973,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A wide-brimmed hat that protects from the sun, while also looking good.",
         "missing": [],
         "source": "ItemConfig:1230",
         "iconRectOffset": [
-          153,
+          457,
           1
         ],
         "iconRectSize": [
@@ -9216,13 +9996,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A mysterious top hat once worn by a sinister jack-o'-lantern. An eerie presence still lingers within.",
         "missing": [],
         "source": "ItemConfig:1618",
         "iconRectOffset": [
-          457,
+          761,
           1
         ],
         "iconRectSize": [
@@ -9239,14 +10019,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Perfect control, endless depth.",
         "missing": [],
         "source": "ItemConfig:1286",
         "iconRectOffset": [
-          761,
-          1
+          153,
+          305
         ],
         "iconRectSize": [
           150,
@@ -9262,14 +10042,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Focus deepens, movements flow like water.",
         "missing": [],
         "source": "ItemConfig:1292",
         "iconRectOffset": [
           153,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -9285,14 +10065,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Strength grows by learning to move with the current.",
         "missing": [],
         "source": "ItemConfig:1287",
         "iconRectOffset": [
-          153,
-          609
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -9308,13 +10088,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Momentum builds with each practiced strike.",
         "missing": [],
         "source": "ItemConfig:1289",
         "iconRectOffset": [
-          305,
+          609,
           153
         ],
         "iconRectSize": [
@@ -9331,14 +10111,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Experience sharpens power beneath the surface.",
         "missing": [],
         "source": "ItemConfig:1288",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          305
         ],
         "iconRectSize": [
           150,
@@ -9354,14 +10134,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Fury crashes forward like a breaking tide.",
         "missing": [],
         "source": "ItemConfig:1285",
         "iconRectOffset": [
           305,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -9377,14 +10157,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A clear mind, ready to be shaped.",
         "missing": [],
         "source": "ItemConfig:1291",
         "iconRectOffset": [
-          305,
-          609
+          457,
+          305
         ],
         "iconRectSize": [
           150,
@@ -9400,13 +10180,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Common",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "Awareness awakens with each lesson assumed.",
         "missing": [],
         "source": "ItemConfig:1290",
         "iconRectOffset": [
-          457,
+          761,
           305
         ],
         "iconRectSize": [
@@ -9423,14 +10203,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A pair of sunglasses that are shaped like hearts, perfect for adding a touch of love.",
         "missing": [],
         "source": "ItemConfig:1247",
         "iconRectOffset": [
-          761,
-          305
+          457,
+          609
         ],
         "iconRectSize": [
           150,
@@ -9446,14 +10226,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "A thick coat filled with the holiday spirit.",
         "missing": [],
         "source": "ItemConfig:1245",
         "iconRectOffset": [
-          457,
-          609
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -9469,14 +10249,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "This small crown has been purified by nature.",
         "missing": [],
         "source": "ItemConfig:1231",
         "iconRectOffset": [
           609,
-          457
+          609
         ],
         "iconRectSize": [
           150,
@@ -9492,13 +10272,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://125373620764940",
         "title": "",
         "description": "It certainly makes the wearer look cool.",
         "missing": [],
         "source": "ItemConfig:1217",
         "iconRectOffset": [
-          609,
+          761,
           609
         ],
         "iconRectSize": [
@@ -9515,14 +10295,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://85202142060740",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "It certainly makes the wearer camouflaged.",
         "missing": [],
         "source": "ItemConfig:1216",
         "iconRectOffset": [
-          761,
-          609
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -9538,14 +10318,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "It certainly makes the wearer look fast.",
         "missing": [],
         "source": "ItemConfig:1215",
         "iconRectOffset": [
           1,
-          1
+          305
         ],
         "iconRectSize": [
           150,
@@ -9561,14 +10341,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "It actually protects your entire body, not just the jaw.",
         "missing": [],
         "source": "ItemConfig:1207",
         "iconRectOffset": [
           1,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -9584,14 +10364,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "Enchanting and elusive.",
         "missing": [],
         "source": "ItemConfig:1260",
         "iconRectOffset": [
-          1,
-          609
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -9607,13 +10387,36 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A mystic, enhancing charm, and magical prowess.",
         "missing": [],
         "source": "ItemConfig:1261",
         "iconRectOffset": [
-          153,
+          457,
+          1
+        ],
+        "iconRectSize": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "1782",
+        "name": "Krampus Antlers Crown",
+        "category": "Wardrobe",
+        "nameSource": "Index.StorageKey",
+        "storageKey": "Krampus Antlers Crown",
+        "idType": "Accessory",
+        "gameCategory": "Accessory",
+        "rarity": "Mythical",
+        "icon": "rbxassetid://101664697671704",
+        "title": "",
+        "description": "A pair of antlers still carrying the holiday spirit.",
+        "missing": [],
+        "source": "ItemConfig:1782",
+        "iconRectOffset": [
+          761,
           1
         ],
         "iconRectSize": [
@@ -9630,14 +10433,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A necklace made of Lei flowers, which boosts the wearer's regeneration.",
         "missing": [],
         "source": "ItemConfig:1223",
         "iconRectOffset": [
-          457,
-          1
+          153,
+          305
         ],
         "iconRectSize": [
           150,
@@ -9653,14 +10456,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A crown created by the forces of the sea. Its force compels you...",
         "missing": [],
         "source": "ItemConfig:1254",
         "iconRectOffset": [
-          761,
-          1
+          153,
+          609
         ],
         "iconRectSize": [
           150,
@@ -9676,14 +10479,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A shield forged from the scales of a mystical leviathan. If this breaks, nothing will help you.",
         "missing": [],
         "source": "ItemConfig:1257",
         "iconRectOffset": [
-          153,
-          305
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -9699,14 +10502,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "Given to Marine newcomers as a reward for taking down a pirate.",
         "missing": [],
         "source": "ItemConfig:1138",
         "iconRectOffset": [
-          153,
-          609
+          609,
+          153
         ],
         "iconRectSize": [
           150,
@@ -9722,14 +10525,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Uncommon",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1121",
         "iconRectOffset": [
           305,
-          153
+          305
         ],
         "iconRectSize": [
           150,
@@ -9745,14 +10548,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A Headdress straight out of an ancient tomb. The smell is complimentary.",
         "missing": [],
         "source": "ItemConfig:1609",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -9768,13 +10571,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A traditional soldier's hat of choice.",
         "missing": [],
         "source": "ItemConfig:1221",
         "iconRectOffset": [
-          305,
+          457,
           305
         ],
         "iconRectSize": [
@@ -9791,14 +10594,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "A battle-worn helmet granted to the strongest Red Army warriors during the 50B celebration.",
         "missing": [],
         "source": "ItemConfig:1302",
         "iconRectOffset": [
-          305,
-          609
+          761,
+          305
         ],
         "iconRectSize": [
           150,
@@ -9814,14 +10617,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "It's made with small strands of dough. Makes your eyes see more.",
         "missing": [],
         "source": "ItemConfig:1234",
         "iconRectOffset": [
           457,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -9837,14 +10640,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "For a real celebration! It's glued to your head while worn.",
         "missing": [],
         "source": "ItemConfig:1246",
         "iconRectOffset": [
-          761,
-          305
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -9860,13 +10663,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "Sweet on the surface, protective at its core.",
         "missing": [],
         "source": "ItemConfig:1338",
         "iconRectOffset": [
-          457,
+          609,
           609
         ],
         "iconRectSize": [
@@ -9883,14 +10686,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://125844722235272",
+        "icon": "rbxassetid://101664697671704",
         "title": "",
         "description": "Gives the wearer adrenaline, making them faster and more resilient.",
         "missing": [],
         "source": "ItemConfig:1222",
         "iconRectOffset": [
-          609,
-          457
+          761,
+          609
         ],
         "iconRectSize": [
           150,
@@ -9906,14 +10709,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "Is it really that pretty, Lunoven?",
         "missing": [],
         "source": "ItemConfig:1206",
         "iconRectOffset": [
           1,
-          1
+          609
         ],
         "iconRectSize": [
           150,
@@ -9929,14 +10732,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "Boo! Did I get 'ya? I think this Pumpkin is rotting...",
         "missing": [],
         "source": "ItemConfig:1336",
         "iconRectOffset": [
-          1,
-          305
+          153,
+          1
         ],
         "iconRectSize": [
           150,
@@ -9952,14 +10755,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "Tied with festive care, this bright ribbon embodies the warmth of the season.",
         "missing": [],
         "source": "ItemConfig:1384",
         "iconRectOffset": [
-          1,
-          609
+          457,
+          1
         ],
         "iconRectSize": [
           150,
@@ -9975,13 +10778,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "It feels so ominous. Is it possessed?",
         "missing": [],
         "source": "ItemConfig:1181",
         "iconRectOffset": [
-          153,
+          761,
           1
         ],
         "iconRectSize": [
@@ -9998,14 +10801,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A lovely bouquet arranged with care. Perfect for saying what words cannot.",
         "missing": [],
         "source": "ItemConfig:1385",
         "iconRectOffset": [
-          457,
-          1
+          153,
+          305
         ],
         "iconRectSize": [
           150,
@@ -10021,14 +10824,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1531",
         "iconRectOffset": [
-          761,
-          1
+          153,
+          609
         ],
         "iconRectSize": [
           150,
@@ -10044,14 +10847,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A crimson cloak worn by the Red Army during the 50B celebration. It carries the mark of conquest and loyalty.",
         "missing": [],
         "source": "ItemConfig:1448",
         "iconRectOffset": [
-          153,
-          305
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -10067,14 +10870,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A classic nightcap with a red base.",
         "missing": [],
         "source": "ItemConfig:1186",
         "iconRectOffset": [
-          153,
-          609
+          609,
+          153
         ],
         "iconRectSize": [
           150,
@@ -10090,14 +10893,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A flowing cape inspired by the fiercest predators of the sea. Subtlety is not its strength.",
         "missing": [],
         "source": "ItemConfig:1577",
         "iconRectOffset": [
           305,
-          153
+          305
         ],
         "iconRectSize": [
           150,
@@ -10113,14 +10916,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "",
         "missing": [],
         "source": "ItemConfig:1579",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          609
         ],
         "iconRectSize": [
           150,
@@ -10136,13 +10939,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "This necklace is traditionally made from the teeth of sharks. Real, and genuine!",
         "missing": [],
         "source": "ItemConfig:1256",
         "iconRectOffset": [
-          305,
+          457,
           305
         ],
         "iconRectSize": [
@@ -10159,14 +10962,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A fancy pair of glasses worn by the previous ruler of the Kingdom of Rose.",
         "missing": [],
         "source": "ItemConfig:1147",
         "iconRectOffset": [
           457,
-          305
+          609
         ],
         "iconRectSize": [
           150,
@@ -10182,14 +10985,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "A hat regularly worn by swordsmen around the sea.",
         "missing": [],
         "source": "ItemConfig:1126",
         "iconRectOffset": [
-          761,
-          305
+          609,
+          457
         ],
         "iconRectSize": [
           150,
@@ -10205,13 +11008,13 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "The fossilized crown of a prehistoric king, now just a hat.",
         "missing": [],
         "source": "ItemConfig:1275",
         "iconRectOffset": [
-          457,
+          609,
           609
         ],
         "iconRectSize": [
@@ -10228,14 +11031,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://78599575290077",
         "title": "",
         "description": "It protects your jaw, and gets bonus points for setting terror in your foes.",
         "missing": [],
         "source": "ItemConfig:1255",
         "iconRectOffset": [
-          609,
-          457
+          761,
+          609
         ],
         "iconRectSize": [
           150,
@@ -10251,14 +11054,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "A metal ring with tomoes which can be attached to the wearer's back. It increases their fruit's potential.",
         "missing": [],
         "source": "ItemConfig:1124",
         "iconRectOffset": [
-          609,
-          609
+          1,
+          1
         ],
         "iconRectSize": [
           150,
@@ -10274,14 +11077,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://99279778361864",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "Who would put goggles on a top hat, and why isn't it being squished?",
         "missing": [],
         "source": "ItemConfig:1137",
         "iconRectOffset": [
-          761,
-          609
+          305,
+          1
         ],
         "iconRectSize": [
           150,
@@ -10297,14 +11100,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "Given to Pirate newcomers as a way to prove their worth.",
         "missing": [],
         "source": "ItemConfig:1136",
         "iconRectOffset": [
-          1,
-          305
+          305,
+          153
         ],
         "iconRectSize": [
           150,
@@ -10320,14 +11123,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Mythical",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "The legendary cloak of Uzoth, the chosen one destined to wield the power of the dragons.",
         "missing": [],
         "source": "ItemConfig:1273",
         "iconRectOffset": [
-          153,
-          153
+          1,
+          305
         ],
         "iconRectSize": [
           150,
@@ -10343,14 +11146,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "Belongs to an important person. Don't break it.",
         "missing": [],
         "source": "ItemConfig:1214",
         "iconRectOffset": [
-          305,
-          1
+          1,
+          609
         ],
         "iconRectSize": [
           150,
@@ -10366,14 +11169,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Rare",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "Given as a token of appreciation for becoming respected in the Kingdom of Rose.",
         "missing": [],
         "source": "ItemConfig:1139",
         "iconRectOffset": [
-          457,
-          153
+          153,
+          457
         ],
         "iconRectSize": [
           150,
@@ -10389,14 +11192,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "Blazing with an inner fire, it grants Dragon Knights the fury of the skies.",
         "missing": [],
         "source": "ItemConfig:1278",
         "iconRectOffset": [
-          609,
-          1
+          305,
+          457
         ],
         "iconRectSize": [
           150,
@@ -10412,14 +11215,14 @@
         "idType": "Accessory",
         "gameCategory": "Accessory",
         "rarity": "Legendary",
-        "icon": "rbxassetid://75835781329866",
+        "icon": "rbxassetid://110151411292960",
         "title": "",
         "description": "A simple cap made out of zebra fur.",
         "missing": [],
         "source": "ItemConfig:1171",
         "iconRectOffset": [
-          609,
-          153
+          305,
+          609
         ],
         "iconRectSize": [
           150,

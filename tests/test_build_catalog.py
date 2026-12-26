@@ -90,6 +90,7 @@ class BuildCatalogTests(unittest.TestCase):
         sources.update(Data="return {}", Main="return nil")
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
+        sources["NativeGacha"] = (folder / "NativeGacha.luau").read_text(encoding="utf-8")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
         self.assertIn("MagnetPreview", names)
@@ -104,6 +105,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertIn("RobloxPrompt", names, "Studio package includes the common renderer")
         self.assertIn("NativeTrade", names, "Studio package includes isolated Treasure Trade")
         self.assertIn("NativeShop", names, "Studio package must include the native gift preview adapter")
+        self.assertIn("NativeGacha", names, "Studio package must include local roll odds and native spinner presentation")
         self.assertTrue({"GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer"} <= names)
 
     def test_default_appearance_of_variant_is_still_a_skin(self):

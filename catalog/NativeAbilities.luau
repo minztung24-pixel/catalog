@@ -64,7 +64,14 @@ local function connect(player)
     local pg=player:FindFirstChildOfClass("PlayerGui")
     local main=pg and pg:FindFirstChild("Main")
     local ui=main and main:FindFirstChild("UIController")
-    local setup=cached(ui and ui:FindFirstChild("SetUpSkills"))
+    local legacy=ui and ui:FindFirstChild("SetUpSkills")
+    local controllers=storage:FindFirstChild("Controllers")
+    local toolSkills=controllers and controllers:FindFirstChild("ToolSkills")
+    local modern=not legacy and toolSkills and toolSkills:FindFirstChild("Fruit")
+    local adapter=cached(legacy or modern)
+    local setup=modern and adapter.getRowsAsync or adapter
+    assert(type(setup)=="function","Native skill row adapter unavailable")
+    local backpackApi=modern and cached(controllers:FindFirstChild("ToolBackpack"))
     local target
     for _,value in pairs(debug.getupvalues(setup))do
         if type(value)=="function"and debug.info(value,"n")=="getToolData"then
@@ -74,9 +81,11 @@ local function connect(player)
     assert(target,"Native skill-data function unavailable")
     local api={data=setmetatable({},{__mode="k"})}
     local original
-    original=hookfunction(target,function(gui,tool)
+    original=hookfunction(target,function(first,second)
+        local tool=modern and first or second
         if not api.closed and api.data[tool]and tool:GetAttribute("BloxCatalogAbility")then return api.data[tool]end
-        return original(gui,tool)
+        if modern then return original(first)end
+        return original(first,second)
     end)
     assert(type(original)=="function","Native skill-data hook failed")
     local imageOriginal
@@ -86,7 +95,14 @@ local function connect(player)
         end)
     end)
     if not hooked then hookfunction(target,original);error(imageError)end
+    local function modernRow(tool)
+        if not backpackApi or backpackApi.IsInitialized~=true then return nil end
+        local key=backpackApi._keys and backpackApi._keys[tool]
+        local row=key and backpackApi._stacks and backpackApi._stacks[key]
+        if row and table.find(row.Tools,tool)then return row end
+    end
     local function rowFor(tool)
+        if modern then return modernRow(tool)end
         local root=pg:FindFirstChild("Backpack")
         if not root then return nil end
         local count=0
@@ -106,10 +122,15 @@ local function connect(player)
         end
     end
     function api:slot(tool)
-        local row=rowFor(tool);return row and row.Slot
+        local row=rowFor(tool);return row and (modern and row.Place or row.Slot)
     end
     function api:frame(tool)
-        local row=rowFor(tool);return row and row._Obj
+        local row=rowFor(tool)
+        if modern and row then
+            local root=pg:FindFirstChild("Backpack")
+            return root and root:FindFirstChild("Slot_"..row.Key,true)
+        end
+        return row and row._Obj
     end
     function api:place(tool,slot)
         local deadline=os.clock()+2
@@ -117,6 +138,13 @@ local function connect(player)
             if self.closed then return false,"Native hotbar preview closed"end
             local row=rowFor(tool)
             if row then
+                if modern then
+                    if row.Place~=slot then
+                        local other=backpackApi._places[slot]
+                        backpackApi:_Move(row.Key,other and {Type="Swap",Key=other.Key}or {Type="Hotbar",Index=slot})
+                    end
+                    return row.Place==slot
+                end
                 if row.Slot~=slot then
                     -- Native Drag's numeric branch only swaps local hotbar rows; it does not invoke actions.
                     local guiService=game:GetService("GuiService")

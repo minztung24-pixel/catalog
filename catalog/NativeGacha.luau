@@ -1,0 +1,471 @@
+local Catalog = require(script.Parent.Catalog)
+local Inventory = require(script.Parent.Inventory)
+local RobloxPrompt = require(script.Parent.RobloxPrompt)
+local NativeShop = require(script.Parent.NativeShop)
+local NativeGacha={}
+function NativeGacha.shouldPreview(item)
+    return item.rarity=="Rare"or item.rarity=="Legendary"or item.rarity=="Mythical"
+end
+function NativeGacha.summary(ids)
+    local rows,byId={},{}
+    for _,id in ipairs(ids)do
+        local row=byId[id]
+        if not row then local item=assert(Catalog.byId[id]);row={id=id,name=item.title and item.title~=""and item.title or item.name,count=0};byId[id]=row;table.insert(rows,row)end
+        row.count+=1
+    end
+    return rows
+end
+function NativeGacha.previewModel(source,item,name)
+    if typeof(source)~="Instance"or not(source:IsA("Tool")or source:IsA("Model"))or #source:GetDescendants()>3000 then return nil end
+    local sourceId=source:GetAttribute("ItemId")
+    if sourceId~=nil and tostring(sourceId)~=item.id then return nil end
+    local copy=source:Clone();if not copy then return nil end
+    local model
+    if copy:IsA("Model")then model=copy
+    else
+        model=Instance.new("Model")
+        for _,child in ipairs(copy:GetChildren())do child.Parent=model end
+        copy:Destroy()
+    end
+    local collection=game:GetService("CollectionService")
+    local function strip(node)for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end
+    strip(model)
+    for _,node in ipairs(model:GetDescendants())do
+        strip(node)
+        if node:IsA("LuaSourceContainer")or node:IsA("RemoteEvent")or node:IsA("RemoteFunction")or node:IsA("UnreliableRemoteEvent")
+            or node:IsA("BindableEvent")or node:IsA("BindableFunction")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")or node:IsA("Sound")then node:Destroy()
+        elseif node:IsA("BasePart")then node.Anchored=true;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false end
+    end
+    local part=model:FindFirstChildWhichIsA("BasePart",true)
+    if not part then model:Destroy();return nil end
+    -- Native Replicator and PreviewModel require a Model, PrimaryPart and __Size.
+    model.PrimaryPart=nil
+    local center,size=model:GetBoundingBox()
+    model.WorldPivot=center;model:PivotTo(CFrame.new())
+    part.PivotOffset=part.CFrame:ToObjectSpace(model:GetPivot())
+    model.PrimaryPart=part
+    model:SetAttribute("__Size",Vector3.new(math.max(size.X,.1),math.max(size.Y,.1),math.max(size.Z,.1)))
+    model:SetAttribute("ItemId",tonumber(item.id));model:SetAttribute("BloxCatalogOwned",true)
+    model.Name=name
+    return model
+end
+-- Give only this presentation call the caller's module importer. Updated game
+-- UI performs lazy requires from Open; restore its original environment even
+-- when it errors. Global require and purchase handlers are never replaced.
+function NativeGacha.present(spinner,winners,pool,boxName)
+    return NativeShop.present(spinner.Open,spinner,winners,pool,boxName)
+end
+local defaults={{"1746",32},{"495",23},{"1749",22},{"1752",15},{"1764",5.5},{"1743",1},{"1769",1},{"1771",.5}}
+local bonusTrack={{"1746",4},{"495",6},{"1749",18},{"1752",25},{"1764",75},{"1743",100},{"1769",125},{"1771",175}}
+function NativeGacha.progress(value)
+    local n=type(value)=="table"and value.rolls
+    return {rolls=type(n)=="number"and n==n and n>=0 and n<=9007199254740981 and n%1==0 and n or 0}
+end
+function NativeGacha.milestones(value)
+    local progress=NativeGacha.progress(value)
+    local rows={}
+    for _,v in ipairs(bonusTrack)do table.insert(rows,{id=v[1],limit=v[2],rolls=math.min(progress.rolls,v[2]),received=progress.rolls>=v[2]})end
+    return rows
+end
+function NativeGacha.advanceProgress(value,quantity)
+    assert(type(quantity)=="number"and quantity%1==0 and quantity>=1 and quantity<=10,"Invalid roll count")
+    local before=NativeGacha.progress(value).rolls
+    assert(before+quantity<=9007199254740981,"Roll progress limit reached")
+    local nextProgress={rolls=before+quantity};local awards={}
+    for _,v in ipairs(bonusTrack)do if before<v[2]and nextProgress.rolls>=v[2]then table.insert(awards,v[1])end end
+    return nextProgress,awards
+end
+function NativeGacha.award(state,ids)
+    local before={}
+    for _,id in ipairs(ids)do
+        local row=state.items[id]
+        if not Catalog.byId[id]or row and row.eating then return false,"Finish eating before rolling."end
+        if not before[id]then before[id]={row=row,count=row and row.count or 0}end
+    end
+    local undo=state.lastClear
+    local group=state.allShop and state.allShop.enabled
+    for _,id in ipairs(ids)do
+        local ok,why=Inventory.add(state,Catalog.byId[id])
+        if not ok then
+            local rollbackError
+            for key,saved in pairs(before)do
+                local row=state.items[key]
+                if row and row.count~=saved.count then
+                    local restored,message
+                    if saved.row then
+                        restored,message=true,nil
+                        if state.native then restored,message=state.native:sync(row.item,saved.count,row.tool and row.tool.Parent~=nil,row.equipped)end
+                        if restored then row.count=saved.count end
+                    else restored,message=Inventory.clear(state,key)end
+                    if not restored then rollbackError=tostring(message)end
+                end
+            end
+            state.lastClear=undo;if state.allShop then state.allShop.enabled=group end
+            return false,tostring(why)..(rollbackError and " / rollback: "..rollbackError or "")
+        end
+    end
+    return true
+end
+function NativeGacha.defaults()
+    local rows={};for _,v in ipairs(defaults)do table.insert(rows,{id=v[1],weight=v[2]})end;return rows
+end
+function NativeGacha.validate(rows)
+    if type(rows)~="table"or #rows<1 or #rows>100 then return false,"Choose at least one Fruit."end
+    local total,seen=0,{}
+    for _,r in ipairs(rows)do
+        if type(r)~="table"or type(r.id)~="string"then return false,"Invalid Fruit chance."end
+        local item=Catalog.byId[r.id]
+        if not item or not (item.category=="Fruits"or item.isPhysicalFruit)or seen[r.id]then return false,"Invalid or duplicate Fruit."end
+        local n=r.weight
+        if type(n)~="number"or n~=n or n<0 or n>100 then return false,"Each chance must be between 0 and 100%."end
+        total+=n;seen[r.id]=true
+    end
+    if math.abs(total-100)>.001 then return false,string.format("Chances must total 100%% (now %.2f%%).",total)end
+    return true
+end
+function NativeGacha.choose(rows,random)
+    local ok,why=NativeGacha.validate(rows);assert(ok,why)
+    local point=(random or Random.new()):NextNumber()*100
+    local total,last=0,nil
+    for _,r in ipairs(rows)do if r.weight>0 then total+=r.weight;last=r.id;if point<total then return r.id end end end
+    return assert(last)
+end
+function NativeGacha.quantity(item)
+    if type(item)~="table"then return nil end
+    local n=(item.storageKey or item.name or ""):match("^[xX](%d+)%s+Chromatic Winter 2026 Box$")
+    n=tonumber(n);return (n==1 or n==3 or n==10)and n or nil
+end
+function NativeGacha.buttonQuantity(button,ancestor,products)
+    local node=button
+    while node and node~=ancestor do
+        -- The React update names each purchase frame with its ItemConfig id.
+        for key,id in pairs(products)do
+            if node.Name==tostring(id)then
+                local n=tonumber(key:match("^X(%d+)$"))
+                return (n==1 or n==3 or n==10)and n or nil
+            end
+        end
+        node=node.Parent
+    end
+    return nil
+end
+function NativeGacha.buttonPrice(button)
+    local price
+    for _,node in ipairs(button:GetDescendants())do
+        if node:IsA("TextLabel")then
+            local digits=node.Text:gsub("<[^>]*>",""):match("(%d[%d,]*)")
+            if digits then
+                -- gsub also returns a replacement count; pass only its text to tonumber.
+                local value=tonumber((digits:gsub(",","")))
+                if value and value>=100 then price=math.min(price or value,value)end
+            end
+        end
+    end
+    return price
+end
+function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
+    local savedValid=NativeGacha.validate(state.rollOdds)
+    state.rollProgress=NativeGacha.progress(state.rollProgress)
+    local self={rows=savedValid and state.rollOdds or NativeGacha.defaults(),covers={},labels={},closed=false}
+    local rs=game:GetService("ReplicatedStorage")
+    local purchaseItems
+    local restorePreviewRenderer
+    local previewCopies,previewHolder={},nil
+    local function clearPreviews()
+        for _,model in ipairs(previewCopies)do model:Destroy()end
+        table.clear(previewCopies)
+        if previewHolder and previewHolder.Parent and #previewHolder:GetChildren()==0 then previewHolder:Destroy()end
+        previewHolder=nil
+    end
+    local function clearSpinnerOwner()
+        self.ownsSpinner=nil
+        if self.spinnerClose then self.spinnerClose:Disconnect();self.spinnerClose=nil end
+        if restorePreviewRenderer then restorePreviewRenderer();restorePreviewRenderer=nil end
+    end
+    local function active()return not self.closed and enabled()and state.balance.applied end
+    local function preparePreviews(ids)
+        clearPreviews()
+        if not sourceFor then return end
+        local holder=playerGui:FindFirstChild("__ReplicatedSpinnerInstances")
+        if not holder then holder=Instance.new("Folder");holder.Name="__ReplicatedSpinnerInstances";holder.Parent=playerGui;previewHolder=holder end
+        local config=require(rs.ItemConfig)
+        local seen,missing={},{}
+        for _,id in ipairs(ids)do if not seen[id]and NativeGacha.shouldPreview(Catalog.byId[id])then
+            seen[id]=true
+            local definition=config.tryGet(tonumber(id));local name=definition and definition.Index.DebugLabel
+            if name and not holder:FindFirstChild(name)then
+                local source=sourceFor(Catalog.byId[id])
+                if self.closed then return end
+                local model=source and NativeGacha.previewModel(source,Catalog.byId[id],name)
+                if model then table.insert(previewCopies,model);model.Parent=holder else table.insert(missing,id)end
+            end
+        end end
+        self.missingPreviewIds=missing
+        playerGui:SetAttribute("BloxCatalogMissingRollModels",table.concat(missing,","))
+    end
+    local function restoreLabels()
+        for label,saved in pairs(self.labels)do
+            if label.Parent and label.Text==saved.written then label.Text=saved.original end
+            self.labels[label]=nil
+        end
+    end
+    function self:resetProgress()
+        if self.prompt or self.pending or self.ownsSpinner or self.preparing then return false,"Finish the current roll first."end
+        state.rollProgress={rolls=0};self.lastBonusAwards={}
+        onChange("Bonus milestones reset. Received items kept.")
+        return true
+    end
+    function self:openShop(spin)
+        local ok,why=pcall(function()
+            local controller=require(spin and rs.Controllers.UI.GachaWindow or rs.Controllers.UI.Shop)
+            if spin then NativeShop.present(controller.Open,controller,"PremiumChromaticWinterGacha26")
+            else NativeShop.present(controller.Open,controller)end
+        end)
+        return ok,not ok and tostring(why)or nil
+    end
+    function self:refreshProgress()
+        if not active()then restoreLabels();return end
+        local byId={};for _,row in ipairs(NativeGacha.milestones(state.rollProgress))do byId[row.id]=row end
+        local weights={};for _,row in ipairs(self.rows)do weights[row.id]=row.weight end
+        for _,rootName in ipairs({"ShopMenuRoot","PremiumChromaticWinterGacha26_Window"})do
+            local root=playerGui:FindFirstChild(rootName)
+            if root then for _,label in ipairs(root:GetDescendants())do
+                if label:IsA("TextLabel")and (label.Text:match("^%d+%s*/%s*%d+$")or label.Text:match("^%d+%.?%d*%%$"))then
+                    local parent=label.Parent;local row
+                    while parent and parent~=root do row=byId[parent.Name];if row then break end;parent=parent.Parent end
+                    if row then
+                        local saved=self.labels[label]
+                        if not saved then saved={original=label.Text};self.labels[label]=saved
+                        elseif label.Text~=saved.written then saved.original=label.Text end
+                        if label.Text:find("/",1,true)then saved.written=row.rolls.."/"..row.limit
+                        else saved.written=string.format("%g%%",weights[row.id]or 0)end
+                        label.Text=saved.written
+                    end
+                end
+            end end
+        end
+        for label in pairs(self.labels)do if not label.Parent then self.labels[label]=nil end end
+    end
+    local function closePrompt()
+        if self.prompt then self.prompt:close();self.prompt=nil end
+        self.quote=nil
+    end
+    function self:setRows(rows)
+        local ok,why=NativeGacha.validate(rows);if not ok then return false,why end
+        self.rows={};for _,r in ipairs(rows)do table.insert(self.rows,{id=r.id,weight=r.weight})end
+        state.rollOdds=self.rows
+        return true
+    end
+    function self:queue(quantity)
+        if not active()or not (quantity==1 or quantity==3 or quantity==10)then return false end
+        self.pending=quantity;return true
+    end
+    function self:spin(quantity)
+        if not active()then return false,"Apply visual balance first."end
+        if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
+        local valid,why=NativeGacha.validate(self.rows);if not valid then return false,why end
+        if self.preparing then return false,"Preparing the current roll."end
+        self.preparing=true
+        local session={}
+        local ok,err=xpcall(function()
+            local spinner=require(rs.Controllers.UI.Spinner)
+            assert(not spinner:IsOpen(),"Finish the current spin first.")
+            local rarity=require(rs.Modules.Asset.RarityUtil)
+            local pool,winners,awards={},{},{}
+            local nextProgress,bonusAwards=NativeGacha.advanceProgress(state.rollProgress,quantity)
+            local function entry(id)
+                local item=assert(Catalog.byId[id])
+                return {StorageName=item.storageKey,ImageName=item.name,DisplayName=item.title and item.title~=""and item.title or item.name,ItemId=tonumber(id),ItemType="PhysicalMoveset",
+                    Rarity=assert(rarity.tryGetRarity(item.rarity)),Attributes={IgnoreInNotifications=true}}
+            end
+            for _,r in ipairs(self.rows)do if r.weight>0 then table.insert(pool,entry(r.id))end end
+            for _=1,quantity do
+                local id=NativeGacha.choose(self.rows)
+                local winner=entry(id);winner._UID=game.HttpService:GenerateGUID(false)
+                table.insert(winners,winner);table.insert(awards,id)
+            end
+            local grants=table.clone(awards)
+            for _,id in ipairs(bonusAwards)do
+                table.insert(grants,id)
+                local winner=entry(id);winner._UID=game.HttpService:GenerateGUID(false);winner.Attributes.BonusItem=true
+                table.insert(winners,winner)
+            end
+            preparePreviews(grants)
+            assert(active(),"Roll cancelled while preparing models.")
+            assert(not spinner:IsOpen(),"Finish the current spin first.")
+            -- Only the existing presentation controller runs. No purchase or
+            -- gacha remotes, receipt signals, or server rewards are invoked.
+            clearSpinnerOwner()
+            self.ownsSpinner=true
+            local preview=require(rs.Controllers.UI.Spinner.Components.PreviewModel)
+            local original=preview.new
+            local originalFind=preview.TryFindById
+            local wrapper=function(...)return NativeShop.present(original,...)end
+            local findWrapper=function(holder,id)
+                local item=Catalog.byId[tostring(id)]
+                if item and not NativeGacha.shouldPreview(item)then return nil end
+                return originalFind(holder,id)
+            end
+            preview.new=wrapper
+            preview.TryFindById=findWrapper
+            restorePreviewRenderer=function()
+                if preview.new==wrapper then preview.new=original end
+                if preview.TryFindById==findWrapper then preview.TryFindById=originalFind end
+            end
+            self.spinnerClose=spinner.OnClose(function()
+                clearSpinnerOwner();clearPreviews()
+                task.defer(function()
+                    if not session.committed or session.notified or not active()then return end
+                    session.notified=true
+                    self.lastSummary=NativeGacha.summary(grants)
+                    NativeShop.notify("Congratulations! You unboxed...")
+                    for _,row in ipairs(self.lastSummary)do NativeShop.notify("<Color=Green><"..row.name.."><Color=/> <Color=White>("..row.count.."x)<Color=/>")end
+                    onChange("Roll rewards received: "..#grants.." item(s).")
+                end)
+            end)
+            local character=game:GetService("Players").LocalPlayer.Character
+            local tool=character and character:FindFirstChildOfClass("Tool")
+            if tool and tool:GetAttribute("BloxCatalogOwned")then character.Humanoid:UnequipTools()end
+            NativeGacha.present(spinner,winners,pool,"PremiumChromaticWinterGacha26")
+            assert(spinner:IsOpen(),"Native Spinner could not open.")
+            local added,message=NativeGacha.award(state,grants);assert(added,message)
+            state.rollProgress=nextProgress;self.lastBonusAwards=bonusAwards
+            self.lastAwards=awards
+            session.committed=true
+            local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
+            onChange("Local roll complete: "..quantity.." result(s)."..(#names>0 and " Bonus: "..table.concat(names,", ")or ""),
+                #names>0 and "<Color=Yellow>Bonus unlocked: "..table.concat(names,", ").."<Color=/>"or nil)
+            self:refreshProgress()
+            playerGui:SetAttribute("BloxCatalogLastRollCount",quantity)
+        end,debug.traceback)
+        self.preparing=false
+        if not ok and self.ownsSpinner then
+            local loaded,spinner=pcall(require,rs.Controllers.UI.Spinner)
+            if loaded then pcall(spinner.Close,spinner)end
+            clearSpinnerOwner()
+        end
+        if not ok then clearPreviews()end
+        return ok,not ok and tostring(err)or nil
+    end
+    function self:checkout(quantity,price,item)
+        if not active()then return false,"Apply visual balance first."end
+        if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
+        if self.prompt or self.pending then return false,"Finish the current purchase first."end
+        local ok,why=NativeGacha.validate(self.rows);if not ok then return false,why end
+        local cost=Inventory.shopPrice(state,price)
+        if not cost or cost>state.balance.robux then return false,"Insufficient visual Robux."end
+        local visualItem=item
+        if not visualItem then
+            local loaded,result=pcall(function()
+                local products=purchaseItems or require(rs.Modules.Gacha.SharedGachaConfig).PURCHASE_ITEMS.PremiumChromaticWinterGacha26
+                local definition=require(rs.ItemConfig).tryGet(products["X"..quantity])
+                local sprite=definition and definition.Display and definition.Display.Sprite
+                if not sprite or type(sprite.Image)~="string"then return nil end
+                return {icon=sprite.Image,
+                    iconRectOffset=sprite.ImageRectOffset and {sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y},
+                    iconRectSize=sprite.ImageRectSize and {sprite.ImageRectSize.X,sprite.ImageRectSize.Y}}
+            end)
+            if loaded then visualItem=result end
+        end
+        visualItem=visualItem or Catalog.byId["1746"]
+        local balance=state.balance
+        local q={quantity=quantity,price=price,cost=cost,available=balance.robux,balance=balance,discount=balance.plusDiscount,item=item}
+        self.quote=q
+        local function show(completed)
+            self.prompt=RobloxPrompt.open(playerGui,{productName="Spin",icon=visualItem.icon,
+                iconRectOffset=visualItem.iconRectOffset,iconRectSize=visualItem.iconRectSize,
+                balance=balance.robux,price=price,cost=cost,
+                plusOffer=not q.discount,
+                onPlus=function()
+                    if self.quote~=q or q.paid or not active()or state.balance~=balance or balance.robux~=q.available or balance.plusDiscount~=q.discount then return end
+                    closePrompt();balance.plusDiscount=true;q.discount=true;q.cost=Inventory.shopPrice(state,price);cost=q.cost
+                    self.quote=q;show(false);onChange("Visual Plus enabled.")
+                end,
+                discountLabel=cost<price and ("Saving "..(price-cost).." with Plus")or nil,resultText="You have successfully bought Spin."},completed,function()
+                if self.quote~=q or not active()or state.balance~=balance or balance.robux~=q.available or balance.plusDiscount~=q.discount then closePrompt();onChange("Balance changed. Open checkout again.");return end
+                if not self.prompt:ready()or q.paid then return end
+                q.paid=true;balance.robux-=cost
+                self.prompt:close();self.prompt=nil
+                show(true);onChange("Simulated Spin purchase completed.")
+            end,function()
+                local paid=q.paid;closePrompt();if paid then self:queue(quantity)end
+            end)
+        end
+        show(false);return true
+    end
+    local function visible(node)
+        while node and node~=playerGui do
+            if node:IsA("GuiObject")and not node.Visible or node:IsA("ScreenGui")and not node.Enabled then return false end
+            node=node.Parent
+        end
+        return true
+    end
+    local function restore(button,cover)
+        cover.connection:Disconnect();cover.clone:Destroy()
+        if button.Parent then button.Visible=cover.visible;button.Interactable=cover.interactable;button.Selectable=cover.selectable end
+        self.covers[button]=nil
+    end
+    function self:refresh()
+        self:refreshProgress()
+        for button,cover in pairs(self.covers)do if not active()or not button.Parent then restore(button,cover)end end
+        if not active()then if self.prompt then closePrompt()end;self.pending=nil;return end
+        if not purchaseItems then
+            local ok,config=pcall(function()return require(rs.Modules.Gacha.SharedGachaConfig)end)
+            if ok then purchaseItems=config.PURCHASE_ITEMS.PremiumChromaticWinterGacha26 end
+        end
+        for _,rootName in ipairs({"ShopMenuRoot","GachaWindowRoot","GachaWindow","PremiumChromaticWinterGacha26_Window"})do
+            local root=playerGui:FindFirstChild(rootName)
+            if root then for _,button in ipairs(root:GetDescendants())do
+                if button:IsA("GuiButton")and not button:GetAttribute("BloxCatalogRollCover")and not self.covers[button]then
+                    local ancestor=button.Parent
+                    while ancestor and ancestor~=root and ancestor.Name~="PurchaseButtons"do
+                        if ancestor:GetAttribute("BloxCatalogRollCover")then ancestor=nil;break end
+                        ancestor=ancestor.Parent
+                    end
+                    if ancestor and ancestor.Name=="PurchaseButtons"then
+                        local quantity=NativeGacha.buttonQuantity(button,ancestor,purchaseItems or {})
+                        if quantity==1 or quantity==3 or quantity==10 then
+                            local clone=button:Clone()
+                            if clone then
+                                for _,n in ipairs(clone:GetDescendants())do if n:IsA("LuaSourceContainer")then n:Destroy()end end
+                                local collection=game:GetService("CollectionService")
+                                local nodes=clone:GetDescendants();table.insert(nodes,clone)
+                                for _,n in ipairs(nodes)do for _,tag in ipairs(collection:GetTags(n))do collection:RemoveTag(n,tag)end end
+                                clone.Name="BloxCatalogRollCover";clone:SetAttribute("BloxCatalogRollCover",true);clone.Interactable=true;clone.Active=true
+                                local cover={clone=clone,visible=button.Visible,interactable=button.Interactable,selectable=button.Selectable}
+                                cover.connection=clone.Activated:Connect(function()
+                                    if not active()or not visible(clone)then return end
+                                    local price=NativeGacha.buttonPrice(button)
+                                    if not price then onChange("Native roll price unavailable. Reopen Shop.");return end
+                                    local ok,why=self:checkout(quantity,price);if not ok then onChange(why)end
+                                end)
+                                self.covers[button]=cover;clone.Parent=button.Parent;button.Visible=false;button.Interactable=false;button.Selectable=false
+                            end
+                        end
+                    end
+                end
+            end end
+        end
+        if self.pending and not self.prompt and not playerGui:FindFirstChild("BloxCatalogCheckout")then
+            local quantity=self.pending;self.pending=nil
+            local ok,why=self:spin(quantity);if not ok then onChange(why)end
+        end
+    end
+    function self:close()
+        self.closed=true;self.pending=nil;closePrompt()
+        restoreLabels()
+        if self.heartbeat then self.heartbeat:Disconnect();self.heartbeat=nil end
+        for button,cover in pairs(self.covers)do restore(button,cover)end
+        if self.ownsSpinner then
+            local ok,spinner=pcall(require,rs.Controllers.UI.Spinner)
+            if ok and spinner:IsOpen()then pcall(spinner.Close,spinner)end
+        end
+        clearSpinnerOwner()
+        clearPreviews()
+    end
+    self.heartbeat=game:GetService("RunService").Heartbeat:Connect(function(dt)
+        if self.prompt then self.prompt:step(dt)end
+    end)
+    return self
+end
+return NativeGacha

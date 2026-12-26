@@ -4,6 +4,7 @@ local NativeItems = require(script.Parent.NativeItems)
 local NativeEquip = require(script.Parent.NativeEquip)
 local NativeAbilities = require(script.Parent.NativeAbilities)
 local NativeShop = require(script.Parent.NativeShop)
+local NativeGacha = require(script.Parent.NativeGacha)
 local NativeTrade = require(script.Parent.NativeTrade)
 local TradeIdentity = require(script.Parent.TradeIdentity)
 local TradeLayout = require(script.Parent.TradeLayout)
@@ -52,7 +53,7 @@ function UI.start()
     local state = Inventory.new()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
-    local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
+    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true}
     local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
         env=env,readfile=readfile,writefile=writefile})
     local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
@@ -110,8 +111,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.79", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.79");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.81", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.81");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -138,13 +139,13 @@ function UI.start()
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
-        local top = tab=="Trade"and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
+        local top = (tab=="Trade"or tab=="Shop Spin")and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
         quickActions.Position = UDim2.fromOffset(12, top)
         quickActions.Size = UDim2.new(1, -24, 0, 44)
         if quickActions.Visible then top += 52 end
         content.Position = UDim2.fromOffset(12, top)
-        content.Size = UDim2.new(1, -24, 1, -top -(tab=="Trade"and 32 or 64))
+        content.Size = UDim2.new(1, -24, 1, -top -((tab=="Trade"or tab=="Shop Spin")and 32 or 64))
     end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
@@ -156,7 +157,7 @@ function UI.start()
             local ok,notification=pcall(require,module)
             if ok and alive and (not isCurrent or isCurrent())
                 and type(notification)=="table"and type(notification.new)=="function"then
-                local displayed=pcall(function()notification.new(notificationText):Display()end)
+                local displayed=NativeShop.notify(notificationText)
                 gui:SetAttribute(attribute,displayed and "Displayed"or "Failed")
             elseif alive then
                 gui:SetAttribute(attribute,"Unavailable")
@@ -280,7 +281,7 @@ function UI.start()
         gui:SetAttribute("VisualPlusDiscount",state.balance.plusDiscount)
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
-        if tab=="Balance"then render()end
+        if tab=="Balance"or tab=="Shop Spin"then render()end
         if message then tell(message)end
         if notificationText then
             local balance=state.balance
@@ -288,6 +289,18 @@ function UI.start()
         end
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
+    local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
+        return sourceFor(item)or fruitModels:load(item)
+    end)
+    shopGifts.onPurchase=function(item,username)
+        if username~=player.Name then return end
+        local quantity=NativeGacha.quantity(item)
+        if quantity then rolls:queue(quantity)
+        else
+            local added,why=Inventory.add(state,item)
+            if not added then tell(why)end
+        end
+    end
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
@@ -327,7 +340,7 @@ function UI.start()
                 tradeClone:Leave()
             end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
-            nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
+            nativeEquip:refresh();shopGifts:refresh();rolls:refresh();task.wait(0.2)
         end
     end)
     local function useVisual(item)
@@ -456,7 +469,7 @@ function UI.start()
     end
     local function settings()
         local body = openModal("Utilities")
-        for index, key in ipairs({"Visual", "Balance", "Gift Perm", "Icons", "Preview3D"}) do
+        for index, key in ipairs({"Visual", "Balance", "Shop Spin", "Icons", "Preview3D"}) do
             local control
             control = button(body, "Toggle" .. key, key .. ": " .. (flags[key] and "ON" or "OFF"),
                 UDim2.fromOffset(4, (index - 1) * 52), UDim2.new(1, -8, 0, 44), function()
@@ -480,18 +493,6 @@ function UI.start()
         resize()
     end)
     layoutToggle.TextSize=11
-    local function showGift(item)
-        local body = openModal("Gift Perm simulation")
-        text(body, "GiftItem", item.name .. " / ID " .. item.id, UDim2.fromOffset(4, 4), UDim2.new(1, -8, 0, 50), 15)
-        local recipient = box(body, "Recipient", "Recipient username", UDim2.fromOffset(4, 66), UDim2.new(1, -8, 0, 44))
-        button(body, "RecordGift", "Record simulated gift", UDim2.fromOffset(4, 126), UDim2.new(1, -8, 0, 44), function()
-            if Inventory.gift(state, item, recipient.Text) then
-                gui:SetAttribute("GiftCount", #state.gifts)
-                closeModal(); tell("Simulated gift recorded for " .. state.gifts[1].recipient)
-            else tell("Use a username of 3–20 letters, digits or underscores.") end
-        end, colors.green)
-        text(body, "Scope", "Gifts are recorded inside this simulator.", UDim2.fromOffset(4, 190), UDim2.new(1, -8, 0, 55), 12, true)
-    end
     updateQuantity = function()
         local count = 0
         for _, row in pairs(state.items) do count += row.count end
@@ -499,6 +500,67 @@ function UI.start()
     end
 
     local scrollContext, allShopBusy
+    local function rollSettings()
+        local body=openModal("Fruit roll chances")
+        text(body,"RollInfo","Local roll odds · Total must be 100%",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),13,true)
+        local filter=box(body,"FindRollFruit","Search fruit / skin",UDim2.fromOffset(4,34),UDim2.new(1,-8,0,34))
+        local list=make("ScrollingFrame",body,{Name="RollChances",Position=UDim2.fromOffset(4,78),Size=UDim2.new(1,-8,1,-142),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=5,CanvasSize=UDim2.new()})
+        local weights={};for _,v in ipairs(rolls.rows)do weights[v.id]=v.weight end
+        local options={}
+        for _,item in pairs(Catalog.byId)do if item.category=="Fruits"or item.isPhysicalFruit then table.insert(options,item)end end
+        table.sort(options,function(a,b)
+            local selectedA,selectedB=(weights[a.id]or 0)>0,(weights[b.id]or 0)>0
+            if selectedA~=selectedB then return selectedA end
+            return a.name<b.name
+        end)
+        local inputs,frames={},{}
+        for index,item in ipairs(options)do
+            local y=(index-1)*48
+            local row=make("Frame",list,{Name="Odds_"..item.id,Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,0,0,44),BackgroundTransparency=1})
+            frames[item.id]=row
+            image(row,item,UDim2.fromOffset(0,3),UDim2.fromOffset(38,38))
+            text(row,"Fruit_"..item.id,item.name,UDim2.fromOffset(44,0),UDim2.new(1,-132,0,44),12)
+            local input=box(row,"Chance_"..item.id,"%",UDim2.new(1,-82,0,3),UDim2.fromOffset(70,38))
+            input.Text=tostring(weights[item.id]or 0);inputs[item.id]=input
+        end
+        list.CanvasSize=UDim2.fromOffset(0,#options*48)
+        filter:GetPropertyChangedSignal("Text"):Connect(function()
+            local y=0;local query=filter.Text:lower()
+            for _,item in ipairs(options)do
+                local row=frames[item.id];row.Visible=item.name:lower():find(query,1,true)~=nil
+                if row.Visible then row.Position=UDim2.fromOffset(0,y);y+=48 end
+            end
+            list.CanvasSize=UDim2.fromOffset(0,y);list.CanvasPosition=Vector2.zero
+        end)
+        button(body,"ResetRollOdds","Default",UDim2.new(0,4,1,-52),UDim2.new(1/3,-8,0,44),function()
+            local defaults={};for _,v in ipairs(NativeGacha.defaults())do defaults[v.id]=v.weight end
+            for id,input in pairs(inputs)do input.Text=tostring(defaults[id]or 0)end
+        end)
+        button(body,"NormalizeRollOdds","To 100%",UDim2.new(1/3,4,1,-52),UDim2.new(1/3,-8,0,44),function()
+            local values,total,largest={},0,nil
+            for _,item in ipairs(options)do
+                local n=tonumber(inputs[item.id].Text)
+                if not n or n~=n or n<0 or n>100 then tell("Each chance must be between 0 and 100%.");return end
+                values[item.id]=n;total+=n
+                if not largest or n>values[largest]then largest=item.id end
+            end
+            if total<=0 then tell("Enter at least one positive chance.");return end
+            local cents,sum={},0
+            for id,n in pairs(values)do cents[id]=math.floor(n/total*10000+.5);sum+=cents[id]end
+            cents[largest]+=10000-sum
+            for id,n in pairs(cents)do inputs[id].Text=string.format("%.2f",n/100)end
+        end)
+        button(body,"ApplyRollOdds","Apply",UDim2.new(2/3,4,1,-52),UDim2.new(1/3,-8,0,44),function()
+            local rows={}
+            for _,item in ipairs(options)do
+                local weight=tonumber(inputs[item.id].Text)
+                if not weight or weight<0 or weight>100 then tell("Each chance must be between 0 and 100%.");return end
+                if weight>0 then table.insert(rows,{id=item.id,weight=weight})end
+            end
+            local ok,why=rolls:setRows(rows)
+            if ok then closeModal();tell("Local roll odds saved.")else tell(why)end
+        end,colors.green)
+    end
     render = function()
         if not alive then return end
         tradeRefresh=nil
@@ -526,21 +588,66 @@ function UI.start()
             text(quickActions, "Scope", "Stored copies · separate quantity\nReal Permanent keeps native skills", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
         end
         local navigation = {"Inventory", "Added", "Avatar", "Trade"}
-        for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
+        for _, key in ipairs({"Visual", "Balance", "Shop Spin"}) do
             if flags[key] then table.insert(navigation, key) end
         end
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
                 if key == "Avatar" then closeModal() end
-                tab = key; category = key == "Visual" and "Swords" or key == "Gift Perm" and "Permanent" or "Fruits"
+                tab = key; category = key == "Visual" and "Swords" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()
             end, key == tab and colors.edge or nil)
-            nav[key].TextSize=panel.Size.X.Offset<380 and 10 or panel.Size.X.Offset<500 and 11 or 12
+            nav[key].TextSize=key=="Shop Spin"and panel.Size.X.Offset<380 and 9 or panel.Size.X.Offset<380 and 10 or panel.Size.X.Offset<500 and 11 or 12
         end
         avatarHost.Visible = tab == "Avatar"
-        info.Visible = tab ~= "Avatar" and tab ~= "Trade" and gui.AbsoluteSize.Y >= 540
+        info.Visible = tab ~= "Avatar" and tab ~= "Trade" and tab~="Shop Spin" and gui.AbsoluteSize.Y >= 540
         content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar" and tab ~= "Trade"; footer.Visible = tab ~= "Avatar" and tab ~= "Trade"
-        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"and tab~="Shop Spin"
+        if tab=="Shop Spin"then
+            tabs.Visible=false;footer.Visible=false
+            text(content,"SpinTitle","SHOP SPIN",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
+            text(content,"SpinScope","Winter box · Local preview",UDim2.fromOffset(4,30),UDim2.new(1,-8,0,24),12,true)
+            button(content,"OpenShop","Open Shop",UDim2.fromOffset(4,62),UDim2.new(.5,-8,0,38),function()
+                local ok,why=rolls:openShop(false);if not ok then tell(why)end
+            end)
+            button(content,"OpenSpin","Open Spin",UDim2.new(.5,4,0,62),UDim2.new(.5,-8,0,38),function()
+                local ok,why=rolls:openShop(true);if not ok then tell(why)end
+            end,colors.edge)
+            text(content,"SpinBalance","Visual Robux: "..tostring(state.balance.robux)..(state.balance.applied and " · ON"or " · OFF"),UDim2.fromOffset(4,108),UDim2.new(1,-8,0,24),12)
+            local amount=box(content,"SpinRobux","Visual Robux",UDim2.fromOffset(4,140),UDim2.new(2/3,-8,0,38));amount.Text=tostring(state.balance.robux)
+            button(content,"ApplySpinBalance","Apply",UDim2.new(2/3,4,0,140),UDim2.new(1/3,-8,0,38),function()
+                if Inventory.setBalance(state,amount.Text)then balanceChanged("Visual balance applied.")else tell("Enter a valid whole number.")end
+            end,colors.edge)
+            button(content,"SpinPlus","Plus 10%: "..(state.balance.plusDiscount and "ON"or "OFF"),UDim2.fromOffset(4,186),UDim2.new(.5,-8,0,36),function()
+                state.balance.plusDiscount=not state.balance.plusDiscount;balanceChanged("Visual discount updated.")
+            end,state.balance.plusDiscount and colors.edge or nil)
+            button(content,"StopSpinPreview","Reset balance",UDim2.new(.5,4,0,186),UDim2.new(.5,-8,0,36),function()
+                Inventory.resetBalance(state);balanceChanged("Visual balance reset.")
+            end)
+            for index,n in ipairs({1,3,10})do
+                button(content,"SpinBuy"..n,"x"..n.." Roll",UDim2.new((index-1)/3,4,0,230),UDim2.new(1/3,-8,0,40),function()
+                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                end,colors.green)
+            end
+            button(content,"EditSpinOdds","Edit chances",UDim2.fromOffset(4,278),UDim2.new(.5,-8,0,38),rollSettings)
+            button(content,"DefaultSpinOdds","Default chances",UDim2.new(.5,4,0,278),UDim2.new(.5,-8,0,38),function()
+                rolls:setRows(NativeGacha.defaults());tell("Default roll chances restored.")
+            end)
+            text(content,"SpinMilestones","Bonus · "..state.rollProgress.rolls.." rolls",UDim2.fromOffset(4,328),UDim2.new(.5,-8,0,30),12)
+            button(content,"ResetMilestones","Reset milestones",UDim2.new(.5,4,0,326),UDim2.new(.5,-8,0,34),function()
+                local ok,why=rolls:resetProgress();if not ok then tell(why)end
+            end)
+            text(content,"BonusInfo","Each bonus is received once per reset.",UDim2.fromOffset(4,364),UDim2.new(1,-8,0,30),11,true)
+            for index,row in ipairs(NativeGacha.milestones(state.rollProgress))do
+                local y=400+(index-1)*48
+                local card=make("Frame",content,{Name="Bonus_"..row.id,Position=UDim2.fromOffset(4,y),Size=UDim2.new(1,-8,0,42),BackgroundColor3=colors.surface,BorderSizePixel=0})
+                round(card);image(card,Catalog.byId[row.id],UDim2.fromOffset(4,4),UDim2.fromOffset(30,30))
+                text(card,"Name",Catalog.byId[row.id].name,UDim2.fromOffset(40,2),UDim2.new(1,-120,0,34),11)
+                text(card,"Progress",row.rolls.."/"..row.limit..(row.received and " ✓"or ""),UDim2.new(1,-78,0,2),UDim2.fromOffset(74,34),11,row.received)
+                make("Frame",card,{Name="Fill",Position=UDim2.new(0,0,1,-3),Size=UDim2.new(row.rolls/row.limit,0,0,3),BackgroundColor3=row.received and colors.green or colors.edge,BorderSizePixel=0})
+            end
+            return
+        end
         if tab == "Avatar" then return end
         if tab == "Trade"then
             if chatOpen then
@@ -775,7 +882,13 @@ function UI.start()
                 Inventory.resetBalance(state)
                 balanceChanged("Visual balance reset.")
             end)
-            text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,30),12,true)
+            button(content,"RollOdds","Fruit roll chances",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,40),rollSettings)
+            for i,n in ipairs({1,3,10})do
+                button(content,"BuyRoll"..n,"x"..n.." Roll",UDim2.new((i-1)/3,4,0,416),UDim2.new(1/3,-8,0,40),function()
+                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                end,colors.green)
+            end
+            text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,468),UDim2.new(1,-8,0,30),12,true)
             return
         end
         local categoryTabs = tab == "Inventory" and {"Fruits", "Permanent", "Fruit Skins", "Premium", "Wardrobe"}
@@ -809,14 +922,7 @@ function UI.start()
         button(footer, "Previous", "<", UDim2.new(), UDim2.new(0.12, 0, 1, 0), function() page -= 1; render() end)
         text(footer, "Page", page .. " / " .. pages .. " • " .. #rows .. " items", UDim2.fromScale(0.14, 0), UDim2.new(0.37, 0, 1, 0), 11, true)
         button(footer, "Next", ">", UDim2.fromScale(0.52, 0), UDim2.new(0.12, 0, 1, 0), function() page += 1; render() end)
-        if tab == "Gift Perm" then
-            button(footer, "History", "History", UDim2.fromScale(0.67, 0), UDim2.new(0.33, 0, 1, 0), function()
-                local body = openModal("Simulated gift history")
-                local lines = {}
-                for _, gift in ipairs(state.gifts) do table.insert(lines, gift.name .. " → " .. gift.recipient) end
-                text(body, "History", #lines > 0 and table.concat(lines, "\n") or "No simulated gifts.", UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, math.max(60, #lines * 44)), 13)
-            end)
-        elseif tab == "Visual" then
+        if tab == "Visual" then
             button(footer, "RestoreVisual", "Restore visuals", UDim2.fromScale(0.67, 0), UDim2.new(0.33, 0, 1, 0), function()
                 for id, row in pairs(state.items) do
                     if row.visual then
@@ -893,10 +999,9 @@ function UI.start()
                         equip(item)
                     end,(available or hotbarOnly)and colors.green or colors.surface)
                 end
-                local action=button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
+                local action=button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
-                        elseif tab == "Gift Perm" then showGift(item)
                         else
                             local ok, err = Inventory.add(state, item)
                             if ok then
@@ -1063,7 +1168,7 @@ function UI.start()
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
-        shopGifts:close()
+        rolls:close();shopGifts:close()
         trade:close()
         if nativeDialogue then nativeDialogue:close() end
         if state.native then

@@ -29,5 +29,21 @@ return function(Session)
  assert(Session.new(api):load().items['1'].count==3)
  copy.balance.robux=200;assert(settings:save(copy));files['BloxCatalog_Session_1_2.json']='broken'
  assert(Session.new(api):load().balance.robux==500,'Recover the previous valid setup when the main file is damaged')
+ local fruitCatalog={a={id='a',category='Fruits'},b={id='b',isPhysicalFruit=true}}
+ local target={items={},balance={}}
+ Session.restore({version=1,rollOdds={{id='a',weight=25},{id='b',weight=75}}},target,fruitCatalog,{})
+ assert(target.rollOdds[2].weight==75)
+ local saved=Session.snapshot(target,{})
+ local roundTrip={items={},balance={}}
+ Session.restore(saved,roundTrip,fruitCatalog,{})
+ assert(roundTrip.rollOdds[1].weight==25)
+ Session.restore({version=1,rollOdds={{id='a',weight=100},{id='a',weight=0}}},roundTrip,fruitCatalog,{})
+ assert(roundTrip.rollOdds[1].weight==25,'Invalid duplicate odds must not replace saved settings')
+ target.rollProgress={rolls=75}
+ local milestoneSave=Session.snapshot(target,{})
+ target.rollProgress.rolls=100
+ assert(milestoneSave.rollProgress.rolls==75,'Snapshot must not share mutable progress')
+ Session.restore(milestoneSave,roundTrip,fruitCatalog,{})
+ assert(roundTrip.rollProgress.rolls==75,'Reload keeps bonus progress and prevents repeat rewards')
  return true
 end
