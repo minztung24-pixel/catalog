@@ -67,6 +67,64 @@ function NativeGacha.milestones(value)
     for _,v in ipairs(bonusTrack)do table.insert(rows,{id=v[1],limit=v[2],rolls=math.min(progress.rolls,v[2]),received=progress.rolls>=v[2]})end
     return rows
 end
+local function progressLimit(label)
+    if not(label:IsA("TextLabel")or label:IsA("TextButton"))then return nil end
+    local plain=label.Text:gsub("<[^>]*>","")
+    return tonumber(plain:match("^%s*%d+%s*/%s*(%d+)%s*$"))
+end
+-- Shop tiles use layout keys rather than item IDs. Match the complete Winter
+-- milestone group, never a lone fraction elsewhere in the Shop.
+function NativeGacha.progressLabels(root)
+    local byLimit,byId={},{}
+    for _,v in ipairs(bonusTrack)do byLimit[v[2]]=v[1];byId[v[1]]=true end
+    local nodes=root:GetDescendants();local targets,banners={},{}
+    for _,node in ipairs(nodes)do
+        if progressLimit(node)==175 then
+            local parent=node.Parent
+            while parent and parent~=root do
+                if banners[parent]then break end
+                local found={}
+                for _,child in ipairs(parent:GetDescendants())do
+                    local limit=progressLimit(child);if byLimit[limit]then found[limit]=true end
+                end
+                local complete=true
+                for limit in pairs(byLimit)do if not found[limit]then complete=false;break end end
+                if complete then banners[parent]=true;break end
+                parent=parent.Parent
+            end
+        end
+    end
+    for _,node in ipairs(nodes)do
+        if node:IsA("TextLabel")or node:IsA("TextButton")then
+            local limit=progressLimit(node);local parent=node.Parent;local layoutId
+            while parent and parent~=root do
+                if byId[parent.Name]then targets[node]=parent.Name;break end
+                local index=tonumber(parent.Name:match("^Fruit(%d+)$"))
+                if index and bonusTrack[index]then layoutId=bonusTrack[index][1]end
+                if banners[parent]then targets[node]=byLimit[limit]or layoutId;break end
+                parent=parent.Parent
+            end
+        end
+    end
+    return targets
+end
+function NativeGacha.counterText(template,rolls,limit)
+    local count=0
+    local function replace(chunk)
+        return(chunk:gsub("%d+",function(value)
+            count+=1
+            return count==1 and tostring(rolls)or count==2 and tostring(limit)or value
+        end))
+    end
+    local parts,cursor={},1
+    while true do
+        local first,last=template:find("<[^>]*>",cursor)
+        if not first then table.insert(parts,replace(template:sub(cursor)));break end
+        table.insert(parts,replace(template:sub(cursor,first-1)))
+        table.insert(parts,template:sub(first,last));cursor=last+1
+    end
+    return table.concat(parts)
+end
 function NativeGacha.advanceProgress(value,quantity)
     assert(type(quantity)=="number"and quantity%1==0 and quantity>=1 and quantity<=10,"Invalid roll count")
     local before=NativeGacha.progress(value).rolls
@@ -231,6 +289,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     function self:resetProgress()
         if self.prompt or self.pending or self.ownsSpinner or self.preparing then return false,"Finish the current roll first."end
         state.rollProgress={rolls=0};self.lastBonusAwards={}
+        self:refreshProgress()
         onChange("Bonus milestones reset. Received items kept.")
         return true
     end
@@ -246,17 +305,17 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         if not active()then restoreLabels();return end
         local byId={};for _,row in ipairs(NativeGacha.milestones(state.rollProgress))do byId[row.id]=row end
         local weights={};for _,row in ipairs(self.rows)do weights[row.id]=row.weight end
-        for _,rootName in ipairs({"ShopMenuRoot","PremiumChromaticWinterGacha26_Window"})do
+        for _,rootName in ipairs({"ShopMenuRoot","GachaWindowRoot","GachaWindow","PremiumChromaticWinterGacha26_Window"})do
             local root=playerGui:FindFirstChild(rootName)
-            if root then for _,label in ipairs(root:GetDescendants())do
-                if label:IsA("TextLabel")and (label.Text:match("^%d+%s*/%s*%d+$")or label.Text:match("^%d+%.?%d*%%$"))then
-                    local parent=label.Parent;local row
-                    while parent and parent~=root do row=byId[parent.Name];if row then break end;parent=parent.Parent end
+            if root then for label,id in pairs(NativeGacha.progressLabels(root))do
+                local plain=label.Text:gsub("<[^>]*>","")
+                if progressLimit(label)or plain:match("^%d+%.?%d*%%$")then
+                    local row=byId[id]
                     if row then
                         local saved=self.labels[label]
                         if not saved then saved={original=label.Text};self.labels[label]=saved
                         elseif label.Text~=saved.written then saved.original=label.Text end
-                        if label.Text:find("/",1,true)then saved.written=row.rolls.."/"..row.limit
+                        if progressLimit(label)then saved.written=NativeGacha.counterText(label.Text,row.rolls,row.limit)
                         else saved.written=string.format("%g%%",weights[row.id]or 0)end
                         label.Text=saved.written
                     end

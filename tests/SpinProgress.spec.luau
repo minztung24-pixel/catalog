@@ -27,12 +27,37 @@ return function(Gacha,Inventory)
     local chance=Instance.new("TextLabel",tile);chance.Text="32%"
     state.balance.applied=true;state.rollProgress={rolls=3}
     local binding=Gacha.new(root,state,function()end,function()return true end)
+    local shop=Instance.new("ScreenGui",root);shop.Name="ShopMenuRoot"
+    local banner=Instance.new("Frame",shop);banner.Name="ChromaticBanner"
+    local outer={}
+    for index,row in ipairs(Gacha.milestones(state.rollProgress))do
+        local tile=Instance.new("Frame",banner);tile.Name="Fruit"..index
+        local value=Instance.new("TextLabel",tile);value.Text="0/"..row.limit;outer[row.id]=value
+    end
+    outer["1746"].RichText=true;outer["1746"].Text='<font color="#ffff00">0</font>/4'
+    local outerChance=Instance.new("TextLabel",outer["1746"].Parent);outerChance.Text="32%"
+    local unrelated=Instance.new("TextLabel",shop);unrelated.Text="0/4"
     assert(binding:setRows({{id="1746",weight=100}}))
     binding:refreshProgress();assert(label.Text=="3/4")
+    assert(outer["1746"].Text=='<font color="#ffff00">3</font>/4',"Outer Shop keeps native styling and matches inner progress")
+    assert(outer["1771"].Text=="3/175"and unrelated.Text=="0/4","Only the complete Winter banner is synchronized")
+    assert(outerChance.Text=="100%","Shop odds follow the same local pool as the inner window")
+    state.rollProgress={rolls=78};binding:refreshProgress()
+    assert(label.Text=="4/4"and outer["1746"].Text=='<font color="#ffff00">4</font>/4')
+    assert(outer["1764"].Text=="75/75"and outer["1743"].Text=="78/100"and outer["1771"].Text=="78/175")
+    banner:Destroy()
+    banner=Instance.new("Frame",shop);banner.Name="RemountedBanner"
+    for index,row in ipairs(Gacha.milestones(state.rollProgress))do
+        local tile=Instance.new("Frame",banner);tile.Name=tostring(index)
+        local value=Instance.new("TextLabel",tile);value.Text="0/"..row.limit;outer[row.id]=value
+    end
+    binding:refreshProgress();assert(outer["1771"].Text=="78/175","Reopened Shop uses persisted progress")
+    state.rollProgress={rolls=3};binding:refreshProgress()
     assert(chance.Text=="100%","Native chance label follows the configured local pool")
     label.Text="1/4";binding:refreshProgress();assert(label.Text=="3/4")
     assert(binding:resetProgress()and state.rollProgress.rolls==0 and state.items["1746"].count==2,"Reset keeps received items")
     binding:refreshProgress();assert(label.Text=="0/4")
+    assert(outer["1771"].Text=="0/175","Reset synchronizes both surfaces immediately")
     binding:close();assert(label.Text=="1/4","Restore the latest native progress when the simulator closes")
     assert(chance.Text=="32%","Restore the native chance label")
     root:Destroy()

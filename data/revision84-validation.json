@@ -1,0 +1,62 @@
+{
+  "version": "12.84",
+  "clientSha256": "664f9a82e6c7b039f6578d8a55f6886d4bc23dcffa1e522cf9a8c3bec6bb1b11",
+  "pythonTests": 9,
+  "luauSuites": [
+    {
+      "ok": true,
+      "name": "FrostboundPreview"
+    },
+    {
+      "ok": true,
+      "name": "NativeGacha"
+    },
+    {
+      "ok": true,
+      "name": "SessionSettings"
+    },
+    {
+      "ok": true,
+      "name": "NativeShop"
+    },
+    {
+      "ok": true,
+      "name": "NativeGachaCheckout"
+    },
+    {
+      "ok": true,
+      "name": "SpinProgress"
+    },
+    {
+      "ok": true,
+      "name": "SpinReveal"
+    },
+    {
+      "ok": true,
+      "name": "RobloxPrompt"
+    },
+    {
+      "ok": true,
+      "name": "PurchaseChoice"
+    },
+    {
+      "ok": true,
+      "name": "NorthRelations"
+    },
+    {
+      "ok": true,
+      "name": "ShopPurchase"
+    },
+    {
+      "ok": true,
+      "name": "GiftHistory"
+    }
+  ],
+  "nativeUi": {
+    "outerEightCounters": true,
+    "innerEightCounters": true,
+    "reopenedShop": true,
+    "savedProgressPreserved": true
+  },
+  "resetTest": "Passed in isolated fixture; user progress was not reset"
+}
