@@ -1,4 +1,4 @@
--- Catalog v12.81 simulator. Snapshot place version 478.
+-- Catalog v12.83 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -728,7 +728,11 @@ local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value>=0 and value<=max and value%1==0 end
 function Session.snapshot(state,flags)
     local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
-        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls}}
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={}}
+    for i,gift in ipairs(state.gifts or {})do
+        if i>50 then break end
+        table.insert(data.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
+    end
     if state.allShop then data.allShop={enabled=state.allShop.enabled,added=table.clone(state.allShop.added)}end
     for id,row in pairs(state.items)do
         local tool=row.tool or row.nativeTool
@@ -741,6 +745,20 @@ function Session.snapshot(state,flags)
 end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
+    if type(data.gifts)=="table"then
+        state.gifts={};local seen={}
+        for i,gift in ipairs(data.gifts)do
+            if i>50 then break end
+            if type(gift)=="table"and type(gift.id)=="string"and gift.id:match("^%d+$")
+                and type(gift.name)=="string"and #gift.name<=200 and type(gift.recipient)=="string"
+                and #gift.recipient>=3 and #gift.recipient<=20 and gift.recipient:match("^[A-Za-z0-9_]+$")
+                and type(gift.uid)=="string"and #gift.uid>0 and #gift.uid<=64 and gift.uid:match("^[%w_%-]+$")and not seen[gift.uid]
+                and integer(gift.sentAt,4102444800)and gift.sentAt>0 and integer(gift.cost,9007199254740991)then
+                seen[gift.uid]=true;table.insert(state.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,
+                    uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
+            end
+        end
+    end
     if type(data.rollProgress)=="table"and integer(data.rollProgress.rolls,9007199254740981)then state.rollProgress={rolls=data.rollProgress.rolls}end
     if type(data.rollOdds)=="table"and #data.rollOdds<=100 then
         local rows,total,seen={},0,{}
@@ -827,8 +845,17 @@ for _, category in ipairs(Catalog.categories) do
         end
     end
 end
+-- Live ItemConfig: North form 1781 -> Dragon moveset 254 -> Permanent 399.
+-- Frostbound skin 1780 adorns North moveset 1778; it has no separate Redeemable.
+for _,id in ipairs({"1777","1771"})do
+    local item=Catalog.byId[id]
+    if item then item.permanentId="399";item.fruitForm="North"end
+end
+if Catalog.byId["1771"]then Catalog.byId["1771"].baseFruitId="1777"end
+if Catalog.byId["399"]then Catalog.byId["399"].searchAliases="Permanent Dragon (North) North Dragon Frostbound"end
 function Catalog.permanentFor(item)
     if not (item.category=="Fruits"or item.isPhysicalFruit)then return nil end
+    if item.permanentId then return Catalog.byId[item.permanentId]end
     local base=item.baseFruitId and Catalog.byId[item.baseFruitId]or item
     if not base then return nil end
     for _,permanent in ipairs(Database.Permanent)do
@@ -837,7 +864,7 @@ function Catalog.permanentFor(item)
     return nil
 end
 function Catalog.matches(item, query)
-    local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or ""}, " "):lower()
+    local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or "",item.searchAliases or ""}, " "):lower()
     query = query:match("^%s*(.-)%s*$"):lower()
     return text:find(query, 1, true) ~= nil
 end
@@ -17757,9 +17784,14 @@ function Inventory.gift(state, item, username)
     username = username:match("^%s*(.-)%s*$")
     if not (item.category == "Permanent" or item.category == "Premium" and item.shopGift == true)
         or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
-    table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username})
+    table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username,
+        uid=game:GetService("HttpService"):GenerateGUID(false),sentAt=os.time()})
+    state.giftHistoryRevision=(state.giftHistoryRevision or 0)+1
     if #state.gifts > 50 then table.remove(state.gifts) end
     return true
+end
+function Inventory.resetGiftHistory(state)
+    state.gifts={};state.giftHistoryRevision=(state.giftHistoryRevision or 0)+1
 end
 function Inventory.buyGift(state,item,username,price)
     if not state.balance.applied then return false,"Apply a visual balance first." end
@@ -18295,8 +18327,13 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             local storage=game:GetService("ReplicatedStorage")
             local shop=require(storage.Shop)
             local product
+            if type(shop.match)=="function"then
+                local matched=shop.match(tonumber(item.id))
+                local native=matched and matched:asNullable()
+                product=native and native:ToLegacy():asNullable()
+            end
             for _,candidate in pairs(shop.mapToLegacy(shop.LIBRARY.ALL))do
-                if candidate.gift==true and tonumber(candidate.ItemId)==tonumber(item.id)then product=candidate;break end
+                if not product and candidate.gift==true and tonumber(candidate.ItemId)==tonumber(item.id)then product=candidate;break end
             end
             assert(product,"This item has no native gift product.")
             local controller=require(storage.Controllers.UI.GiftWindow)
@@ -18510,6 +18547,300 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
     if Run:IsRunning() and Run:IsClient()then heartbeat=Run.Heartbeat:Connect(function(dt)binding:step(dt)end)end
     return binding
 end
+function NativeShop.commitPurchase(state,awards,price)
+    local cost=Inventory.shopPrice(state,price)
+    if not state.balance.applied or not cost or cost>state.balance.robux then return false,"Insufficient visual Robux."end
+    if type(awards)~="table"or #awards<1 or #awards>50 then return false,"Native product contents unavailable."end
+    local prior={};local undo=state.lastClear
+    for _,item in ipairs(awards)do
+        if type(item)~="table"or type(item.id)~="string"then return false,"Invalid product contents."end
+        if not prior[item.id]then local row=state.items[item.id];prior[item.id]={item=item,count=row and row.count or 0}end
+    end
+    for _,item in ipairs(awards)do
+        local ok,why=Inventory.add(state,item)
+        if not ok then
+            local failures={}
+            for id,saved in pairs(prior)do
+                local row=state.items[id]
+                if row and row.count~=saved.count then
+                    if saved.count==0 then
+                        local restored,errorText=Inventory.clear(state,id);if not restored then table.insert(failures,tostring(errorText))end
+                    else
+                        local restored,errorText=true,nil
+                        if state.native then restored,errorText=state.native:sync(saved.item,saved.count,row.tool and row.tool.Parent~=nil,row.equipped)end
+                        if restored then row.count=saved.count else table.insert(failures,tostring(errorText))end
+                    end
+                end
+            end
+            state.lastClear=undo
+            return false,tostring(why)..(#failures>0 and " / rollback: "..table.concat(failures,"; ")or "")
+        end
+    end
+    state.balance.robux-=cost
+    return true,cost
+end
+
+function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
+    local self={hooks={}};local storage=game:GetService("ReplicatedStorage")
+    local function active()return not self.closed and enabled()and state.balance.applied end
+    local function dismiss()
+        if self.view then self.view:close();self.view=nil end
+        self.quote=nil
+    end
+    local function product(id)
+        local config=require(storage.ItemConfig)
+        local definition=config.match(id):unwrap()
+        assert(definition.Index.IdType=="Redeemable","No native purchase product")
+        local native=require(storage.Shop).match(id):unwrap():ToLegacy():unwrap()
+        assert(not native.nostore,"This product needs its own native redemption flow")
+        local item=Catalog.byId[tostring(id)]
+        if not item then
+            local sprite=assert(definition.Display.Sprite,"Native product icon unavailable")
+            item={id=tostring(id),name=definition.Display.Name or definition.Index.StorageKey,
+                storageKey=definition.Index.StorageKey,idType="Redeemable",category="Premium",rarity="Premium",title="",
+                icon=sprite.Image,shopGift=true}
+            if typeof(sprite.ImageRectOffset)=="Vector2"then item.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+            if typeof(sprite.ImageRectSize)=="Vector2"then item.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+        end
+        local price=definition.Economy and definition.Economy.RobuxPrice
+        assert(Inventory.shopPrice(state,price),"Native product price unavailable")
+        local awards={item}
+        if native.StoreAll==true then
+            awards={}
+            for _,name in ipairs(native.Fruits or {})do
+                local child=assert(config.tryGet(name,"Redeemable"),"Missing bundle product: "..tostring(name))
+                local childId=tostring(child.Index.ItemId)
+                local entry=Catalog.byId[childId]
+                if not entry then
+                    local sprite=assert(child.Display.Sprite,"Bundle icon unavailable")
+                    entry={id=childId,name=child.Display.Name or name,storageKey=child.Index.StorageKey,
+                        idType="Redeemable",category="Premium",rarity="Premium",title="",icon=sprite.Image}
+                    if typeof(sprite.ImageRectOffset)=="Vector2"then entry.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+                    if typeof(sprite.ImageRectSize)=="Vector2"then entry.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+                end
+                table.insert(awards,entry)
+            end
+            assert(#awards>0,"Bundle contents unavailable")
+        end
+        return {item=item,price=price,awards=awards}
+    end
+    function self:checkout(id)
+        if not active()then return false,"Apply visual balance first."end
+        if self.quote or playerGui:FindFirstChild("BloxCatalogCheckout")then return false,"Close the current checkout first."end
+        local ok,q=pcall(resolveProduct or product,id);if not ok then return false,tostring(q)end
+        q.balance=state.balance;q.available=q.balance.robux;q.discount=q.balance.plusDiscount
+        q.cost=Inventory.shopPrice(state,q.price)
+        if q.cost>q.available then return false,"Insufficient visual Robux."end
+        self.quote=q
+        local function valid()
+            return active()and self.quote==q and state.balance==q.balance and state.balance.robux==q.available
+                and state.balance.plusDiscount==q.discount
+        end
+        local function show(completed)
+            local item=q.item
+            self.view=RobloxPrompt.open(playerGui,{productName=item.name,icon=item.icon,
+                iconRectOffset=item.iconRectOffset,iconRectSize=item.iconRectSize,balance=state.balance.robux,
+                price=q.price,cost=q.cost,plusOffer=not q.discount,
+                discountLabel=q.cost<q.price and ("Saving "..(q.price-q.cost).." with Plus")or nil,
+                onPlus=function()
+                    if not valid()or q.paid then return end
+                    self.view:close();self.view=nil;state.balance.plusDiscount=true;q.discount=true
+                    q.cost=Inventory.shopPrice(state,q.price);show(false);onChange("Visual Plus enabled.")
+                end,
+                resultText="You have successfully bought "..item.name.."."},completed,function()
+                if self.quote~=q or q.paid then return end
+                if not valid()then dismiss();onChange("Balance changed. Open Buy again.");return end
+                if not self.view:ready()then return end
+                local purchased,why=NativeShop.commitPurchase(state,q.awards,q.price)
+                if not purchased then dismiss();onChange(why);return end
+                q.paid=true;self.view:close();self.view=nil;show(true)
+                onChange("Purchased locally: "..item.name)
+            end,function()
+                if self.quote~=q then return end
+                local paid=q.paid;dismiss()
+                if paid then onChange(nil,"<Color=Green>Successfully purchased <"..item.name..">!<Color=/>")end
+            end)
+        end
+        local shown,why=pcall(show,false)
+        if not shown then dismiss();return false,tostring(why)end
+        return true
+    end
+    local function buy(id,cancel)
+        if not active()then return false end
+        if cancel then cancel()end
+        local ok,why=self:checkout(id);if not ok then onChange(why)end
+        return true
+    end
+    function self:refresh()
+        if self.closed then return end
+        if not active()and self.quote then dismiss()end
+        if next(self.hooks)or type(hookfunction)~="function"then return end
+        local ok,why=pcall(function()
+            local confirmation=require(storage.React.Components.Shop.ConfirmationDialog)
+            local shop=require(storage.React.Components.Shop)
+            assert(type(confirmation)=="function"and type(shop)=="function","Native Shop UI changed")
+            local originalConfirmation
+            originalConfirmation=hookfunction(confirmation,function(props)
+                -- Winter spin purchases already use their own local spinner checkout.
+                if active()and not(props.ItemId>=1785 and props.ItemId<=1788)then
+                    local updated=table.clone(props)
+                    updated.OnBuy=function()
+                        if not active()then if props.OnCancel then props.OnCancel()end;return end
+                        buy(props.ItemId,props.OnCancel)
+                    end
+                    return originalConfirmation(updated)
+                end
+                return originalConfirmation(props)
+            end)
+            self.hooks[confirmation]=originalConfirmation
+            local originalShop
+            originalShop=hookfunction(shop,function(props)
+                if active()and type(props.OnInteraction)=="function"then
+                    local updated=table.clone(props)
+                    updated.OnInteraction=function(action)
+                        if action.Type=="PurchaseProduct"then
+                            if active()then buy(action.ItemId)end
+                            return
+                        end
+                        return props.OnInteraction(action)
+                    end
+                    return originalShop(updated)
+                end
+                return originalShop(props)
+            end)
+            self.hooks[shop]=originalShop
+        end)
+        if not ok then
+            for fn,original in pairs(self.hooks)do pcall(hookfunction,fn,original)end;table.clear(self.hooks)
+            self.error=tostring(why)
+        end
+    end
+    self.connection=Run.Heartbeat:Connect(function(dt)if self.view then self.view:step(dt)end end)
+    function self:close()
+        self.closed=true;dismiss();self.connection:Disconnect()
+        for fn,original in pairs(self.hooks)do pcall(hookfunction,fn,original)end;table.clear(self.hooks)
+    end
+    return self
+end
+function NativeShop.historyRows(gifts,nativeRows,player)
+    local rows=table.clone(nativeRows or {})
+    for _,gift in ipairs(gifts)do
+        local id=tonumber(gift.id)
+        if id and gift.uid and gift.sentAt and gift.cost then
+            table.insert(rows,{UID="BloxCatalog_"..gift.uid,ItemId=id,SenderUserId=player.UserId,SenderName=player.Name,
+                SentAt=gift.sentAt,ClaimedAt=gift.sentAt,IsFailure=false,RecipientName=gift.recipient,ItemName=gift.name,
+                Message=(gift.recipient==player.Name and "Stored for yourself"or "Sent to @"..gift.recipient).." · "..gift.cost.." Robux"})
+        end
+    end
+    table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt>b.ClaimedAt end;return a.UID<b.UID end)
+    return table.freeze(rows)
+end
+function NativeShop.history(playerGui,state,onChange,enabled)
+    local self={};local storage=game:GetService("ReplicatedStorage")
+    local network,target,original,changed,cache,base,revision,detailsTarget,detailsOriginal
+    local resetHost,resetRoot
+    local function active()return not self.closed and enabled()end
+    local function clearReset()
+        if resetRoot then pcall(resetRoot.unmount,resetRoot);resetRoot=nil end
+        if resetHost then resetHost:Destroy();resetHost=nil end
+    end
+    function self:reset()
+        Inventory.resetGiftHistory(state);cache=nil
+        if changed then changed:Fire("History")end
+        onChange("Gift History reset.")
+    end
+    function self:refresh()
+        if self.closed then return end
+        if not network and type(hookfunction)=="function"and debug and type(debug.getupvalues)=="function"then
+            local ok,why=pcall(function()
+                network=require(storage.Controllers.UI.GiftClaimWindow.GiftNetwork)
+                for _,value in pairs(debug.getupvalues(network.onChanged))do
+                    if type(value)=="table"and type(value.Fire)=="function"and type(value.Connect)=="function"then
+                        assert(not changed,"Ambiguous native History signal");changed=value
+                    end
+                end
+                assert(changed,"Native History signal unavailable")
+                target=network.getEntries
+                original=hookfunction(target,function(category)
+                    local native=original(category)
+                    if category~="History"or not active()then return native end
+                    local current=state.giftHistoryRevision or 0
+                    if not cache or base~=native or revision~=current then
+                        base=native;revision=current;cache=NativeShop.historyRows(state.gifts,native,game.Players.LocalPlayer)
+                    end
+                    return cache
+                end)
+                self.entries=target
+                local React=require(storage.Packages.React)
+                local Gift=require(storage.React.Contexts.GiftClaim.Gift)
+                detailsTarget=require(storage.React.Components.GiftClaim.GiftList.GiftRow.Details)
+                local function child(parent,key,value)
+                    local children=table.clone(parent.props.children);children[key]=value
+                    return React.cloneElement(parent,nil,children)
+                end
+                detailsOriginal=hookfunction(detailsTarget,function(props)
+                    local gift=React.useContext(Gift)
+                    local result=detailsOriginal(props)
+                    if not(active()and gift and gift.RecipientName and gift.UID:match("^BloxCatalog_"))then return result end
+                    local ok,updated=pcall(function()
+                        local sender=result.props.children.Sender
+                        local labels=sender.props.children.Labels
+                        local function escape(text)return text:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;")end
+                        local caption="Sent &lt;"..escape(gift.ItemName).."&gt; to @"..gift.RecipientName
+                        if gift.RecipientName==game.Players.LocalPlayer.Name then caption="Stored &lt;"..escape(gift.ItemName).."&gt; for yourself"end
+                        local title=React.cloneElement(labels.props.children.Title,{Text=caption})
+                        return child(result,"Sender",child(sender,"Labels",child(labels,"Title",title)))
+                    end)
+                    return ok and updated or result
+                end)
+            end)
+            if not ok then
+                if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
+                if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal);detailsTarget=nil;detailsOriginal=nil end
+                network=nil;changed=nil;self.error=tostring(why)
+            end
+        end
+        local current=state.giftHistoryRevision or 0
+        if changed and self.lastRevision~=current then
+            self.lastRevision=current;cache=nil;changed:Fire("History")
+        end
+        local gui=playerGui:FindFirstChild("GiftClaimRoot")
+        local toolbar=gui and gui:FindFirstChild("Toolbar",true)
+        if not active()or not toolbar then clearReset();return end
+        if not resetHost or resetHost.Parent~=toolbar then
+            clearReset()
+            local ok,why=pcall(function()
+                local React=require(storage.Packages.React)
+                local ReactRoblox=require(storage.Packages.ReactRoblox)
+                local Button=require(storage.React.Components.Button)
+                local constants=require(storage.React.CONSTANTS)
+                resetHost=Instance.new("Frame");resetHost.Name="BloxCatalogHistoryReset"
+                resetHost.BackgroundTransparency=1;resetHost.AnchorPoint=Vector2.new(1,.5)
+                resetHost.Position=UDim2.fromScale(1,.5);resetHost.Size=UDim2.fromScale(.2,.9)
+                resetHost.ZIndex=constants.LAYER.RAISED;resetHost.Parent=toolbar
+                resetRoot=ReactRoblox.createRoot(resetHost)
+                NativeShop.present(resetRoot.render,resetRoot,React.createElement(Button,{
+                    Text="Reset History",Size=UDim2.fromScale(1,1),ZIndex=constants.LAYER.RAISED,
+                    ElevatedBackgroundColor3=constants.COLOR.LEGACY.BUTTON_BORDER,
+                    BackgroundColor3=constants.COLOR.PRIMARY.BACKGROUND,OnClick=function()self:reset()end
+                }))
+            end)
+            if not ok then clearReset();self.error=tostring(why)end
+        end
+        if resetHost then
+            local history=false;local category=toolbar:FindFirstChild("CategoryButton")
+            if category then for _,node in ipairs(category:GetDescendants())do if node:IsA("TextLabel")and node.Text=="Gifts"then history=true;break end end end
+            resetHost.Visible=history
+        end
+    end
+    function self:close()
+        self.closed=true;clearReset()
+        if target and original then pcall(hookfunction,target,original)end
+        if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal)end
+        if changed then changed:Fire("History")end
+    end
+    return self
+end
 return NativeShop
 
 end)()
@@ -18520,7 +18851,7 @@ local RobloxPrompt = RobloxPrompt
 local NativeShop = NativeShop
 local NativeGacha={}
 function NativeGacha.shouldPreview(item)
-    return item.rarity=="Rare"or item.rarity=="Legendary"or item.rarity=="Mythical"
+    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
 end
 function NativeGacha.summary(ids)
     local rows,byId={},{}
@@ -18679,7 +19010,26 @@ function NativeGacha.buttonPrice(button)
     end
     return price
 end
-function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
+function NativeGacha.mountChoice(playerGui,quantity,pick,owner)
+    local rs=game:GetService("ReplicatedStorage")
+    local products=require(rs.Modules.Gacha.SharedGachaConfig).PURCHASE_ITEMS.PremiumChromaticWinterGacha26
+    local id=assert(products["X"..quantity],"Native roll product unavailable")
+    local React=require(rs.Packages.React)
+    local ReactRoblox=require(rs.Packages.ReactRoblox)
+    local component=require(rs.React.Components.Shop.ConfirmationDialog)
+    local scrim=require(rs.React.Components.Shop.Scrim)
+    local gui=Instance.new("ScreenGui");owner.gui=gui
+    gui.Name="BloxCatalogPurchaseChoice";gui.ResetOnSpawn=false
+    gui.IgnoreGuiInset=true;gui.ScreenInsets=Enum.ScreenInsets.None;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+    local order=85;for _,node in ipairs(playerGui:GetChildren())do if node:IsA("ScreenGui")then order=math.max(order,node.DisplayOrder)end end
+    gui.DisplayOrder=order+1;gui:SetAttribute("Simulation",true);gui.Parent=playerGui
+    local root=ReactRoblox.createRoot(gui);owner.root=root
+    NativeShop.present(root.render,root,React.createElement(scrim,{Size=UDim2.fromScale(1,1),ZIndex=3}, {
+        Choice=React.createElement(component,{ItemId=id,ZIndex=4,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
+            OnBuy=function()pick("Buy",id)end,OnGift=function()pick("Gift",id)end,OnCancel=function()pick("Cancel",id)end})
+    }))
+end
+function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     local savedValid=NativeGacha.validate(state.rollOdds)
     state.rollProgress=NativeGacha.progress(state.rollProgress)
     local self={rows=savedValid and state.rollOdds or NativeGacha.defaults(),covers={},labels={},closed=false}
@@ -18765,6 +19115,34 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     local function closePrompt()
         if self.prompt then self.prompt:close();self.prompt=nil end
         self.quote=nil
+    end
+    function self:closeChoice()
+        local choice=self.choice;self.choice=nil
+        if choice then
+            if choice.root then pcall(choice.root.unmount,choice.root)end
+            if choice.gui then choice.gui:Destroy()end
+        end
+    end
+    function self:choosePurchase(quantity,price)
+        if not active()then return false,"Apply visual balance first."end
+        if not(quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
+        if self.choice or self.prompt or self.pending or self.preparing or self.ownsSpinner then return false,"Finish the current purchase first."end
+        local choice={};self.choice=choice
+        local ok,why=pcall(function()
+            local function pick(action,id)
+                if self.choice~=choice then return end;self:closeChoice()
+                if not active()then return end
+                if action=="Buy"then local good,message=self:checkout(quantity,price);if not good then onChange(message)end
+                elseif action=="Gift"then
+                    local good,message=false,"Native Gift unavailable."
+                    if self.onGift then good,message=self.onGift({id=tostring(id)})end
+                    if not good then onChange(message or "Native Gift unavailable.")end
+                end
+            end
+            (mountChoice or NativeGacha.mountChoice)(playerGui,quantity,pick,choice)
+        end)
+        if not ok then self:closeChoice()end
+        return ok,not ok and tostring(why)or nil
     end
     function self:setRows(rows)
         local ok,why=NativeGacha.validate(rows);if not ok then return false,why end
@@ -18866,7 +19244,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     function self:checkout(quantity,price,item)
         if not active()then return false,"Apply visual balance first."end
         if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
-        if self.prompt or self.pending then return false,"Finish the current purchase first."end
+        if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
         local ok,why=NativeGacha.validate(self.rows);if not ok then return false,why end
         local cost=Inventory.shopPrice(state,price)
         if not cost or cost>state.balance.robux then return false,"Insufficient visual Robux."end
@@ -18924,7 +19302,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     function self:refresh()
         self:refreshProgress()
         for button,cover in pairs(self.covers)do if not active()or not button.Parent then restore(button,cover)end end
-        if not active()then if self.prompt then closePrompt()end;self.pending=nil;return end
+        if not active()then if self.prompt then closePrompt()end;self:closeChoice();self.pending=nil;return end
         if not purchaseItems then
             local ok,config=pcall(function()return require(rs.Modules.Gacha.SharedGachaConfig)end)
             if ok then purchaseItems=config.PURCHASE_ITEMS.PremiumChromaticWinterGacha26 end
@@ -18953,7 +19331,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
                                     if not active()or not visible(clone)then return end
                                     local price=NativeGacha.buttonPrice(button)
                                     if not price then onChange("Native roll price unavailable. Reopen Shop.");return end
-                                    local ok,why=self:checkout(quantity,price);if not ok then onChange(why)end
+                                    local ok,why=self:choosePurchase(quantity,price);if not ok then onChange(why)end
                                 end)
                                 self.covers[button]=cover;clone.Parent=button.Parent;button.Visible=false;button.Interactable=false;button.Selectable=false
                             end
@@ -18969,6 +19347,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     end
     function self:close()
         self.closed=true;self.pending=nil;closePrompt()
+        self:closeChoice()
         restoreLabels()
         if self.heartbeat then self.heartbeat:Disconnect();self.heartbeat=nil end
         for button,cover in pairs(self.covers)do restore(button,cover)end
@@ -18985,6 +19364,240 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     return self
 end
 return NativeGacha
+
+end)()
+local FrostboundPreview = (function()
+local NativeShop = NativeShop
+local Frostbound={}
+local keys={M1="TAP",Z="Z",X="X",C="C",V="V",F="F"}
+function Frostbound.supports(item)
+    return item and item.id=="1771"and item.skinId=="1780"
+end
+
+-- Own only the keys started by this preview. Delayed tap releases cannot release
+-- a newer hold, and input never falls through to the player's equipped fruit.
+function Frostbound.controls(client,metadata,clock,valid)
+    local self={held={},cooldowns={},durations={}}
+    clock=clock or os.clock
+    function self:remaining(key)
+        if self.held[key]then return 1 end
+        return math.clamp(((self.cooldowns[key]or 0)-clock())/math.max(.001,self.durations[key]or 0),0,1)
+    end
+    function self:down(key,point)
+        if self.closed or not keys[key]or not valid()or self.held[key]or self:remaining(key)>0 then return false end
+        if next(self.held)then return false end
+        local token={};self.held[key]=token
+        local ok,why=pcall(client.SkillDown,keys[key],point)
+        if not ok then self.held[key]=nil;return false,tostring(why)end
+        return true,token
+    end
+    function self:up(key,token)
+        if self.closed or not self.held[key]or token and token~=self.held[key]then return false end
+        self.held[key]=nil
+        if not valid()then return false end
+        local ok,why=pcall(client.SkillUp,keys[key])
+        local duration=metadata.Cooldown[key=="M1"and "TAP"or key]or 0
+        self.durations[key]=duration;self.cooldowns[key]=clock()+duration
+        return ok,not ok and tostring(why)or nil
+    end
+    function self:close()
+        if self.closed then return end
+        if valid()then for key in pairs(self.held)do pcall(client.SkillUp,keys[key])end end
+        self.closed=true;table.clear(self.held)
+    end
+    return self
+end
+
+function Frostbound.new(player,notify,onModeChanged)
+    local self={};local storage=game:GetService("ReplicatedStorage")
+    local playerGui=player:WaitForChild("PlayerGui")
+    local actions=game:GetService("ContextActionService")
+    local input=game:GetService("UserInputService")
+    local action="BloxCatalogFrostbound_"..game:GetService("HttpService"):GenerateGUID(false)
+    local function report(message)if notify then notify(message)end end
+    local function owns(session)
+        return self.session==session and not session.closed and session.controller.TryGetCurrentClass()==session.class
+    end
+    function self:close()
+        local session=self.session;if not session then return end
+        if session.controls then session.controls:close()end
+        session.closed=true;self.session=nil
+        actions:UnbindAction(action)
+        game:GetService("RunService"):UnbindFromRenderStep(action.."Camera")
+        for _,connection in ipairs(session.connections)do connection:Disconnect()end
+        if session.root then pcall(session.root.unmount,session.root)end
+        if session.gui then session.gui:Destroy()end
+        if session.controller.TryGetCurrentClass()==session.class then
+            pcall(session.controller.Destroy);pcall(session.controller.SetBackdrop,nil)
+        end
+        if onModeChanged then onModeChanged(false)end
+    end
+    local function pointer()
+        local point=player:GetMouse().Hit.Position
+        if point.X~=point.X or point.Magnitude==math.huge then
+            local frame=workspace.CurrentCamera.CFrame;point=frame.Position+frame.LookVector*1000
+        end
+        return point
+    end
+    function self:tap(key)
+        local session=self.session
+        if not session or not session.controls then return false end
+        local ok,token=session.controls:down(key,pointer())
+        if not ok then return false,token end
+        task.delay(.12,function()
+            if owns(session)then session.controls:up(key,token)end
+        end)
+        return true
+    end
+    local function render(session)
+        local React=require(storage.Packages.React)
+        local Skills=require(storage.React.Components.Skills)
+        local Binding=require(storage.React.Contexts.Skills.Binding)
+        local Button=require(storage.React.Components.Button)
+        local constants=require(storage.React.CONSTANTS)
+        local rows={}
+        for _,row in ipairs(session.skillRows)do
+            local key=row[1]
+            table.insert(rows,{Key=key,KeyLabel=key,Name=row[3],Detail="Mas. "..session.metadata.Lvl[key],
+                IsLocked=not session.ready,
+                OnActivated=function()self:tap(key)end,
+                ReadCooldown=function()return session.controls and session.controls:remaining(key)or 1 end})
+        end
+        local mastery=table.freeze({Text="Mastery 600 (MAX)",Detail="",Alpha=1})
+        local binding={Key=action,Priority=10000,Title="FROSTBOUND · DRAGON (NORTH)",Skills=rows,
+            ReadMastery=function()return mastery end,ReadMeter=session.readMeter,
+            Tap={Key="M1",Name="M1",KeyLabel="M1",IsLocked=not session.ready,OnActivated=function()self:tap("M1")end},
+            OnAction=function(payload)
+                if payload.Type=="Tap"then self:tap("M1")end
+            end}
+        NativeShop.present(session.root.render,session.root,React.createElement(Binding.Provider,{value=binding},{
+            Skills=React.createElement(Skills,{Size=UDim2.fromScale(1,1),OnAction=binding.OnAction}),
+            Back=React.createElement(Button,{Text="Back",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-18,0,16),
+                Size=UDim2.fromOffset(110,42),ZIndex=10,
+                BackgroundColor3=constants.COLOR.PRIMARY.BACKGROUND,ElevatedBackgroundColor3=constants.COLOR.LEGACY.BUTTON_BORDER,
+                OnClick=function()self:close()end}),
+            Title=React.createElement("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromScale(.15,.025),
+                Size=UDim2.fromScale(.7,.06),FontFace=constants.FONT.FACE.BODY_BOLD,TextSize=32,
+                TextColor3=Color3.fromRGB(95,210,255),TextStrokeTransparency=0,
+                Text=session.ready and "Frostbound <Dragon (North)>"or "Loading Frostbound..."}),
+            Hint=React.createElement("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,1),
+                Position=UDim2.fromScale(.5,.98),Size=UDim2.fromOffset(550,30),FontFace=constants.FONT.FACE.BODY,
+                TextSize=16,TextColor3=constants.COLOR.PALETTE.WHITE,TextStrokeTransparency=0,
+                Text="M1  ·  Z  X  C  V  F"})
+        }))
+    end
+    function self:open(item)
+        if self.destroyed then return false,"Preview closed"end
+        if not Frostbound.supports(item)then return false,"Unsupported Frostbound skin"end
+        if self.session then return true end
+        if playerGui:FindFirstChild("BloxCatalogCheckout")or playerGui:FindFirstChild("BloxCatalogPurchaseChoice")then
+            return false,"Close the current checkout first."
+        end
+        local controller=require(storage.Controllers.SceneController)
+        if controller.TryGetCurrentClass()then return false,"Close the current Shop Preview first."end
+        local session={controller=controller,connections={},character=player.Character,ready=false,started=os.clock()}
+        self.session=session
+        local ok,why=xpcall(function()
+            local config=require(storage.ItemConfig)
+            local skin=assert(config.tryGet(1780))
+            assert(skin.Skin.Physical==1771 and skin.Skin.Adornee==1778,"Native Frostbound definition changed")
+            local service=require(storage.ItemReplicationService)
+            session.metadata=assert(service:ReadItem(service.KEYS.COMBAT_DATA,1778,nil),"Native North combat metadata unavailable")
+            session.skillRows=assert(require(storage.FruitSkills)["Dragon-Dragon"])[1]
+            local factory=assert(controller.Scenes["Dragon (North)-Dragon (North)"],"Native North preview unavailable").new
+            local camera=require(storage.Controllers.CameraController)
+            local before=getfenv(camera.new)
+            setfenv(camera.new,setmetatable({require=require},{__index=before}))
+            controller.SetBackdrop("WinterScene")
+            local built,cls=pcall(NativeShop.present,factory,{SkinStorageName=skin.Index.StorageKey})
+            setfenv(camera.new,before)
+            assert(built,cls);session.class=cls
+            assert(owns(session),"Preview changed while loading")
+            cls.Data.Scene:Init()
+            cls.PlaySequence({Name="CatalogInteractiveFrostbound",OnFinish=function()
+                if not owns(session)then return end
+                cls.Camera.SetCameraType("Inspect");session.ready=true
+            end})
+            session.client=assert(cls.Rig.RigClient,"Native preview input unavailable")
+            local framing=require(storage.Controllers.SceneController.SceneControllerUtil)
+            game:GetService("RunService"):BindToRenderStep(action.."Camera",Enum.RenderPriority.Camera.Value,function(dt)
+                if not owns(session)or not session.ready then return end
+                local rig=cls.Rig.TryGetRig();local root=rig and rig:FindFirstChild("HumanoidRootPart")
+                if not root then return end
+                local transformed=rig:FindFirstChild("WesternDragonRig")~=nil
+                local floor=cls.Data.Scene._FloorAttachment.WorldPosition
+                local offset=root.Position-floor
+                if transformed and not session.formOffset then session.formOffset=offset end
+                local origin=transformed and floor+Vector3.yAxis*72+(offset-(session.formOffset or offset))or root.Position+Vector3.yAxis*2
+                local goal=framing.solveInspectionCF(workspace.CurrentCamera,{CameraController=cls.Camera.CameraController,
+                    ComputeScreenOffsetSize=cls.Camera.GetViewportOffsetFn(),ViewportOffset=cls.Camera.GetViewportOffset(),
+                    Size=transformed and Vector3.new(460,280,100)or Vector3.new(16,14,4),Origin=origin,Zoom=cls.Camera.GetZoom()})
+                session.cameraFrame=(session.cameraFrame or goal):Lerp(goal,1-math.exp(-dt*8))
+                cls.Camera.SetCFrame(session.cameraFrame)
+            end)
+            session.controls=Frostbound.controls(session.client,session.metadata,nil,function()
+                return owns(session)and session.ready and player.Character==session.character
+            end)
+            session.gui=Instance.new("ScreenGui");session.gui.Name="BloxCatalogFrostboundPreview"
+            session.gui:SetAttribute("Simulation",true);session.gui:SetAttribute("ItemId",1771)
+            session.gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets;session.gui.ResetOnSpawn=false
+            local order=85;for _,gui in ipairs(playerGui:GetChildren())do if gui:IsA("ScreenGui")then order=math.max(order,gui.DisplayOrder)end end
+            session.gui.DisplayOrder=order+1;session.gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;session.gui.Parent=playerGui
+            session.root=require(storage.Packages.ReactRoblox).createRoot(session.gui)
+            render(session)
+            actions:BindActionAtPriority(action,function(_,state,io)
+                if not owns(session)then return Enum.ContextActionResult.Pass end
+                local key=io.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or io.KeyCode.Name
+                if not keys[key]then return Enum.ContextActionResult.Pass end
+                if state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then
+                    session.controls:up(key);return Enum.ContextActionResult.Sink
+                end
+                if input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+                if key=="M1"then
+                    local point=input:GetMouseLocation()
+                    for _,gui in ipairs(playerGui:GetGuiObjectsAtPosition(point.X,point.Y))do
+                        if gui:IsA("GuiButton")or gui:IsA("TextBox")then return Enum.ContextActionResult.Pass end
+                    end
+                end
+                if state==Enum.UserInputState.Begin then session.controls:down(key,pointer())end
+                return Enum.ContextActionResult.Sink
+            end,false,10002,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
+            table.insert(session.connections,player.CharacterRemoving:Connect(function()self:close()end))
+            table.insert(session.connections,input.WindowFocusReleased:Connect(function()
+                local held={};for key in pairs(session.controls.held)do table.insert(held,key)end
+                for _,key in ipairs(held)do session.controls:up(key)end
+            end))
+            local elapsed,rendered=0,false
+            table.insert(session.connections,game:GetService("RunService").Heartbeat:Connect(function(dt)
+                if not owns(session)then self:close();return end
+                if os.clock()-session.started>30 and not session.ready then self:close();report("Frostbound preview could not finish loading. Reopen Preview.");return end
+                elapsed+=dt;if elapsed<.1 then return end;elapsed=0
+                if next(session.controls.held)then session.client.SendPos(pointer())end
+                if session.ready and not rendered then
+                    rendered=true
+                    local rig=cls.Rig.TryGetRig()
+                    local tool=require(storage.Modules.Rig.TestRigUtil).tryFindMovesetTool(player)
+                    if rig and tool then
+                        session.rig=rig
+                        session.readMeter=require(storage.Controllers.ToolSkills.Meters).create({Tool=tool,Character=rig,ReadFlame=function()end})
+                    end
+                    render(session);session.gui:SetAttribute("Ready",true)
+                end
+            end))
+            if onModeChanged then onModeChanged(true)end
+            report("Frostbound Preview · M1 / Z X C V F · Back to exit")
+        end,debug.traceback)
+        if not ok then
+            self:close()
+            if not session.class and not controller.TryGetCurrentClass()then pcall(controller.Destroy)end
+            return false,tostring(why)
+        end
+        return true
+    end
+    function self:destroy()self:close();self.destroyed=true end
+    return self
+end
+return Frostbound
 
 end)()
 local TradeIdentity = (function()
@@ -28784,6 +29397,7 @@ local NativeEquip = NativeEquip
 local NativeAbilities = NativeAbilities
 local NativeShop = NativeShop
 local NativeGacha = NativeGacha
+local FrostboundPreview = FrostboundPreview
 local NativeTrade = NativeTrade
 local TradeIdentity = TradeIdentity
 local TradeLayout = TradeLayout
@@ -28890,16 +29504,16 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.81", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.81");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.83", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.83");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
-    local visualizer, resize
+    local visualizer, resize, frostbound
     local function setVisible(visible)
         gui.Enabled = visible
-        panel.Visible = visible
-        if modal then modal.Visible = visible end
+        panel.Visible = visible and not(frostbound and frostbound.session)
+        if modal then modal.Visible = visible and not(frostbound and frostbound.session)end
         gui:SetAttribute("Hidden", not visible)
     end
     button(panel, "Hide", "Hide · P", UDim2.new(1, -104, 0, 4), UDim2.fromOffset(54, 34), function() setVisible(false) end)
@@ -28948,6 +29562,12 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
+    frostbound=FrostboundPreview.new(player,tell,function(active)
+        if not alive then return end
+        gui:SetAttribute("FrostboundPreviewActive",active)
+        panel.Visible=not active and gui:GetAttribute("Hidden")~=true
+        if modal then modal.Visible=panel.Visible end
+    end)
     local function sourceFor(item)
         return ((fruitModels.native[item.id] or fruitModels.archived[item.id]) and fruitModels.models[item.id]) or models[item.id]
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
@@ -29005,6 +29625,11 @@ function UI.start()
         render()
     end
     local function equip(item,unequip,variant)
+        if FrostboundPreview.supports(item)and not unequip then
+            local ok,why=frostbound:open(item)
+            if not ok then tell("Preview unavailable: "..tostring(why))end
+            return ok,why,"preview"
+        end
         if unequip then
             local row=state.items[item.id]
             if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned")then return false,"No local equipment to remove"end
@@ -29053,7 +29678,7 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts
+    local shopGifts,shopPurchases,giftHistory
     local function balanceChanged(message,notificationText)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
@@ -29068,9 +29693,12 @@ function UI.start()
         end
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
+    shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
+    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
         return sourceFor(item)or fruitModels:load(item)
     end)
+    rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
         local quantity=NativeGacha.quantity(item)
@@ -29119,7 +29747,9 @@ function UI.start()
                 tradeClone:Leave()
             end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
-            nativeEquip:refresh();shopGifts:refresh();rolls:refresh();task.wait(0.2)
+            nativeEquip:refresh();shopGifts:refresh();shopPurchases:refresh();rolls:refresh()
+            if giftHistory then giftHistory:refresh()end
+            task.wait(0.2)
         end
     end)
     local function useVisual(item)
@@ -29181,6 +29811,7 @@ function UI.start()
             Eat=function()
                 if tool.Parent~=player.Character then return false,"Hold the local fruit first"end
                 local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)
+                    if item.fruitForm=="North"then return false,"North skill preview requires its native combat controller; fruit kept."end
                     local animated,why=equipment:playEat(item,tool)
                     if not animated then return false,why end
                     return equip(permanent)
@@ -29242,8 +29873,15 @@ function UI.start()
         if not hasModel then image(body, item, UDim2.new(0.5, -80, 0, 0), UDim2.fromOffset(160, 160)) end
         local details = item.rarity .. " / Item ID " .. item.id .. "\n" .. item.idType .. " / " .. item.category
         details ..= hasModel and "\nLocal model preview" or "\nIcon preview"
+        if item.fruitForm=="North"or item.id=="399"then details..="\nNorth uses Permanent Dragon + the North form."end
         text(body, "Details", details, UDim2.fromOffset(4, 186), UDim2.new(1, -8, 0, 80), 13)
         text(body, "Description", item.description, UDim2.fromOffset(4, 274), UDim2.new(1, -8, 0, 100), 12, true)
+        if item.fruitForm=="North"then
+            button(body,"OpenPermanent","Open Permanent Dragon",UDim2.fromOffset(4,382),UDim2.new(1,-8,0,42),function()
+                closeModal();tab="Inventory";category="Permanent";query="Permanent Dragon";page=1
+                search.Text=query;render()
+            end)
+        end
         tell("Viewing: " .. item.name)
     end
     local function settings()
@@ -29405,7 +30043,7 @@ function UI.start()
             end)
             for index,n in ipairs({1,3,10})do
                 button(content,"SpinBuy"..n,"x"..n.." Roll",UDim2.new((index-1)/3,4,0,230),UDim2.new(1/3,-8,0,40),function()
-                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                    local ok,why=rolls:choosePurchase(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
                 end,colors.green)
             end
             button(content,"EditSpinOdds","Edit chances",UDim2.fromOffset(4,278),UDim2.new(.5,-8,0,38),rollSettings)
@@ -29664,7 +30302,7 @@ function UI.start()
             button(content,"RollOdds","Fruit roll chances",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,40),rollSettings)
             for i,n in ipairs({1,3,10})do
                 button(content,"BuyRoll"..n,"x"..n.." Roll",UDim2.new((i-1)/3,4,0,416),UDim2.new(1/3,-8,0,40),function()
-                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                    local ok,why=rolls:choosePurchase(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
                 end,colors.green)
             end
             text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,468),UDim2.new(1,-8,0,30),12,true)
@@ -29732,7 +30370,8 @@ function UI.start()
                 local checked,owned=pcall(state.native.ownsPermanent,state.native,item)
                 genuinePermanent=checked and owned==true
             end
-            local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
+            local skillPreview=FrostboundPreview.supports(item)
+            local available = skillPreview or NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
                 or NativeAbilities.hotbarFallback(item)~=nil
@@ -29759,7 +30398,7 @@ function UI.start()
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end
-                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", skillPreview and "Preview"or skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skillPreview or skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -29769,7 +30408,7 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",skillPreview and "Preview"or genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
@@ -29947,7 +30586,9 @@ function UI.start()
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
-        rolls:close();shopGifts:close()
+        frostbound:destroy()
+        rolls:close();shopGifts:close();shopPurchases:close()
+        if giftHistory then giftHistory:close()end
         trade:close()
         if nativeDialogue then nativeDialogue:close() end
         if state.native then

@@ -1,0 +1,66 @@
+{
+  "version": "12.83",
+  "clientSha256": "d7e9b5642dadd6f7e7850ea306d143fe641c5a201984dc7c904202360951c83a",
+  "luauSuites": [
+    {
+      "ok": true,
+      "name": "FrostboundPreview"
+    },
+    {
+      "ok": true,
+      "name": "NativeGacha"
+    },
+    {
+      "ok": true,
+      "name": "SessionSettings"
+    },
+    {
+      "ok": true,
+      "name": "NativeShop"
+    },
+    {
+      "ok": true,
+      "name": "NativeGachaCheckout"
+    },
+    {
+      "ok": true,
+      "name": "SpinProgress"
+    },
+    {
+      "ok": true,
+      "name": "SpinReveal"
+    },
+    {
+      "ok": true,
+      "name": "RobloxPrompt"
+    },
+    {
+      "ok": true,
+      "name": "PurchaseChoice"
+    },
+    {
+      "ok": true,
+      "name": "NorthRelations"
+    },
+    {
+      "ok": true,
+      "name": "ShopPurchase"
+    },
+    {
+      "ok": true,
+      "name": "GiftHistory"
+    }
+  ],
+  "pythonTests": {
+    "passed": 9
+  },
+  "manualValidation": {
+    "nativeSceneM1SkillsAndCooldown": true,
+    "nativeSceneReopen": true
+  },
+  "scope": "Native scene test only; Frostbound combat on the avatar in the map is not implemented",
+  "pending": [
+    "Frostbound world/hotbar combat adapter",
+    "Exact held physical Frostbound fruit model"
+  ]
+}

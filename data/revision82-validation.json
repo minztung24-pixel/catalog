@@ -1,0 +1,65 @@
+{
+  "version": "12.82",
+  "clientSha256": "a577c1eea4e7e1de378d616bc2acb727d8bfaf98b7744a4ca4a0d5d3fe1e3877",
+  "luauSuites": [
+    {
+      "ok": true,
+      "name": "NativeGacha"
+    },
+    {
+      "ok": true,
+      "name": "SessionSettings"
+    },
+    {
+      "ok": true,
+      "name": "NativeShop"
+    },
+    {
+      "ok": true,
+      "name": "NativeGachaCheckout"
+    },
+    {
+      "ok": true,
+      "name": "SpinProgress"
+    },
+    {
+      "ok": true,
+      "name": "SpinReveal"
+    },
+    {
+      "ok": true,
+      "name": "RobloxPrompt"
+    },
+    {
+      "ok": true,
+      "name": "PurchaseChoice"
+    },
+    {
+      "ok": true,
+      "name": "NorthRelations"
+    },
+    {
+      "ok": true,
+      "name": "ShopPurchase"
+    },
+    {
+      "ok": true,
+      "name": "GiftHistory"
+    }
+  ],
+  "pythonTests": {
+    "passed": 9
+  },
+  "runtime": {
+    "loaded": true,
+    "diagnosticRunnerStopped": true,
+    "nativePurchaseChoice": true,
+    "ordinaryBundleCheckout": true,
+    "nativeHistoryRowAndResetRendered": true
+  },
+  "pending": [
+    "Exact Winter/Frostbound and North held fruit models unavailable in current local sources",
+    "North/Frostbound complete M1 and skill preview unavailable without the streamed combat controller"
+  ],
+  "publishedToGitHub": false
+}

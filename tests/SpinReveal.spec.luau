@@ -1,6 +1,9 @@
 return function(Gacha)
-    assert(not Gacha.shouldPreview({rarity="Common"})and not Gacha.shouldPreview({rarity="Uncommon"}))
-    assert(Gacha.shouldPreview({rarity="Rare"})and Gacha.shouldPreview({rarity="Legendary"})and Gacha.shouldPreview({rarity="Mythical"}))
+    assert(not Gacha.shouldPreview(nil)and not Gacha.shouldPreview({rarity="Mythical",category="Fruits"}))
+    for _,rarity in ipairs({"Common","Uncommon","Rare","Legendary","Mythical"})do
+        assert(Gacha.shouldPreview({rarity=rarity,category="Fruit Skins",isPhysicalFruit=true}))
+    end
+    assert(not Gacha.shouldPreview({rarity="Mythical",category="Fruit Skins",isPhysicalFruit=false}))
     local rows=Gacha.summary({"1746","495","1746","1771"})
     assert(#rows==3 and rows[1].count==2 and rows[2].count==1 and rows[3].id=="1771")
     assert(#Gacha.summary({})==0)

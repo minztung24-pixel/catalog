@@ -5,6 +5,7 @@ local NativeEquip = require(script.Parent.NativeEquip)
 local NativeAbilities = require(script.Parent.NativeAbilities)
 local NativeShop = require(script.Parent.NativeShop)
 local NativeGacha = require(script.Parent.NativeGacha)
+local FrostboundPreview = require(script.Parent.FrostboundPreview)
 local NativeTrade = require(script.Parent.NativeTrade)
 local TradeIdentity = require(script.Parent.TradeIdentity)
 local TradeLayout = require(script.Parent.TradeLayout)
@@ -111,16 +112,16 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.81", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.81");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.83", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.83");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
-    local visualizer, resize
+    local visualizer, resize, frostbound
     local function setVisible(visible)
         gui.Enabled = visible
-        panel.Visible = visible
-        if modal then modal.Visible = visible end
+        panel.Visible = visible and not(frostbound and frostbound.session)
+        if modal then modal.Visible = visible and not(frostbound and frostbound.session)end
         gui:SetAttribute("Hidden", not visible)
     end
     button(panel, "Hide", "Hide · P", UDim2.new(1, -104, 0, 4), UDim2.fromOffset(54, 34), function() setVisible(false) end)
@@ -169,6 +170,12 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
+    frostbound=FrostboundPreview.new(player,tell,function(active)
+        if not alive then return end
+        gui:SetAttribute("FrostboundPreviewActive",active)
+        panel.Visible=not active and gui:GetAttribute("Hidden")~=true
+        if modal then modal.Visible=panel.Visible end
+    end)
     local function sourceFor(item)
         return ((fruitModels.native[item.id] or fruitModels.archived[item.id]) and fruitModels.models[item.id]) or models[item.id]
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
@@ -226,6 +233,11 @@ function UI.start()
         render()
     end
     local function equip(item,unequip,variant)
+        if FrostboundPreview.supports(item)and not unequip then
+            local ok,why=frostbound:open(item)
+            if not ok then tell("Preview unavailable: "..tostring(why))end
+            return ok,why,"preview"
+        end
         if unequip then
             local row=state.items[item.id]
             if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned")then return false,"No local equipment to remove"end
@@ -274,7 +286,7 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts
+    local shopGifts,shopPurchases,giftHistory
     local function balanceChanged(message,notificationText)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
@@ -289,9 +301,12 @@ function UI.start()
         end
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
+    shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
+    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
         return sourceFor(item)or fruitModels:load(item)
     end)
+    rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
         local quantity=NativeGacha.quantity(item)
@@ -340,7 +355,9 @@ function UI.start()
                 tradeClone:Leave()
             end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
-            nativeEquip:refresh();shopGifts:refresh();rolls:refresh();task.wait(0.2)
+            nativeEquip:refresh();shopGifts:refresh();shopPurchases:refresh();rolls:refresh()
+            if giftHistory then giftHistory:refresh()end
+            task.wait(0.2)
         end
     end)
     local function useVisual(item)
@@ -402,6 +419,7 @@ function UI.start()
             Eat=function()
                 if tool.Parent~=player.Character then return false,"Hold the local fruit first"end
                 local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)
+                    if item.fruitForm=="North"then return false,"North skill preview requires its native combat controller; fruit kept."end
                     local animated,why=equipment:playEat(item,tool)
                     if not animated then return false,why end
                     return equip(permanent)
@@ -463,8 +481,15 @@ function UI.start()
         if not hasModel then image(body, item, UDim2.new(0.5, -80, 0, 0), UDim2.fromOffset(160, 160)) end
         local details = item.rarity .. " / Item ID " .. item.id .. "\n" .. item.idType .. " / " .. item.category
         details ..= hasModel and "\nLocal model preview" or "\nIcon preview"
+        if item.fruitForm=="North"or item.id=="399"then details..="\nNorth uses Permanent Dragon + the North form."end
         text(body, "Details", details, UDim2.fromOffset(4, 186), UDim2.new(1, -8, 0, 80), 13)
         text(body, "Description", item.description, UDim2.fromOffset(4, 274), UDim2.new(1, -8, 0, 100), 12, true)
+        if item.fruitForm=="North"then
+            button(body,"OpenPermanent","Open Permanent Dragon",UDim2.fromOffset(4,382),UDim2.new(1,-8,0,42),function()
+                closeModal();tab="Inventory";category="Permanent";query="Permanent Dragon";page=1
+                search.Text=query;render()
+            end)
+        end
         tell("Viewing: " .. item.name)
     end
     local function settings()
@@ -626,7 +651,7 @@ function UI.start()
             end)
             for index,n in ipairs({1,3,10})do
                 button(content,"SpinBuy"..n,"x"..n.." Roll",UDim2.new((index-1)/3,4,0,230),UDim2.new(1/3,-8,0,40),function()
-                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                    local ok,why=rolls:choosePurchase(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
                 end,colors.green)
             end
             button(content,"EditSpinOdds","Edit chances",UDim2.fromOffset(4,278),UDim2.new(.5,-8,0,38),rollSettings)
@@ -885,7 +910,7 @@ function UI.start()
             button(content,"RollOdds","Fruit roll chances",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,40),rollSettings)
             for i,n in ipairs({1,3,10})do
                 button(content,"BuyRoll"..n,"x"..n.." Roll",UDim2.new((i-1)/3,4,0,416),UDim2.new(1/3,-8,0,40),function()
-                    local ok,why=rolls:checkout(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
+                    local ok,why=rolls:choosePurchase(n,({[1]=199,[3]=575,[10]=1699})[n]);if not ok then tell(why)end
                 end,colors.green)
             end
             text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,468),UDim2.new(1,-8,0,30),12,true)
@@ -953,7 +978,8 @@ function UI.start()
                 local checked,owned=pcall(state.native.ownsPermanent,state.native,item)
                 genuinePermanent=checked and owned==true
             end
-            local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
+            local skillPreview=FrostboundPreview.supports(item)
+            local available = skillPreview or NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
                 or NativeAbilities.hotbarFallback(item)~=nil
@@ -980,7 +1006,7 @@ function UI.start()
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end
-                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", skillPreview and "Preview"or skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skillPreview or skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -990,7 +1016,7 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",skillPreview and "Preview"or genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
@@ -1168,7 +1194,9 @@ function UI.start()
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
-        rolls:close();shopGifts:close()
+        frostbound:destroy()
+        rolls:close();shopGifts:close();shopPurchases:close()
+        if giftHistory then giftHistory:close()end
         trade:close()
         if nativeDialogue then nativeDialogue:close() end
         if state.native then

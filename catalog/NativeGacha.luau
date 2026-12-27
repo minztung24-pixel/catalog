@@ -4,7 +4,7 @@ local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local NativeShop = require(script.Parent.NativeShop)
 local NativeGacha={}
 function NativeGacha.shouldPreview(item)
-    return item.rarity=="Rare"or item.rarity=="Legendary"or item.rarity=="Mythical"
+    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
 end
 function NativeGacha.summary(ids)
     local rows,byId={},{}
@@ -163,7 +163,26 @@ function NativeGacha.buttonPrice(button)
     end
     return price
 end
-function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
+function NativeGacha.mountChoice(playerGui,quantity,pick,owner)
+    local rs=game:GetService("ReplicatedStorage")
+    local products=require(rs.Modules.Gacha.SharedGachaConfig).PURCHASE_ITEMS.PremiumChromaticWinterGacha26
+    local id=assert(products["X"..quantity],"Native roll product unavailable")
+    local React=require(rs.Packages.React)
+    local ReactRoblox=require(rs.Packages.ReactRoblox)
+    local component=require(rs.React.Components.Shop.ConfirmationDialog)
+    local scrim=require(rs.React.Components.Shop.Scrim)
+    local gui=Instance.new("ScreenGui");owner.gui=gui
+    gui.Name="BloxCatalogPurchaseChoice";gui.ResetOnSpawn=false
+    gui.IgnoreGuiInset=true;gui.ScreenInsets=Enum.ScreenInsets.None;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+    local order=85;for _,node in ipairs(playerGui:GetChildren())do if node:IsA("ScreenGui")then order=math.max(order,node.DisplayOrder)end end
+    gui.DisplayOrder=order+1;gui:SetAttribute("Simulation",true);gui.Parent=playerGui
+    local root=ReactRoblox.createRoot(gui);owner.root=root
+    NativeShop.present(root.render,root,React.createElement(scrim,{Size=UDim2.fromScale(1,1),ZIndex=3}, {
+        Choice=React.createElement(component,{ItemId=id,ZIndex=4,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
+            OnBuy=function()pick("Buy",id)end,OnGift=function()pick("Gift",id)end,OnCancel=function()pick("Cancel",id)end})
+    }))
+end
+function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     local savedValid=NativeGacha.validate(state.rollOdds)
     state.rollProgress=NativeGacha.progress(state.rollProgress)
     local self={rows=savedValid and state.rollOdds or NativeGacha.defaults(),covers={},labels={},closed=false}
@@ -249,6 +268,34 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     local function closePrompt()
         if self.prompt then self.prompt:close();self.prompt=nil end
         self.quote=nil
+    end
+    function self:closeChoice()
+        local choice=self.choice;self.choice=nil
+        if choice then
+            if choice.root then pcall(choice.root.unmount,choice.root)end
+            if choice.gui then choice.gui:Destroy()end
+        end
+    end
+    function self:choosePurchase(quantity,price)
+        if not active()then return false,"Apply visual balance first."end
+        if not(quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
+        if self.choice or self.prompt or self.pending or self.preparing or self.ownsSpinner then return false,"Finish the current purchase first."end
+        local choice={};self.choice=choice
+        local ok,why=pcall(function()
+            local function pick(action,id)
+                if self.choice~=choice then return end;self:closeChoice()
+                if not active()then return end
+                if action=="Buy"then local good,message=self:checkout(quantity,price);if not good then onChange(message)end
+                elseif action=="Gift"then
+                    local good,message=false,"Native Gift unavailable."
+                    if self.onGift then good,message=self.onGift({id=tostring(id)})end
+                    if not good then onChange(message or "Native Gift unavailable.")end
+                end
+            end
+            (mountChoice or NativeGacha.mountChoice)(playerGui,quantity,pick,choice)
+        end)
+        if not ok then self:closeChoice()end
+        return ok,not ok and tostring(why)or nil
     end
     function self:setRows(rows)
         local ok,why=NativeGacha.validate(rows);if not ok then return false,why end
@@ -350,7 +397,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     function self:checkout(quantity,price,item)
         if not active()then return false,"Apply visual balance first."end
         if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
-        if self.prompt or self.pending then return false,"Finish the current purchase first."end
+        if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
         local ok,why=NativeGacha.validate(self.rows);if not ok then return false,why end
         local cost=Inventory.shopPrice(state,price)
         if not cost or cost>state.balance.robux then return false,"Insufficient visual Robux."end
@@ -408,7 +455,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     function self:refresh()
         self:refreshProgress()
         for button,cover in pairs(self.covers)do if not active()or not button.Parent then restore(button,cover)end end
-        if not active()then if self.prompt then closePrompt()end;self.pending=nil;return end
+        if not active()then if self.prompt then closePrompt()end;self:closeChoice();self.pending=nil;return end
         if not purchaseItems then
             local ok,config=pcall(function()return require(rs.Modules.Gacha.SharedGachaConfig)end)
             if ok then purchaseItems=config.PURCHASE_ITEMS.PremiumChromaticWinterGacha26 end
@@ -437,7 +484,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
                                     if not active()or not visible(clone)then return end
                                     local price=NativeGacha.buttonPrice(button)
                                     if not price then onChange("Native roll price unavailable. Reopen Shop.");return end
-                                    local ok,why=self:checkout(quantity,price);if not ok then onChange(why)end
+                                    local ok,why=self:choosePurchase(quantity,price);if not ok then onChange(why)end
                                 end)
                                 self.covers[button]=cover;clone.Parent=button.Parent;button.Visible=false;button.Interactable=false;button.Selectable=false
                             end
@@ -453,6 +500,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor)
     end
     function self:close()
         self.closed=true;self.pending=nil;closePrompt()
+        self:closeChoice()
         restoreLabels()
         if self.heartbeat then self.heartbeat:Disconnect();self.heartbeat=nil end
         for button,cover in pairs(self.covers)do restore(button,cover)end

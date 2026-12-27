@@ -178,8 +178,13 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             local storage=game:GetService("ReplicatedStorage")
             local shop=require(storage.Shop)
             local product
+            if type(shop.match)=="function"then
+                local matched=shop.match(tonumber(item.id))
+                local native=matched and matched:asNullable()
+                product=native and native:ToLegacy():asNullable()
+            end
             for _,candidate in pairs(shop.mapToLegacy(shop.LIBRARY.ALL))do
-                if candidate.gift==true and tonumber(candidate.ItemId)==tonumber(item.id)then product=candidate;break end
+                if not product and candidate.gift==true and tonumber(candidate.ItemId)==tonumber(item.id)then product=candidate;break end
             end
             assert(product,"This item has no native gift product.")
             local controller=require(storage.Controllers.UI.GiftWindow)
@@ -392,5 +397,299 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
     end
     if Run:IsRunning() and Run:IsClient()then heartbeat=Run.Heartbeat:Connect(function(dt)binding:step(dt)end)end
     return binding
+end
+function NativeShop.commitPurchase(state,awards,price)
+    local cost=Inventory.shopPrice(state,price)
+    if not state.balance.applied or not cost or cost>state.balance.robux then return false,"Insufficient visual Robux."end
+    if type(awards)~="table"or #awards<1 or #awards>50 then return false,"Native product contents unavailable."end
+    local prior={};local undo=state.lastClear
+    for _,item in ipairs(awards)do
+        if type(item)~="table"or type(item.id)~="string"then return false,"Invalid product contents."end
+        if not prior[item.id]then local row=state.items[item.id];prior[item.id]={item=item,count=row and row.count or 0}end
+    end
+    for _,item in ipairs(awards)do
+        local ok,why=Inventory.add(state,item)
+        if not ok then
+            local failures={}
+            for id,saved in pairs(prior)do
+                local row=state.items[id]
+                if row and row.count~=saved.count then
+                    if saved.count==0 then
+                        local restored,errorText=Inventory.clear(state,id);if not restored then table.insert(failures,tostring(errorText))end
+                    else
+                        local restored,errorText=true,nil
+                        if state.native then restored,errorText=state.native:sync(saved.item,saved.count,row.tool and row.tool.Parent~=nil,row.equipped)end
+                        if restored then row.count=saved.count else table.insert(failures,tostring(errorText))end
+                    end
+                end
+            end
+            state.lastClear=undo
+            return false,tostring(why)..(#failures>0 and " / rollback: "..table.concat(failures,"; ")or "")
+        end
+    end
+    state.balance.robux-=cost
+    return true,cost
+end
+
+function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
+    local self={hooks={}};local storage=game:GetService("ReplicatedStorage")
+    local function active()return not self.closed and enabled()and state.balance.applied end
+    local function dismiss()
+        if self.view then self.view:close();self.view=nil end
+        self.quote=nil
+    end
+    local function product(id)
+        local config=require(storage.ItemConfig)
+        local definition=config.match(id):unwrap()
+        assert(definition.Index.IdType=="Redeemable","No native purchase product")
+        local native=require(storage.Shop).match(id):unwrap():ToLegacy():unwrap()
+        assert(not native.nostore,"This product needs its own native redemption flow")
+        local item=Catalog.byId[tostring(id)]
+        if not item then
+            local sprite=assert(definition.Display.Sprite,"Native product icon unavailable")
+            item={id=tostring(id),name=definition.Display.Name or definition.Index.StorageKey,
+                storageKey=definition.Index.StorageKey,idType="Redeemable",category="Premium",rarity="Premium",title="",
+                icon=sprite.Image,shopGift=true}
+            if typeof(sprite.ImageRectOffset)=="Vector2"then item.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+            if typeof(sprite.ImageRectSize)=="Vector2"then item.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+        end
+        local price=definition.Economy and definition.Economy.RobuxPrice
+        assert(Inventory.shopPrice(state,price),"Native product price unavailable")
+        local awards={item}
+        if native.StoreAll==true then
+            awards={}
+            for _,name in ipairs(native.Fruits or {})do
+                local child=assert(config.tryGet(name,"Redeemable"),"Missing bundle product: "..tostring(name))
+                local childId=tostring(child.Index.ItemId)
+                local entry=Catalog.byId[childId]
+                if not entry then
+                    local sprite=assert(child.Display.Sprite,"Bundle icon unavailable")
+                    entry={id=childId,name=child.Display.Name or name,storageKey=child.Index.StorageKey,
+                        idType="Redeemable",category="Premium",rarity="Premium",title="",icon=sprite.Image}
+                    if typeof(sprite.ImageRectOffset)=="Vector2"then entry.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+                    if typeof(sprite.ImageRectSize)=="Vector2"then entry.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+                end
+                table.insert(awards,entry)
+            end
+            assert(#awards>0,"Bundle contents unavailable")
+        end
+        return {item=item,price=price,awards=awards}
+    end
+    function self:checkout(id)
+        if not active()then return false,"Apply visual balance first."end
+        if self.quote or playerGui:FindFirstChild("BloxCatalogCheckout")then return false,"Close the current checkout first."end
+        local ok,q=pcall(resolveProduct or product,id);if not ok then return false,tostring(q)end
+        q.balance=state.balance;q.available=q.balance.robux;q.discount=q.balance.plusDiscount
+        q.cost=Inventory.shopPrice(state,q.price)
+        if q.cost>q.available then return false,"Insufficient visual Robux."end
+        self.quote=q
+        local function valid()
+            return active()and self.quote==q and state.balance==q.balance and state.balance.robux==q.available
+                and state.balance.plusDiscount==q.discount
+        end
+        local function show(completed)
+            local item=q.item
+            self.view=RobloxPrompt.open(playerGui,{productName=item.name,icon=item.icon,
+                iconRectOffset=item.iconRectOffset,iconRectSize=item.iconRectSize,balance=state.balance.robux,
+                price=q.price,cost=q.cost,plusOffer=not q.discount,
+                discountLabel=q.cost<q.price and ("Saving "..(q.price-q.cost).." with Plus")or nil,
+                onPlus=function()
+                    if not valid()or q.paid then return end
+                    self.view:close();self.view=nil;state.balance.plusDiscount=true;q.discount=true
+                    q.cost=Inventory.shopPrice(state,q.price);show(false);onChange("Visual Plus enabled.")
+                end,
+                resultText="You have successfully bought "..item.name.."."},completed,function()
+                if self.quote~=q or q.paid then return end
+                if not valid()then dismiss();onChange("Balance changed. Open Buy again.");return end
+                if not self.view:ready()then return end
+                local purchased,why=NativeShop.commitPurchase(state,q.awards,q.price)
+                if not purchased then dismiss();onChange(why);return end
+                q.paid=true;self.view:close();self.view=nil;show(true)
+                onChange("Purchased locally: "..item.name)
+            end,function()
+                if self.quote~=q then return end
+                local paid=q.paid;dismiss()
+                if paid then onChange(nil,"<Color=Green>Successfully purchased <"..item.name..">!<Color=/>")end
+            end)
+        end
+        local shown,why=pcall(show,false)
+        if not shown then dismiss();return false,tostring(why)end
+        return true
+    end
+    local function buy(id,cancel)
+        if not active()then return false end
+        if cancel then cancel()end
+        local ok,why=self:checkout(id);if not ok then onChange(why)end
+        return true
+    end
+    function self:refresh()
+        if self.closed then return end
+        if not active()and self.quote then dismiss()end
+        if next(self.hooks)or type(hookfunction)~="function"then return end
+        local ok,why=pcall(function()
+            local confirmation=require(storage.React.Components.Shop.ConfirmationDialog)
+            local shop=require(storage.React.Components.Shop)
+            assert(type(confirmation)=="function"and type(shop)=="function","Native Shop UI changed")
+            local originalConfirmation
+            originalConfirmation=hookfunction(confirmation,function(props)
+                -- Winter spin purchases already use their own local spinner checkout.
+                if active()and not(props.ItemId>=1785 and props.ItemId<=1788)then
+                    local updated=table.clone(props)
+                    updated.OnBuy=function()
+                        if not active()then if props.OnCancel then props.OnCancel()end;return end
+                        buy(props.ItemId,props.OnCancel)
+                    end
+                    return originalConfirmation(updated)
+                end
+                return originalConfirmation(props)
+            end)
+            self.hooks[confirmation]=originalConfirmation
+            local originalShop
+            originalShop=hookfunction(shop,function(props)
+                if active()and type(props.OnInteraction)=="function"then
+                    local updated=table.clone(props)
+                    updated.OnInteraction=function(action)
+                        if action.Type=="PurchaseProduct"then
+                            if active()then buy(action.ItemId)end
+                            return
+                        end
+                        return props.OnInteraction(action)
+                    end
+                    return originalShop(updated)
+                end
+                return originalShop(props)
+            end)
+            self.hooks[shop]=originalShop
+        end)
+        if not ok then
+            for fn,original in pairs(self.hooks)do pcall(hookfunction,fn,original)end;table.clear(self.hooks)
+            self.error=tostring(why)
+        end
+    end
+    self.connection=Run.Heartbeat:Connect(function(dt)if self.view then self.view:step(dt)end end)
+    function self:close()
+        self.closed=true;dismiss();self.connection:Disconnect()
+        for fn,original in pairs(self.hooks)do pcall(hookfunction,fn,original)end;table.clear(self.hooks)
+    end
+    return self
+end
+function NativeShop.historyRows(gifts,nativeRows,player)
+    local rows=table.clone(nativeRows or {})
+    for _,gift in ipairs(gifts)do
+        local id=tonumber(gift.id)
+        if id and gift.uid and gift.sentAt and gift.cost then
+            table.insert(rows,{UID="BloxCatalog_"..gift.uid,ItemId=id,SenderUserId=player.UserId,SenderName=player.Name,
+                SentAt=gift.sentAt,ClaimedAt=gift.sentAt,IsFailure=false,RecipientName=gift.recipient,ItemName=gift.name,
+                Message=(gift.recipient==player.Name and "Stored for yourself"or "Sent to @"..gift.recipient).." · "..gift.cost.." Robux"})
+        end
+    end
+    table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt>b.ClaimedAt end;return a.UID<b.UID end)
+    return table.freeze(rows)
+end
+function NativeShop.history(playerGui,state,onChange,enabled)
+    local self={};local storage=game:GetService("ReplicatedStorage")
+    local network,target,original,changed,cache,base,revision,detailsTarget,detailsOriginal
+    local resetHost,resetRoot
+    local function active()return not self.closed and enabled()end
+    local function clearReset()
+        if resetRoot then pcall(resetRoot.unmount,resetRoot);resetRoot=nil end
+        if resetHost then resetHost:Destroy();resetHost=nil end
+    end
+    function self:reset()
+        Inventory.resetGiftHistory(state);cache=nil
+        if changed then changed:Fire("History")end
+        onChange("Gift History reset.")
+    end
+    function self:refresh()
+        if self.closed then return end
+        if not network and type(hookfunction)=="function"and debug and type(debug.getupvalues)=="function"then
+            local ok,why=pcall(function()
+                network=require(storage.Controllers.UI.GiftClaimWindow.GiftNetwork)
+                for _,value in pairs(debug.getupvalues(network.onChanged))do
+                    if type(value)=="table"and type(value.Fire)=="function"and type(value.Connect)=="function"then
+                        assert(not changed,"Ambiguous native History signal");changed=value
+                    end
+                end
+                assert(changed,"Native History signal unavailable")
+                target=network.getEntries
+                original=hookfunction(target,function(category)
+                    local native=original(category)
+                    if category~="History"or not active()then return native end
+                    local current=state.giftHistoryRevision or 0
+                    if not cache or base~=native or revision~=current then
+                        base=native;revision=current;cache=NativeShop.historyRows(state.gifts,native,game.Players.LocalPlayer)
+                    end
+                    return cache
+                end)
+                self.entries=target
+                local React=require(storage.Packages.React)
+                local Gift=require(storage.React.Contexts.GiftClaim.Gift)
+                detailsTarget=require(storage.React.Components.GiftClaim.GiftList.GiftRow.Details)
+                local function child(parent,key,value)
+                    local children=table.clone(parent.props.children);children[key]=value
+                    return React.cloneElement(parent,nil,children)
+                end
+                detailsOriginal=hookfunction(detailsTarget,function(props)
+                    local gift=React.useContext(Gift)
+                    local result=detailsOriginal(props)
+                    if not(active()and gift and gift.RecipientName and gift.UID:match("^BloxCatalog_"))then return result end
+                    local ok,updated=pcall(function()
+                        local sender=result.props.children.Sender
+                        local labels=sender.props.children.Labels
+                        local function escape(text)return text:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;")end
+                        local caption="Sent &lt;"..escape(gift.ItemName).."&gt; to @"..gift.RecipientName
+                        if gift.RecipientName==game.Players.LocalPlayer.Name then caption="Stored &lt;"..escape(gift.ItemName).."&gt; for yourself"end
+                        local title=React.cloneElement(labels.props.children.Title,{Text=caption})
+                        return child(result,"Sender",child(sender,"Labels",child(labels,"Title",title)))
+                    end)
+                    return ok and updated or result
+                end)
+            end)
+            if not ok then
+                if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
+                if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal);detailsTarget=nil;detailsOriginal=nil end
+                network=nil;changed=nil;self.error=tostring(why)
+            end
+        end
+        local current=state.giftHistoryRevision or 0
+        if changed and self.lastRevision~=current then
+            self.lastRevision=current;cache=nil;changed:Fire("History")
+        end
+        local gui=playerGui:FindFirstChild("GiftClaimRoot")
+        local toolbar=gui and gui:FindFirstChild("Toolbar",true)
+        if not active()or not toolbar then clearReset();return end
+        if not resetHost or resetHost.Parent~=toolbar then
+            clearReset()
+            local ok,why=pcall(function()
+                local React=require(storage.Packages.React)
+                local ReactRoblox=require(storage.Packages.ReactRoblox)
+                local Button=require(storage.React.Components.Button)
+                local constants=require(storage.React.CONSTANTS)
+                resetHost=Instance.new("Frame");resetHost.Name="BloxCatalogHistoryReset"
+                resetHost.BackgroundTransparency=1;resetHost.AnchorPoint=Vector2.new(1,.5)
+                resetHost.Position=UDim2.fromScale(1,.5);resetHost.Size=UDim2.fromScale(.2,.9)
+                resetHost.ZIndex=constants.LAYER.RAISED;resetHost.Parent=toolbar
+                resetRoot=ReactRoblox.createRoot(resetHost)
+                NativeShop.present(resetRoot.render,resetRoot,React.createElement(Button,{
+                    Text="Reset History",Size=UDim2.fromScale(1,1),ZIndex=constants.LAYER.RAISED,
+                    ElevatedBackgroundColor3=constants.COLOR.LEGACY.BUTTON_BORDER,
+                    BackgroundColor3=constants.COLOR.PRIMARY.BACKGROUND,OnClick=function()self:reset()end
+                }))
+            end)
+            if not ok then clearReset();self.error=tostring(why)end
+        end
+        if resetHost then
+            local history=false;local category=toolbar:FindFirstChild("CategoryButton")
+            if category then for _,node in ipairs(category:GetDescendants())do if node:IsA("TextLabel")and node.Text=="Gifts"then history=true;break end end end
+            resetHost.Visible=history
+        end
+    end
+    function self:close()
+        self.closed=true;clearReset()
+        if target and original then pcall(hookfunction,target,original)end
+        if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal)end
+        if changed then changed:Fire("History")end
+    end
+    return self
 end
 return NativeShop

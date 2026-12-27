@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.81**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.83**. Link `load.lua` ở trên tải bản này.
 
 Bản **12.81** thay Gift thường/Plus bằng renderer từ Catalog Pixel Legends và thêm tổng kết nhận skin sau khi quay. Shop Spin giữ đúng pool tám skin Winter, x1/x3/x10 và mốc thưởng của 12.80. Renderer 3D đã chạy với skin có nguồn; **năm skin Winter Rare trở lên vẫn thiếu model vật lý**, chưa hoàn tất màn 3D tương ứng. [Kiểm chứng và phần còn thiếu](docs/RELEASE-v12.81.md).
 
@@ -69,3 +69,7 @@ Bản 12.77 sửa Dark Blade ngừng bám người khi cất, khôi phục vị 
 Bản 12.78 lưu 53 model vật lý đang có (45 Fruit, 8 Fruit Skin), gồm Dragon East, Topaz Diamond và Hellfire Gas; tải lại từ GitHub theo từng mẫu. [Kiểm chứng lưu và nạp lại](docs/RELEASE-v12.78.md).
 
 Bản 12.79: P/Hide · P ẩn hoàn toàn Catalog và hộp con; bỏ nút nổi Catalog · P. Chỉ P mở lại, thao tác Trade đang chờ không tự hiện lại bảng.
+
+Bản 12.82 thêm mua thường qua checkout Catalog, Gift History lưu qua reload và Reset History. Chi tiết và giới hạn: [12.82](docs/RELEASE-v12.82.md).
+
+Bản **12.83** thêm cảnh test Frostbound <Dragon (North)> trong Inventory và Added: M1, Z/X/C/V/F dùng rig, hoạt ảnh và hiệu ứng native; có UI skill, hồi chiêu, Fury và Back. **Trang bị Frostbound để dùng ngay trên nhân vật trong map như Purple Lightning chưa hoàn tất.** Model trái cầm tay và quyền sở hữu thật là phần riêng. [Kiểm chứng và cách dùng](docs/RELEASE-v12.83.md).

@@ -19,8 +19,17 @@ for _, category in ipairs(Catalog.categories) do
         end
     end
 end
+-- Live ItemConfig: North form 1781 -> Dragon moveset 254 -> Permanent 399.
+-- Frostbound skin 1780 adorns North moveset 1778; it has no separate Redeemable.
+for _,id in ipairs({"1777","1771"})do
+    local item=Catalog.byId[id]
+    if item then item.permanentId="399";item.fruitForm="North"end
+end
+if Catalog.byId["1771"]then Catalog.byId["1771"].baseFruitId="1777"end
+if Catalog.byId["399"]then Catalog.byId["399"].searchAliases="Permanent Dragon (North) North Dragon Frostbound"end
 function Catalog.permanentFor(item)
     if not (item.category=="Fruits"or item.isPhysicalFruit)then return nil end
+    if item.permanentId then return Catalog.byId[item.permanentId]end
     local base=item.baseFruitId and Catalog.byId[item.baseFruitId]or item
     if not base then return nil end
     for _,permanent in ipairs(Database.Permanent)do
@@ -29,7 +38,7 @@ function Catalog.permanentFor(item)
     return nil
 end
 function Catalog.matches(item, query)
-    local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or ""}, " "):lower()
+    local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or "",item.searchAliases or ""}, " "):lower()
     query = query:match("^%s*(.-)%s*$"):lower()
     return text:find(query, 1, true) ~= nil
 end

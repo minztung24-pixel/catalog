@@ -91,9 +91,11 @@ class BuildCatalogTests(unittest.TestCase):
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         sources["NativeGacha"] = (folder / "NativeGacha.luau").read_text(encoding="utf-8")
+        sources["FrostboundPreview"] = (folder / "FrostboundPreview.luau").read_text(encoding="utf-8")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
         self.assertIn("MagnetPreview", names)
+        self.assertIn("FrostboundPreview", names)
         self.assertIn("FruitModels", names, "Studio package must include the UI's new dependency")
         self.assertIn("FruitAnimations", names, "Studio imports need the verified animation references")
         self.assertIn("FruitArchive", names, "Studio package needs the capture archive loader")

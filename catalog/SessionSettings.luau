@@ -2,7 +2,11 @@ local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value>=0 and value<=max and value%1==0 end
 function Session.snapshot(state,flags)
     local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
-        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls}}
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={}}
+    for i,gift in ipairs(state.gifts or {})do
+        if i>50 then break end
+        table.insert(data.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
+    end
     if state.allShop then data.allShop={enabled=state.allShop.enabled,added=table.clone(state.allShop.added)}end
     for id,row in pairs(state.items)do
         local tool=row.tool or row.nativeTool
@@ -15,6 +19,20 @@ function Session.snapshot(state,flags)
 end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
+    if type(data.gifts)=="table"then
+        state.gifts={};local seen={}
+        for i,gift in ipairs(data.gifts)do
+            if i>50 then break end
+            if type(gift)=="table"and type(gift.id)=="string"and gift.id:match("^%d+$")
+                and type(gift.name)=="string"and #gift.name<=200 and type(gift.recipient)=="string"
+                and #gift.recipient>=3 and #gift.recipient<=20 and gift.recipient:match("^[A-Za-z0-9_]+$")
+                and type(gift.uid)=="string"and #gift.uid>0 and #gift.uid<=64 and gift.uid:match("^[%w_%-]+$")and not seen[gift.uid]
+                and integer(gift.sentAt,4102444800)and gift.sentAt>0 and integer(gift.cost,9007199254740991)then
+                seen[gift.uid]=true;table.insert(state.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,
+                    uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
+            end
+        end
+    end
     if type(data.rollProgress)=="table"and integer(data.rollProgress.rolls,9007199254740981)then state.rollProgress={rolls=data.rollProgress.rolls}end
     if type(data.rollOdds)=="table"and #data.rollOdds<=100 then
         local rows,total,seen={},0,{}

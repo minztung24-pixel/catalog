@@ -173,9 +173,14 @@ function Inventory.gift(state, item, username)
     username = username:match("^%s*(.-)%s*$")
     if not (item.category == "Permanent" or item.category == "Premium" and item.shopGift == true)
         or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
-    table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username})
+    table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username,
+        uid=game:GetService("HttpService"):GenerateGUID(false),sentAt=os.time()})
+    state.giftHistoryRevision=(state.giftHistoryRevision or 0)+1
     if #state.gifts > 50 then table.remove(state.gifts) end
     return true
+end
+function Inventory.resetGiftHistory(state)
+    state.gifts={};state.giftHistoryRevision=(state.giftHistoryRevision or 0)+1
 end
 function Inventory.buyGift(state,item,username,price)
     if not state.balance.applied then return false,"Apply a visual balance first." end
