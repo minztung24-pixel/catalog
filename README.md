@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.84**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.85**. Link `load.lua` ở trên tải bản này.
 
 Bản **12.81** thay Gift thường/Plus bằng renderer từ Catalog Pixel Legends và thêm tổng kết nhận skin sau khi quay. Shop Spin giữ đúng pool tám skin Winter, x1/x3/x10 và mốc thưởng của 12.80. Renderer 3D đã chạy với skin có nguồn; **năm skin Winter Rare trở lên vẫn thiếu model vật lý**, chưa hoàn tất màn 3D tương ứng. [Kiểm chứng và phần còn thiếu](docs/RELEASE-v12.81.md).
 
@@ -75,3 +75,5 @@ Bản 12.82 thêm mua thường qua checkout Catalog, Gift History lưu qua relo
 Bản **12.83** thêm cảnh test Frostbound <Dragon (North)> trong Inventory và Added: M1, Z/X/C/V/F dùng rig, hoạt ảnh và hiệu ứng native; có UI skill, hồi chiêu, Fury và Back. **Trang bị Frostbound để dùng ngay trên nhân vật trong map như Purple Lightning chưa hoàn tất.** Model trái cầm tay và quyền sở hữu thật là phần riêng. [Kiểm chứng và cách dùng](docs/RELEASE-v12.83.md).
 
 Bản **12.84** đồng bộ tám mốc spin giữa thẻ Shop và cửa sổ quay, kể cả khi mở lại hoặc Reset. [Chi tiết](docs/RELEASE-v12.84.md).
+
+Bản **12.85** nhận thưởng mốc 175 rồi bắt đầu chu kỳ mới ở 0/175; lượt dư của gói x3/x10 được cộng sang chu kỳ tiếp theo. [Chi tiết](docs/RELEASE-v12.85.md).

@@ -1,4 +1,4 @@
--- Catalog v12.84 simulator. Snapshot place version 478.
+-- Catalog v12.85 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -18904,9 +18904,13 @@ function NativeGacha.present(spinner,winners,pool,boxName)
 end
 local defaults={{"1746",32},{"495",23},{"1749",22},{"1752",15},{"1764",5.5},{"1743",1},{"1769",1},{"1771",.5}}
 local bonusTrack={{"1746",4},{"495",6},{"1749",18},{"1752",25},{"1764",75},{"1743",100},{"1769",125},{"1771",175}}
+local cycleLength=bonusTrack[#bonusTrack][2]
 function NativeGacha.progress(value)
     local n=type(value)=="table"and value.rolls
-    return {rolls=type(n)=="number"and n==n and n>=0 and n<=9007199254740981 and n%1==0 and n or 0}
+    if not(type(n)=="number"and n==n and n>=0 and n<=9007199254740981 and n%1==0)then n=0 end
+    -- Older saves kept accumulating after the last reward. Resume at the
+    -- position within the cycle without granting old rewards again.
+    return {rolls=n%cycleLength}
 end
 function NativeGacha.milestones(value)
     local progress=NativeGacha.progress(value)
@@ -18974,11 +18978,13 @@ function NativeGacha.counterText(template,rolls,limit)
 end
 function NativeGacha.advanceProgress(value,quantity)
     assert(type(quantity)=="number"and quantity%1==0 and quantity>=1 and quantity<=10,"Invalid roll count")
-    local before=NativeGacha.progress(value).rolls
-    assert(before+quantity<=9007199254740981,"Roll progress limit reached")
-    local nextProgress={rolls=before+quantity};local awards={}
-    for _,v in ipairs(bonusTrack)do if before<v[2]and nextProgress.rolls>=v[2]then table.insert(awards,v[1])end end
-    return nextProgress,awards
+    local rolls=NativeGacha.progress(value).rolls;local awards={}
+    for _=1,quantity do
+        rolls+=1
+        for _,v in ipairs(bonusTrack)do if rolls==v[2]then table.insert(awards,v[1])end end
+        if rolls==cycleLength then rolls=0 end
+    end
+    return {rolls=rolls},awards
 end
 function NativeGacha.award(state,ids)
     local before={}
@@ -29563,8 +29569,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.84", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.84");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.85", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.85");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

@@ -5,12 +5,24 @@ return function(Gacha,Inventory)
         for _,id in ipairs(awards)do assert(not all[id],"Bonus awarded twice");all[id]=true end
     end
     local final;progress,final=Gacha.advanceProgress(progress,5)
-    assert(progress.rolls==175 and #final==1 and final[1]=="1771")
+    assert(progress.rolls==0 and #final==1 and final[1]=="1771","Award Frostbound before starting the next cycle")
     all["1771"]=true
     local milestones=Gacha.milestones(progress)
     assert(#milestones==8)
-    for _,row in ipairs(milestones)do assert(all[row.id]and row.received and row.rolls==row.limit)end
-    local after,extra=Gacha.advanceProgress(progress,10);assert(#extra==0 and after.rolls==185)
+    for _,row in ipairs(milestones)do assert(all[row.id]and not row.received and row.rolls==0)end
+    local after,extra=Gacha.advanceProgress(progress,10)
+    assert(after.rolls==10 and #extra==2 and extra[1]=="1746"and extra[2]=="495","Milestones can reward again in the next cycle")
+    local tail,tailAwards=Gacha.advanceProgress({rolls=174},1)
+    assert(tail.rolls==0 and #tailAwards==1 and tailAwards[1]=="1771")
+    local overflow,overflowAwards=Gacha.advanceProgress({rolls=170},10)
+    assert(overflow.rolls==5 and #overflowAwards==2 and overflowAwards[1]=="1771"and overflowAwards[2]=="1746","Multi-roll carries remaining spins into the new cycle")
+    local twoCycles={rolls=0};local frostboundCount=0
+    for _=1,35 do
+        local awards;twoCycles,awards=Gacha.advanceProgress(twoCycles,10)
+        for _,id in ipairs(awards)do if id=="1771"then frostboundCount+=1 end end
+    end
+    assert(twoCycles.rolls==0 and frostboundCount==2,"Exactly one guaranteed Frostbound per completed cycle")
+    assert(Gacha.progress({rolls=175}).rolls==0 and Gacha.progress({rolls=358}).rolls==8,"Migrate completed older saves without changing inventory")
     assert(Gacha.progress({rolls=0/0}).rolls==0 and Gacha.progress({rolls=-1}).rolls==0)
     local crossed,awards=Gacha.advanceProgress({rolls=3},3)
     assert(crossed.rolls==6 and #awards==2 and awards[1]=="1746"and awards[2]=="495")
@@ -52,6 +64,10 @@ return function(Gacha,Inventory)
         local value=Instance.new("TextLabel",tile);value.Text="0/"..row.limit;outer[row.id]=value
     end
     binding:refreshProgress();assert(outer["1771"].Text=="78/175","Reopened Shop uses persisted progress")
+    state.rollProgress=tail;binding:refreshProgress()
+    assert(label.Text=="0/4"and outer["1771"].Text=="0/175","Both screens reset after a completed cycle")
+    state.rollProgress=overflow;binding:refreshProgress()
+    assert(label.Text=="4/4"and outer["1771"].Text=="5/175","Both screens show multi-roll overflow")
     state.rollProgress={rolls=3};binding:refreshProgress()
     assert(chance.Text=="100%","Native chance label follows the configured local pool")
     label.Text="1/4";binding:refreshProgress();assert(label.Text=="3/4")

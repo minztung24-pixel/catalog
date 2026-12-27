@@ -57,9 +57,13 @@ function NativeGacha.present(spinner,winners,pool,boxName)
 end
 local defaults={{"1746",32},{"495",23},{"1749",22},{"1752",15},{"1764",5.5},{"1743",1},{"1769",1},{"1771",.5}}
 local bonusTrack={{"1746",4},{"495",6},{"1749",18},{"1752",25},{"1764",75},{"1743",100},{"1769",125},{"1771",175}}
+local cycleLength=bonusTrack[#bonusTrack][2]
 function NativeGacha.progress(value)
     local n=type(value)=="table"and value.rolls
-    return {rolls=type(n)=="number"and n==n and n>=0 and n<=9007199254740981 and n%1==0 and n or 0}
+    if not(type(n)=="number"and n==n and n>=0 and n<=9007199254740981 and n%1==0)then n=0 end
+    -- Older saves kept accumulating after the last reward. Resume at the
+    -- position within the cycle without granting old rewards again.
+    return {rolls=n%cycleLength}
 end
 function NativeGacha.milestones(value)
     local progress=NativeGacha.progress(value)
@@ -127,11 +131,13 @@ function NativeGacha.counterText(template,rolls,limit)
 end
 function NativeGacha.advanceProgress(value,quantity)
     assert(type(quantity)=="number"and quantity%1==0 and quantity>=1 and quantity<=10,"Invalid roll count")
-    local before=NativeGacha.progress(value).rolls
-    assert(before+quantity<=9007199254740981,"Roll progress limit reached")
-    local nextProgress={rolls=before+quantity};local awards={}
-    for _,v in ipairs(bonusTrack)do if before<v[2]and nextProgress.rolls>=v[2]then table.insert(awards,v[1])end end
-    return nextProgress,awards
+    local rolls=NativeGacha.progress(value).rolls;local awards={}
+    for _=1,quantity do
+        rolls+=1
+        for _,v in ipairs(bonusTrack)do if rolls==v[2]then table.insert(awards,v[1])end end
+        if rolls==cycleLength then rolls=0 end
+    end
+    return {rolls=rolls},awards
 end
 function NativeGacha.award(state,ids)
     local before={}

@@ -1,0 +1,96 @@
+{
+  "version": "12.85",
+  "clientSha256": "bd70ea36bc42013d88e2c62e1e624fd88e4050c3d1535cc03d8d16a93ec646bc",
+  "pythonTests": 9,
+  "luauSuites": [
+    {
+      "ok": true,
+      "name": "FrostboundPreview"
+    },
+    {
+      "ok": true,
+      "name": "NativeGacha"
+    },
+    {
+      "ok": true,
+      "name": "SessionSettings"
+    },
+    {
+      "ok": true,
+      "name": "NativeShop"
+    },
+    {
+      "ok": true,
+      "name": "NativeGachaCheckout"
+    },
+    {
+      "ok": true,
+      "name": "SpinProgress"
+    },
+    {
+      "ok": true,
+      "name": "SpinReveal"
+    },
+    {
+      "ok": true,
+      "name": "RobloxPrompt"
+    },
+    {
+      "ok": true,
+      "name": "PurchaseChoice"
+    },
+    {
+      "ok": true,
+      "name": "NorthRelations"
+    },
+    {
+      "ok": true,
+      "name": "ShopPurchase"
+    },
+    {
+      "ok": true,
+      "name": "GiftHistory"
+    }
+  ],
+  "cycleCases": [
+    {
+      "before": 174,
+      "quantity": 1,
+      "after": 0,
+      "awards": [
+        "1771"
+      ]
+    },
+    {
+      "before": 170,
+      "quantity": 10,
+      "after": 5,
+      "awards": [
+        "1771",
+        "1746"
+      ]
+    },
+    {
+      "before": 174,
+      "quantity": 10,
+      "after": 9,
+      "awards": [
+        "1771",
+        "1746",
+        "495"
+      ]
+    }
+  ],
+  "fullCycleTests": {
+    "175ResetsToZero": true,
+    "multiRollOverflowPreserved": true,
+    "twoCyclesGiveTwoMilestoneRewards": true,
+    "legacyProgressNormalized": true,
+    "outerAndInnerFixtureLabelsMatch": true
+  },
+  "liveUi": {
+    "loaded": true,
+    "allEightCountersMatchSavedProgress": true
+  },
+  "testScope": "Cycle rewards tested on isolated state; no extra rolls, resets or grants applied to user inventory"
+}
