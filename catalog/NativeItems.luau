@@ -1,3 +1,4 @@
+local NativeCombatData = require(script.Parent.NativeCombatData)
 local NativeItems = {}
 
 function NativeItems.tradeInventory(service, config, items, all)
@@ -245,6 +246,11 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             local updated,message=pcall(function()
                 flag(entry,id,"MASTERY",563)
                 flag(entry,id,"UPGRADE_COUNT",1)
+                -- Inventory's native useMoveList reads replicated combat data, not the preview Tool.
+                -- Keep genuine streamed data; track the fallback so Clear/Close can restore it.
+                if keys.COMBAT_DATA and read(id,keys.COMBAT_DATA)==nil then
+                    flag(entry,id,"COMBAT_DATA",NativeCombatData["Dark Blade"])
+                end
             end)
             if not updated then
                 local restored=pcall(function()

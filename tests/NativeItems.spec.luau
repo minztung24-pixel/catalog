@@ -4,7 +4,7 @@ return function(NativeItems)
     local nativeCaller, failEquip, holdEquip, equipStarted, lastUnequip, lastVariant
     local failKey, ignoreKey, coerceOnce, coerceFieldOnce, failAfterWrite
     local service = {IS_CLIENT = true, IsInitialized = true, KEYS = {
-        QUANTITY = "Quantity", MASTERY = "Mastery", UPGRADE_COUNT="Upgrade", IS_OWNED = "IsOwned", IS_STOCKED = "IsStocked", IS_EQUIPPED = "IsEquipped", IS_FAVORITED = "IsFavorited",
+        QUANTITY = "Quantity", MASTERY = "Mastery", UPGRADE_COUNT="Upgrade", COMBAT_DATA="Combat", IS_OWNED = "IsOwned", IS_STOCKED = "IsStocked", IS_EQUIPPED = "IsEquipped", IS_FAVORITED = "IsFavorited",
     }}
     function service:GetItems(key)
         assert(self == service)
@@ -21,7 +21,7 @@ return function(NativeItems)
     end
     function service:WriteTempItem(key, id, uid, value)
         assert(self == service and typeof(key) == "string" and typeof(id) == "number" and uid == nil)
-        assert(key == "Quantity" or key == "Mastery" or key=="Upgrade" or key == "IsFavorited" or key=="IsOwned"or key=="IsEquipped", "Unexpected temporary field")
+        assert(key == "Quantity" or key == "Mastery" or key=="Upgrade" or key=="Combat" or key == "IsFavorited" or key=="IsOwned"or key=="IsEquipped", "Unexpected temporary field")
         writes += 1
         if key == failKey then error("fixture write failed") end
         if key == ignoreKey then return false end
@@ -62,8 +62,24 @@ return function(NativeItems)
     values[1250]={Mastery=42,Upgrade=2}
     assert(bridge:sync(blade,1,false,false))
     assert(values[1250].Mastery==563 and values[1250].Upgrade==1,"Inventory projects mastery and one star")
+    local fallback=values[1250].Combat
+    assert(fallback and fallback.Lvl.Z==1 and fallback.Lvl.X==50 and fallback.Cost.Z and fallback.Cooldown.X,
+        "Dark Blade provides the combat fields required by native Inventory skill rows")
     assert(bridge:restore(blade))
-    assert(values[1250].Mastery==42 and values[1250].Upgrade==2,"Clearing restores actual sword progression")
+    assert(values[1250].Mastery==42 and values[1250].Upgrade==2 and values[1250].Combat==nil,"Clearing restores actual sword progression and absent combat data")
+    local nativeCombat={Lvl={Z=1,X=50},Cooldown={Z=6,X=9},Cost={Z=20,X=40},Cap=600}
+    values[1250].Combat=nativeCombat
+    assert(bridge:sync(blade,1,false,false)and values[1250].Combat==nativeCombat,"Preserve existing native combat data")
+    assert(bridge:restore(blade)and values[1250].Combat==nativeCombat)
+    values[1250].Combat=nil
+    assert(bridge:sync(blade,1,false,false))
+    values[1250].Combat=nativeCombat
+    assert(bridge:restore(blade)and values[1250].Combat==nativeCombat,"Preserve combat data arriving after the fallback")
+    values[1250].Combat=nil;failKey="Combat"
+    assert(not bridge:sync(blade,1,false,false)and values[1250].Quantity==nil
+        and values[1250].Mastery==42 and values[1250].Upgrade==2 and values[1250].Combat==nil,
+        "A failed fallback write restores quantity and sword progression")
+    failKey=nil
     assert(bridge:sync(item, 2, false, false) and values[1393].Quantity == 5, "Add must reach the observed native quantity field")
     local response = remote.invokeAction(equipAction, 1393)
     assert(response.original and equipped == 0 and forwarded == 1, "Stock that existed before the panel must keep the game's normal Equip path")
@@ -172,6 +188,7 @@ return function(NativeItems)
     failAfterWrite = true
     assert(not bridge:sync(item, 1, false, false) and values[1393].Quantity == 20, "A setter that throws after updating must also roll back")
     assert(bridge:sync(empty,1,false,false))
+    assert(bridge:sync(blade,1,false,false)and values[1250].Combat~=nil)
     holdEquip=true
     local pendingResponse
     task.spawn(function()pendingResponse=remote.invokeAction(equipAction,1525)end)
@@ -179,6 +196,7 @@ return function(NativeItems)
     while not equipStarted and os.clock()<deadline do task.wait()end
     assert(equipStarted,"Worker must accept a request before closure")
     assert(bridge:close() and remote.invokeAction == original)
+    assert(values[1250].Combat==nil,"Closing removes the local Dark Blade combat fallback")
     local closedWrites=writes
     assert(not bridge:sync(item,1,false,false)and writes==closedWrites,"Cancelled Eat cannot write stock after Catalog closes")
     assert(remote.invokeFruitSwitch==switchOriginal,"Close restores native fruit switching")

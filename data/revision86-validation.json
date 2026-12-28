@@ -1,0 +1,20 @@
+{
+  "version": "12.86",
+  "clientSha256": "eb0e0a090e907a87fc747677190ec76aa282f16a7c4ff813ff953fa9fc7c70f3",
+  "pythonTests": 9,
+  "nativeItemsRegression": {
+    "ok": true,
+    "result": "NativeItems assertions passed: native quantity, Future<Result>, local Equip, action guard, external updates, rollback, restore"
+  },
+  "liveUi": {
+    "darkBladeSkillRows": [
+      "Z: One Thousand Slices (1)",
+      "X: Dark Air Slash (50)"
+    ],
+    "darkBladeMastery": 563,
+    "cdkUnchanged": [
+      "Z: Revolving Ravager (175)",
+      "X: Slayer of Goliath (375)"
+    ]
+  }
+}
