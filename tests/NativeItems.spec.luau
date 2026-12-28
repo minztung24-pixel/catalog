@@ -80,6 +80,29 @@ return function(NativeItems)
         and values[1250].Mastery==42 and values[1250].Upgrade==2 and values[1250].Combat==nil,
         "A failed fallback write restores quantity and sword progression")
     failKey=nil
+    local galaxy={id="1042",name="Galaxy",category="Fruit Skins",isPhysicalFruit=true}
+    local baseKitsune={Lvl={Z=999}}
+    values[1423]={Combat=baseKitsune}
+    assert(bridge:sync(galaxy,1,false,false))
+    local empyrean=values[1433].Combat
+    assert(empyrean and empyrean.Lvl.Z==1 and empyrean.Lvl.X==50 and empyrean.Lvl.C==100
+        and empyrean.Lvl.F==200 and empyrean.Lvl.V==300,"Galaxy populates the Empyrean skill-list source")
+    assert(values[1423].Combat==baseKitsune and values[1042].Combat==nil,"Do not use the base Kitsune or physical ID for Galaxy's move list")
+    assert(values[1042].Mastery==1,"Skill unlock thresholds must not replace current physical fruit mastery")
+    assert(bridge:sync(galaxy,2,false,false)and values[1433].Combat==empyrean)
+    assert(bridge:restore(galaxy)and values[1433].Combat==nil and values[1042].Quantity==nil)
+    local serverEmpyrean={Lvl={Z=1}}
+    values[1433].Combat=serverEmpyrean
+    assert(bridge:sync(galaxy,1,false,false)and values[1433].Combat==serverEmpyrean)
+    assert(bridge:restore(galaxy)and values[1433].Combat==serverEmpyrean,"Keep genuine Empyrean metadata")
+    values[1433].Combat=nil
+    assert(bridge:sync(galaxy,1,false,false))
+    values[1433].Combat=serverEmpyrean
+    assert(bridge:restore(galaxy)and values[1433].Combat==serverEmpyrean,"Keep newly replicated Empyrean metadata")
+    values[1433].Combat=nil;failKey="Combat"
+    assert(not bridge:sync(galaxy,1,false,false)and values[1042].Quantity==nil
+        and values[1433].Combat==nil,"Galaxy metadata failure rolls back local quantity")
+    failKey=nil
     assert(bridge:sync(item, 2, false, false) and values[1393].Quantity == 5, "Add must reach the observed native quantity field")
     local response = remote.invokeAction(equipAction, 1393)
     assert(response.original and equipped == 0 and forwarded == 1, "Stock that existed before the panel must keep the game's normal Equip path")
@@ -189,6 +212,7 @@ return function(NativeItems)
     assert(not bridge:sync(item, 1, false, false) and values[1393].Quantity == 20, "A setter that throws after updating must also roll back")
     assert(bridge:sync(empty,1,false,false))
     assert(bridge:sync(blade,1,false,false)and values[1250].Combat~=nil)
+    assert(bridge:sync(galaxy,1,false,false)and values[1433].Combat~=nil)
     holdEquip=true
     local pendingResponse
     task.spawn(function()pendingResponse=remote.invokeAction(equipAction,1525)end)
@@ -197,6 +221,7 @@ return function(NativeItems)
     assert(equipStarted,"Worker must accept a request before closure")
     assert(bridge:close() and remote.invokeAction == original)
     assert(values[1250].Combat==nil,"Closing removes the local Dark Blade combat fallback")
+    assert(values[1433].Combat==nil,"Closing removes the local Galaxy combat fallback")
     local closedWrites=writes
     assert(not bridge:sync(item,1,false,false)and writes==closedWrites,"Cancelled Eat cannot write stock after Catalog closes")
     assert(remote.invokeFruitSwitch==switchOriginal,"Close restores native fruit switching")

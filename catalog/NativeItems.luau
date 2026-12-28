@@ -242,14 +242,19 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
-        if id==1250 then
+        if id==1250 or id==1042 then
             local updated,message=pcall(function()
-                flag(entry,id,"MASTERY",563)
-                flag(entry,id,"UPGRADE_COUNT",1)
+                if id==1250 then
+                    flag(entry,id,"MASTERY",563)
+                    flag(entry,id,"UPGRADE_COUNT",1)
+                end
                 -- Inventory's native useMoveList reads replicated combat data, not the preview Tool.
+                -- Galaxy physical 1042 -> skin 1046 -> Empyrean moveset 1433, not base Kitsune.
                 -- Keep genuine streamed data; track the fallback so Clear/Close can restore it.
-                if keys.COMBAT_DATA and read(id,keys.COMBAT_DATA)==nil then
-                    flag(entry,id,"COMBAT_DATA",NativeCombatData["Dark Blade"])
+                local moveset=id==1042 and 1433 or id
+                local name=id==1042 and "Empyrean (Kitsune)-Empyrean (Kitsune)"or "Dark Blade"
+                if keys.COMBAT_DATA and read(moveset,keys.COMBAT_DATA)==nil then
+                    flag(entry,moveset,"COMBAT_DATA",NativeCombatData[name])
                 end
             end)
             if not updated then

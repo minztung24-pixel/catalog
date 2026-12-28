@@ -1,0 +1,37 @@
+{
+  "version": "12.87",
+  "clientSha256": "0aa1c78a0391d15f4580123f020f914abe79d83659ede43e75a01fd5076f6c46",
+  "pythonTests": 9,
+  "nativeItemsRegression": {
+    "ok": true,
+    "result": "NativeItems assertions passed: native quantity, Future<Result>, local Equip, action guard, external updates, rollback, restore"
+  },
+  "liveUi": {
+    "galaxyCurrentMastery": 1,
+    "skillRows": {
+      "Z": {
+        "name": "Sweeping Firestorm",
+        "mastery": 1
+      },
+      "X": {
+        "name": "Tails of Burning Agony",
+        "mastery": 50
+      },
+      "C": {
+        "name": "Burstfire Cannon",
+        "mastery": 100
+      },
+      "F": {
+        "name": "Wild Assault",
+        "mastery": 200
+      },
+      "V": {
+        "name": "Transformation",
+        "mastery": 300
+      }
+    },
+    "allRowsVerifiedInNativeInventory": true,
+    "transformationRowVerifiedWithNativeScrollbar": true,
+    "frostboundKeepsNativeSkills": true
+  }
+}

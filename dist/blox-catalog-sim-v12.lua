@@ -1,4 +1,4 @@
--- Catalog v12.86 simulator. Snapshot place version 478.
+-- Catalog v12.87 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -879,7 +879,7 @@ return Catalog
 
 end)()
 local NativeCombatData = (function()
-return {["Dark Blade"] = {Lvl={Z=1,X=50},Cooldown={Z=8.5/1.5,X=13/1.5},Cost={Z=20,X=40},Cap=600}, ["Lightning-Lightning"] = {["Lvl"] = {["X"] = 90, ["C"] = 160, ["Z"] = 1, ["TAP"] = 0, ["V"] = 250, ["F"] = 30}, ["Cooldown"] = {["X"] = 8, ["C"] = 12, ["Z"] = 0, ["TAP"] = 0.1, ["V"] = 28.5, ["F"] = 0}, ["Cap"] = 375, ["Cost"] = {["X"] = 25, ["C"] = 35, ["Z"] = 15, ["TAP"] = 0, ["V"] = 50, ["F"] = 30}}, ["Cursed Dual Katana"] = {["Lvl"] = {["Z"] = 175, ["X"] = 375}, ["Cooldown"] = {["Z"] = 6, ["X"] = 9}, ["Cap"] = 275, ["Cost"] = {["Z"] = 30, ["X"] = 60}}, ["Sanguine Art"] = {["Lvl"] = {["X"] = 250, ["C"] = 350, ["Z"] = 125}, ["Cooldown"] = {["X"] = 7, ["C"] = 11, ["Z"] = 5}, ["Cap"] = 275, ["Cost"] = {["X"] = 35, ["C"] = 75, ["Z"] = 25}}}
+return {["Empyrean (Kitsune)-Empyrean (Kitsune)"] = {["Cap"] = 275, ["Cost"] = {["X"] = 40, ["C"] = 80, ["Z"] = 20, ["F"] = 60, ["V"] = 20}, ["Cooldown"] = {["X"] = 8, ["C"] = 10, ["Z"] = 6, ["F"] = 6, ["V"] = 2}, ["Lvl"] = {["X"] = 50, ["C"] = 100, ["Z"] = 1, ["F"] = 200, ["V"] = 300}}, ["Dark Blade"] = {Lvl={Z=1,X=50},Cooldown={Z=8.5/1.5,X=13/1.5},Cost={Z=20,X=40},Cap=600}, ["Lightning-Lightning"] = {["Lvl"] = {["X"] = 90, ["C"] = 160, ["Z"] = 1, ["TAP"] = 0, ["V"] = 250, ["F"] = 30}, ["Cooldown"] = {["X"] = 8, ["C"] = 12, ["Z"] = 0, ["TAP"] = 0.1, ["V"] = 28.5, ["F"] = 0}, ["Cap"] = 375, ["Cost"] = {["X"] = 25, ["C"] = 35, ["Z"] = 15, ["TAP"] = 0, ["V"] = 50, ["F"] = 30}}, ["Cursed Dual Katana"] = {["Lvl"] = {["Z"] = 175, ["X"] = 375}, ["Cooldown"] = {["Z"] = 6, ["X"] = 9}, ["Cap"] = 275, ["Cost"] = {["Z"] = 30, ["X"] = 60}}, ["Sanguine Art"] = {["Lvl"] = {["X"] = 250, ["C"] = 350, ["Z"] = 125}, ["Cooldown"] = {["X"] = 7, ["C"] = 11, ["Z"] = 5}, ["Cap"] = 275, ["Cost"] = {["X"] = 35, ["C"] = 75, ["Z"] = 25}}}
 
 end)()
 local NativeItems = (function()
@@ -1127,14 +1127,19 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
-        if id==1250 then
+        if id==1250 or id==1042 then
             local updated,message=pcall(function()
-                flag(entry,id,"MASTERY",563)
-                flag(entry,id,"UPGRADE_COUNT",1)
+                if id==1250 then
+                    flag(entry,id,"MASTERY",563)
+                    flag(entry,id,"UPGRADE_COUNT",1)
+                end
                 -- Inventory's native useMoveList reads replicated combat data, not the preview Tool.
+                -- Galaxy physical 1042 -> skin 1046 -> Empyrean moveset 1433, not base Kitsune.
                 -- Keep genuine streamed data; track the fallback so Clear/Close can restore it.
-                if keys.COMBAT_DATA and read(id,keys.COMBAT_DATA)==nil then
-                    flag(entry,id,"COMBAT_DATA",NativeCombatData["Dark Blade"])
+                local moveset=id==1042 and 1433 or id
+                local name=id==1042 and "Empyrean (Kitsune)-Empyrean (Kitsune)"or "Dark Blade"
+                if keys.COMBAT_DATA and read(moveset,keys.COMBAT_DATA)==nil then
+                    flag(entry,moveset,"COMBAT_DATA",NativeCombatData[name])
                 end
             end)
             if not updated then
@@ -29575,8 +29580,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.86", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.86");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.87", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.87");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
