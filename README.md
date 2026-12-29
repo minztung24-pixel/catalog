@@ -10,7 +10,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/cata
 
 P hoặc Hide · P ẩn hoàn toàn giao diện Catalog, không để lại nút nổi. Nhấn P lần nữa để hiện bảng. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
 
-Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. 53 mẫu Fruit/Skin đã xác minh tải theo từng trái từ GitHub và lưu cache; các mẫu riêng chưa đóng gói vẫn cần file trên máy.
+Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. 54 mẫu Fruit/Skin đã xác minh tải theo từng trái từ GitHub và lưu cache; các mẫu riêng chưa đóng gói vẫn cần file trên máy.
 
 ## Phát triển
 
@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.88**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.89**. Link `load.lua` ở trên tải bản này.
 
 Bản **12.81** thay Gift thường/Plus bằng renderer từ Catalog Pixel Legends và thêm tổng kết nhận skin sau khi quay. Shop Spin giữ đúng pool tám skin Winter, x1/x3/x10 và mốc thưởng của 12.80. Renderer 3D đã chạy với skin có nguồn; **năm skin Winter Rare trở lên vẫn thiếu model vật lý**, chưa hoàn tất màn 3D tương ứng. [Kiểm chứng và phần còn thiếu](docs/RELEASE-v12.81.md).
 
@@ -83,3 +83,5 @@ Bản **12.86** sửa dòng tên chiêu Z/X của Dark Blade trong Inventory b�
 Bản **12.87** sửa Galaxy bị trống tên chiêu trong Inventory, hiện đúng bộ chiêu Empyrean và các mốc Mastery. [Chi tiết](docs/RELEASE-v12.87.md).
 
 Bản **12.88** tách Skin/On, Equip fruit và Preview cho Frostbound; thêm động tác M1/skill, chuyển dạng và đồng bộ animation di chuyển với avatar gốc. [Kiểm chứng và giới hạn](docs/RELEASE-v12.88.md).
+
+Bản **12.89** bổ sung model Daydream Portal thật: quay trúng hoặc đạt mốc 75 tự hiện màn thưởng 3D, chuyển động và hiệu ứng native. Đã kiểm tra trong Madium; bảy model trái Winter còn lại vẫn thiếu. [Kiểm chứng và giới hạn](docs/RELEASE-v12.89.md).

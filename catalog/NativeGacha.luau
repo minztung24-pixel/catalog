@@ -17,6 +17,7 @@ function NativeGacha.summary(ids)
 end
 function NativeGacha.previewModel(source,item,name)
     if typeof(source)~="Instance"or not(source:IsA("Tool")or source:IsA("Model"))or #source:GetDescendants()>3000 then return nil end
+    if source:GetAttribute("BloxCatalogIconPreview")then return nil end
     local sourceId=source:GetAttribute("ItemId")
     if sourceId~=nil and tostring(sourceId)~=item.id then return nil end
     local copy=source:Clone();if not copy then return nil end
@@ -54,6 +55,13 @@ end
 -- when it errors. Global require and purchase handlers are never replaced.
 function NativeGacha.present(spinner,winners,pool,boxName)
     return NativeShop.present(spinner.Open,spinner,winners,pool,boxName)
+end
+function NativeGacha.closeShop()
+    local ui=game:GetService("ReplicatedStorage").Controllers.UI
+    for _,name in ipairs({"GachaWindow","Shop"})do
+        local controller=require(ui[name])
+        if type(controller.Close)=="function"then NativeShop.present(controller.Close,controller,name=="GachaWindow"and true or nil)end
+    end
 end
 local defaults={{"1746",32},{"495",23},{"1749",22},{"1752",15},{"1764",5.5},{"1743",1},{"1769",1},{"1771",.5}}
 local bonusTrack={{"1746",4},{"495",6},{"1749",18},{"1752",25},{"1764",75},{"1743",100},{"1769",125},{"1771",175}}
@@ -402,6 +410,9 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
                 local winner=entry(id);winner._UID=game.HttpService:GenerateGUID(false);winner.Attributes.BonusItem=true
                 table.insert(winners,winner)
             end
+            -- Leave the Gacha scene before the native world-space reward
+            -- preview starts, so its dragon backdrop/title cannot overlap it.
+            NativeGacha.closeShop()
             preparePreviews(grants)
             assert(active(),"Roll cancelled while preparing models.")
             assert(not spinner:IsOpen(),"Finish the current spin first.")
@@ -412,7 +423,10 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             local preview=require(rs.Controllers.UI.Spinner.Components.PreviewModel)
             local original=preview.new
             local originalFind=preview.TryFindById
-            local wrapper=function(...)return NativeShop.present(original,...)end
+            local wrapper=function(config,...)
+                self.lastPreviewedId=config and config.ItemId
+                return NativeShop.present(original,config,...)
+            end
             local findWrapper=function(holder,id)
                 local item=Catalog.byId[tostring(id)]
                 if item and not NativeGacha.shouldPreview(item)then return nil end

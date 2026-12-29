@@ -1,0 +1,142 @@
+{
+  "version": "12.89",
+  "runtime": "Madium",
+  "pythonBuildTests": 9,
+  "deploymentChecks": [
+    {
+      "name": "NativeGacha",
+      "ok": true
+    },
+    {
+      "name": "SpinReveal",
+      "ok": true
+    },
+    {
+      "name": "SpinProgress",
+      "ok": true
+    },
+    {
+      "name": "Daydream real model available",
+      "ok": true
+    },
+    {
+      "name": "Daydream has genuine meshes",
+      "ok": true
+    },
+    {
+      "name": "Updated main Catalog loaded",
+      "ok": true
+    },
+    {
+      "name": "Existing inventory counts preserved",
+      "ok": true
+    },
+    {
+      "name": "Existing spin progress preserved",
+      "ok": true
+    },
+    {
+      "name": "Existing balance preserved",
+      "ok": true
+    }
+  ],
+  "milestoneChecks": [
+    {
+      "name": "NativeGacha regression",
+      "ok": true
+    },
+    {
+      "name": "SpinReveal regression",
+      "ok": true
+    },
+    {
+      "name": "SpinProgress regression",
+      "ok": true
+    },
+    {
+      "name": "Daydream loaded from validated physical archive",
+      "ok": true
+    },
+    {
+      "name": "Native physical reveal opened",
+      "ok": true
+    },
+    {
+      "name": "Milestone 75 awards exactly one bonus",
+      "ok": true
+    },
+    {
+      "name": "All awarded previews have exact physical sources",
+      "ok": true
+    },
+    {
+      "name": "Native renderer displays Daydream 3D model",
+      "ok": true
+    },
+    {
+      "name": "Native floating or rotation changes model pose",
+      "ok": true
+    }
+  ],
+  "ordinaryWinChecks": [
+    {
+      "name": "Milestone reveal closes and produces grouped summary",
+      "ok": true
+    },
+    {
+      "name": "Ordinary Daydream win has no extra milestone reward",
+      "ok": true
+    },
+    {
+      "name": "Ordinary roll automatically reveals native Daydream 3D",
+      "ok": true
+    },
+    {
+      "name": "Ordinary reveal animates",
+      "ok": true
+    },
+    {
+      "name": "No models missing for Daydream reveal",
+      "ok": true
+    },
+    {
+      "name": "Main Catalog remains updated",
+      "ok": true
+    },
+    {
+      "name": "Demonstration preserves main saved session",
+      "ok": true
+    }
+  ],
+  "missingPhysicalRewardModels": [
+    {
+      "id": "1746",
+      "name": "Bluesteel Rocket"
+    },
+    {
+      "id": "495",
+      "name": "Requiem Eagle"
+    },
+    {
+      "id": "1749",
+      "name": "Moonstone Ice"
+    },
+    {
+      "id": "1752",
+      "name": "Sundown Dark"
+    },
+    {
+      "id": "1743",
+      "name": "Snow Leopard Tiger"
+    },
+    {
+      "id": "1769",
+      "name": "Ravenous Venom"
+    },
+    {
+      "id": "1771",
+      "name": "Frostbound"
+    }
+  ],
+  "scope": "Client simulation; no real purchase or server rewards used in validation."
+}
