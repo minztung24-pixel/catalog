@@ -6,6 +6,7 @@ local NativeAbilities = require(script.Parent.NativeAbilities)
 local NativeShop = require(script.Parent.NativeShop)
 local NativeGacha = require(script.Parent.NativeGacha)
 local FrostboundPreview = require(script.Parent.FrostboundPreview)
+local FrostboundWorld = require(script.Parent.FrostboundWorld)
 local NativeTrade = require(script.Parent.NativeTrade)
 local TradeIdentity = require(script.Parent.TradeIdentity)
 local TradeLayout = require(script.Parent.TradeLayout)
@@ -112,8 +113,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.87", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.87");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.88", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.88");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -190,6 +191,7 @@ function UI.start()
     state.previewStates.bodySource=sourceForBody
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
     state.previewStates.lightningCombat=LightningPreview.new(player,sourceForBody,tell)
+    state.previewStates.northCombat=FrostboundWorld.new(player,sourceForBody,tell)
     local function syncBody()
         local snapshot=visualizer and visualizer.originalAppearance
         local body=snapshot and snapshot.bodyDisplay
@@ -228,16 +230,31 @@ function UI.start()
     state.removeEquipment = function(id) abilities:removeSkin(id);equipment:remove(id) end
     local function applyFruitSkin(item)
         local permanent=assert(Catalog.permanentFor(item),"Missing skin Permanent")
+        if FrostboundWorld.supports(item)then
+            local effects=game.ReplicatedStorage.EffectContainer:FindFirstChild("Dragon2")
+            if not effects or not effects:FindFirstChild("M1")or not effects:FindFirstChild("TransformedNorth")then
+                local opened,why=frostbound:open(item)
+                if not opened then tell(tostring(why));return false,why end
+                local deadline=os.clock()+20
+                repeat task.wait(.1);effects=game.ReplicatedStorage.EffectContainer:FindFirstChild("Dragon2")
+                until effects and effects:FindFirstChild("M1")and effects:FindFirstChild("C")and effects:FindFirstChild("TransformedNorth")or os.clock()>deadline
+                frostbound:close()
+                if not effects or not effects:FindFirstChild("M1")or not effects:FindFirstChild("TransformedNorth")then
+                    tell("Frostbound resources did not finish loading; try Skin again")
+                    return false,"Frostbound resources unavailable"
+                end
+            end
+        end
+        if FrostboundWorld.supports(item)and not state.items[permanent.id]then
+            local added,why=Inventory.add(state,permanent)
+            if not added then tell(tostring(why));return false,why end
+        end
         local ok,why=abilities:equip(permanent,nil,item)
         tell(ok and item.name..": M1 / Z X C V F · local preview"or item.name..": "..tostring(why))
         render()
+        return ok,why
     end
     local function equip(item,unequip,variant)
-        if FrostboundPreview.supports(item)and not unequip then
-            local ok,why=frostbound:open(item)
-            if not ok then tell("Preview unavailable: "..tostring(why))end
-            return ok,why,"preview"
-        end
         if unequip then
             local row=state.items[item.id]
             if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned")then return false,"No local equipment to remove"end
@@ -979,7 +996,7 @@ function UI.start()
                 genuinePermanent=checked and owned==true
             end
             local skillPreview=FrostboundPreview.supports(item)
-            local available = skillPreview or NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
+            local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
                 or NativeAbilities.hotbarFallback(item)~=nil
@@ -989,16 +1006,26 @@ function UI.start()
             card:SetAttribute("ItemId", item.id); round(card, false)
             local activeSkin=abilities:activeSkin(item)
             local darkV3=item.id=="1250"and stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")==3
-            if flags.Icons then image(card, darkV3 and DarkBladePreview.icon()or activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or LightningPreview.supports(activeSkin)and LightningPreview.icon()or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            if flags.Icons then image(card, darkV3 and DarkBladePreview.icon()or activeSkin and (FrostboundWorld.supports(activeSkin)and FrostboundWorld.icon()or MagnetPreview.supports(activeSkin)and MagnetPreview.icon or LightningPreview.supports(activeSkin)and LightningPreview.icon()or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
             text(card, "Name", stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)or LightningPreview.supports(item)
+                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)or LightningPreview.supports(item)or FrostboundWorld.supports(item)
                 local skinnedBase=activeSkin~=nil and activeSkin~=false
                 if galaxy then
                     card.Metadata.Text..=" • ×"..stock.count
-                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
+                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()
+                        if skillPreview and abilities:skinEquipped(item)then
+                            local ok=abilities:removeSkin(item.id);render();tell(ok and "Frostbound skin OFF"or "Skin was not equipped")
+                        else applyFruitSkin(item)end
+                    end)
+                    if skillPreview then
+                        card.Metadata.Size=UDim2.new(1,-90,0,16)
+                        button(card,"Preview","Preview",UDim2.new(1,-76,0,63),UDim2.fromOffset(68,18),function()
+                            local ok,why=frostbound:open(item);if not ok then tell(tostring(why))end
+                        end)
+                    end
                 elseif item.id=="1250"then
                     local stage=stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")or 1
                     local nextVariant=stage==1 and "V2"or stage==2 and "V3"or "V1"
@@ -1006,7 +1033,7 @@ function UI.start()
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end
-                button(card, "Equip", skillPreview and "Preview"or skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skillPreview or skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", skillPreview and "Equip"or skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skillPreview or skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -1016,8 +1043,8 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",skillPreview and "Preview"or genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
-                        if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
+                    button(card,"Equip",skillPreview and "Equip"or genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                        if not available and not hotbarOnly and not skillPreview then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
                             updateQuantity()

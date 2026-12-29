@@ -113,6 +113,36 @@ return function(Abilities)
                 "The native Backpack observes the Tool's DragonType attribute")
         end
         assert(binding:remove(dragon.id))
+        local frost={id="1771",skinId="1780",name="Frostbound",category="Fruit Skins"}
+        state.items[frost.id]={item=frost,count=1}
+        local frame=Instance.new("Frame",root);local icon=Instance.new("ImageLabel",frame);icon.Name="Image";icon.Image="rbxassetid://123"
+        local frames=0
+        function api:frame()frames+=1;return frames>1 and frame or nil end
+        assert(binding:equip(permanent))
+        assert(binding:equip(dragon,nil,frost))
+        local north=state.items[dragon.id].tool
+        assert(north:GetAttribute("DragonType")=="North"and north:GetAttribute("BloxCatalogSkinItemId")==frost.id)
+        assert(state.items[permanent.id].tool==nil and frames>=2,"Frostbound replaces the previous fruit and waits for a delayed native hotbar frame")
+        assert(binding:removeSkin(frost.id)and state.items[permanent.id].tool.Parent==character,"Removing Frostbound restores the previous Permanent")
+        assert(binding:equip(dragon,nil,frost))
+        local savedPermanent=state.items[permanent.id].tool
+        binding:close(false)
+        assert(not state.items[dragon.id].tool and not state.items[permanent.id].tool and savedPermanent==nil,"Closing must not respawn suspended equipment")
+        assert(binding:equip(permanent))
+        local place=api.place;api.place=function()return false,"fixture placement failure"end
+        assert(not binding:equip(dragon,nil,frost),"Failed Frostbound placement must be reported")
+        api.place=place
+        -- Restore succeeds only after the same placement service is available again.
+        assert(not state.items[dragon.id].tool,"Failed Frostbound leaves no partial Tool")
+        assert(binding:equip(permanent));assert(binding:remove(permanent.id))
+        character.Humanoid:EquipTool(fruit)
+        api.place=function(self,tool,slot)
+            if tool:GetAttribute("BloxCatalogOwned")then return false,"fixture preview-only failure"end
+            return place(self,tool,slot)
+        end
+        assert(not binding:equip(dragon,nil,frost)and fruit.Parent==character,"A failed local Equip returns the original held fruit")
+        api.place=place;character.Humanoid:UnequipTools()
+        api.frame=nil
         local preview=Instance.new("Tool",backpack)
         preview:SetAttribute("BloxCatalogVisualWeapon",true);preview:SetAttribute("BloxCatalogOwned",true)
         local cleanup=binding:previewTool(preview,{id="1132",name="Pole (1st Form)",category="Swords"})

@@ -416,7 +416,7 @@ function States.new(player)
         if player.Character then table.insert(sources,player.Character)end
         local body=self.bodySource and self.bodySource()
         if body and body~=player.Character then table.insert(sources,body)end
-        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat,self.lightningCombat})do
+        for _,combat in pairs({self.combat,self.swordCombat,self.gunCombat,self.meleeCombat,self.magnetCombat,self.lightningCombat,self.northCombat})do
             if combat.render then table.insert(sources,combat.render)end
         end
         for _,source in ipairs(sources)do for _,item in ipairs(source:GetDescendants())do
@@ -615,12 +615,16 @@ function States.new(player)
         if self.combat then self.combat:detach()end
         if self.magnetCombat then self.magnetCombat:detach()end
         if self.lightningCombat then self.lightningCombat:detach()end
+        if self.northCombat then self.northCombat:detach()end
         if self.embers then self.embers:close();self.embers=nil end
         for _,item in ipairs(self.tails or {})do item:Destroy()end;self.tails=nil
         if self.skin then self.skin:close();self.skin=nil end
     end
     function self:permanent(name,tool,metadata)
         self:clearPermanent()
+        if name=="Dragon-Dragon"and tool and tool:GetAttribute("BloxCatalogSkinId")==1780 then
+            assert(self.northCombat,"Frostbound world equipment unavailable"):attach(tool,metadata);return
+        end
         if name=="Lightning-Lightning"and tool then
             assert(self.lightningCombat,"Lightning preview unavailable"):attach(tool,metadata);return
         end
@@ -712,6 +716,7 @@ function States.new(player)
         if self.meleeCombat then self.meleeCombat:close()end
         if self.gunCombat then self.gunCombat:close()end
         if self.lightningCombat then self.lightningCombat:close()end
+        if self.northCombat then self.northCombat:close()end
         self:clearPermanent()
         self:reset();for _,connection in ipairs(self.connections)do connection:Disconnect()end
         for node,saved in pairs(self.contextSaved)do if node.Parent then node.Visible=saved.visible end end

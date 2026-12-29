@@ -4,6 +4,7 @@ local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local NativeCombatData = require(script.Parent.NativeCombatData)
 local LightningPreview = require(script.Parent.LightningPreview)
+local FrostboundWorld = require(script.Parent.FrostboundWorld)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -163,6 +164,10 @@ local function connect(player)
         if item.category=="Permanent"then
             moveset=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=tonumber(item.id)}}):asNullable()
         end
+        if item.id=="399"and variant=="North"then
+            moveset=config.tryGet(1778)
+            assert(moveset and moveset.Moveset.SkillRedirect==254,"Native North form unavailable")
+        end
         local fallback=NativeAbilities.hotbarFallback(item)
         if not moveset and fallback then
             local native=config.tryGet(fallback.id)
@@ -173,12 +178,13 @@ local function connect(player)
         assert(moveset and moveset.Index.IdType=="Moveset","Native moveset metadata unavailable: "..item.name)
         local definition=moveset.Moveset
         local name=moveset.Index.StorageKey
+        if item.id=="399"and variant=="North"then name="Dragon-Dragon"end
         local dragonType
         if name=="Dragon-Dragon"then
             local data=player:FindFirstChild("Data")
             local fruit=data and data:FindFirstChild("DevilFruit")
             dragonType=variant or fruit and fruit:GetAttribute("DragonType")
-            assert(dragonType==nil or dragonType=="East"or dragonType=="West","Invalid native DragonType")
+            assert(dragonType==nil or dragonType=="East"or dragonType=="West"or dragonType=="North"and moveset.Index.ItemId==1778,"Invalid native DragonType")
         end
         local weapon=item.category=="Swords"or item.category=="Guns"
         local tooltip=({Fruit="Blox Fruit",FightingStyle="Melee",Sword="Sword",Gun="Gun"})[definition.Type]
@@ -311,6 +317,18 @@ function NativeAbilities.new(state,player,connector)
                 if saved.tool.Parent==stash then
                     saved.tool.Parent=backpack or saved.parent
                     if saved.slot and backpack then pcall(api.place,api,saved.tool,saved.slot)end
+                    if not entry.resume and saved.parent==player.Character and not self.closed and not self.closing and (self.switchDepth or 0)==0 then
+                        local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
+                        if humanoid and humanoid.Health>0 then humanoid:EquipTool(saved.tool)end
+                    end
+                end
+            end
+            if entry.resume and not self.closed and not self.closing and (self.switchDepth or 0)==0 then
+                local saved=entry.resume
+                local row=state.items[saved.item.id]
+                if row and row.count>0 then
+                    local restored,why=self:equip(saved.item,saved.variant,saved.skin)
+                    if not restored then warn("[Blox Catalog] Previous Permanent restore: "..tostring(why))end
                 end
             end
             return true
@@ -320,11 +338,21 @@ function NativeAbilities.new(state,player,connector)
     function binding:equip(item,variant,skin)
         if self.closed then return false,"Ability preview closed"end
         if skin then
-            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin)or item.id=="449"and LightningPreview.supports(skin))then return false,"Unsupported Permanent skin"end
+            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin)or item.id=="449"and LightningPreview.supports(skin)or item.id=="399"and FrostboundWorld.supports(skin))then return false,"Unsupported Permanent skin"end
+            if FrostboundWorld.supports(skin)then variant="North"end
             local stock=state.items[skin.id]
             if not stock or stock.count<=0 then return false,"Add the skin to the inventory first"end
         end
-        local hotbarOnly,mode
+        local hotbarOnly,mode,resume
+        local previousHeld=player.Character and player.Character:FindFirstChildOfClass("Tool")
+        if FrostboundWorld.supports(skin)then
+            local previous=self.nativeSkin or self.slots[2]
+            if previous and previous.skinId==skin.id then resume=previous.resume
+            elseif previous then
+                resume={item=previous.item,skin=previous.skin,variant=previous.tool and previous.tool:GetAttribute("DragonType")}
+            end
+        end
+        self.switchDepth=(self.switchDepth or 0)+1
         local ok,message=pcall(function()
             if self.nativeSkin and item.category=="Permanent"then self:remove(self.nativeSkin.item.id)end
             if LightningPreview.supports(skin)then
@@ -413,12 +441,12 @@ function NativeAbilities.new(state,player,connector)
             if skin then
                 tool:SetAttribute("BloxCatalogSkinId",tonumber(skin.skinId))
                 tool:SetAttribute("BloxCatalogSkinItemId",skin.id)
-                tool:SetAttribute("BloxCatalogDisplayName",KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or LightningPreview.supports(skin)and "Permanent Purple Lightning"or "Permanent Arcsteel Magnet")
+                tool:SetAttribute("BloxCatalogDisplayName",FrostboundWorld.supports(skin)and "Permanent Frostbound"or KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or LightningPreview.supports(skin)and "Permanent Purple Lightning"or "Permanent Arcsteel Magnet")
                 for _,name in ipairs(KitsuneSkin.supports(skin)and {"IsGalaxy","IsRedMutant"}or {})do
                     local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
                 end
             end
-            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id,skin=skin}
+            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id,skin=skin,resume=resume}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -429,7 +457,11 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
-            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or LightningPreview.supports(skin)and LightningPreview.icon()or KitsuneSkin.icon)end
+            if skin then
+                local frame=api:frame(tool);local deadline=os.clock()+2
+                while not frame and not self.closed and tool.Parent and os.clock()<deadline do task.wait(.03);frame=api:frame(tool)end
+                entry.hotbarCleanup=KitsuneSkin.hotbar(assert(frame,"Skin hotbar unavailable"),FrostboundWorld.supports(skin)and FrostboundWorld.icon()or MagnetPreview.supports(skin)and MagnetPreview.icon or LightningPreview.supports(skin)and LightningPreview.icon()or KitsuneSkin.icon)
+            end
             if item.id=="1250"and (variant=="V2"or variant=="V3")then
                 tool:SetAttribute("BloxCatalogDisplayName","Dark Blade "..variant)
             end
@@ -452,13 +484,24 @@ function NativeAbilities.new(state,player,connector)
                 assert(combat,"Combat preview unavailable"):attach(tool,metadata.combat)
             end
         end)
-        if not ok then self:remove(item.id);return false,tostring(message)end
+        if not ok then
+            self:remove(item.id);self.switchDepth-=1
+            if resume and state.items[resume.item.id]then self:equip(resume.item,resume.variant,resume.skin)end
+            if not resume and previousHeld and not previousHeld:GetAttribute("BloxCatalogOwned")
+                and previousHeld.Parent==player:FindFirstChildOfClass("Backpack")then
+                local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+                if humanoid and humanoid.Health>0 then humanoid:EquipTool(previousHeld)end
+            end
+            return false,tostring(message)
+        end
+        self.switchDepth-=1
         if mode=="existing"and state.items[item.id]then
             state.items[item.id].equipped=true;state.items[item.id].nativeTool=player.Character:FindFirstChildOfClass("Tool")
         end
         return true,nil,mode or (hotbarOnly and "hotbar"or "ability")
     end
     function binding:close(final)
+        self.closing=true
         if final then self.closed=true end
         if self.nativeSkin then self:remove(self.nativeSkin.item.id)end
         local ids={}
@@ -466,6 +509,7 @@ function NativeAbilities.new(state,player,connector)
         for _,id in ipairs(ids)do self:remove(id)end
         if stash and #stash:GetChildren()==0 then stash:Destroy();stash=nil end
         if final and api then api:close();api=nil end
+        self.closing=nil
     end
     return binding
 end

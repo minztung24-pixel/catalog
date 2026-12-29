@@ -1,3 +1,4 @@
+local PortableNorth = require(script.Parent.PortableNorth)
 local PortableMidnight = require(script.Parent.PortableMidnight)
 local PortableCyborg = require(script.Parent.PortableCyborg)
 local CyborgAttachments = require(script.Parent.CyborgAttachments)
@@ -8,7 +9,7 @@ local SharkAttachments = require(script.Parent.SharkAttachments)
 local PortableDraco = require(script.Parent.PortableDraco)
 local PortableGuitar = require(script.Parent.PortableGuitar)
 local PortableSword = require(script.Parent.PortableSword)
-local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword,midnight=PortableMidnight,shark=PortableShark,cyborg=PortableCyborg,dual=PortableDual,triple=PortableTriple}
+local PortableModelData={north=PortableNorth,draco=PortableDraco,guitar=PortableGuitar,sword=PortableSword,midnight=PortableMidnight,shark=PortableShark,cyborg=PortableCyborg,dual=PortableDual,triple=PortableTriple}
 local Models={}
 function Models.load(key,ops)
     local xml=assert(PortableModelData[key],"Unknown bundled visual model")

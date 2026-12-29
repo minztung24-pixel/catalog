@@ -11,7 +11,7 @@ end
 function WeaponArchive.new(ops)
     ops=ops or {read=readfile,write=writefile,exists=isfile,uri=getcustomasset,
         objects=function(uri)return game:GetObjects(uri)end,
-        export=type(saveinstance)=="function"and function(model,path)saveinstance(model,{FileName=path,Decompile=false,ShowStatus=false})end}
+        export=type(saveinstance)=="function"and function(model,path)saveinstance(model,{FileName=path})end}
     local self={entries={},pending={},closed=false}
     local enabled=type(ops.read)=="function"and type(ops.exists)=="function"and type(ops.uri)=="function"and type(ops.objects)=="function"
     if enabled then

@@ -468,6 +468,7 @@ function Preview.new(player,sourceFor,notify,driver)
             end
         end
         if not self.borrowed then
+        if driver and driver.prepareVisual then driver:prepareVisual(model)end
         model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
         model:SetAttribute("BloxCatalogCombatRender",true)
         local pointer=model:FindFirstChild("BloxCatalogCombatTool")

@@ -51,7 +51,7 @@ function Session.restore(data,state,catalog,flags)
         if item and type(saved)=="table"and integer(saved.count,9007199254740991)and saved.count>0 then
             state.items[id]={item=item,count=saved.count,unlockAll=saved.unlockAll==true}
             if saved.hotbar or saved.equipped then
-                table.insert(pending,{item=item,variant=(saved.variant=="V2"or saved.variant=="V3"or saved.variant=="East"or saved.variant=="West")and saved.variant or nil,
+                table.insert(pending,{item=item,variant=(saved.variant=="V2"or saved.variant=="V3"or saved.variant=="East"or saved.variant=="West"or saved.variant=="North")and saved.variant or nil,
                     skin=type(saved.skin)=="string"and catalog[saved.skin]or nil,held=data.held==id})
             end
         end

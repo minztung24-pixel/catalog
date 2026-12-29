@@ -17,7 +17,7 @@ function FruitArchive.new(ops,onResult)
         fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=78")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
-            saveinstance(root,{FileName=path,Decompile=false,ShowStatus=false})
+            saveinstance(root,{FileName=path})
         end}
     local enabled=typeof(ops.exists)=="function"and typeof(ops.read)=="function"and typeof(ops.uri)=="function"and typeof(ops.objects)=="function"
     local archive={entries={},errors={},closed=false,pending={}}
