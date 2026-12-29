@@ -1,6 +1,7 @@
 local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local Catalog = require(script.Parent.Catalog)
 local Inventory = require(script.Parent.Inventory)
+local ReceivedGifts = require(script.Parent.ReceivedGifts)
 local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
@@ -586,17 +587,20 @@ function NativeShop.historyRows(gifts,nativeRows,player)
     table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt>b.ClaimedAt end;return a.UID<b.UID end)
     return table.freeze(rows)
 end
-function NativeShop.history(playerGui,state,onChange,enabled)
+function NativeShop.history(playerGui,state,onChange,enabled,received)
     local self={};local storage=game:GetService("ReplicatedStorage")
-    local network,target,original,changed,cache,base,revision,detailsTarget,detailsOriginal
-    local resetHost,resetRoot
-    local function active()return not self.closed and enabled()end
-    local function clearReset()
-        if resetRoot then pcall(resetRoot.unmount,resetRoot);resetRoot=nil end
-        if resetHost then resetHost:Destroy();resetHost=nil end
+    local network,target,original,changed
+    local claimTarget,claimOriginal,busyTarget,busyOriginal,claimChanged
+    local caches={}
+    local function restoreClaims()
+        if claimTarget and claimOriginal then pcall(hookfunction,claimTarget,claimOriginal)end
+        if busyTarget and busyOriginal then pcall(hookfunction,busyTarget,busyOriginal)end
+        claimTarget=nil;claimOriginal=nil;busyTarget=nil;busyOriginal=nil
     end
+    local function active()return not self.closed and enabled()end
     function self:reset()
-        Inventory.resetGiftHistory(state);cache=nil
+        Inventory.resetGiftHistory(state);caches={}
+        if received then received:resetHistory()end
         if changed then changed:Fire("History")end
         onChange("Gift History reset.")
     end
@@ -614,81 +618,52 @@ function NativeShop.history(playerGui,state,onChange,enabled)
                 target=network.getEntries
                 original=hookfunction(target,function(category)
                     local native=original(category)
-                    if category~="History"or not active()then return native end
-                    local current=state.giftHistoryRevision or 0
-                    if not cache or base~=native or revision~=current then
-                        base=native;revision=current;cache=NativeShop.historyRows(state.gifts,native,game.Players.LocalPlayer)
+                    if (category~="History"and category~="Gifts")or not active()then return native end
+                    local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
+                    local saved=caches[category]
+                    if not saved or saved.base~=native or saved.revision~=current then
+                        local rows=native
+                        if received then rows=received:rows(category,rows)end
+                        saved={base=native,revision=current,rows=rows};caches[category]=saved
                     end
-                    return cache
+                    return saved.rows
                 end)
                 self.entries=target
-                local React=require(storage.Packages.React)
-                local Gift=require(storage.React.Contexts.GiftClaim.Gift)
-                detailsTarget=require(storage.React.Components.GiftClaim.GiftList.GiftRow.Details)
-                local function child(parent,key,value)
-                    local children=table.clone(parent.props.children);children[key]=value
-                    return React.cloneElement(parent,nil,children)
-                end
-                detailsOriginal=hookfunction(detailsTarget,function(props)
-                    local gift=React.useContext(Gift)
-                    local result=detailsOriginal(props)
-                    if not(active()and gift and gift.RecipientName and gift.UID:match("^BloxCatalog_"))then return result end
-                    local ok,updated=pcall(function()
-                        local sender=result.props.children.Sender
-                        local labels=sender.props.children.Labels
-                        local function escape(text)return text:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;")end
-                        local caption="Sent &lt;"..escape(gift.ItemName).."&gt; to @"..gift.RecipientName
-                        if gift.RecipientName==game.Players.LocalPlayer.Name then caption="Stored &lt;"..escape(gift.ItemName).."&gt; for yourself"end
-                        local title=React.cloneElement(labels.props.children.Title,{Text=caption})
-                        return child(result,"Sender",child(sender,"Labels",child(labels,"Title",title)))
+                if received then
+                    for _,value in pairs(debug.getupvalues(network.onClaimingChanged))do
+                        if type(value)=="table"and type(value.Fire)=="function"and type(value.Connect)=="function"then claimChanged=value end
+                    end
+                    busyTarget=network.getIfClaiming
+                    busyOriginal=hookfunction(busyTarget,function(uid)
+                        if ReceivedGifts.owns(uid)then return received.busy[uid]==true end
+                        return busyOriginal(uid)
                     end)
-                    return ok and updated or result
-                end)
+                    claimTarget=network.claimAsync
+                    claimOriginal=hookfunction(claimTarget,function(uid)
+                        if not ReceivedGifts.owns(uid)then return claimOriginal(uid)end
+                        if not active()then return false end
+                        if claimChanged then task.defer(function()claimChanged:Fire(uid)end)end
+                        local ok,why=received:claim(uid)
+                        if claimChanged then claimChanged:Fire(uid)end
+                        if not ok then onChange(why)end
+                        return ok
+                    end)
+                end
             end)
             if not ok then
                 if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
-                if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal);detailsTarget=nil;detailsOriginal=nil end
-                network=nil;changed=nil;self.error=tostring(why)
+                restoreClaims();network=nil;changed=nil;self.error=tostring(why)
             end
         end
-        local current=state.giftHistoryRevision or 0
+        local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
         if changed and self.lastRevision~=current then
-            self.lastRevision=current;cache=nil;changed:Fire("History")
-        end
-        local gui=playerGui:FindFirstChild("GiftClaimRoot")
-        local toolbar=gui and gui:FindFirstChild("Toolbar",true)
-        if not active()or not toolbar then clearReset();return end
-        if not resetHost or resetHost.Parent~=toolbar then
-            clearReset()
-            local ok,why=pcall(function()
-                local React=require(storage.Packages.React)
-                local ReactRoblox=require(storage.Packages.ReactRoblox)
-                local Button=require(storage.React.Components.Button)
-                local constants=require(storage.React.CONSTANTS)
-                resetHost=Instance.new("Frame");resetHost.Name="BloxCatalogHistoryReset"
-                resetHost.BackgroundTransparency=1;resetHost.AnchorPoint=Vector2.new(1,.5)
-                resetHost.Position=UDim2.fromScale(1,.5);resetHost.Size=UDim2.fromScale(.2,.9)
-                resetHost.ZIndex=constants.LAYER.RAISED;resetHost.Parent=toolbar
-                resetRoot=ReactRoblox.createRoot(resetHost)
-                NativeShop.present(resetRoot.render,resetRoot,React.createElement(Button,{
-                    Text="Reset History",Size=UDim2.fromScale(1,1),ZIndex=constants.LAYER.RAISED,
-                    ElevatedBackgroundColor3=constants.COLOR.LEGACY.BUTTON_BORDER,
-                    BackgroundColor3=constants.COLOR.PRIMARY.BACKGROUND,OnClick=function()self:reset()end
-                }))
-            end)
-            if not ok then clearReset();self.error=tostring(why)end
-        end
-        if resetHost then
-            local history=false;local category=toolbar:FindFirstChild("CategoryButton")
-            if category then for _,node in ipairs(category:GetDescendants())do if node:IsA("TextLabel")and node.Text=="Gifts"then history=true;break end end end
-            resetHost.Visible=history
+            self.lastRevision=current;caches={};changed:Fire("History");changed:Fire("Gifts")
         end
     end
     function self:close()
-        self.closed=true;clearReset()
+        self.closed=true;restoreClaims()
         if target and original then pcall(hookfunction,target,original)end
-        if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal)end
-        if changed then changed:Fire("History")end
+        if changed then changed:Fire("History");changed:Fire("Gifts")end
     end
     return self
 end

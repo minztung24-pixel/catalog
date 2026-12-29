@@ -1,6 +1,6 @@
 local Inventory = {}
 function Inventory.new()
-    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},allShop={enabled=false,added={}}}
+    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},receivedGifts={},allShop={enabled=false,added={}}}
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]

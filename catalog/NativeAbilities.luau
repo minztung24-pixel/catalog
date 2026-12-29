@@ -15,7 +15,9 @@ function NativeAbilities.hotbarFallback(item)
 end
 
 function NativeAbilities.supports(item)
-    return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
+    local id=tonumber(item.id)
+    return id==1238 or id==1240 or id==1108 or DarkBladePreview.supports(id)
+        or item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
 function NativeAbilities.previewSkin(tool,skin)
     if tool:GetAttribute("BloxCatalogOwned")and tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("ItemId")==1250
@@ -214,7 +216,7 @@ local function connect(player)
 end
 
 function NativeAbilities.new(state,player,connector)
-    local binding={slots={}}
+    local binding={slots={},supports=NativeAbilities.supports}
     local api,stash
     function binding:hotbarFrame(tool)
         return api and api.frame and api:frame(tool)

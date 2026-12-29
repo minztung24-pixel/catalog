@@ -1,6 +1,23 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
 local Preview={}
+function Preview.pointerBlocked(playerGui,mouse,guiService)
+    local inset=guiService:GetGuiInset()
+    local catalog=playerGui:FindFirstChild("BloxCatalogSim")
+    local panel=catalog and catalog:FindFirstChild("Panel")
+    if catalog and catalog.Enabled and panel and panel.Visible then
+        local origin,size=panel.AbsolutePosition,panel.AbsoluteSize
+        for _,point in ipairs({mouse,mouse-inset})do
+            if point.X>=origin.X and point.X<=origin.X+size.X and point.Y>=origin.Y and point.Y<=origin.Y+size.Y then return true end
+        end
+    end
+    for _,point in ipairs({mouse,mouse-inset})do
+        for _,gui in ipairs(playerGui:GetGuiObjectsAtPosition(point.X,point.Y))do
+            if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return true end
+        end
+    end
+    return false
+end
 local placementObservers=setmetatable({},{__mode="k"})
 function Preview.watchPlacement(model,callback)
     local observers=placementObservers[model]
@@ -737,9 +754,7 @@ function Preview.new(player,sourceFor,notify,driver)
             if not current()or input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
             if key.UserInputType==Enum.UserInputType.MouseButton1 then
                 local mouse=input:GetMouseLocation()
-                for _,gui in ipairs(player.PlayerGui:GetGuiObjectsAtPosition(mouse.X,mouse.Y))do
-                    if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return Enum.ContextActionResult.Pass end
-                end
+                if Preview.pointerBlocked(player.PlayerGui,mouse,game:GetService("GuiService"))then return Enum.ContextActionResult.Pass end
             end
             local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
             if driver and driver.keys and not driver.keys[name]then return Enum.ContextActionResult.Pass end

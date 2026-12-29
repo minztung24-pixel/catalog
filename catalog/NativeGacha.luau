@@ -316,7 +316,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         return ok,not ok and tostring(why)or nil
     end
     function self:refreshProgress()
-        if not active()then restoreLabels();return end
+        if self.closed or not (active()or self.giftProgress)then restoreLabels();return end
         local byId={};for _,row in ipairs(NativeGacha.milestones(state.rollProgress))do byId[row.id]=row end
         local weights={};for _,row in ipairs(self.rows)do weights[row.id]=row.weight end
         for _,rootName in ipairs({"ShopMenuRoot","GachaWindowRoot","GachaWindow","PremiumChromaticWinterGacha26_Window"})do
@@ -380,8 +380,13 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         if not active()or not (quantity==1 or quantity==3 or quantity==10)then return false end
         self.pending=quantity;return true
     end
-    function self:spin(quantity)
-        if not active()then return false,"Apply visual balance first."end
+    function self:spinGift(quantity,onCommit)
+        if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
+        return self:spin(quantity,onCommit,true)
+    end
+    function self:spin(quantity,onCommit,gift)
+        local function available()return not self.closed and (gift or active())end
+        if not available()then return false,"Apply visual balance first."end
         if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
         local valid,why=NativeGacha.validate(self.rows);if not valid then return false,why end
         if self.preparing then return false,"Preparing the current roll."end
@@ -414,7 +419,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             -- preview starts, so its dragon backdrop/title cannot overlap it.
             NativeGacha.closeShop()
             preparePreviews(grants)
-            assert(active(),"Roll cancelled while preparing models.")
+            assert(available(),"Roll cancelled while preparing models.")
             assert(not spinner:IsOpen(),"Finish the current spin first.")
             -- Only the existing presentation controller runs. No purchase or
             -- gacha remotes, receipt signals, or server rewards are invoked.
@@ -441,7 +446,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             self.spinnerClose=spinner.OnClose(function()
                 clearSpinnerOwner();clearPreviews()
                 task.defer(function()
-                    if not session.committed or session.notified or not active()then return end
+                    if not session.committed or session.notified or not available()then return end
                     session.notified=true
                     self.lastSummary=NativeGacha.summary(grants)
                     NativeShop.notify("Congratulations! You unboxed...")
@@ -458,6 +463,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             state.rollProgress=nextProgress;self.lastBonusAwards=bonusAwards
             self.lastAwards=awards
             session.committed=true
+            if gift then self.giftProgress=true end
+            if onCommit then onCommit()end
             local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
             onChange("Local roll complete: "..quantity.." result(s)."..(#names>0 and " Bonus: "..table.concat(names,", ")or ""),
                 #names>0 and "<Color=Yellow>Bonus unlocked: "..table.concat(names,", ").."<Color=/>"or nil)
@@ -471,7 +478,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             clearSpinnerOwner()
         end
         if not ok then clearPreviews()end
-        return ok,not ok and tostring(err)or nil
+        return ok or session.committed,not ok and tostring(err)or nil
     end
     function self:checkout(quantity,price,item)
         if not active()then return false,"Apply visual balance first."end

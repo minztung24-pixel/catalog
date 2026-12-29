@@ -351,7 +351,10 @@ function Combat.guitarReload(container,tool,controller,duration)
     for _,slot in ipairs(container:GetChildren())do
         if slot:GetAttribute("ItemName")==tool.Name then
             task.defer(function()
-                if slot.Parent then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)end
+                if slot.Parent then
+                    if type(controller.PlayCooldownAnimation)=="function"then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)
+                    elseif type(controller.playCooldown)=="function"then controller.playCooldown(tool.Name,"n/a",duration)end
+                end
             end)
             return true
         end
@@ -696,8 +699,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     self:playVisual(driver.definition.Moveset.Shoot.AnimationId)
                     local backpack=player.PlayerGui:FindFirstChild("Backpack")
                     local hotbar=backpack and backpack:FindFirstChild("Hotbar")
-                    Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,
-                        require(storage.Controllers.UI.MobileUIController),cooldown)
+                    local ui=storage.Controllers.UI
+                    local mobile=ui:FindFirstChild("MobileUIController")
+                    local hud=ui:FindFirstChild("HUD")
+                    local reload=mobile or hud and hud:FindFirstChild("ContextButtons")
+                    if reload then Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,require(reload),cooldown)end
                     local projectile=Instance.new("Part");projectile.Name="BloxCatalogGuitarProjectile"
                     projectile.Size=Vector3.one;projectile.Transparency=1;projectile.Anchored=true
                     projectile.CanCollide=false;projectile.CanTouch=false;projectile.CanQuery=false

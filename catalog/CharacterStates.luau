@@ -35,6 +35,13 @@ function States.missingControls(owned,added)
     end
     return result
 end
+function States.visibleControl(node)
+    while node do
+        if node:IsA("GuiObject")and not node.Visible or node:IsA("ScreenGui")and not node.Enabled then return false end
+        node=node.Parent
+    end
+    return true
+end
 
 function States.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function States.pruneRace(character,race)
@@ -260,20 +267,15 @@ function States.new(player)
         local pg=player:FindFirstChildOfClass("PlayerGui")
         local main=pg and pg:FindFirstChild("Main")
         local hud=main and main:FindFirstChild("BottomHUDList")
-        local mobile=pg and pg:FindFirstChild("MobileContextButtons")
+        local mobile=pg and (pg:FindFirstChild("HUDTouchRoot")or pg:FindFirstChild("MobileContextButtons"))
         return hud and hud:FindFirstChild("UniversalContextButtons"),mobile and mobile:FindFirstChild("ContextButtonFrame")
     end
     function self:owns(def)
         local desktop,mobile=contextParents()
         for _,parent in pairs({desktop,mobile})do
             local button=parent:FindFirstChild(def.action)
-            if button and not button:GetAttribute("BloxCatalogOwned")then return true end
+            if button and button:IsA("GuiObject")and States.visibleControl(button)and not button:GetAttribute("BloxCatalogOwned")then return true end
         end
-        local serviceNode=storage:FindFirstChild("ItemReplicationService")
-        local ok,service=pcall(cached,serviceNode)
-        if ok then for _,id in ipairs(def.ids or {})do
-            if service:ReadItem(service.KEYS.IS_OWNED,id,nil)==true then return true end
-        end end
         return false
     end
     function self:missing()return States.missingControls(function(def)return self:owns(def)end,self.added)end
@@ -284,8 +286,13 @@ function States.new(player)
         local ui=controllers and controllers:FindFirstChild("UI")
         local mobile=ui and ui:FindFirstChild("MobileUIController")
         local template=mobile and mobile:FindFirstChild("UniversalContextButtonTemplate")
+        if not template then template=parent:FindFirstChild("BoundActionBuso")or parent:FindFirstChild("BoundActionRaceAbility")or parent:FindFirstChild("BoundActionSoru")end
         assert(template,"Native context-button template unavailable")
         local button=template:Clone();button.Name="BloxCatalogContext_"..def.key
+        for _,node in ipairs(button:GetDescendants())do
+            if node:IsA("TextLabel")and (node.Name=="Counter"or node.Name=="CooldownLabel")then node.Text=""end
+            if node:IsA("GuiObject")and (node.Name=="Cooldown"or node.Name=="LockedFrame"or node.Name=="SelectedGlow")then node.Visible=false end
+        end
         button:SetAttribute("BloxCatalogOwned",true);button.LayoutOrder=def.order
         local icon=assert(button:FindFirstChild("Icon",true));icon.Image="rbxassetid://16930268184"
         icon.ImageRectSize=Vector2.new(107,107);icon.ImageRectOffset=def.offset;icon.Size=UDim2.fromScale(.65,.6)

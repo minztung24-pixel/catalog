@@ -1,4 +1,4 @@
--- Catalog v12.90 simulator. Snapshot place version 478.
+-- Catalog v12.91 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -999,8 +999,221 @@ end
 return Picker
 
 end)()
+local CompanionProfiles = (function()
+local Profiles={}
+function Profiles.clean(value)
+    value=type(value)=="table"and value or {}
+    local honor=tonumber(value.honor)
+    return {team=value.team=="Marines"and "Marines"or "Pirates",
+        honor=honor and honor==honor and math.clamp(math.floor(honor),0,9007199254740991)or 2500000,
+        rank=type(value.rank)=="string"and value.rank:sub(1,60)or "Sea Wanderers",
+        displayName=type(value.displayName)=="string"and value.displayName:sub(1,60)or "",
+        title=type(value.title)=="string"and value.title:sub(1,80)or ""}
+end
+function Profiles.mount(parent,api,index,order)
+    if not api or not api.GetCompanionProfile then return end
+    local card=Instance.new("Frame");card.Name="Friend"..index.."Profile";card.BackgroundTransparency=1
+    card.LayoutOrder=order;card.Size=UDim2.new(1,0,0,32);card.ClipsDescendants=true;card.Parent=parent
+    local function button(name,label,y,width,x)
+        local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Position=UDim2.new(x or 0,0,0,y)
+        b.Size=UDim2.new(width or 1,-4,0,32);b.BackgroundColor3=Color3.fromRGB(64,55,96);b.TextColor3=Color3.new(1,1,1)
+        b.Font=Enum.Font.GothamMedium;b.TextSize=11;b.BorderSizePixel=0;b.Parent=card
+        Instance.new("UICorner",b).CornerRadius=UDim.new(0,6);return b
+    end
+    local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty / Title ▾",0)
+    local expanded=false
+    header.Activated:Connect(function()expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and 292 or 32)end)
+    local profile=Profiles.clean(api.GetCompanionProfile(index))
+    local pirate=button("Pirates","Hải tặc",40,.5,0)
+    local marine=button("Marines","Hải quân",40,.5,.5)
+    local function refresh()
+        pirate.BackgroundColor3=profile.team=="Pirates"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+        marine.BackgroundColor3=profile.team=="Marines"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+    end
+    pirate.Activated:Connect(function()profile.team="Pirates";refresh()end)
+    marine.Activated:Connect(function()profile.team="Marines";refresh()end)
+    local inputs={}
+    local titleEdited=false
+    for i,entry in ipairs({{"honor","Bounty / Honor"},{"rank","Nhóm / cấp bậc"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"}})do
+        local b=Instance.new("TextBox");b.Name=entry[1];b.Text=tostring(profile[entry[1]])
+        b.PlaceholderText=entry[2];b.ClearTextOnFocus=false;b.Position=UDim2.fromOffset(0,80+(i-1)*40)
+        b.Size=UDim2.new(1,-4,0,34);b.TextSize=11;b.Font=Enum.Font.Gotham;b.TextColor3=Color3.new(1,1,1)
+        b.BackgroundColor3=Color3.fromRGB(41,35,59);b.Parent=card;inputs[entry[1]]=b
+        local tip=Instance.new("TextLabel");tip.Name="Caption";tip.Text=entry[2];tip.TextSize=9;tip.TextColor3=Color3.fromRGB(178,168,195)
+        tip.BackgroundTransparency=1;tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left;tip.Parent=b
+        if entry[1]=="title"then b:GetPropertyChangedSignal("Text"):Connect(function()titleEdited=true end)end
+    end
+    button("ApplyProfile","Áp dụng thông số bạn "..index,246).Activated:Connect(function()
+        for key,input in pairs(inputs)do profile[key]=input.Text end
+        if not titleEdited then profile.title=api.GetCompanionProfile(index).title end
+        local ok,why=api.SetCompanionProfile(index,profile)
+        if api.SetStatus then api.SetStatus(ok and "Đã cập nhật thông số bạn "..index or tostring(why))end
+    end)
+    refresh()
+    return card
+end
+return Profiles
+
+end)()
+local ReceivedGifts = (function()
+-- Local incoming-gift simulation. Never sends a gift/claim request to the server.
+local Gifts={PREFIX="CatalogReceived_"}
+local products={[1]=1785,[3]=1786,[10]=1787}
+local function integer(n,max)return type(n)=="number"and n==n and n>=0 and n<=max and n%1==0 end
+function Gifts.owns(uid)return type(uid)=="string"and uid:sub(1,#Gifts.PREFIX)==Gifts.PREFIX end
+function Gifts.clean(rows)
+    local result,seen={},{}
+    if type(rows)~="table"then return result end
+    for i,row in ipairs(rows)do
+        if i>100 then break end
+        if type(row)=="table"and Gifts.owns(row.uid)and #row.uid<=80 and row.uid:match("^[%w_%-]+$")and not seen[row.uid]
+            and products[row.quantity]==row.itemId and integer(row.userId,9007199254740991)and row.userId>0
+            and type(row.username)=="string"and #row.username>=3 and #row.username<=20 and row.username:match("^[%w_]+$")
+            and integer(row.sentAt,4102444800)and row.sentAt>0
+            and (row.claimedAt==nil or integer(row.claimedAt,4102444800)and row.claimedAt>=row.sentAt)then
+            seen[row.uid]=true
+            table.insert(result,{uid=row.uid,itemId=row.itemId,quantity=row.quantity,userId=row.userId,username=row.username,
+                displayName=type(row.displayName)=="string"and row.displayName:sub(1,100)or row.username,
+                sentAt=row.sentAt,claimedAt=row.claimedAt})
+        end
+    end
+    return result
+end
+function Gifts.new(state,options)
+    state.receivedGifts=Gifts.clean(state.receivedGifts)
+    local self={busy={},closed=false}
+    local function changed(message)
+        state.receivedGiftRevision=(state.receivedGiftRevision or 0)+1
+        if options.onChange then options.onChange(message)end
+    end
+    function self:pending()
+        local rows={};for _,row in ipairs(state.receivedGifts)do if not row.claimedAt then table.insert(rows,row)end end
+        return rows
+    end
+    function self:add(identity,quantity)
+        if self.closed then return false,"Give đã đóng."end
+        if not products[quantity]then return false,"Chọn x1, x3 hoặc x10."end
+        if #self:pending()>=50 then return false,"Nhận bớt quà trước (tối đa 50 quà chờ)."end
+        local row={uid=Gifts.PREFIX..options.guid(),itemId=products[quantity],quantity=quantity,
+            userId=identity and identity.userId,username=identity and identity.username,
+            displayName=identity and identity.displayName,sentAt=options.now()}
+        if #Gifts.clean({row})~=1 then return false,"Xác minh tài khoản người gửi trước."end
+        table.insert(state.receivedGifts,1,row)
+        while #state.receivedGifts>100 do
+            for i=#state.receivedGifts,1,-1 do if state.receivedGifts[i].claimedAt then table.remove(state.receivedGifts,i);break end end
+        end
+        changed("Đã thêm quà x"..quantity.." từ @"..row.username.." · mô phỏng cục bộ.")
+        return true,row
+    end
+    function self:claim(uid)
+        if self.closed then return false,"Give đã đóng."end
+        local row
+        for _,value in ipairs(state.receivedGifts)do if value.uid==uid then row=value;break end end
+        if not row or row.claimedAt then return false,"Quà không còn hoặc đã nhận."end
+        if next(self.busy)then return false,"Đang nhận quà, vui lòng đợi."end
+        self.busy[uid]=true;changed()
+        local committed=false
+        local called,ok,why=pcall(options.spin,row.quantity,function()
+            -- No yield between inventory award and marking this gift claimed.
+            row.claimedAt=math.max(row.sentAt,options.now());committed=true
+            state.receivedGiftRevision=(state.receivedGiftRevision or 0)+1
+        end)
+        self.busy[uid]=nil
+        changed(committed and ("Đã nhận & quay x"..row.quantity.." từ @"..row.username)or "Chưa nhận quà: "..tostring(called and why or ok))
+        return committed,not committed and tostring(called and why or ok)or nil
+    end
+    function self:rows(category,native)
+        local rows=table.clone(native or {})
+        for _,row in ipairs(state.receivedGifts)do
+            if (category=="History"and row.claimedAt)or (category=="Gifts"and not row.claimedAt)then
+                table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
+                    SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
+                    Message="Chromatic Gacha Box x"..row.quantity.." · Local simulation"})
+            end
+        end
+        table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt,b.ClaimedAt or b.SentAt;if x~=y then return x>y end;return a.UID<b.UID end)
+        return table.freeze(rows)
+    end
+    function self:resetHistory()
+        state.receivedGifts=self:pending();changed("Đã reset lịch sử Give; giữ quà chưa nhận.")
+    end
+    function self:close()self.closed=true end
+    return self
+end
+return Gifts
+
+end)()
+local GivePanel = (function()
+local GivePanel={}
+function GivePanel.new(options)
+    local self={username="",quantity=1,generation=0}
+    local text,button,box,make=options.text,options.button,options.box,options.make
+    function self:render(parent)
+        local identity=self.identity
+        text(parent,"GiveTitle","GIVE · Quà gửi cho mình",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
+        text(parent,"GiveScope","Mô phỏng cục bộ · không phải quà gửi thật",UDim2.fromOffset(4,29),UDim2.new(1,-8,0,30),11,true)
+        local input=box(parent,"GiveSender","@username người gửi",UDim2.fromOffset(4,66),UDim2.new(.68,-8,0,38));input.Text=self.username
+        input:GetPropertyChangedSignal("Text"):Connect(function()
+            self.username=input.Text;self.identity=nil;self.generation+=1
+            local preview=parent:FindFirstChild("SenderPreview");if preview then preview:Destroy()end
+        end)
+        button(parent,"ResolveGiveSender",self.resolving and "Đang tìm…"or "Xác minh",UDim2.new(.68,4,0,66),UDim2.new(.32,-8,0,38),function()
+            if self.resolving then return end
+            self.resolving=true;self.generation+=1;local token=self.generation;local name=self.username
+            task.spawn(function()
+                local called,result,why=pcall(options.resolve,name)
+                self.resolving=false
+                if self.closed then return end
+                if token~=self.generation then options.render();return end
+                if called and result then self.identity=result;self.username=result.username
+                else options.tell(tostring(called and why or result))end
+                options.render()
+            end)
+        end)
+        if identity then
+            local preview=make("Frame",parent,{Name="SenderPreview",Position=UDim2.fromOffset(4,112),Size=UDim2.new(1,-8,0,58),BackgroundTransparency=1})
+            make("ImageLabel",preview,{Name="SenderAvatar",Image="rbxthumb://type=AvatarHeadShot&id="..identity.userId.."&w=150&h=150",
+                Size=UDim2.fromOffset(52,52),BackgroundTransparency=1})
+            text(preview,"SenderName",identity.displayName.."\n@"..identity.username,UDim2.fromOffset(62,0),UDim2.new(1,-66,1,0),13)
+            preview:SetAttribute("SenderUserId",identity.userId)
+        else text(parent,"SenderHint","Xác minh username để khớp tên và avatar.",UDim2.fromOffset(4,112),UDim2.new(1,-8,0,58),12,true)end
+        for i,q in ipairs({1,3,10})do
+            button(parent,"GiveQuantity"..q,"x"..q,UDim2.new((i-1)/3,4,0,180),UDim2.new(1/3,-8,0,38),function()
+                self.quantity=q;options.render()
+            end,self.quantity==q and options.colors.edge or nil)
+        end
+        button(parent,"CreateReceivedGift","Thêm rương x"..self.quantity.." cho mình",UDim2.fromOffset(4,228),UDim2.new(1,-8,0,40),function()
+            local ok,why=options.received:add(self.identity,self.quantity)
+            if not ok then options.tell(why)end
+        end,options.colors.green)
+        button(parent,"OpenReceivedGifts","Mở Gifts / History",UDim2.fromOffset(4,278),UDim2.new(1,-8,0,38),options.open)
+        button(parent,"ResetGiftHistory","Reset lịch sử (chỉ dữ liệu script)",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
+        local rows=options.received:pending()
+        text(parent,"PendingCount",#rows.." quà chưa nhận",UDim2.fromOffset(4,364),UDim2.new(1,-8,0,28),13)
+        for i,row in ipairs(rows)do
+            local card=make("Frame",parent,{Name="ReceivedGift_"..row.uid,Position=UDim2.fromOffset(4,400+(i-1)*112),Size=UDim2.new(1,-8,0,104),BackgroundColor3=options.colors.surface,BorderSizePixel=0})
+            card:SetAttribute("SenderUserId",row.userId);card:SetAttribute("Quantity",row.quantity)
+            make("ImageLabel",card,{Name="SenderAvatar",Image="rbxthumb://type=AvatarHeadShot&id="..row.userId.."&w=150&h=150",Position=UDim2.fromOffset(5,5),Size=UDim2.fromOffset(42,42),BackgroundTransparency=1})
+            text(card,"SenderName","@"..row.username.."\nChromatic Gacha Box x"..row.quantity,UDim2.fromOffset(54,2),UDim2.new(1,-62,0,50),12)
+            button(card,"ClaimReceivedGift",options.received.busy[row.uid]and "Đang nhận…"or "Nhận & quay x"..row.quantity,UDim2.fromOffset(6,58),UDim2.new(1,-12,0,38),function()
+                local ok,why=options.received:claim(row.uid);if not ok then options.tell(why)end
+            end,options.colors.green)
+        end
+        local y=408+#rows*112
+        text(parent,"SentHistoryTitle","Đã gửi · lịch sử script",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,28),13)
+        for i,gift in ipairs(options.state.gifts or {})do
+            text(parent,"SentGift"..i,"→ @"..gift.recipient.." · "..gift.name,UDim2.fromOffset(4,y+32+(i-1)*44),UDim2.new(1,-8,0,40),11,true)
+        end
+    end
+    function self:close()self.closed=true;self.generation+=1 end
+    return self
+end
+return GivePanel
+
+end)()
 local VisualizerSettings = (function()
 local GameTitles = GameTitles
+local CompanionProfiles = CompanionProfiles
 local Settings={}
 function Settings.new(api)
     local legacy="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
@@ -1017,7 +1230,7 @@ function Settings.new(api)
         developerDeveloperShine="white",developerCreatorShine="white",
         cloneTitleMode="follow",cloneRole="follow",cloneGameTitle="",companionGameTitles={"",""},
         companionTitles={companionDefaults(),companionDefaults()},
-        companionUsernames={"",""},companionPacks={"default","default"},
+        companionProfiles={CompanionProfiles.clean(),CompanionProfiles.clean()},companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
         page="avatar",collapsed=false,race="",dracoColor="Black",controls={},stateSlots={},
         autoExecute=false}
@@ -1123,6 +1336,7 @@ function Settings.new(api)
                     end
                 end
             end
+            if type(value.companionProfiles)=="table"then for i=1,2 do data.companionProfiles[i]=CompanionProfiles.clean(value.companionProfiles[i])end end
             if type(value.companionPacks)=="table" then
                 for index=1,2 do
                     local pack=value.companionPacks[index]
@@ -1199,11 +1413,12 @@ return Settings
 
 end)()
 local SessionSettings = (function()
+local ReceivedGifts = ReceivedGifts
 local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value>=0 and value<=max and value%1==0 end
 function Session.snapshot(state,flags)
     local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
-        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={}}
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={},receivedGifts=ReceivedGifts.clean(state.receivedGifts)}
     for i,gift in ipairs(state.gifts or {})do
         if i>50 then break end
         table.insert(data.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
@@ -1220,6 +1435,7 @@ function Session.snapshot(state,flags)
 end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
+    state.receivedGifts=ReceivedGifts.clean(data.receivedGifts)
     if type(data.gifts)=="table"then
         state.gifts={};local seen={}
         for i,gift in ipairs(data.gifts)do
@@ -18253,6 +18469,23 @@ local KitsunePreview = (function()
 local AvatarWearables = AvatarWearables
 local AvatarBody = AvatarBody
 local Preview={}
+function Preview.pointerBlocked(playerGui,mouse,guiService)
+    local inset=guiService:GetGuiInset()
+    local catalog=playerGui:FindFirstChild("BloxCatalogSim")
+    local panel=catalog and catalog:FindFirstChild("Panel")
+    if catalog and catalog.Enabled and panel and panel.Visible then
+        local origin,size=panel.AbsolutePosition,panel.AbsoluteSize
+        for _,point in ipairs({mouse,mouse-inset})do
+            if point.X>=origin.X and point.X<=origin.X+size.X and point.Y>=origin.Y and point.Y<=origin.Y+size.Y then return true end
+        end
+    end
+    for _,point in ipairs({mouse,mouse-inset})do
+        for _,gui in ipairs(playerGui:GetGuiObjectsAtPosition(point.X,point.Y))do
+            if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return true end
+        end
+    end
+    return false
+end
 local placementObservers=setmetatable({},{__mode="k"})
 function Preview.watchPlacement(model,callback)
     local observers=placementObservers[model]
@@ -18989,9 +19222,7 @@ function Preview.new(player,sourceFor,notify,driver)
             if not current()or input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
             if key.UserInputType==Enum.UserInputType.MouseButton1 then
                 local mouse=input:GetMouseLocation()
-                for _,gui in ipairs(player.PlayerGui:GetGuiObjectsAtPosition(mouse.X,mouse.Y))do
-                    if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return Enum.ContextActionResult.Pass end
-                end
+                if Preview.pointerBlocked(player.PlayerGui,mouse,game:GetService("GuiService"))then return Enum.ContextActionResult.Pass end
             end
             local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
             if driver and driver.keys and not driver.keys[name]then return Enum.ContextActionResult.Pass end
@@ -20558,7 +20789,10 @@ function Combat.guitarReload(container,tool,controller,duration)
     for _,slot in ipairs(container:GetChildren())do
         if slot:GetAttribute("ItemName")==tool.Name then
             task.defer(function()
-                if slot.Parent then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)end
+                if slot.Parent then
+                    if type(controller.PlayCooldownAnimation)=="function"then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)
+                    elseif type(controller.playCooldown)=="function"then controller.playCooldown(tool.Name,"n/a",duration)end
+                end
             end)
             return true
         end
@@ -20903,8 +21137,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     self:playVisual(driver.definition.Moveset.Shoot.AnimationId)
                     local backpack=player.PlayerGui:FindFirstChild("Backpack")
                     local hotbar=backpack and backpack:FindFirstChild("Hotbar")
-                    Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,
-                        require(storage.Controllers.UI.MobileUIController),cooldown)
+                    local ui=storage.Controllers.UI
+                    local mobile=ui:FindFirstChild("MobileUIController")
+                    local hud=ui:FindFirstChild("HUD")
+                    local reload=mobile or hud and hud:FindFirstChild("ContextButtons")
+                    if reload then Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,require(reload),cooldown)end
                     local projectile=Instance.new("Part");projectile.Name="BloxCatalogGuitarProjectile"
                     projectile.Size=Vector3.one;projectile.Transparency=1;projectile.Anchored=true
                     projectile.CanCollide=false;projectile.CanTouch=false;projectile.CanQuery=false
@@ -22038,7 +22275,9 @@ function NativeAbilities.hotbarFallback(item)
 end
 
 function NativeAbilities.supports(item)
-    return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
+    local id=tonumber(item.id)
+    return id==1238 or id==1240 or id==1108 or DarkBladePreview.supports(id)
+        or item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
 function NativeAbilities.previewSkin(tool,skin)
     if tool:GetAttribute("BloxCatalogOwned")and tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("ItemId")==1250
@@ -22237,7 +22476,7 @@ local function connect(player)
 end
 
 function NativeAbilities.new(state,player,connector)
-    local binding={slots={}}
+    local binding={slots={},supports=NativeAbilities.supports}
     local api,stash
     function binding:hotbarFrame(tool)
         return api and api.frame and api:frame(tool)
@@ -23207,7 +23446,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
             if row then row.equipped=true;row.nativeTool=existing end
             return true, nil, "existing"
         end
-        if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item,variant)end
+        if abilities and (item.category=="Swords"or item.category=="Guns")and (item.idType~="Tool"or abilities.supports and abilities.supports(item))then return abilities:equip(item,variant)end
         if not row or row.count < 1 then return false, "Add the item first" end
         local tool = row.tool
         local created=false
@@ -24056,7 +24295,7 @@ end)()
 local Inventory = (function()
 local Inventory = {}
 function Inventory.new()
-    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},allShop={enabled=false,added={}}}
+    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},receivedGifts={},allShop={enabled=false,added={}}}
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]
@@ -24595,6 +24834,7 @@ local NativeShop = (function()
 local RobloxPrompt = RobloxPrompt
 local Catalog = Catalog
 local Inventory = Inventory
+local ReceivedGifts = ReceivedGifts
 local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
@@ -25180,17 +25420,20 @@ function NativeShop.historyRows(gifts,nativeRows,player)
     table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt>b.ClaimedAt end;return a.UID<b.UID end)
     return table.freeze(rows)
 end
-function NativeShop.history(playerGui,state,onChange,enabled)
+function NativeShop.history(playerGui,state,onChange,enabled,received)
     local self={};local storage=game:GetService("ReplicatedStorage")
-    local network,target,original,changed,cache,base,revision,detailsTarget,detailsOriginal
-    local resetHost,resetRoot
-    local function active()return not self.closed and enabled()end
-    local function clearReset()
-        if resetRoot then pcall(resetRoot.unmount,resetRoot);resetRoot=nil end
-        if resetHost then resetHost:Destroy();resetHost=nil end
+    local network,target,original,changed
+    local claimTarget,claimOriginal,busyTarget,busyOriginal,claimChanged
+    local caches={}
+    local function restoreClaims()
+        if claimTarget and claimOriginal then pcall(hookfunction,claimTarget,claimOriginal)end
+        if busyTarget and busyOriginal then pcall(hookfunction,busyTarget,busyOriginal)end
+        claimTarget=nil;claimOriginal=nil;busyTarget=nil;busyOriginal=nil
     end
+    local function active()return not self.closed and enabled()end
     function self:reset()
-        Inventory.resetGiftHistory(state);cache=nil
+        Inventory.resetGiftHistory(state);caches={}
+        if received then received:resetHistory()end
         if changed then changed:Fire("History")end
         onChange("Gift History reset.")
     end
@@ -25208,81 +25451,52 @@ function NativeShop.history(playerGui,state,onChange,enabled)
                 target=network.getEntries
                 original=hookfunction(target,function(category)
                     local native=original(category)
-                    if category~="History"or not active()then return native end
-                    local current=state.giftHistoryRevision or 0
-                    if not cache or base~=native or revision~=current then
-                        base=native;revision=current;cache=NativeShop.historyRows(state.gifts,native,game.Players.LocalPlayer)
+                    if (category~="History"and category~="Gifts")or not active()then return native end
+                    local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
+                    local saved=caches[category]
+                    if not saved or saved.base~=native or saved.revision~=current then
+                        local rows=native
+                        if received then rows=received:rows(category,rows)end
+                        saved={base=native,revision=current,rows=rows};caches[category]=saved
                     end
-                    return cache
+                    return saved.rows
                 end)
                 self.entries=target
-                local React=require(storage.Packages.React)
-                local Gift=require(storage.React.Contexts.GiftClaim.Gift)
-                detailsTarget=require(storage.React.Components.GiftClaim.GiftList.GiftRow.Details)
-                local function child(parent,key,value)
-                    local children=table.clone(parent.props.children);children[key]=value
-                    return React.cloneElement(parent,nil,children)
-                end
-                detailsOriginal=hookfunction(detailsTarget,function(props)
-                    local gift=React.useContext(Gift)
-                    local result=detailsOriginal(props)
-                    if not(active()and gift and gift.RecipientName and gift.UID:match("^BloxCatalog_"))then return result end
-                    local ok,updated=pcall(function()
-                        local sender=result.props.children.Sender
-                        local labels=sender.props.children.Labels
-                        local function escape(text)return text:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;")end
-                        local caption="Sent &lt;"..escape(gift.ItemName).."&gt; to @"..gift.RecipientName
-                        if gift.RecipientName==game.Players.LocalPlayer.Name then caption="Stored &lt;"..escape(gift.ItemName).."&gt; for yourself"end
-                        local title=React.cloneElement(labels.props.children.Title,{Text=caption})
-                        return child(result,"Sender",child(sender,"Labels",child(labels,"Title",title)))
+                if received then
+                    for _,value in pairs(debug.getupvalues(network.onClaimingChanged))do
+                        if type(value)=="table"and type(value.Fire)=="function"and type(value.Connect)=="function"then claimChanged=value end
+                    end
+                    busyTarget=network.getIfClaiming
+                    busyOriginal=hookfunction(busyTarget,function(uid)
+                        if ReceivedGifts.owns(uid)then return received.busy[uid]==true end
+                        return busyOriginal(uid)
                     end)
-                    return ok and updated or result
-                end)
+                    claimTarget=network.claimAsync
+                    claimOriginal=hookfunction(claimTarget,function(uid)
+                        if not ReceivedGifts.owns(uid)then return claimOriginal(uid)end
+                        if not active()then return false end
+                        if claimChanged then task.defer(function()claimChanged:Fire(uid)end)end
+                        local ok,why=received:claim(uid)
+                        if claimChanged then claimChanged:Fire(uid)end
+                        if not ok then onChange(why)end
+                        return ok
+                    end)
+                end
             end)
             if not ok then
                 if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
-                if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal);detailsTarget=nil;detailsOriginal=nil end
-                network=nil;changed=nil;self.error=tostring(why)
+                restoreClaims();network=nil;changed=nil;self.error=tostring(why)
             end
         end
-        local current=state.giftHistoryRevision or 0
+        local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
         if changed and self.lastRevision~=current then
-            self.lastRevision=current;cache=nil;changed:Fire("History")
-        end
-        local gui=playerGui:FindFirstChild("GiftClaimRoot")
-        local toolbar=gui and gui:FindFirstChild("Toolbar",true)
-        if not active()or not toolbar then clearReset();return end
-        if not resetHost or resetHost.Parent~=toolbar then
-            clearReset()
-            local ok,why=pcall(function()
-                local React=require(storage.Packages.React)
-                local ReactRoblox=require(storage.Packages.ReactRoblox)
-                local Button=require(storage.React.Components.Button)
-                local constants=require(storage.React.CONSTANTS)
-                resetHost=Instance.new("Frame");resetHost.Name="BloxCatalogHistoryReset"
-                resetHost.BackgroundTransparency=1;resetHost.AnchorPoint=Vector2.new(1,.5)
-                resetHost.Position=UDim2.fromScale(1,.5);resetHost.Size=UDim2.fromScale(.2,.9)
-                resetHost.ZIndex=constants.LAYER.RAISED;resetHost.Parent=toolbar
-                resetRoot=ReactRoblox.createRoot(resetHost)
-                NativeShop.present(resetRoot.render,resetRoot,React.createElement(Button,{
-                    Text="Reset History",Size=UDim2.fromScale(1,1),ZIndex=constants.LAYER.RAISED,
-                    ElevatedBackgroundColor3=constants.COLOR.LEGACY.BUTTON_BORDER,
-                    BackgroundColor3=constants.COLOR.PRIMARY.BACKGROUND,OnClick=function()self:reset()end
-                }))
-            end)
-            if not ok then clearReset();self.error=tostring(why)end
-        end
-        if resetHost then
-            local history=false;local category=toolbar:FindFirstChild("CategoryButton")
-            if category then for _,node in ipairs(category:GetDescendants())do if node:IsA("TextLabel")and node.Text=="Gifts"then history=true;break end end end
-            resetHost.Visible=history
+            self.lastRevision=current;caches={};changed:Fire("History");changed:Fire("Gifts")
         end
     end
     function self:close()
-        self.closed=true;clearReset()
+        self.closed=true;restoreClaims()
         if target and original then pcall(hookfunction,target,original)end
-        if detailsTarget and detailsOriginal then pcall(hookfunction,detailsTarget,detailsOriginal)end
-        if changed then changed:Fire("History")end
+        if changed then changed:Fire("History");changed:Fire("Gifts")end
     end
     return self
 end
@@ -25608,7 +25822,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         return ok,not ok and tostring(why)or nil
     end
     function self:refreshProgress()
-        if not active()then restoreLabels();return end
+        if self.closed or not (active()or self.giftProgress)then restoreLabels();return end
         local byId={};for _,row in ipairs(NativeGacha.milestones(state.rollProgress))do byId[row.id]=row end
         local weights={};for _,row in ipairs(self.rows)do weights[row.id]=row.weight end
         for _,rootName in ipairs({"ShopMenuRoot","GachaWindowRoot","GachaWindow","PremiumChromaticWinterGacha26_Window"})do
@@ -25672,8 +25886,13 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         if not active()or not (quantity==1 or quantity==3 or quantity==10)then return false end
         self.pending=quantity;return true
     end
-    function self:spin(quantity)
-        if not active()then return false,"Apply visual balance first."end
+    function self:spinGift(quantity,onCommit)
+        if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
+        return self:spin(quantity,onCommit,true)
+    end
+    function self:spin(quantity,onCommit,gift)
+        local function available()return not self.closed and (gift or active())end
+        if not available()then return false,"Apply visual balance first."end
         if not (quantity==1 or quantity==3 or quantity==10)then return false,"Choose 1, 3 or 10 rolls."end
         local valid,why=NativeGacha.validate(self.rows);if not valid then return false,why end
         if self.preparing then return false,"Preparing the current roll."end
@@ -25706,7 +25925,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             -- preview starts, so its dragon backdrop/title cannot overlap it.
             NativeGacha.closeShop()
             preparePreviews(grants)
-            assert(active(),"Roll cancelled while preparing models.")
+            assert(available(),"Roll cancelled while preparing models.")
             assert(not spinner:IsOpen(),"Finish the current spin first.")
             -- Only the existing presentation controller runs. No purchase or
             -- gacha remotes, receipt signals, or server rewards are invoked.
@@ -25733,7 +25952,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             self.spinnerClose=spinner.OnClose(function()
                 clearSpinnerOwner();clearPreviews()
                 task.defer(function()
-                    if not session.committed or session.notified or not active()then return end
+                    if not session.committed or session.notified or not available()then return end
                     session.notified=true
                     self.lastSummary=NativeGacha.summary(grants)
                     NativeShop.notify("Congratulations! You unboxed...")
@@ -25750,6 +25969,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             state.rollProgress=nextProgress;self.lastBonusAwards=bonusAwards
             self.lastAwards=awards
             session.committed=true
+            if gift then self.giftProgress=true end
+            if onCommit then onCommit()end
             local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
             onChange("Local roll complete: "..quantity.." result(s)."..(#names>0 and " Bonus: "..table.concat(names,", ")or ""),
                 #names>0 and "<Color=Yellow>Bonus unlocked: "..table.concat(names,", ").."<Color=/>"or nil)
@@ -25763,7 +25984,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             clearSpinnerOwner()
         end
         if not ok then clearPreviews()end
-        return ok,not ok and tostring(err)or nil
+        return ok or session.committed,not ok and tostring(err)or nil
     end
     function self:checkout(quantity,price,item)
         if not active()then return false,"Apply visual balance first."end
@@ -29350,8 +29571,8 @@ function Gear.pick(random)
     return {race=({"Shark","Draco","Cyborg"})[random:NextInteger(1,3)],wingColor="Green",
         sword=({"Dark Blade V1","Midnight Blade","Cursed Dual Katana"})[random:NextInteger(1,3)],gun="Skull Guitar"}
 end
-function Gear.new(model,random)
-    local choice=Gear.pick(random or Random.new())
+function Gear.new(model,random,build)
+    local choice=build or Gear.pick(random or Random.new())
     local self={entries={}}
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
@@ -29377,10 +29598,18 @@ function Gear.new(model,random)
             end
         end
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
-        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
+        for _,key in ipairs({"guitar",choice.sword:match("^Dark Blade")and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
             local source=PortableModels.load(key)
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
             source:Destroy();weapon.model.Parent=folder
+            if choice.sword=="Dark Blade V3"and key=="sword"then
+                weapon.model:SetAttribute("Stage",3)
+                for _,part in ipairs(weapon.model:GetDescendants())do
+                    if part:IsA("BasePart")and (part.Name:lower():find("rune",1,true)or part.Name:lower():find("runa",1,true)or part.Name:lower():find("stone",1,true))then
+                        part.Color=Color3.new(1,1,1);local surface=part:FindFirstChildOfClass("SurfaceAppearance");if surface then surface.Color=Color3.new(1,1,1)end
+                    end
+                end
+            end
             local frame
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
@@ -29393,6 +29622,30 @@ function Gear.new(model,random)
                     table.insert(self.entries,{part=entry.part,body=hip,frame=CFrame.new(table.unpack(pose))*entry.groupOffset})
                 else table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
             end
+        end
+        if choice.cape then
+            local player=game.Players.LocalPlayer
+            local cache=player.PlayerGui:FindFirstChild("BloxCatalogCompanionAssets")
+            if not cache then cache=Instance.new("Folder");cache.Name="BloxCatalogCompanionAssets";cache.Parent=player.PlayerGui end
+            local character=player.Character
+            local original=character and character:FindFirstChild("HunterCapeRed")
+            local saved=cache:FindFirstChild("HunterCapeRed")
+            if original and not saved then
+                local archivable=original.Archivable;original.Archivable=true
+                saved=original:Clone();original.Archivable=archivable;saved.Parent=cache
+                local torso=character:FindFirstChild("UpperTorso")or character:FindFirstChild("Torso")
+                for _,part in ipairs(saved:GetDescendants())do if part:IsA("BasePart")then part:SetAttribute("CloneBodyOffset",torso.CFrame:ToObjectSpace(part.CFrame))end end
+            end
+            assert(saved,"Hunter Cape (Red) model chưa tải; trang bị áo choàng thật một lần")
+            local cape=saved:Clone();cape.Parent=folder
+            for _,part in ipairs(cape:GetDescendants())do
+                if part:IsA("LuaSourceContainer")or part:IsA("JointInstance")then part:Destroy()
+                elseif part:IsA("BasePart")then
+                    part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
+                    table.insert(self.entries,{part=part,body=body,frame=part:GetAttribute("CloneBodyOffset")or CFrame.new(0,0,.6)})
+                end
+            end
+            model:SetAttribute("Accessory",choice.cape)
         end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end
@@ -29534,12 +29787,55 @@ local function route(api,own,seat,character)
     return nil
 end
 
+function Actor.standing(api,identity,onReady,onStop)
+    local character=assert(api.player.Character,"Wait for your character")
+    local realRoot=assert(character:FindFirstChild("HumanoidRootPart"),"Character root unavailable")
+    local model=Actor.loadAvatar(api.Players,identity,character)
+    if not api.isCurrent()then model:Destroy();return nil,"Clone spawn cancelled"end
+    local root=model:FindFirstChild("HumanoidRootPart");local hum=model:FindFirstChildOfClass("Humanoid")
+    if not root or not hum then model:Destroy();return nil,"Avatar root unavailable"end
+    api.prepareCopy(model);hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+    local profile=Actor.profile(Random.new());model:SetAttribute("Team",profile.team);model:SetAttribute("DisplayName",identity.displayName)
+    Actor.attachInfo(model,realRoot:FindFirstChild("InfoBBG"),profile,identity.displayName)
+    local links=api.buildLinks(model,root)
+    local point=realRoot.CFrame:PointToWorldSpace(Vector3.new(4,0,-4))
+    local floor=CloneMovement.floor(api,character,point)
+    if not floor then model:Destroy();return nil,"Không có mặt đất an toàn để đặt clone"end
+    local height=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+    local position=floor+Vector3.new(0,height,0)
+    root.CFrame=CFrame.lookAt(position,Vector3.new(realRoot.Position.X,position.Y,realRoot.Position.Z))
+    local self={model=model,identity=identity,profile=profile,phase="Idle",opened=false}
+    local ok,worn=pcall(CloneGear.new,model)
+    if not ok then model:Destroy();return nil,tostring(worn)end
+    local connection
+    function self:Destroy(reason)
+        if self.closed then return end;self.closed=true
+        if connection then connection:Disconnect()end
+        worn:close();model:Destroy();if reason and onStop then onStop(reason)end
+    end
+    function self:Leave()self:Destroy();return true end
+    model.Parent=api.Workspace.CurrentCamera or api.Workspace
+    local function step()
+        if not api.isCurrent()or character~=api.player.Character or not model.Parent then self:Destroy();return end
+        for _,link in ipairs(links)do
+            local joint=link.joint;local transform=joint:IsA("Motor6D")and joint.Transform or CFrame.identity
+            link.child.CFrame=link.forward and link.parent.CFrame*joint.C0*transform*joint.C1:Inverse()
+                or link.parent.CFrame*joint.C1*transform:Inverse()*joint.C0:Inverse()
+        end
+        worn:sync()
+    end
+    step();connection=api.RunService.RenderStepped:Connect(step)
+    return self
+end
 function Actor.new(api,identity,onReady,onStop)
     local character=api.player.Character
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
     local own=humanoid and humanoid.SeatPart
     local seat=Actor.opposite(own)
-    if not seat then return nil,"Sit at a Trade table with an empty chair opposite first."end
+    if not seat then
+        if not own then return Actor.standing(api,identity,onReady,onStop)end
+        return nil,"Bàn Trade cần có ghế trống đối diện."
+    end
     local points=route(api,own,seat,character)
     if not api.isCurrent()then return nil,"Clone spawn cancelled."end
     if not points then return nil,"No clear walking route to the opposite chair. Try another table."end
@@ -29689,6 +29985,8 @@ local AvatarWearables = AvatarWearables
 local TradeActor = TradeActor
 local CloneMovement = CloneMovement
 local CloneTitlePicker = CloneTitlePicker
+local CompanionProfiles = CompanionProfiles
+local CloneGear = CloneGear
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -29727,6 +30025,7 @@ local function createCloneSocialFeature(api)
     end
     local function currentClone()
         local ok, model = pcall(getClone)
+        if not model or not model.Parent then model=player.Character end
         if ok and model and model:IsA("Model") and model.Parent then return model end
         return nil
     end
@@ -29812,6 +30111,7 @@ local function createCloneSocialFeature(api)
             pcall(api.onActorModel, actor.index, nil)
         end
         releaseTracks(actor)
+        if actor.gear then actor.gear:close()end
         actor.model:Destroy()
     end
     local function clearActors()
@@ -29839,6 +30139,7 @@ local function createCloneSocialFeature(api)
     function self:IsActive()
         return active and not destroyed
     end
+    function self:GetActor(index)return actors[index]and actors[index].model end
     local function bindClone(model)
         if model == cloneRef then return end
         disconnectClone()
@@ -30212,7 +30513,7 @@ local function createCloneSocialFeature(api)
                 links=buildLinks(model,root),anchor=anchor,
                 position=anchor+Vector3.new(0,height,0),footOffset=height,
                 facing=facing,speed=0,phase=index*1.6,action="idle",
-                nextAction=os.clock()+3+index*2+math.random()*3,
+                nextAction=math.huge,
                 motionKey="default",motionGeneration=0,
                 defaultClips=defaultClips,parts={}}
             for _, item in ipairs(model:GetDescendants()) do
@@ -30242,6 +30543,10 @@ local function createCloneSocialFeature(api)
         if type(api.onActorModel)=="function" then
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
             if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
+        end
+        if index==1 then
+            local equipped,gear=pcall(CloneGear.new,model,nil,{race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"})
+            if equipped then actor.gear=gear else report("Trang bị bạn 1: "..tostring(gear))end
         end
         preparePack(actor,motionKeys[index])
         report("Đã áp dụng @"..name.." cho nhân vật "..index..".")
@@ -30408,6 +30713,7 @@ local function createCloneSocialFeature(api)
                 end
                 updateTrack(actor)
                 placeActor(actor,bob)
+                if actor.gear then actor.gear:sync()end
                 poseActor(actor)
                 -- Recheck rarely: cleanModel already sets these before parenting.
                 if not actor.collisionCheckedAt or now-actor.collisionCheckedAt>=1 then
@@ -30769,8 +31075,13 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
 local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
+CompanionProfiles.mount(panel,integrationState,1,11)
+CompanionProfiles.mount(panel,integrationState,2,14)
 if hostPage then
     panel.Parent = hostPage
+    panel.ZIndex=23
+    for _,node in ipairs(panel:GetDescendants())do if node:IsA("GuiObject")then node.ZIndex=node:IsA("TextLabel")and 25 or 24 end end
+    panel.DescendantAdded:Connect(function(node)if node:IsA("GuiObject")then node.ZIndex=node:IsA("TextLabel")and 25 or 24 end end)
     panel.Size = UDim2.fromOffset(340, 700)
     panel.Position = UDim2.fromOffset(0, 0)
     panel.BackgroundTransparency = 1
@@ -30836,6 +31147,11 @@ local social = createCloneSocialFeature({
 		end
 	end,
 })
+if type(integrationState)=="table"then
+    integrationState.ApplyCompanion=function(index,name)return social:ApplyActor(index,name)end
+    integrationState.GetCompanionModel=function(index)return social:GetActor(index)end
+    integrationState.ClearCompanions=function()social:Stop()end
+end
 
 local function cameraTarget()
 	if not clone or not clone.Parent then return nil end
@@ -32327,6 +32643,13 @@ function States.missingControls(owned,added)
     end
     return result
 end
+function States.visibleControl(node)
+    while node do
+        if node:IsA("GuiObject")and not node.Visible or node:IsA("ScreenGui")and not node.Enabled then return false end
+        node=node.Parent
+    end
+    return true
+end
 
 function States.isRaceAccessory(item)return RaceV4.race(item)~=nil end
 function States.pruneRace(character,race)
@@ -32552,20 +32875,15 @@ function States.new(player)
         local pg=player:FindFirstChildOfClass("PlayerGui")
         local main=pg and pg:FindFirstChild("Main")
         local hud=main and main:FindFirstChild("BottomHUDList")
-        local mobile=pg and pg:FindFirstChild("MobileContextButtons")
+        local mobile=pg and (pg:FindFirstChild("HUDTouchRoot")or pg:FindFirstChild("MobileContextButtons"))
         return hud and hud:FindFirstChild("UniversalContextButtons"),mobile and mobile:FindFirstChild("ContextButtonFrame")
     end
     function self:owns(def)
         local desktop,mobile=contextParents()
         for _,parent in pairs({desktop,mobile})do
             local button=parent:FindFirstChild(def.action)
-            if button and not button:GetAttribute("BloxCatalogOwned")then return true end
+            if button and button:IsA("GuiObject")and States.visibleControl(button)and not button:GetAttribute("BloxCatalogOwned")then return true end
         end
-        local serviceNode=storage:FindFirstChild("ItemReplicationService")
-        local ok,service=pcall(cached,serviceNode)
-        if ok then for _,id in ipairs(def.ids or {})do
-            if service:ReadItem(service.KEYS.IS_OWNED,id,nil)==true then return true end
-        end end
         return false
     end
     function self:missing()return States.missingControls(function(def)return self:owns(def)end,self.added)end
@@ -32576,8 +32894,13 @@ function States.new(player)
         local ui=controllers and controllers:FindFirstChild("UI")
         local mobile=ui and ui:FindFirstChild("MobileUIController")
         local template=mobile and mobile:FindFirstChild("UniversalContextButtonTemplate")
+        if not template then template=parent:FindFirstChild("BoundActionBuso")or parent:FindFirstChild("BoundActionRaceAbility")or parent:FindFirstChild("BoundActionSoru")end
         assert(template,"Native context-button template unavailable")
         local button=template:Clone();button.Name="BloxCatalogContext_"..def.key
+        for _,node in ipairs(button:GetDescendants())do
+            if node:IsA("TextLabel")and (node.Name=="Counter"or node.Name=="CooldownLabel")then node.Text=""end
+            if node:IsA("GuiObject")and (node.Name=="Cooldown"or node.Name=="LockedFrame"or node.Name=="SelectedGlow")then node.Visible=false end
+        end
         button:SetAttribute("BloxCatalogOwned",true);button.LayoutOrder=def.order
         local icon=assert(button:FindFirstChild("Icon",true));icon.Image="rbxassetid://16930268184"
         icon.ImageRectSize=Vector2.new(107,107);icon.ImageRectOffset=def.offset;icon.Size=UDim2.fromScale(.65,.6)
@@ -33027,6 +33350,8 @@ local MotionPacks = MotionPacks
 local AvatarBody = AvatarBody
 local AvatarTitles = AvatarTitles
 local GameTitles = GameTitles
+local CompanionProfiles = CompanionProfiles
+local TradeActor = TradeActor
 local VisualWeapons = VisualWeapons
 local AvatarClones = AvatarClones
 local CharacterStates = CharacterStates
@@ -33540,6 +33865,36 @@ state.SetCloneGameTitle=function(key,id)
     else settings.companionGameTitles[2]=id end
     persistSettings();return true
 end
+local companionModels={}
+local function refreshCompanionProfile(index)
+    local entry=companionModels[index];if not entry or not entry.model.Parent then return end
+    local profile=CompanionProfiles.clean(settings.companionProfiles[index])
+    local title=GameTitles.byId[settings.companionGameTitles[index]]
+    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
+    local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
+    entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
+    local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
+    TradeActor.attachInfo(entry.model,template,profile,profile.displayName~=""and profile.displayName or entry.name)
+end
+state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
+state.SetCompanionProfile=function(index,profile)
+    if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+    local number=tonumber(profile.honor)
+    if not number or number~=number or number<0 or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
+    refreshCompanionProfile(index);persistSettings();return true
+end
+local originalSetTitle=state.SetCloneGameTitle
+state.SetCloneGameTitle=function(key,id)
+    local ok=originalSetTitle(key,id)
+    if ok and key~="clone"then
+        local index=key=="friend1"and 1 or 2
+        if id~=""then settings.companionProfiles[index].title="";persistSettings()end
+        refreshCompanionProfile(index)
+    end
+    return ok
+end
 local appliedDisplayName=localPlayer.DisplayName
 state.GetDisplayName=function()return (state.originalAppearance or state.avatarBusy)and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
@@ -33592,7 +33947,8 @@ state.GetDeveloperCloneStyle=function()
 end
 state.SetDeveloperCompanionModel=function(index,model,shownName)
     local key="friend"..tostring(index)
-    cloneGameTitles:Attach(key,model)
+    companionModels[index]=model and {model=model,name=shownName}or nil
+    refreshCompanionProfile(index)
     if model then developerNameplate:Attach(model,key,nil,shownName)
     else developerNameplate:Detach(key) end
 end
@@ -35965,6 +36321,8 @@ local PortableModels = PortableModels
 local WeaponArchive = WeaponArchive
 local SessionSettings = SessionSettings
 local LightningPreview = LightningPreview
+local ReceivedGifts = ReceivedGifts
+local GivePanel = GivePanel
 local UI = {}
 
 function UI.start()
@@ -36052,8 +36410,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.90", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.90");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.91", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.91");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -36080,13 +36438,13 @@ function UI.start()
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
-        local top = (tab=="Trade"or tab=="Shop Spin")and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
+        local top = (tab=="Give"or tab=="Trade"or tab=="Shop Spin")and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
         quickActions.Position = UDim2.fromOffset(12, top)
         quickActions.Size = UDim2.new(1, -24, 0, 44)
         if quickActions.Visible then top += 52 end
         content.Position = UDim2.fromOffset(12, top)
-        content.Size = UDim2.new(1, -24, 1, -top -((tab=="Trade"or tab=="Shop Spin")and 32 or 64))
+        content.Size = UDim2.new(1, -24, 1, -top -((tab=="Give"or tab=="Trade"or tab=="Shop Spin")and 32 or 64))
     end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
@@ -36242,14 +36600,17 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts,shopPurchases,giftHistory
+    local shopGifts,shopPurchases,giftHistory,received,givePanel
+    local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local function balanceChanged(message,notificationText)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
         gui:SetAttribute("VisualPlusDiscount",state.balance.plusDiscount)
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
-        if tab=="Balance"or tab=="Shop Spin"then render()end
+        if giftHistory then giftHistory:refresh()end
+        if tab=="Give"or tab=="Balance"or tab=="Shop Spin"then render()end
+        saveSession()
         if message then tell(message)end
         if notificationText then
             local balance=state.balance
@@ -36258,10 +36619,30 @@ function UI.start()
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
     shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
-    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
         return sourceFor(item)or fruitModels:load(item)
     end)
+    local function openReceivedGifts()
+        local ok,why=pcall(function()
+            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            NativeShop.present(controller.Open,controller)
+        end)
+        if not ok then tell(tostring(why))end
+    end
+    received=ReceivedGifts.new(state,{guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
+        onChange=balanceChanged,spin=function(quantity,commit)
+            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            local wasOpen=controller:IsOpen()
+            if wasOpen then NativeShop.present(controller.Close,controller)end
+            local ok,why=rolls:spinGift(quantity,commit)
+            if not ok and wasOpen then openReceivedGifts()end
+            return ok,why
+        end})
+    for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
+    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
+    givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
+        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,
+        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()giftHistory:reset()end})
     rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
@@ -36273,7 +36654,6 @@ function UI.start()
         end
     end
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
-    local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
     local cloneChat=CloneChat.new({http=game:GetService("HttpService"),read=readfile,write=writefile,
         path="catalog-clone-chat-"..game.PlaceId..".json"})
@@ -36572,6 +36952,7 @@ function UI.start()
         for _, key in ipairs({"Visual", "Balance", "Shop Spin"}) do
             if flags[key] then table.insert(navigation, key) end
         end
+        table.insert(navigation,"Give")
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
                 if key == "Avatar" then closeModal() end
@@ -36581,9 +36962,13 @@ function UI.start()
             nav[key].TextSize=key=="Shop Spin"and panel.Size.X.Offset<380 and 9 or panel.Size.X.Offset<380 and 10 or panel.Size.X.Offset<500 and 11 or 12
         end
         avatarHost.Visible = tab == "Avatar"
-        info.Visible = tab ~= "Avatar" and tab ~= "Trade" and tab~="Shop Spin" and gui.AbsoluteSize.Y >= 540
+        info.Visible = tab ~= "Give" and tab ~= "Avatar" and tab ~= "Trade" and tab~="Shop Spin" and gui.AbsoluteSize.Y >= 540
         content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar" and tab ~= "Trade"; footer.Visible = tab ~= "Avatar" and tab ~= "Trade"
-        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"and tab~="Shop Spin"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"and tab~="Shop Spin"and tab~="Give"
+        if tab=="Give"then
+            tabs.Visible=false;footer.Visible=false
+            givePanel:render(content);return
+        end
         if tab=="Shop Spin"then
             tabs.Visible=false;footer.Visible=false
             text(content,"SpinTitle","SHOP SPIN",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
@@ -36939,7 +37324,7 @@ function UI.start()
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
                 or NativeAbilities.hotbarFallback(item)~=nil
-                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)
+                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)and tonumber(item.id)~=1238 and not DarkBladePreview.supports(tonumber(item.id))
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
@@ -37161,6 +37546,7 @@ function UI.start()
         fruitModels:close()
         nativeEquip:close()
         frostbound:destroy()
+        received:close();givePanel:close()
         rolls:close();shopGifts:close();shopPurchases:close()
         if giftHistory then giftHistory:close()end
         trade:close()

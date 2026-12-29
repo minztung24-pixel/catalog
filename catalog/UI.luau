@@ -26,6 +26,8 @@ local PortableModels = require(script.Parent.PortableModels)
 local WeaponArchive = require(script.Parent.WeaponArchive)
 local SessionSettings = require(script.Parent.SessionSettings)
 local LightningPreview = require(script.Parent.LightningPreview)
+local ReceivedGifts = require(script.Parent.ReceivedGifts)
+local GivePanel = require(script.Parent.GivePanel)
 local UI = {}
 
 function UI.start()
@@ -113,8 +115,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.90", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.90");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.91", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.91");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -141,13 +143,13 @@ function UI.start()
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
-        local top = (tab=="Trade"or tab=="Shop Spin")and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
+        local top = (tab=="Give"or tab=="Trade"or tab=="Shop Spin")and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
         quickActions.Position = UDim2.fromOffset(12, top)
         quickActions.Size = UDim2.new(1, -24, 0, 44)
         if quickActions.Visible then top += 52 end
         content.Position = UDim2.fromOffset(12, top)
-        content.Size = UDim2.new(1, -24, 1, -top -((tab=="Trade"or tab=="Shop Spin")and 32 or 64))
+        content.Size = UDim2.new(1, -24, 1, -top -((tab=="Give"or tab=="Trade"or tab=="Shop Spin")and 32 or 64))
     end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
@@ -303,14 +305,17 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts,shopPurchases,giftHistory
+    local shopGifts,shopPurchases,giftHistory,received,givePanel
+    local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local function balanceChanged(message,notificationText)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
         gui:SetAttribute("VisualPlusDiscount",state.balance.plusDiscount)
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
-        if tab=="Balance"or tab=="Shop Spin"then render()end
+        if giftHistory then giftHistory:refresh()end
+        if tab=="Give"or tab=="Balance"or tab=="Shop Spin"then render()end
+        saveSession()
         if message then tell(message)end
         if notificationText then
             local balance=state.balance
@@ -319,10 +324,30 @@ function UI.start()
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
     shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
-    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
         return sourceFor(item)or fruitModels:load(item)
     end)
+    local function openReceivedGifts()
+        local ok,why=pcall(function()
+            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            NativeShop.present(controller.Open,controller)
+        end)
+        if not ok then tell(tostring(why))end
+    end
+    received=ReceivedGifts.new(state,{guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
+        onChange=balanceChanged,spin=function(quantity,commit)
+            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            local wasOpen=controller:IsOpen()
+            if wasOpen then NativeShop.present(controller.Close,controller)end
+            local ok,why=rolls:spinGift(quantity,commit)
+            if not ok and wasOpen then openReceivedGifts()end
+            return ok,why
+        end})
+    for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
+    giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
+    givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
+        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,
+        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()giftHistory:reset()end})
     rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
@@ -334,7 +359,6 @@ function UI.start()
         end
     end
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
-    local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
     local cloneChat=CloneChat.new({http=game:GetService("HttpService"),read=readfile,write=writefile,
         path="catalog-clone-chat-"..game.PlaceId..".json"})
@@ -633,6 +657,7 @@ function UI.start()
         for _, key in ipairs({"Visual", "Balance", "Shop Spin"}) do
             if flags[key] then table.insert(navigation, key) end
         end
+        table.insert(navigation,"Give")
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
                 if key == "Avatar" then closeModal() end
@@ -642,9 +667,13 @@ function UI.start()
             nav[key].TextSize=key=="Shop Spin"and panel.Size.X.Offset<380 and 9 or panel.Size.X.Offset<380 and 10 or panel.Size.X.Offset<500 and 11 or 12
         end
         avatarHost.Visible = tab == "Avatar"
-        info.Visible = tab ~= "Avatar" and tab ~= "Trade" and tab~="Shop Spin" and gui.AbsoluteSize.Y >= 540
+        info.Visible = tab ~= "Give" and tab ~= "Avatar" and tab ~= "Trade" and tab~="Shop Spin" and gui.AbsoluteSize.Y >= 540
         content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar" and tab ~= "Trade"; footer.Visible = tab ~= "Avatar" and tab ~= "Trade"
-        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"and tab~="Shop Spin"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"and tab~="Shop Spin"and tab~="Give"
+        if tab=="Give"then
+            tabs.Visible=false;footer.Visible=false
+            givePanel:render(content);return
+        end
         if tab=="Shop Spin"then
             tabs.Visible=false;footer.Visible=false
             text(content,"SpinTitle","SHOP SPIN",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
@@ -1000,7 +1029,7 @@ function UI.start()
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
                 or NativeAbilities.hotbarFallback(item)~=nil
-                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)
+                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)and tonumber(item.id)~=1238 and not DarkBladePreview.supports(tonumber(item.id))
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
@@ -1222,6 +1251,7 @@ function UI.start()
         fruitModels:close()
         nativeEquip:close()
         frostbound:destroy()
+        received:close();givePanel:close()
         rolls:close();shopGifts:close();shopPurchases:close()
         if giftHistory then giftHistory:close()end
         trade:close()

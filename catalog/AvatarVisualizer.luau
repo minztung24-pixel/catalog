@@ -5,6 +5,8 @@ local MotionPacks = require(script.Parent.MotionPacks)
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
 local GameTitles = require(script.Parent.GameTitles)
+local CompanionProfiles = require(script.Parent.CompanionProfiles)
+local TradeActor = require(script.Parent.TradeActor)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -518,6 +520,36 @@ state.SetCloneGameTitle=function(key,id)
     else settings.companionGameTitles[2]=id end
     persistSettings();return true
 end
+local companionModels={}
+local function refreshCompanionProfile(index)
+    local entry=companionModels[index];if not entry or not entry.model.Parent then return end
+    local profile=CompanionProfiles.clean(settings.companionProfiles[index])
+    local title=GameTitles.byId[settings.companionGameTitles[index]]
+    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
+    local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
+    entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
+    local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
+    TradeActor.attachInfo(entry.model,template,profile,profile.displayName~=""and profile.displayName or entry.name)
+end
+state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
+state.SetCompanionProfile=function(index,profile)
+    if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+    local number=tonumber(profile.honor)
+    if not number or number~=number or number<0 or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
+    refreshCompanionProfile(index);persistSettings();return true
+end
+local originalSetTitle=state.SetCloneGameTitle
+state.SetCloneGameTitle=function(key,id)
+    local ok=originalSetTitle(key,id)
+    if ok and key~="clone"then
+        local index=key=="friend1"and 1 or 2
+        if id~=""then settings.companionProfiles[index].title="";persistSettings()end
+        refreshCompanionProfile(index)
+    end
+    return ok
+end
 local appliedDisplayName=localPlayer.DisplayName
 state.GetDisplayName=function()return (state.originalAppearance or state.avatarBusy)and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
@@ -570,7 +602,8 @@ state.GetDeveloperCloneStyle=function()
 end
 state.SetDeveloperCompanionModel=function(index,model,shownName)
     local key="friend"..tostring(index)
-    cloneGameTitles:Attach(key,model)
+    companionModels[index]=model and {model=model,name=shownName}or nil
+    refreshCompanionProfile(index)
     if model then developerNameplate:Attach(model,key,nil,shownName)
     else developerNameplate:Detach(key) end
 end

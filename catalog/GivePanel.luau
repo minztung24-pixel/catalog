@@ -1,0 +1,65 @@
+local GivePanel={}
+function GivePanel.new(options)
+    local self={username="",quantity=1,generation=0}
+    local text,button,box,make=options.text,options.button,options.box,options.make
+    function self:render(parent)
+        local identity=self.identity
+        text(parent,"GiveTitle","GIVE · Quà gửi cho mình",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
+        text(parent,"GiveScope","Mô phỏng cục bộ · không phải quà gửi thật",UDim2.fromOffset(4,29),UDim2.new(1,-8,0,30),11,true)
+        local input=box(parent,"GiveSender","@username người gửi",UDim2.fromOffset(4,66),UDim2.new(.68,-8,0,38));input.Text=self.username
+        input:GetPropertyChangedSignal("Text"):Connect(function()
+            self.username=input.Text;self.identity=nil;self.generation+=1
+            local preview=parent:FindFirstChild("SenderPreview");if preview then preview:Destroy()end
+        end)
+        button(parent,"ResolveGiveSender",self.resolving and "Đang tìm…"or "Xác minh",UDim2.new(.68,4,0,66),UDim2.new(.32,-8,0,38),function()
+            if self.resolving then return end
+            self.resolving=true;self.generation+=1;local token=self.generation;local name=self.username
+            task.spawn(function()
+                local called,result,why=pcall(options.resolve,name)
+                self.resolving=false
+                if self.closed then return end
+                if token~=self.generation then options.render();return end
+                if called and result then self.identity=result;self.username=result.username
+                else options.tell(tostring(called and why or result))end
+                options.render()
+            end)
+        end)
+        if identity then
+            local preview=make("Frame",parent,{Name="SenderPreview",Position=UDim2.fromOffset(4,112),Size=UDim2.new(1,-8,0,58),BackgroundTransparency=1})
+            make("ImageLabel",preview,{Name="SenderAvatar",Image="rbxthumb://type=AvatarHeadShot&id="..identity.userId.."&w=150&h=150",
+                Size=UDim2.fromOffset(52,52),BackgroundTransparency=1})
+            text(preview,"SenderName",identity.displayName.."\n@"..identity.username,UDim2.fromOffset(62,0),UDim2.new(1,-66,1,0),13)
+            preview:SetAttribute("SenderUserId",identity.userId)
+        else text(parent,"SenderHint","Xác minh username để khớp tên và avatar.",UDim2.fromOffset(4,112),UDim2.new(1,-8,0,58),12,true)end
+        for i,q in ipairs({1,3,10})do
+            button(parent,"GiveQuantity"..q,"x"..q,UDim2.new((i-1)/3,4,0,180),UDim2.new(1/3,-8,0,38),function()
+                self.quantity=q;options.render()
+            end,self.quantity==q and options.colors.edge or nil)
+        end
+        button(parent,"CreateReceivedGift","Thêm rương x"..self.quantity.." cho mình",UDim2.fromOffset(4,228),UDim2.new(1,-8,0,40),function()
+            local ok,why=options.received:add(self.identity,self.quantity)
+            if not ok then options.tell(why)end
+        end,options.colors.green)
+        button(parent,"OpenReceivedGifts","Mở Gifts / History",UDim2.fromOffset(4,278),UDim2.new(1,-8,0,38),options.open)
+        button(parent,"ResetGiftHistory","Reset lịch sử (chỉ dữ liệu script)",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
+        local rows=options.received:pending()
+        text(parent,"PendingCount",#rows.." quà chưa nhận",UDim2.fromOffset(4,364),UDim2.new(1,-8,0,28),13)
+        for i,row in ipairs(rows)do
+            local card=make("Frame",parent,{Name="ReceivedGift_"..row.uid,Position=UDim2.fromOffset(4,400+(i-1)*112),Size=UDim2.new(1,-8,0,104),BackgroundColor3=options.colors.surface,BorderSizePixel=0})
+            card:SetAttribute("SenderUserId",row.userId);card:SetAttribute("Quantity",row.quantity)
+            make("ImageLabel",card,{Name="SenderAvatar",Image="rbxthumb://type=AvatarHeadShot&id="..row.userId.."&w=150&h=150",Position=UDim2.fromOffset(5,5),Size=UDim2.fromOffset(42,42),BackgroundTransparency=1})
+            text(card,"SenderName","@"..row.username.."\nChromatic Gacha Box x"..row.quantity,UDim2.fromOffset(54,2),UDim2.new(1,-62,0,50),12)
+            button(card,"ClaimReceivedGift",options.received.busy[row.uid]and "Đang nhận…"or "Nhận & quay x"..row.quantity,UDim2.fromOffset(6,58),UDim2.new(1,-12,0,38),function()
+                local ok,why=options.received:claim(row.uid);if not ok then options.tell(why)end
+            end,options.colors.green)
+        end
+        local y=408+#rows*112
+        text(parent,"SentHistoryTitle","Đã gửi · lịch sử script",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,28),13)
+        for i,gift in ipairs(options.state.gifts or {})do
+            text(parent,"SentGift"..i,"→ @"..gift.recipient.." · "..gift.name,UDim2.fromOffset(4,y+32+(i-1)*44),UDim2.new(1,-8,0,40),11,true)
+        end
+    end
+    function self:close()self.closed=true;self.generation+=1 end
+    return self
+end
+return GivePanel

@@ -1,0 +1,107 @@
+{
+  "regressions": {
+    "ok": true,
+    "checks": [
+      {
+        "ok": true,
+        "name": "Incoming gift validation, failed claim, duplicate prevention, persistence and reset"
+      },
+      {
+        "ok": true,
+        "name": "Existing gift history regression"
+      },
+      {
+        "ok": true,
+        "name": "Session persistence regression"
+      },
+      {
+        "ok": true,
+        "name": "Gacha defaults and purchase regression"
+      },
+      {
+        "ok": true,
+        "name": "Milestone cycle and overflow regression"
+      },
+      {
+        "ok": true,
+        "name": "Main client compiles"
+      },
+      {
+        "ok": true,
+        "name": "CompanionProfiles regression"
+      },
+      {
+        "ok": true,
+        "name": "CharacterStates regression"
+      },
+      {
+        "ok": true,
+        "name": "TradeActor regression"
+      },
+      {
+        "ok": true,
+        "name": "Equipment regression"
+      },
+      {
+        "ok": true,
+        "name": "EquipmentActions regression"
+      },
+      {
+        "ok": true,
+        "name": "GameTitles regression"
+      }
+    ]
+  },
+  "giftFlow": {
+    "ok": true,
+    "checks": [
+      {
+        "ok": true,
+        "name": "x1 / x3 / x10 gifts claim once, spin natively and retain sender identity"
+      },
+      {
+        "ok": true,
+        "name": "Sent gifts do not appear as received/claimed gifts"
+      },
+      {
+        "ok": true,
+        "name": "Reset only script history, retain pending gifts, native rows untouched"
+      }
+    ]
+  },
+  "companions": {
+    "ok": true,
+    "checks": [
+      {
+        "ok": true,
+        "name": "Independent friends spawn without main decoy"
+      },
+      {
+        "ok": true,
+        "name": "Separate teams, bounty/honor and titles apply immediately"
+      },
+      {
+        "ok": true,
+        "name": "Friend 1 fixed equipment and stationary position"
+      }
+    ]
+  },
+  "tradeAndHUD": {
+    "ok": true,
+    "checks": [
+      {
+        "ok": true,
+        "name": "Standing Trade Clone Spawn uses complete native profile and cleans up"
+      },
+      {
+        "ok": true,
+        "name": "Missing context buttons use current native HUD template"
+      }
+    ]
+  },
+  "version": "12.91",
+  "pythonBuildTests": 9,
+  "runtime": "Madium",
+  "guitarSkills": "Deferred by user",
+  "scope": "Local simulation only. No real purchases, outgoing gifts or native gift claims were used in these tests."
+}

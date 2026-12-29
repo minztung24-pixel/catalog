@@ -32,7 +32,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.89**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.91**. Link `load.lua` ở trên tải bản này.
 
 Bản **12.81** thay Gift thường/Plus bằng renderer từ Catalog Pixel Legends và thêm tổng kết nhận skin sau khi quay. Shop Spin giữ đúng pool tám skin Winter, x1/x3/x10 và mốc thưởng của 12.80. Renderer 3D đã chạy với skin có nguồn; **năm skin Winter Rare trở lên vẫn thiếu model vật lý**, chưa hoàn tất màn 3D tương ứng. [Kiểm chứng và phần còn thiếu](docs/RELEASE-v12.81.md).
 
@@ -87,3 +87,5 @@ Bản **12.88** tách Skin/On, Equip fruit và Preview cho Frostbound; thêm đ�
 Bản **12.89** bổ sung model Daydream Portal thật: quay trúng hoặc đạt mốc 75 tự hiện màn thưởng 3D, chuyển động và hiệu ứng native. Đã kiểm tra trong Madium; bảy model trái Winter còn lại vẫn thiếu. [Kiểm chứng và giới hạn](docs/RELEASE-v12.89.md).
 
 Bản **12.90** thêm **Avatar → Bản sao → Titles trong game · 216**: tìm kiếm, lọc Admin/Creator/có thể lấy/sự kiện, lưu riêng cho Bản sao và hai bạn. Ba tên STAR còn bị ẩn được ghi theo tài khoản chủ title. [Kiểm chứng và giới hạn](docs/RELEASE-v12.90.md).
+
+Bản **12.91**: Give x1/x3/x10, Gifts/Claimed Gifts đúng luồng nhận và chỉ reset trong script; Apply bạn 1/2 độc lập với phe, Bounty/Honor và title riêng. [Chi tiết](docs/RELEASE-v12.91.md).

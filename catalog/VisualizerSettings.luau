@@ -1,4 +1,5 @@
 local GameTitles = require(script.Parent.GameTitles)
+local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local Settings={}
 function Settings.new(api)
     local legacy="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
@@ -15,7 +16,7 @@ function Settings.new(api)
         developerDeveloperShine="white",developerCreatorShine="white",
         cloneTitleMode="follow",cloneRole="follow",cloneGameTitle="",companionGameTitles={"",""},
         companionTitles={companionDefaults(),companionDefaults()},
-        companionUsernames={"",""},companionPacks={"default","default"},
+        companionProfiles={CompanionProfiles.clean(),CompanionProfiles.clean()},companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
         page="avatar",collapsed=false,race="",dracoColor="Black",controls={},stateSlots={},
         autoExecute=false}
@@ -121,6 +122,7 @@ function Settings.new(api)
                     end
                 end
             end
+            if type(value.companionProfiles)=="table"then for i=1,2 do data.companionProfiles[i]=CompanionProfiles.clean(value.companionProfiles[i])end end
             if type(value.companionPacks)=="table" then
                 for index=1,2 do
                     local pack=value.companionPacks[index]

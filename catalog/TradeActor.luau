@@ -121,12 +121,55 @@ local function route(api,own,seat,character)
     return nil
 end
 
+function Actor.standing(api,identity,onReady,onStop)
+    local character=assert(api.player.Character,"Wait for your character")
+    local realRoot=assert(character:FindFirstChild("HumanoidRootPart"),"Character root unavailable")
+    local model=Actor.loadAvatar(api.Players,identity,character)
+    if not api.isCurrent()then model:Destroy();return nil,"Clone spawn cancelled"end
+    local root=model:FindFirstChild("HumanoidRootPart");local hum=model:FindFirstChildOfClass("Humanoid")
+    if not root or not hum then model:Destroy();return nil,"Avatar root unavailable"end
+    api.prepareCopy(model);hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+    local profile=Actor.profile(Random.new());model:SetAttribute("Team",profile.team);model:SetAttribute("DisplayName",identity.displayName)
+    Actor.attachInfo(model,realRoot:FindFirstChild("InfoBBG"),profile,identity.displayName)
+    local links=api.buildLinks(model,root)
+    local point=realRoot.CFrame:PointToWorldSpace(Vector3.new(4,0,-4))
+    local floor=CloneMovement.floor(api,character,point)
+    if not floor then model:Destroy();return nil,"Không có mặt đất an toàn để đặt clone"end
+    local height=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+    local position=floor+Vector3.new(0,height,0)
+    root.CFrame=CFrame.lookAt(position,Vector3.new(realRoot.Position.X,position.Y,realRoot.Position.Z))
+    local self={model=model,identity=identity,profile=profile,phase="Idle",opened=false}
+    local ok,worn=pcall(CloneGear.new,model)
+    if not ok then model:Destroy();return nil,tostring(worn)end
+    local connection
+    function self:Destroy(reason)
+        if self.closed then return end;self.closed=true
+        if connection then connection:Disconnect()end
+        worn:close();model:Destroy();if reason and onStop then onStop(reason)end
+    end
+    function self:Leave()self:Destroy();return true end
+    model.Parent=api.Workspace.CurrentCamera or api.Workspace
+    local function step()
+        if not api.isCurrent()or character~=api.player.Character or not model.Parent then self:Destroy();return end
+        for _,link in ipairs(links)do
+            local joint=link.joint;local transform=joint:IsA("Motor6D")and joint.Transform or CFrame.identity
+            link.child.CFrame=link.forward and link.parent.CFrame*joint.C0*transform*joint.C1:Inverse()
+                or link.parent.CFrame*joint.C1*transform:Inverse()*joint.C0:Inverse()
+        end
+        worn:sync()
+    end
+    step();connection=api.RunService.RenderStepped:Connect(step)
+    return self
+end
 function Actor.new(api,identity,onReady,onStop)
     local character=api.player.Character
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
     local own=humanoid and humanoid.SeatPart
     local seat=Actor.opposite(own)
-    if not seat then return nil,"Sit at a Trade table with an empty chair opposite first."end
+    if not seat then
+        if not own then return Actor.standing(api,identity,onReady,onStop)end
+        return nil,"Bàn Trade cần có ghế trống đối diện."
+    end
     local points=route(api,own,seat,character)
     if not api.isCurrent()then return nil,"Clone spawn cancelled."end
     if not points then return nil,"No clear walking route to the opposite chair. Try another table."end

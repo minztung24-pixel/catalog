@@ -3,6 +3,8 @@ local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
 local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
+local CompanionProfiles = require(script.Parent.CompanionProfiles)
+local CloneGear = require(script.Parent.CloneGear)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -41,6 +43,7 @@ local function createCloneSocialFeature(api)
     end
     local function currentClone()
         local ok, model = pcall(getClone)
+        if not model or not model.Parent then model=player.Character end
         if ok and model and model:IsA("Model") and model.Parent then return model end
         return nil
     end
@@ -126,6 +129,7 @@ local function createCloneSocialFeature(api)
             pcall(api.onActorModel, actor.index, nil)
         end
         releaseTracks(actor)
+        if actor.gear then actor.gear:close()end
         actor.model:Destroy()
     end
     local function clearActors()
@@ -153,6 +157,7 @@ local function createCloneSocialFeature(api)
     function self:IsActive()
         return active and not destroyed
     end
+    function self:GetActor(index)return actors[index]and actors[index].model end
     local function bindClone(model)
         if model == cloneRef then return end
         disconnectClone()
@@ -526,7 +531,7 @@ local function createCloneSocialFeature(api)
                 links=buildLinks(model,root),anchor=anchor,
                 position=anchor+Vector3.new(0,height,0),footOffset=height,
                 facing=facing,speed=0,phase=index*1.6,action="idle",
-                nextAction=os.clock()+3+index*2+math.random()*3,
+                nextAction=math.huge,
                 motionKey="default",motionGeneration=0,
                 defaultClips=defaultClips,parts={}}
             for _, item in ipairs(model:GetDescendants()) do
@@ -556,6 +561,10 @@ local function createCloneSocialFeature(api)
         if type(api.onActorModel)=="function" then
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
             if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
+        end
+        if index==1 then
+            local equipped,gear=pcall(CloneGear.new,model,nil,{race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"})
+            if equipped then actor.gear=gear else report("Trang bị bạn 1: "..tostring(gear))end
         end
         preparePack(actor,motionKeys[index])
         report("Đã áp dụng @"..name.." cho nhân vật "..index..".")
@@ -722,6 +731,7 @@ local function createCloneSocialFeature(api)
                 end
                 updateTrack(actor)
                 placeActor(actor,bob)
+                if actor.gear then actor.gear:sync()end
                 poseActor(actor)
                 -- Recheck rarely: cleanModel already sets these before parenting.
                 if not actor.collisionCheckedAt or now-actor.collisionCheckedAt>=1 then
@@ -1083,8 +1093,13 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
 local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
+CompanionProfiles.mount(panel,integrationState,1,11)
+CompanionProfiles.mount(panel,integrationState,2,14)
 if hostPage then
     panel.Parent = hostPage
+    panel.ZIndex=23
+    for _,node in ipairs(panel:GetDescendants())do if node:IsA("GuiObject")then node.ZIndex=node:IsA("TextLabel")and 25 or 24 end end
+    panel.DescendantAdded:Connect(function(node)if node:IsA("GuiObject")then node.ZIndex=node:IsA("TextLabel")and 25 or 24 end end)
     panel.Size = UDim2.fromOffset(340, 700)
     panel.Position = UDim2.fromOffset(0, 0)
     panel.BackgroundTransparency = 1
@@ -1150,6 +1165,11 @@ local social = createCloneSocialFeature({
 		end
 	end,
 })
+if type(integrationState)=="table"then
+    integrationState.ApplyCompanion=function(index,name)return social:ApplyActor(index,name)end
+    integrationState.GetCompanionModel=function(index)return social:GetActor(index)end
+    integrationState.ClearCompanions=function()social:Stop()end
+end
 
 local function cameraTarget()
 	if not clone or not clone.Parent then return nil end

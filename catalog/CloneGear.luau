@@ -8,8 +8,8 @@ function Gear.pick(random)
     return {race=({"Shark","Draco","Cyborg"})[random:NextInteger(1,3)],wingColor="Green",
         sword=({"Dark Blade V1","Midnight Blade","Cursed Dual Katana"})[random:NextInteger(1,3)],gun="Skull Guitar"}
 end
-function Gear.new(model,random)
-    local choice=Gear.pick(random or Random.new())
+function Gear.new(model,random,build)
+    local choice=build or Gear.pick(random or Random.new())
     local self={entries={}}
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
@@ -35,10 +35,18 @@ function Gear.new(model,random)
             end
         end
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
-        for _,key in ipairs({"guitar",choice.sword=="Dark Blade V1"and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
+        for _,key in ipairs({"guitar",choice.sword:match("^Dark Blade")and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
             local source=PortableModels.load(key)
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
             source:Destroy();weapon.model.Parent=folder
+            if choice.sword=="Dark Blade V3"and key=="sword"then
+                weapon.model:SetAttribute("Stage",3)
+                for _,part in ipairs(weapon.model:GetDescendants())do
+                    if part:IsA("BasePart")and (part.Name:lower():find("rune",1,true)or part.Name:lower():find("runa",1,true)or part.Name:lower():find("stone",1,true))then
+                        part.Color=Color3.new(1,1,1);local surface=part:FindFirstChildOfClass("SurfaceAppearance");if surface then surface.Color=Color3.new(1,1,1)end
+                    end
+                end
+            end
             local frame
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
@@ -51,6 +59,30 @@ function Gear.new(model,random)
                     table.insert(self.entries,{part=entry.part,body=hip,frame=CFrame.new(table.unpack(pose))*entry.groupOffset})
                 else table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
             end
+        end
+        if choice.cape then
+            local player=game.Players.LocalPlayer
+            local cache=player.PlayerGui:FindFirstChild("BloxCatalogCompanionAssets")
+            if not cache then cache=Instance.new("Folder");cache.Name="BloxCatalogCompanionAssets";cache.Parent=player.PlayerGui end
+            local character=player.Character
+            local original=character and character:FindFirstChild("HunterCapeRed")
+            local saved=cache:FindFirstChild("HunterCapeRed")
+            if original and not saved then
+                local archivable=original.Archivable;original.Archivable=true
+                saved=original:Clone();original.Archivable=archivable;saved.Parent=cache
+                local torso=character:FindFirstChild("UpperTorso")or character:FindFirstChild("Torso")
+                for _,part in ipairs(saved:GetDescendants())do if part:IsA("BasePart")then part:SetAttribute("CloneBodyOffset",torso.CFrame:ToObjectSpace(part.CFrame))end end
+            end
+            assert(saved,"Hunter Cape (Red) model chưa tải; trang bị áo choàng thật một lần")
+            local cape=saved:Clone();cape.Parent=folder
+            for _,part in ipairs(cape:GetDescendants())do
+                if part:IsA("LuaSourceContainer")or part:IsA("JointInstance")then part:Destroy()
+                elseif part:IsA("BasePart")then
+                    part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
+                    table.insert(self.entries,{part=part,body=body,frame=part:GetAttribute("CloneBodyOffset")or CFrame.new(0,0,.6)})
+                end
+            end
+            model:SetAttribute("Accessory",choice.cape)
         end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end

@@ -1,4 +1,8 @@
 return function(States)
+    local screen=Instance.new("ScreenGui");local frame=Instance.new("Frame",screen);local button=Instance.new("TextButton",frame)
+    assert(States.visibleControl(button));frame.Visible=false
+    assert(not States.visibleControl(button),"Hidden mobile ancestry must not hide a missing desktop control")
+    frame.Visible=true;screen.Enabled=false;assert(not States.visibleControl(button));screen:Destroy()
     local missing=States.missingControls(function()return false end)
     assert(#missing==4 and missing[1].key=="T"and missing[2].key=="J"and missing[3].key=="E"and missing[4].key=="R","Suggest all four missing controls in native order")
     missing=States.missingControls(function(def)return def.key=="J"or def.key=="E"end,{T=true})
