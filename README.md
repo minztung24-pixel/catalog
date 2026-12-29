@@ -85,3 +85,5 @@ Bản **12.87** sửa Galaxy bị trống tên chiêu trong Inventory, hiện đ
 Bản **12.88** tách Skin/On, Equip fruit và Preview cho Frostbound; thêm động tác M1/skill, chuyển dạng và đồng bộ animation di chuyển với avatar gốc. [Kiểm chứng và giới hạn](docs/RELEASE-v12.88.md).
 
 Bản **12.89** bổ sung model Daydream Portal thật: quay trúng hoặc đạt mốc 75 tự hiện màn thưởng 3D, chuyển động và hiệu ứng native. Đã kiểm tra trong Madium; bảy model trái Winter còn lại vẫn thiếu. [Kiểm chứng và giới hạn](docs/RELEASE-v12.89.md).
+
+Bản **12.90** thêm **Avatar → Bản sao → Titles trong game · 216**: tìm kiếm, lọc Admin/Creator/có thể lấy/sự kiện, lưu riêng cho Bản sao và hai bạn. Ba tên STAR còn bị ẩn được ghi theo tài khoản chủ title. [Kiểm chứng và giới hạn](docs/RELEASE-v12.90.md).

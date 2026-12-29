@@ -1,0 +1,107 @@
+{
+  "final": {
+    "ok": true,
+    "total": 216,
+    "unresolvedNames": [
+      "STAR_1486762454",
+      "STAR_4618605900",
+      "STAR_2941718650"
+    ],
+    "checks": [
+      {
+        "name": "Final version 12.90",
+        "ok": true
+      },
+      {
+        "name": "Cleared selection restored on reload",
+        "ok": true
+      },
+      {
+        "name": "Exactly one picker after reload",
+        "ok": true
+      },
+      {
+        "name": "No duplicate popup",
+        "ok": true
+      },
+      {
+        "name": "Inventory counts preserved",
+        "ok": true
+      },
+      {
+        "name": "Balance preserved",
+        "ok": true
+      },
+      {
+        "name": "Spin milestones preserved",
+        "ok": true
+      },
+      {
+        "name": "Final functional regression",
+        "ok": true
+      }
+    ]
+  },
+  "mainIntegration": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "216 catalog, filters, lifecycle and settings regression",
+        "ok": true
+      },
+      {
+        "name": "UI selection reached main state",
+        "ok": true
+      },
+      {
+        "name": "Companion selection independent",
+        "ok": true
+      },
+      {
+        "name": "Native title attached through main clone lifecycle",
+        "ok": true
+      },
+      {
+        "name": "Native title color preserved",
+        "ok": true
+      },
+      {
+        "name": "Actual player title untouched",
+        "ok": true
+      }
+    ]
+  },
+  "deployment": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "Main Catalog 12.90 loaded",
+        "ok": true
+      },
+      {
+        "name": "Inventory preserved",
+        "ok": true
+      },
+      {
+        "name": "Spin progress preserved",
+        "ok": true
+      },
+      {
+        "name": "Balance preserved",
+        "ok": true
+      }
+    ]
+  },
+  "version": "12.90",
+  "pythonBuildTests": 9,
+  "runtime": "Madium",
+  "uiChecks": [
+    "216-entry picker opened",
+    "Admin filter: 7 related entries",
+    "Creator filter: 36 entries",
+    "Uzoth search: 1 result",
+    "Selection independent for clone and companion",
+    "Visible YouTuber title above local avatar copy"
+  ],
+  "scope": "Local clone rendering; no actual title grants, purchases or inventory changes."
+}

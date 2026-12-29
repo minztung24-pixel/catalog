@@ -504,7 +504,467 @@ return {
 	{["id"] = "1278", ["name"] = "Wyvern Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Wyvern Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://110151411292960", ["title"] = "", ["description"] = "Blazing with an inner fire, it grants Dragon Knights the fury of the skies.", ["missing"] = {}, ["source"] = "ItemConfig:1278", ["iconRectOffset"] = {305, 457}, ["iconRectSize"] = {150, 150}},
 	{["id"] = "1171", ["name"] = "Zebra Cap", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Zebra Cap", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://110151411292960", ["title"] = "", ["description"] = "A simple cap made out of zebra fur.", ["missing"] = {}, ["source"] = "ItemConfig:1171", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}},
 }
-</ProtectedString></Properties></Item></Item><Item class="ModuleScript"><Properties><string name="Name">VisualizerSettings</string><ProtectedString name="Source">local Settings={}
+</ProtectedString></Properties></Item></Item><Item class="ModuleScript"><Properties><string name="Name">GameTitleData</string><ProtectedString name="Source">-- 216 entries captured from the live TitlesMenu. IDs/case, order, colors and sprites are native.
+-- Classification cross-check: https://blox-fruits.fandom.com/wiki/Titles
+-- Custom STAR display names may change; unresolved names remain explicit account labels.
+return {
+	{["id"]="The Unleashed",["index"]=1,["name"]="The Unleashed",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Unmatched Speed",["index"]=2,["name"]="Unmatched Speed",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Sea Monster",["index"]=3,["name"]="Sea Monster",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Shark V2."},
+	{["id"]="Sacred Warrior",["index"]=4,["name"]="Sacred Warrior",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Ghoul",["index"]=5,["name"]="The Ghoul",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Cyborg",["index"]=6,["name"]="The Cyborg",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Elder Wyrm",["index"]=7,["name"]="Elder Wyrm",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Full Power",["index"]=8,["name"]="Full Power",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Godspeed",["index"]=9,["name"]="Godspeed",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Warrior of the Sea",["index"]=10,["name"]="Warrior of the Sea",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Shark V3."},
+	{["id"]="Perfect Being",["index"]=11,["name"]="Perfect Being",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Hell Hound",["index"]=12,["name"]="Hell Hound",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="War Machine",["index"]=13,["name"]="War Machine",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Ancient Flame",["index"]=14,["name"]="Ancient Flame",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Berserker",["index"]=15,["name"]="Berserker",["color"]={255,42,42},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Thunderbolt",["index"]=16,["name"]="Thunderbolt",["color"]={85,255,85},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Rabbit V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=752,["x"]=298},["ImageRectSize"]={["y"]=147,["x"]=136}}},
+	{["id"]="Leviathan",["index"]=17,["name"]="Leviathan",["color"]={0,85,255},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Shark V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=601,["x"]=298},["ImageRectSize"]={["y"]=149,["x"]=136}}},
+	{["id"]="His Majesty",["index"]=18,["name"]="His Majesty",["color"]={255,255,85},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Angel V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=1,["x"]=153},["ImageRectSize"]={["y"]=147,["x"]=141}}},
+	{["id"]="Nightwalker",["index"]=19,["name"]="Nightwalker",["color"]={26,26,26},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Ghoul V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=609,["x"]=1},["ImageRectSize"]={["y"]=146,["x"]=149}}},
+	{["id"]="Genesis",["index"]=20,["name"]="Genesis",["color"]={255,85,255},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Cyborg V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=299,["x"]=296},["ImageRectSize"]={["y"]=149,["x"]=136}}},
+	{["id"]="Primordial Guardian",["index"]=21,["name"]="Primordial Guardian",["color"]={255,128,0},["source"]="player",["availability"]="obtainable",["description"]="Obtained by unlocking Draco V4 awakening.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=609,["x"]=152},["ImageRectSize"]={["y"]=147,["x"]=144}}},
+	{["id"]="Pirate Hunter",["index"]=22,["name"]="Pirate Hunter",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Bounty Hunter",["index"]=23,["name"]="Bounty Hunter",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Warlord of the Sea",["index"]=24,["name"]="Warlord of the Sea",["color"]={255,51,51},["source"]="player",["availability"]="obtainable",["description"]="Obtained by reaching 10M+ bounty as a Pirate.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=144,["x"]=553},["ImageRectSize"]={["y"]=141,["x"]=136}}},
+	{["id"]="Emperor of the Sea",["index"]=25,["name"]="Emperor of the Sea",["color"]={255,0,0},["source"]="player",["availability"]="obtainable",["description"]="Obtained by reaching 20M+ bounty as a Pirate.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=1,["x"]=829},["ImageRectSize"]={["y"]=143,["x"]=135}}},
+	{["id"]="Empress of the Sea",["index"]=26,["name"]="Empress of the Sea",["color"]={255,0,0},["source"]="player",["availability"]="obtainable",["description"]="Obtained by reaching 20M+ bounty as a Pirate.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=1,["x"]=829},["ImageRectSize"]={["y"]=143,["x"]=135}}},
+	{["id"]="Admiral",["index"]=27,["name"]="Admiral",["color"]={77,77,255},["source"]="player",["availability"]="obtainable",["description"]="Obtained by reaching 10M+ honor as a Marine.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=1,["x"]=715},["ImageRectSize"]={["y"]=144,["x"]=136}}},
+	{["id"]="Fleet Admiral",["index"]=28,["name"]="Fleet Admiral",["color"]={0,0,255},["source"]="player",["availability"]="obtainable",["description"]="Obtained by reaching 20M+ honor as a Marine.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=450,["x"]=571},["ImageRectSize"]={["y"]=144,["x"]=138}}},
+	{["id"]="Enlightened One",["index"]=29,["name"]="Enlightened One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Awakened One",["index"]=30,["name"]="Awakened One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Over Heaven",["index"]=31,["name"]="Over Heaven",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Over Hell",["index"]=32,["name"]="Over Hell",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Flame Fist",["index"]=33,["name"]="Flame Fist",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Ice Queen",["index"]=34,["name"]="The Ice Queen",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Ice King",["index"]=35,["name"]="The Ice King",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Strongest One",["index"]=36,["name"]="The Strongest One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The First Light",["index"]=37,["name"]="The First Light",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Dark Lord",["index"]=38,["name"]="Dark Lord",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Spider",["index"]=39,["name"]="The Spider",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Thunder God",["index"]=40,["name"]="Thunder God",["color"]={255,191,0},["source"]="player",["availability"]="unavailable",["description"]="Hiện đã ngừng hoặc bị vô hiệu hóa; không xếp vào title có thể lấy."},
+	{["id"]="The Red Dog",["index"]=41,["name"]="The Red Dog",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Colossal God",["index"]=42,["name"]="Colossal God",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Desert Prince",["index"]=43,["name"]="Desert Prince",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Phoenix",["index"]=44,["name"]="The Phoenix",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Bread Chaser",["index"]=45,["name"]="Bread Chaser",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Innovator",["index"]=46,["name"]="Innovator",["color"]={2,7,93},["source"]="player",["availability"]="event",["description"]="Obtained by voting for Blox Fruits at the 2024 Roblox Innovation Awards on Day 5 or Day 12.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=431,["x"]=277},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="Pygglor, Devourer of Worlds",["index"]=47,["name"]="Pygglor, Devourer of Worlds",["color"]={255,110,190},["source"]="admin",["availability"]="conditional",["description"]="Thắng Undercovertommy để nhận; đây không phải quyền Admin.",["owner"]="Undercovertommy",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=144,["x"]=1},["ImageRectSize"]={["y"]=141,["x"]=136}}},
+	{["id"]="Wen Lord Toad",["index"]=48,["name"]="Wen Lord Toad",["color"]={180,255,30},["source"]="admin",["availability"]="conditional",["description"]="Thắng Wenlocktoad để nhận; đây không phải quyền Admin.",["owner"]="Wenlocktoad",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=720,["x"]=1},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="Big News",["index"]=49,["name"]="Big News",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Youtuber",["index"]=50,["name"]="YouTuber",["color"]={255,0,0},["source"]="creator",["availability"]="exclusive",["description"]="Danh hiệu dành cho nhà sáng tạo đủ điều kiện, do đội ngũ game cấp."},
+	{["id"]="Ace Squad",["index"]=51,["name"]="Ace Squad",["color"]={255,64,64},["source"]="creator",["availability"]="conditional",["description"]="Thắng TheGreatAce khi người đó bật rơi title.",["owner"]="TheGreatAce"},
+	{["id"]="Officially a Noob",["index"]=52,["name"]="Officially a Noob",["color"]={255,255,26},["source"]="creator",["availability"]="conditional",["description"]="Thắng OfficialNoobie khi người đó bật rơi title.",["owner"]="OfficialNoobie"},
+	{["id"]="Water Gang",["index"]=53,["name"]="Water Gang",["color"]={128,255,255},["source"]="creator",["availability"]="conditional",["description"]="Thắng Daigrock khi người đó bật rơi title.",["owner"]="Daigrock"},
+	{["id"]="Don Axiore Familia",["index"]=54,["name"]="Don Axiore Familia",["color"]={255,128,255},["source"]="creator",["availability"]="conditional",["description"]="Thắng Axiore khi người đó bật rơi title.",["owner"]="Axiore"},
+	{["id"]="Mafia Gang",["index"]=55,["name"]="Mafia Gang",["color"]={190,90,255},["source"]="creator",["availability"]="conditional",["description"]="Thắng Bluxxy Gaming khi người đó bật rơi title.",["owner"]="Bluxxy Gaming"},
+	{["id"]="Heorua Family",["index"]=56,["name"]="Heorua Family",["color"]={171,0,0},["source"]="creator",["availability"]="conditional",["description"]="Thắng Heorua khi người đó bật rơi title.",["owner"]="Heorua"},
+	{["id"]="Magic Slayer",["index"]=57,["name"]="Magic Slayer",["color"]={0,137,207},["source"]="creator",["availability"]="conditional",["description"]="Thắng Magicbus khi người đó bật rơi title.",["owner"]="Magicbus"},
+	{["id"]="Kitt Katt",["index"]=58,["name"]="Kitt Katt",["color"]={255,176,0},["source"]="creator",["availability"]="conditional",["description"]="Thắng Kitt Gaming khi người đó bật rơi title.",["owner"]="Kitt Gaming"},
+	{["id"]="Team JC",["index"]=59,["name"]="Team JC",["color"]={137,255,178},["source"]="creator",["availability"]="conditional",["description"]="Thắng JCWK khi người đó bật rơi title.",["owner"]="JCWK"},
+	{["id"]="El Combo God",["index"]=60,["name"]="El Combo God",["color"]={255,131,255},["source"]="creator",["availability"]="conditional",["description"]="Thắng fer999 khi người đó bật rơi title.",["owner"]="fer999"},
+	{["id"]="Nakama Forever",["index"]=61,["name"]="Nakama Forever",["color"]={250,150,80},["source"]="creator",["availability"]="conditional",["description"]="Thắng MeEnyu khi người đó bật rơi title.",["owner"]="MeEnyu"},
+	{["id"]="Endless Fantasy",["index"]=62,["name"]="Endless Fantasy",["color"]={201,0,0},["source"]="creator",["availability"]="conditional",["description"]="Thắng Rajo_END khi người đó bật rơi title.",["owner"]="Rajo_END"},
+	{["id"]="El Krazy Editor",["index"]=63,["name"]="El Krazy Editor",["color"]={108,45,199},["source"]="creator",["availability"]="conditional",["description"]="Thắng Zioles khi người đó bật rơi title.",["owner"]="Zioles"},
+	{["id"]="rip_family",["index"]=64,["name"]="rip_family",["color"]={177,156,255},["source"]="player",["availability"]="unavailable",["description"]="Hiện đã ngừng hoặc bị vô hiệu hóa; không xếp vào title có thể lấy.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=287,["x"]=277},["ImageRectSize"]={["y"]=142,["x"]=136}}},
+	{["id"]="red_legion",["index"]=65,["name"]="red_legion",["color"]={255,126,126},["source"]="player",["availability"]="unavailable",["description"]="Hiện đã ngừng hoặc bị vô hiệu hóa; không xếp vào title có thể lấy.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=144,["x"]=277},["ImageRectSize"]={["y"]=141,["x"]=136}}},
+	{["id"]="Justice Seeker",["index"]=66,["name"]="Justice Seeker",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Empty Vessel",["index"]=67,["name"]="Empty Vessel",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Unlucky",["index"]=68,["name"]="The Unlucky",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Die to a regular enemy."},
+	{["id"]="The Vanquished",["index"]=69,["name"]="The Vanquished",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Fallen Hero",["index"]=70,["name"]="Fallen Hero",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Die to a raid boss."},
+	{["id"]="Iron Man",["index"]=71,["name"]="Iron Man",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach max Aura."},
+	{["id"]="Ultra Instinct",["index"]=72,["name"]="Ultra Instinct",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Mad Scientist",["index"]=73,["name"]="Mad Scientist",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Professor",["index"]=74,["name"]="The Professor",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Buy a special Microchip."},
+	{["id"]="The Shadow",["index"]=75,["name"]="The Shadow",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Stay in a server for more than 1 hour."},
+	{["id"]="The Vampire",["index"]=76,["name"]="The Vampire",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Dracula",["index"]=77,["name"]="Dracula",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Grandfather",["index"]=78,["name"]="The Grandfather",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Trade Fragments for a Race Reroll."},
+	{["id"]="Jack of all Trades",["index"]=79,["name"]="Jack of all Trades",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Undefeated One",["index"]=80,["name"]="The Undefeated One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Receive damage from a player and survive with less than 50 HP left."},
+	{["id"]="Immortal Being",["index"]=81,["name"]="Immortal Being",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Mad King",["index"]=82,["name"]="The Mad King",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Mastermind",["index"]=83,["name"]="The Mastermind",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Dog",["index"]=84,["name"]="The Dog",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Ship Destroyer",["index"]=85,["name"]="Ship Destroyer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Explorer",["index"]=86,["name"]="The Explorer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 800."},
+	{["id"]="The Adventurer",["index"]=87,["name"]="The Adventurer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 1,000."},
+	{["id"]="The Mercenary",["index"]=88,["name"]="The Mercenary",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 1,200."},
+	{["id"]="The Viking",["index"]=89,["name"]="The Viking",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 1,600."},
+	{["id"]="The Pioneer",["index"]=90,["name"]="The Pioneer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 2,000."},
+	{["id"]="The Glorious",["index"]=91,["name"]="The Glorious",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach Level 2,400."},
+	{["id"]="Unbreakable Will",["index"]=92,["name"]="Unbreakable Will",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach max mastery on any weapon."},
+	{["id"]="The Master",["index"]=93,["name"]="The Master",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach max mastery on any weapon."},
+	{["id"]="Fist of Death",["index"]=94,["name"]="Fist of Death",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Reach max mastery on a Fighting Style."},
+	{["id"]="God Blade",["index"]=95,["name"]="God Blade",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="King Sniper",["index"]=96,["name"]="King Sniper",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Beyond the Sea",["index"]=97,["name"]="Beyond the Sea",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Broken Heart",["index"]=98,["name"]="Broken Heart",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Conqueror",["index"]=99,["name"]="The Conqueror",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Complete a raid."},
+	{["id"]="Last Hope",["index"]=100,["name"]="Last Hope",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Be the last person standing and win a raid."},
+	{["id"]="The Supersonic",["index"]=101,["name"]="The Supersonic",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Flash",["index"]=102,["name"]="The Flash",["color"]={204,26,77},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=150,["x"]=853},["ImageRectSize"]={["y"]=147,["x"]=135}}},
+	{["id"]="The Champion",["index"]=103,["name"]="The Champion",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Complete Bartilo's mission."},
+	{["id"]="Tide Warrior",["index"]=104,["name"]="Tide Warrior",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Toxic",["index"]=105,["name"]="The Toxic",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Blessed One",["index"]=106,["name"]="Blessed One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Find a fruit."},
+	{["id"]="Equal to the Heavens",["index"]=107,["name"]="Equal to the Heavens",["color"]={255,229,0},["source"]="admin",["availability"]="conditional",["description"]="Thắng Blox Fruits staff để nhận; đây không phải quyền Admin.",["owner"]="Blox Fruits staff",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=305,["x"]=1},["ImageRectSize"]={["y"]=150,["x"]=150}}},
+	{["id"]="The Rich",["index"]=108,["name"]="The Rich",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Obtain 5M+ money."},
+	{["id"]="Unlimited Money",["index"]=109,["name"]="Unlimited Money",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Obtain 20M+ money."},
+	{["id"]="The Richest in the World",["index"]=110,["name"]="The Richest in the World",["color"]={0,223,0},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=721,["x"]=414},["ImageRectSize"]={["y"]=143,["x"]=135}}},
+	{["id"]="The Swordsman",["index"]=111,["name"]="The Swordsman",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Collector",["index"]=112,["name"]="The Collector",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Beast Hunter",["index"]=113,["name"]="Beast Hunter",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat a Sea Beast."},
+	{["id"]="The Beast",["index"]=114,["name"]="The Beast",["color"]={229,128,26},["source"]="player",["availability"]="unavailable",["description"]="Hiện đã ngừng hoặc bị vô hiệu hóa; không xếp vào title có thể lấy.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=576,["x"]=553},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="The Lost Soul",["index"]=115,["name"]="The Lost Soul",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Forbidden One",["index"]=116,["name"]="Forbidden One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Troll",["index"]=117,["name"]="The Troll",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Hidden Power",["index"]=118,["name"]="Hidden Power",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Eat a physical fruit."},
+	{["id"]="Heavenly Devil",["index"]=119,["name"]="Heavenly Devil",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat Don Swan once."},
+	{["id"]="The Cursed One",["index"]=120,["name"]="The Cursed One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Beyond Death",["index"]=121,["name"]="Beyond Death",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Night's Edge",["index"]=122,["name"]="Night's Edge",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Kind-Hearted",["index"]=123,["name"]="Kind-Hearted",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Drop a fruit."},
+	{["id"]="The Kraken",["index"]=124,["name"]="The Kraken",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Lavish Living",["index"]=125,["name"]="Lavish Living",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Buy any fruit from the Blox Fruit Dealer."},
+	{["id"]="Night Owl",["index"]=126,["name"]="Night Owl",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Buy a fruit worth $1M+ from the Blox Fruit Dealer."},
+	{["id"]="Wicked Captain",["index"]=127,["name"]="Wicked Captain",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Dragonborn",["index"]=128,["name"]="Dragonborn",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Dragon Breath."},
+	{["id"]="Burning Leg",["index"]=129,["name"]="Burning Leg",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Death Step."},
+	{["id"]="Sharkman",["index"]=130,["name"]="Sharkman",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Sharkman Karate."},
+	{["id"]="Samurai",["index"]=131,["name"]="Samurai",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Rengoku."},
+	{["id"]="The Silent",["index"]=132,["name"]="The Silent",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Executioner",["index"]=133,["name"]="The Executioner",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Die to a Max Level player."},
+	{["id"]="The Stalker",["index"]=134,["name"]="The Stalker",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat a player the same Level as yours."},
+	{["id"]="Risk Taker",["index"]=135,["name"]="Risk Taker",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Purchase a fruit from Blox Fruit Dealer Cousin."},
+	{["id"]="Luck of the Draw",["index"]=136,["name"]="Luck of the Draw",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Unstoppable Force",["index"]=137,["name"]="Unstoppable Force",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat 5 players (each kill taking bounty) without dying in the same server."},
+	{["id"]="Raging Demon",["index"]=138,["name"]="Raging Demon",["color"]={77,0,191},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=431,["x"]=553},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="The Protagonist",["index"]=139,["name"]="The Protagonist",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat 2 or more players at the same time."},
+	{["id"]="Coldblooded",["index"]=140,["name"]="Coldblooded",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Apex Predator",["index"]=141,["name"]="Apex Predator",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Killer",["index"]=142,["name"]="The Killer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Superhuman."},
+	{["id"]="Human Weapon",["index"]=143,["name"]="Human Weapon",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Superhuman."},
+	{["id"]="Demon Eye",["index"]=144,["name"]="Demon Eye",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Hurricane",["index"]=145,["name"]="The Hurricane",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Enhancer",["index"]=146,["name"]="The Enhancer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="True Heart",["index"]=147,["name"]="True Heart",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Bringer of Doom",["index"]=148,["name"]="Bringer of Doom",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Realm Creator",["index"]=149,["name"]="Realm Creator",["color"]={255,0,102},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=446,["x"]=849},["ImageRectSize"]={["y"]=146,["x"]=135}}},
+	{["id"]="Hakaishin",["index"]=150,["name"]="Hakaishin",["color"]={217,0,191},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=1,["x"]=853},["ImageRectSize"]={["y"]=147,["x"]=135}}},
+	{["id"]="Class S",["index"]=151,["name"]="Class S",["color"]={48,255,248},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Slayer of God",["index"]=152,["name"]="Slayer of God",["color"]={26,26,26},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=576,["x"]=277},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="The Ghost",["index"]=153,["name"]="The Ghost",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Collect 100 ectoplasm."},
+	{["id"]="Ruler of Night",["index"]=154,["name"]="Ruler of Night",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Lonely Reaper",["index"]=155,["name"]="Lonely Reaper",["color"]={26,26,77},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=299,["x"]=849},["ImageRectSize"]={["y"]=145,["x"]=136}}},
+	{["id"]="The Most Wanted",["index"]=156,["name"]="The Most Wanted",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Pirate King",["index"]=157,["name"]="Pirate King",["color"]={255,255,0},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=291,["x"]=829},["ImageRectSize"]={["y"]=143,["x"]=135}}},
+	{["id"]="Sugar Rush",["index"]=158,["name"]="Sugar Rush",["color"]={255,191,0},["source"]="player",["availability"]="event",["description"]=""},
+	{["id"]="Christmas Spirit",["index"]=159,["name"]="Christmas Spirit",["color"]={255,191,0},["source"]="player",["availability"]="event",["description"]=""},
+	{["id"]="Loco Verde",["index"]=160,["name"]="Loco Verde",["color"]={128,255,0},["source"]="player",["availability"]="event",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=1,["x"]=553},["ImageRectSize"]={["y"]=141,["x"]=136}}},
+	{["id"]="Raid Boss",["index"]=161,["name"]="Raid Boss",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Real Deal",["index"]=162,["name"]="The Real Deal",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat an elite enemy."},
+	{["id"]="Demon Mode",["index"]=163,["name"]="Demon Mode",["color"]={153,26,26},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=147,["x"]=578},["ImageRectSize"]={["y"]=146,["x"]=136}}},
+	{["id"]="Celestial Swordsman",["index"]=164,["name"]="Celestial Swordsman",["color"]={255,255,77},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=1,["x"]=296},["ImageRectSize"]={["y"]=147,["x"]=139}}},
+	{["id"]="Raiton",["index"]=165,["name"]="Raiton",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Unlock Electric Claw."},
+	{["id"]="Shadow Sovereign",["index"]=166,["name"]="Shadow Sovereign",["color"]={77,77,255},["source"]="player",["availability"]="obtainable",["description"]="Defeat rip_indra True Form.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=575,["x"]=1},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="The Chosen One",["index"]=167,["name"]="The Chosen One",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Main Character",["index"]=168,["name"]="Main Character",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Final Hero",["index"]=169,["name"]="Final Hero",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Skeleton",["index"]=170,["name"]="Skeleton",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Collect 250 bones."},
+	{["id"]="Undead Lord",["index"]=171,["name"]="Undead Lord",["color"]={255,191,0},["source"]="player",["availability"]="event",["description"]=""},
+	{["id"]="Death King",["index"]=172,["name"]="Death King",["color"]={77,77,178},["source"]="player",["availability"]="event",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=1,["x"]=1},["ImageRectSize"]={["y"]=141,["x"]=136}}},
+	{["id"]="Shinigami",["index"]=173,["name"]="Shinigami",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]="Defeat the Soul Reaper once."},
+	{["id"]="The Devil's Luck",["index"]=174,["name"]="The Devil's Luck",["color"]={178,77,77},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=581,["x"]=829},["ImageRectSize"]={["y"]=143,["x"]=135}}},
+	{["id"]="Dough Commander",["index"]=175,["name"]="Dough Commander",["color"]={255,64,128},["source"]="player",["availability"]="obtainable",["description"]="Defeat Cake Prince.",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=430,["x"]=1},["ImageRectSize"]={["y"]=143,["x"]=136}}},
+	{["id"]="Dough King",["index"]=176,["name"]="Dough King",["color"]={255,25,129},["source"]="player",["availability"]="obtainable",["description"]="Defeat Cake King.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=596,["x"]=574},["ImageRectSize"]={["y"]=145,["x"]=135}}},
+	{["id"]="Terrorbringer",["index"]=177,["name"]="Terrorbringer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Serpent Slayer",["index"]=178,["name"]="Serpent Slayer",["color"]={0,64,128},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=152,["x"]=437},["ImageRectSize"]={["y"]=144,["x"]=139}}},
+	{["id"]="Abyss Tamer",["index"]=179,["name"]="Abyss Tamer",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Nautical Bane",["index"]=180,["name"]="Nautical Bane",["color"]={0,191,255},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=740,["x"]=711},["ImageRectSize"]={["y"]=144,["x"]=136}}},
+	{["id"]="Tailed Beast",["index"]=181,["name"]="Tailed Beast",["color"]={0,42,255},["source"]="player",["availability"]="obtainable",["description"]="",["sprite"]={["Image"]="rbxassetid://126696876042226",["ImageRectOffset"]={["y"]=287,["x"]=553},["ImageRectSize"]={["y"]=142,["x"]=136}}},
+	{["id"]="Liberator of the Sky",["index"]=182,["name"]="Liberator of the Sky",["color"]={89,225,255},["source"]="player",["availability"]="obtainable",["description"]="Defeat Tyrant of the Skies.",["sprite"]={["Image"]="rbxassetid://127137477912156",["ImageRectOffset"]={["y"]=299,["x"]=153},["ImageRectSize"]={["y"]=146,["x"]=141}}},
+	{["id"]="Heavyweight Fishing Champion",["index"]=183,["name"]="Heavyweight Fishing Champion",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Treasure Catcher",["index"]=184,["name"]="Treasure Catcher",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Fish Wrangler",["index"]=185,["name"]="Fish Wrangler",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Master Fisherman",["index"]=186,["name"]="Master Fisherman",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Godly Rods",["index"]=187,["name"]="Godly Rods",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="Fisherman",["index"]=188,["name"]="Fisherman",["color"]={255,191,0},["source"]="player",["availability"]="obtainable",["description"]=""},
+	{["id"]="The Debugger",["index"]=189,["name"]="The Debugger",["color"]={75,255,165},["source"]="admin",["availability"]="conditional",["description"]="Thắng Luckymaxer để nhận; đây không phải quyền Admin.",["owner"]="Luckymaxer"},
+	{["id"]="true egglord",["index"]=190,["name"]="true egglord",["color"]={106,20,255},["source"]="admin",["availability"]="conditional",["description"]="Thắng indra Egg để nhận; đây không phải quyền Admin.",["owner"]="indra Egg"},
+	{["id"]="Grounded",["index"]=191,["name"]="Grounded",["color"]={115,0,0},["source"]="admin",["availability"]="conditional",["description"]="Thắng ORIGINAL INDRA để nhận; đây không phải quyền Admin.",["owner"]="ORIGINAL INDRA"},
+	{["id"]="True Egglord",["index"]=192,["name"]="True Egglord",["color"]={248,165,255},["source"]="player",["availability"]="event",["description"]="Title sự kiện riêng; khác với true egglord (chữ thường)."},
+	{["id"]="I Was There",["index"]=193,["name"]="I Was There",["color"]={135,211,255},["source"]="player",["availability"]="event",["description"]=""},
+	{["id"]="Pumpkin King",["index"]=194,["name"]="Pumpkin King",["color"]={255,140,0},["source"]="player",["availability"]="event",["description"]=""},
+	{["id"]="STAR_17884881",["index"]=195,["name"]="Dragon Talon Prodigy",["color"]={255,161,20},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Uzoth. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Uzoth",["ownerId"]=17884881,["nameHidden"]=false,["adminRelated"]=true},
+	{["id"]="STAR_4358286401",["index"]=196,["name"]="Brazilian Warrior",["color"]={0,94,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @ClashWar10101010. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="ClashWar10101010",["ownerId"]=4358286401,["nameHidden"]=false},
+	{["id"]="STAR_4985647299",["index"]=197,["name"]="hey im baconbugz",["color"]={50,168,82},["source"]="creator",["availability"]="exclusive",["description"]="Title tùy chỉnh của tài khoản baconbungz; không xác nhận có rơi thưởng.",["owner"]="baconbungz",["ownerId"]=4985647299,["nameHidden"]=false},
+	{["id"]="STAR_2701153084",["index"]=198,["name"]="Monkey King",["color"]={101,31,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Smythsterr. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Smythsterr",["ownerId"]=2701153084,["nameHidden"]=false},
+	{["id"]="STAR_9889616",["index"]=199,["name"]="Skull Squad",["color"]={0,255,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @numberskull999. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="numberskull999",["ownerId"]=9889616,["nameHidden"]=false},
+	{["id"]="STAR_2200628893",["index"]=200,["name"]="LockGod",["color"]={255,255,0},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @imLockGod. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="imLockGod",["ownerId"]=2200628893,["nameHidden"]=false},
+	{["id"]="STAR_1486762454",["index"]=201,["name"]="STAR · @Kaidozyuh",["color"]={54,255,77},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Kaidozyuh. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Kaidozyuh",["ownerId"]=1486762454,["nameHidden"]=true},
+	{["id"]="STAR_2765454876",["index"]=202,["name"]="Devious Bacon",["color"]={255,0,168},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @IAmRealKoopekool. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="IAmRealKoopekool",["ownerId"]=2765454876,["nameHidden"]=false},
+	{["id"]="STAR_3655596791",["index"]=203,["name"]="AboveTheKloudz",["color"]={5,255,178},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @KatakuriKloudz. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="KatakuriKloudz",["ownerId"]=3655596791,["nameHidden"]=false},
+	{["id"]="STAR_4312336640",["index"]=204,["name"]="Mammoth Fan Club",["color"]={31,81,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Senmarine. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Senmarine",["ownerId"]=4312336640,["nameHidden"]=false},
+	{["id"]="STAR_1521562782",["index"]=205,["name"]="Dooly Gang",["color"]={255,0,0},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @vindooly. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="vindooly",["ownerId"]=1521562782,["nameHidden"]=false},
+	{["id"]="STAR_6071825050",["index"]=206,["name"]="Baldie",["color"]={255,255,0},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @WoozerRB. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="WoozerRB",["ownerId"]=6071825050,["nameHidden"]=false},
+	{["id"]="STAR_4425531837",["index"]=207,["name"]="Light God",["color"]={76,4,190},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Jujujutv1. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Jujujutv1",["ownerId"]=4425531837,["nameHidden"]=false},
+	{["id"]="STAR_1007419888",["index"]=208,["name"]="The Living Cataclysm",["color"]={220,20,60},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @HyperJay06_Official. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="HyperJay06_Official",["ownerId"]=1007419888,["nameHidden"]=false},
+	{["id"]="STAR_5440210665",["index"]=209,["name"]="God of Grinding",["color"]={0,229,208},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @CRBoneMillion. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="CRBoneMillion",["ownerId"]=5440210665,["nameHidden"]=false},
+	{["id"]="STAR_1822574873",["index"]=210,["name"]="Pls Fruit",["color"]={255,110,43},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @jet5ss. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="jet5ss",["ownerId"]=1822574873,["nameHidden"]=false},
+	{["id"]="STAR_5683990759",["index"]=211,["name"]="Meteor Lord",["color"]={153,0,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @MeteoricRBLX. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="MeteoricRBLX",["ownerId"]=5683990759,["nameHidden"]=false},
+	{["id"]="STAR_4523622148",["index"]=212,["name"]="Divinely Inspired",["color"]={152,0,2},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @divingintea. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="divingintea",["ownerId"]=4523622148,["nameHidden"]=false},
+	{["id"]="STAR_4618605900",["index"]=213,["name"]="STAR · @Sai_JinWoo",["color"]={0,0,0},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @Sai_JinWoo. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="Sai_JinWoo",["ownerId"]=4618605900,["nameHidden"]=true},
+	{["id"]="STAR_1083479638",["index"]=214,["name"]="Samurai Dorado",["color"]={239,191,4},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @BloxyDRoblox. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="BloxyDRoblox",["ownerId"]=1083479638,["nameHidden"]=false},
+	{["id"]="STAR_3818273957",["index"]=215,["name"]="Fica Frio Aí",["color"]={0,251,255},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @geladobiel. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="geladobiel",["ownerId"]=3818273957,["nameHidden"]=false},
+	{["id"]="STAR_2941718650",["index"]=216,["name"]="STAR · @WNiroBlox_Official",["color"]={239,191,4},["source"]="creator",["availability"]="conditional",["description"]="Title STAR của @WNiroBlox_Official. Điều kiện phụ thuộc chủ title bật rơi thưởng.",["owner"]="WNiroBlox_Official",["ownerId"]=2941718650,["nameHidden"]=true},
+}
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">GameTitles</string><ProtectedString name="Source">local GameTitleData = require(script.Parent.GameTitleData)
+local GameTitles = {entries=GameTitleData, byId={}}
+for _,row in ipairs(GameTitleData)do
+    assert(not GameTitles.byId[row.id],"Duplicate title ID")
+    GameTitles.byId[row.id]=row
+end
+function GameTitles.valid(id)
+    return type(id)=="string"and (id==""or GameTitles.byId[id]~=nil)
+end
+function GameTitles.search(query,filter)
+    query=type(query)=="string"and query:lower():match("^%s*(.-)%s*$")or ""
+    local result={}
+    for _,row in ipairs(GameTitleData)do
+        local matches=not filter or filter=="all"or row.source==filter
+        if filter=="admin"then matches=row.source=="admin"or row.adminRelated==true end
+        if filter=="obtainable"then matches=row.availability=="obtainable"or row.availability=="conditional"end
+        if filter=="event"then matches=row.availability=="event"or row.availability=="unavailable"end
+        local text=table.concat({row.name,row.id,tostring(row.index),row.owner or "",row.description}," "):lower()
+        if matches and text:find(query,1,true)then table.insert(result,row)end
+    end
+    return result
+end
+function GameTitles.caption(row)
+    local labels={player="Người chơi",admin="Admin / staff",creator="Creator"}
+    local states={obtainable="Có thể lấy",conditional="Có điều kiện",exclusive="Được cấp riêng",event="Sự kiện",unavailable="Đã ngừng / bị lỗi"}
+    return labels[row.source].." · "..states[row.availability]
+end
+function GameTitles.new()
+    local entries,selected={},{}
+    local closed=false
+    local controller={}
+    local function layout(e)
+        if not e.gui or not e.gui.Parent then return end
+        local head=e.gui.Adornee
+        local badge=e.model:FindFirstChild("LocalDeveloperNameplate",true)
+        local lift=2.6
+        if badge and badge:IsA("BillboardGui")and badge.Enabled and badge.Adornee then
+            lift=math.max(lift,badge.Adornee.Position.Y-head.Position.Y+badge.StudsOffsetWorldSpace.Y+1.2)
+        end
+        e.gui.StudsOffset=Vector3.zero;e.gui.StudsOffsetWorldSpace=Vector3.new(0,lift,0)
+    end
+    local function detach(key)
+        local e=entries[key];if not e then return end
+        entries[key]=nil
+        if e.destroying then e.destroying:Disconnect()end
+        if e.added then e.added:Disconnect()end
+        for _,c in ipairs(e.badgeConnections or {})do c:Disconnect()end
+        if e.gui then e.gui:Destroy()end
+    end
+    local function render(key)
+        local e=entries[key];if not e then return end
+        if e.gui then e.gui:Destroy();e.gui=nil end
+        local row=GameTitles.byId[selected[key]]
+        if not row or not e.model.Parent then return end
+        local head=e.model:FindFirstChild("Head",true)or e.model:FindFirstChild("HumanoidRootPart",true)
+        if not head or not head:IsA("BasePart")then return end
+        local assets=game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+        local guiFolder=assets and assets:FindFirstChild("GUI")
+        local template=guiFolder and guiFolder:FindFirstChild("TitleBBG")
+        local gui=template and template:IsA("BillboardGui")and template:Clone()or Instance.new("BillboardGui")
+        gui.Name="CatalogCloneGameTitle";gui.Adornee=head
+        gui.ExtentsOffset=Vector3.zero;gui.ExtentsOffsetWorldSpace=Vector3.zero;gui.SizeOffset=Vector2.zero
+        gui.Enabled=true;gui.AlwaysOnTop=true;gui.MaxDistance=90;gui.LightInfluence=0
+        gui.Size=UDim2.fromOffset(360,36)
+        -- Dedicated row above the existing badge/name block; never replaces the real player's title.
+        gui.StudsOffset=Vector3.new(0,2.6,0);gui.StudsOffsetWorldSpace=Vector3.zero
+        local label=gui:FindFirstChildWhichIsA("TextLabel",true)
+        if not label then
+            label=Instance.new("TextLabel");label.BackgroundTransparency=1
+            label.Font=Enum.Font.SourceSansBold;label.TextStrokeTransparency=0
+            label.Parent=gui
+        end
+        label.Name="Label";label.AnchorPoint=Vector2.zero;label.Position=UDim2.fromScale(0,0)
+        label.Size=UDim2.fromScale(1,1);label.Visible=true;label.RichText=false
+        label.Text="["..row.name.."]";label.TextColor3=Color3.fromRGB(table.unpack(row.color))
+        label.TextScaled=false;label.TextSize=24;label.TextWrapped=false;label.TextTruncate=Enum.TextTruncate.AtEnd
+        gui:SetAttribute("TitleId",row.id);gui:SetAttribute("TitleIndex",row.index)
+        gui.Parent=head;e.gui=gui;layout(e)
+    end
+    function controller:Set(key,id)
+        if closed or (key~="clone"and key~="friend1"and key~="friend2")or not GameTitles.valid(id)then return false end
+        selected[key]=id;render(key);return true
+    end
+    function controller:Get(key)return selected[key]or ""end
+    function controller:Attach(key,model)
+        if closed then return end
+        local e=entries[key]
+        if e and e.model==model then render(key);return end
+        detach(key)
+        if not model then return end
+        entries[key]={model=model}
+        e=entries[key];e.badgeConnections={}
+        local function watchBadge(badge)
+            if badge.Name~="LocalDeveloperNameplate"or not badge:IsA("BillboardGui")then return end
+            for _,c in ipairs(e.badgeConnections)do c:Disconnect()end;table.clear(e.badgeConnections)
+            table.insert(e.badgeConnections,badge:GetPropertyChangedSignal("StudsOffsetWorldSpace"):Connect(function()layout(e)end))
+            table.insert(e.badgeConnections,badge:GetPropertyChangedSignal("Enabled"):Connect(function()layout(e)end))
+            layout(e)
+        end
+        local badge=model:FindFirstChild("LocalDeveloperNameplate",true);if badge then watchBadge(badge)end
+        e.added=model.DescendantAdded:Connect(watchBadge)
+        e.destroying=model.Destroying:Connect(function()detach(key)end)
+        render(key)
+    end
+    function controller:Destroy()
+        if closed then return end;closed=true
+        for key in pairs(entries)do detach(key)end
+    end
+    return controller
+end
+return GameTitles
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CloneTitlePicker</string><ProtectedString name="Source">local GameTitles = require(script.Parent.GameTitles)
+local Picker={}
+function Picker.mount(panel,state)
+    if type(state)~="table"or type(state.SetCloneGameTitle)~="function"then return nil end
+    for _,child in ipairs(panel:GetChildren())do
+        if child:IsA("GuiObject")and child.LayoutOrder&gt;=9 then child.LayoutOrder+=1 end
+    end
+    local purple=Color3.fromRGB(113,76,245)
+    local dark=Color3.fromRGB(35,37,53)
+    local connections,rows={},{}
+    local closed=false
+    local function connect(signal,fn)table.insert(connections,signal:Connect(fn))end
+    local function text(parent,name,caption,y,height)
+        local label=Instance.new("TextLabel");label.Name=name;label.BackgroundTransparency=1;label.ZIndex=6
+        label.Position=UDim2.new(0,12,0,y);label.Size=UDim2.new(1,-24,0,height)
+        label.Font=Enum.Font.Gotham;label.TextSize=12;label.TextColor3=Color3.fromRGB(225,225,239)
+        label.TextXAlignment=Enum.TextXAlignment.Left;label.TextWrapped=true;label.Text=caption;label.Parent=parent
+        return label
+    end
+    local function button(parent,name,caption)
+        local b=Instance.new("TextButton");b.Name=name;b.Text=caption;b.BackgroundColor3=dark;b.ZIndex=5
+        b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamMedium;b.TextSize=12;b.BorderSizePixel=0
+        local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,6);corner.Parent=b
+        b.Parent=parent;return b
+    end
+    local open=button(panel,"GameTitles","Titles trong game · "..#GameTitles.entries)
+    open.LayoutOrder=9;open.Size=UDim2.new(1,0,0,34);open.BackgroundColor3=purple
+    local screen=Instance.new("ScreenGui");screen.Name="CatalogCloneTitlePicker"
+    screen.ResetOnSpawn=false;screen.IgnoreGuiInset=true;screen.DisplayOrder=2000;screen.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+    screen.Enabled=false;screen.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
+    local shade=Instance.new("Frame");shade.Name="Backdrop";shade.Size=UDim2.fromScale(1,1)
+    shade.BackgroundColor3=Color3.new(0,0,0);shade.BackgroundTransparency=.35;shade.Active=true;shade.Parent=screen
+    local window=Instance.new("Frame");window.Name="Window";window.AnchorPoint=Vector2.new(.5,.5)
+    window.Active=true;window.ZIndex=2
+    window.Position=UDim2.fromScale(.5,.5);window.Size=UDim2.fromScale(.94,.9)
+    window.BackgroundColor3=Color3.fromRGB(21,21,32);window.BorderSizePixel=0;window.Parent=screen
+    local limit=Instance.new("UISizeConstraint");limit.MaxSize=Vector2.new(690,680);limit.Parent=window
+    local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,10);corner.Parent=window
+    local stroke=Instance.new("UIStroke");stroke.Color=purple;stroke.Parent=window
+    text(window,"Heading","TITLES · BẢN SAO",10,28).TextSize=18
+    local close=button(window,"Close","Đóng");close.Position=UDim2.new(1,-80,0,10);close.Size=UDim2.fromOffset(68,28)
+    local targets={{key="clone",label="Bản sao"},{key="friend1",label="Bạn 1"},{key="friend2",label="Bạn 2"}}
+    local target="clone";local filter="all";local page=1;local pageSize=6
+    local targetButtons,filterButtons={},{}
+    for i,t in ipairs(targets)do
+        local b=button(window,"Target"..t.key,t.label);b.Position=UDim2.new((i-1)/3,12,0,46);b.Size=UDim2.new(1/3,-16,0,30)
+        targetButtons[t.key]=b
+    end
+    local current=text(window,"Current","",80,27)
+    local clear=button(window,"ClearTitle","Bỏ title");clear.Position=UDim2.new(1,-100,0,80);clear.Size=UDim2.fromOffset(88,27)
+    current.Size=UDim2.new(1,-115,0,27)
+    local search=Instance.new("TextBox");search.Name="Search";search.Position=UDim2.new(0,12,0,114)
+    search.Size=UDim2.new(1,-24,0,34);search.BackgroundColor3=dark;search.BorderSizePixel=0;search.ZIndex=5
+    search.Font=Enum.Font.Gotham;search.TextSize=13;search.TextColor3=Color3.new(1,1,1)
+    search.PlaceholderText="Tìm title / số thứ tự / tên Admin, Creator";search.ClearTextOnFocus=false;search.Text="";search.Parent=window
+    local filters={{key="all",label="Tất cả"},{key="admin",label="Admin"},{key="creator",label="Creator"},
+        {key="obtainable",label="Có thể lấy"},{key="event",label="Sự kiện / cũ"}}
+    for i,f in ipairs(filters)do
+        local b=button(window,"Filter"..f.key,f.label);b.Position=UDim2.new((i-1)/5,12,0,156);b.Size=UDim2.new(1/5,-15,0,32)
+        filterButtons[f.key]=b
+    end
+    local count=text(window,"Count","",193,25)
+    local list=Instance.new("ScrollingFrame");list.Name="Titles";list.Position=UDim2.new(0,12,0,222)
+    list.Size=UDim2.new(1,-24,1,-310);list.BackgroundTransparency=1;list.BorderSizePixel=0;list.ZIndex=3
+    list.ScrollBarThickness=4;list.ScrollBarImageColor3=purple;list.Parent=window
+    local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=list
+    local empty=text(list,"Empty","Không tìm thấy title.",0,50);empty.Visible=false
+    local prev=button(window,"Previous","&lt;");prev.Position=UDim2.new(0,12,1,-78);prev.Size=UDim2.fromOffset(45,28)
+    local nextButton=button(window,"Next","&gt;");nextButton.Position=UDim2.new(1,-57,1,-78);nextButton.Size=UDim2.fromOffset(45,28)
+    local pageLabel=text(window,"Page","",0,28);pageLabel.Position=UDim2.new(0,65,1,-78);pageLabel.Size=UDim2.new(1,-130,0,28);pageLabel.TextXAlignment=Enum.TextXAlignment.Center
+    local note=text(window,"Note","",0,40);note.Position=UDim2.new(0,12,1,-45);note.TextSize=11
+    local function selected()return state.GetCloneGameTitle(target)end
+    local function render()
+        if closed then return end
+        for _,row in ipairs(rows)do row:Destroy()end;table.clear(rows)
+        local found=GameTitles.search(search.Text,filter);local pages=math.max(1,math.ceil(#found/pageSize));page=math.clamp(page,1,pages)
+        local chosen=GameTitles.byId[selected()]
+        current.Text="Đang chọn: "..(chosen and chosen.name or "Tắt")
+        for key,b in pairs(targetButtons)do b.BackgroundColor3=key==target and purple or dark end
+        for key,b in pairs(filterButtons)do b.BackgroundColor3=key==filter and purple or dark end
+        count.Text=#found.." / "..#GameTitles.entries.." title · "..(target=="clone"and "Bản sao"or target=="friend1"and "Bạn 1"or "Bạn 2")
+        pageLabel.Text=page.." / "..pages;prev.Active=page&gt;1;nextButton.Active=page&lt;pages
+        empty.Visible=#found==0
+        note.Text=filter=="admin"and "Admin: gồm title nhận khi thắng staff. Title riêng của Admin không đồng nghĩa có thể tự lấy."
+            or filter=="creator"and "Creator: title rơi có điều kiện và title được cấp riêng. STAR chưa công khai tên hiển thị được ghi bằng tài khoản."
+            or "Chọn title để hiện trên bản sao. Mỗi bản sao và mỗi bạn lưu lựa chọn riêng."
+        for i=(page-1)*pageSize+1,math.min(page*pageSize,#found)do
+            local row=found[i]
+            local b=button(list,"Title"..row.index,"");b.Size=UDim2.new(1,-7,0,76);b.LayoutOrder=i
+            b:SetAttribute("TitleId",row.id);b.BackgroundColor3=selected()==row.id and Color3.fromRGB(56,49,95)or dark
+            local name=text(b,"TitleName",string.format("#%03d  %s",row.index,row.name),5,22)
+            name.TextColor3=Color3.fromRGB(table.unpack(row.color));name.Font=Enum.Font.GothamBold
+            local label=text(b,"Classification",GameTitles.caption(row),28,18);label.TextSize=11
+            local description=text(b,"Description",row.description~=""and row.description or "Game chưa công khai điều kiện của title này.",47,25);description.TextSize=10
+            if row.sprite then
+                local icon=Instance.new("ImageLabel");icon.Name="NativeIcon";icon.BackgroundTransparency=1
+                icon.Image=row.sprite.Image;icon.ImageRectOffset=Vector2.new(row.sprite.ImageRectOffset.x,row.sprite.ImageRectOffset.y)
+                icon.ImageRectSize=Vector2.new(row.sprite.ImageRectSize.x,row.sprite.ImageRectSize.y)
+                icon.Position=UDim2.new(1,-49,0,5);icon.Size=UDim2.fromOffset(40,40);icon.Parent=b
+                name.Size=UDim2.new(1,-65,0,22);label.Size=UDim2.new(1,-65,0,18)
+            end
+            b.Activated:Connect(function()
+                if closed then return end
+                if state.SetCloneGameTitle(target,row.id)then render()end
+            end)
+            table.insert(rows,b)
+        end
+        list.CanvasSize=UDim2.fromOffset(0,math.max(50,#rows*82));list.CanvasPosition=Vector2.zero
+    end
+    connect(open.Activated,function()screen.Enabled=true;render()end)
+    connect(close.Activated,function()screen.Enabled=false end)
+    connect(clear.Activated,function()state.SetCloneGameTitle(target,"");render()end)
+    connect(search:GetPropertyChangedSignal("Text"),function()page=1;render()end)
+    for key,b in pairs(targetButtons)do connect(b.Activated,function()target=key;render()end)end
+    for key,b in pairs(filterButtons)do connect(b.Activated,function()filter=key;page=1;render()end)end
+    connect(prev.Activated,function()page=math.max(1,page-1);render()end)
+    connect(nextButton.Activated,function()page+=1;render()end)
+    local handle={}
+    function handle:Destroy()
+        if closed then return end;closed=true
+        for _,c in ipairs(connections)do c:Disconnect()end;table.clear(connections)
+        screen:Destroy();open:Destroy()
+    end
+    connect(panel.Destroying,function()handle:Destroy()end)
+    return handle
+end
+return Picker
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">VisualizerSettings</string><ProtectedString name="Source">local GameTitles = require(script.Parent.GameTitles)
+local Settings={}
 function Settings.new(api)
     local legacy="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
     local file=api.gameId and api.userId and ("BloxCatalog_Visualizer_"..api.gameId.."_"..api.userId..".json")or legacy
@@ -518,7 +978,7 @@ function Settings.new(api)
         developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
         developerOwnerShine="white",developerAdminShine="white",
         developerDeveloperShine="white",developerCreatorShine="white",
-        cloneTitleMode="follow",cloneRole="follow",
+        cloneTitleMode="follow",cloneRole="follow",cloneGameTitle="",companionGameTitles={"",""},
         companionTitles={companionDefaults(),companionDefaults()},
         companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
@@ -582,6 +1042,12 @@ function Settings.new(api)
             if value.cloneRole=="follow" or value.cloneRole=="off"
                 or value.cloneRole=="owner" or value.cloneRole=="admin"
                 or value.cloneRole=="developer" or value.cloneRole=="creator" then data.cloneRole=value.cloneRole end
+            if GameTitles.valid(value.cloneGameTitle)then data.cloneGameTitle=value.cloneGameTitle end
+            if type(value.companionGameTitles)=="table"then
+                for index=1,2 do
+                    if GameTitles.valid(value.companionGameTitles[index])then data.companionGameTitles[index]=value.companionGameTitles[index]end
+                end
+            end
             if type(value.companionTitles)=="table" then
                 for index=1,2 do
                     local saved=value.companionTitles[index]
@@ -29014,6 +29480,7 @@ return Actor
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
+local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -30093,6 +30560,7 @@ local socialButton = makeButton("Social", 15, "Nhân vật: TẮT", Color3.fromR
 local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(95, 48, 87))
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
+local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
 if hostPage then
     panel.Parent = hostPage
     panel.Size = UDim2.fromOffset(340, 700)
@@ -30520,6 +30988,7 @@ local function cleanup()
 		return
 	end
 	closed = true
+	if gameTitlePicker then gameTitlePicker:Destroy()end
 	clearWorld()
 	social:Destroy()
 	for _, connection in ipairs(connections) do
@@ -32340,6 +32809,7 @@ local GiftMask = require(script.Parent.GiftMask)
 local MotionPacks = require(script.Parent.MotionPacks)
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
+local GameTitles = require(script.Parent.GameTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -32842,6 +33312,17 @@ for index=1,2 do
     developerNameplate:SetCompanionStyle(index,settings.companionTitles[index])
 end
 developerNameplate:SetEnabled(settings.developer)
+local cloneGameTitles=GameTitles.new()
+cloneGameTitles:Set("clone",settings.cloneGameTitle)
+for index=1,2 do cloneGameTitles:Set("friend"..index,settings.companionGameTitles[index])end
+state.GetCloneGameTitle=function(key)return cloneGameTitles:Get(key)end
+state.SetCloneGameTitle=function(key,id)
+    if not cloneGameTitles:Set(key,id)then return false end
+    if key=="clone"then settings.cloneGameTitle=id
+    elseif key=="friend1"then settings.companionGameTitles[1]=id
+    else settings.companionGameTitles[2]=id end
+    persistSettings();return true
+end
 local appliedDisplayName=localPlayer.DisplayName
 state.GetDisplayName=function()return (state.originalAppearance or state.avatarBusy)and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
@@ -32879,6 +33360,7 @@ local function refreshDeveloperReal()
     end
 end
 state.SetDeveloperCloneModel=function(model, shownName)
+    cloneGameTitles:Attach("clone",model)
     if model then developerNameplate:Attach(model,"clone",nil,shownName)
     else developerNameplate:Detach("clone") end
 end
@@ -32893,6 +33375,7 @@ state.GetDeveloperCloneStyle=function()
 end
 state.SetDeveloperCompanionModel=function(index,model,shownName)
     local key="friend"..tostring(index)
+    cloneGameTitles:Attach(key,model)
     if model then developerNameplate:Attach(model,key,nil,shownName)
     else developerNameplate:Detach(key) end
 end
@@ -35170,6 +35653,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
+    cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()
     extras:Disable()
@@ -35348,8 +35832,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.89", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.89");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.90", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.90");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

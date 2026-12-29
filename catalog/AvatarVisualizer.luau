@@ -4,6 +4,7 @@ local GiftMask = require(script.Parent.GiftMask)
 local MotionPacks = require(script.Parent.MotionPacks)
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
+local GameTitles = require(script.Parent.GameTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -506,6 +507,17 @@ for index=1,2 do
     developerNameplate:SetCompanionStyle(index,settings.companionTitles[index])
 end
 developerNameplate:SetEnabled(settings.developer)
+local cloneGameTitles=GameTitles.new()
+cloneGameTitles:Set("clone",settings.cloneGameTitle)
+for index=1,2 do cloneGameTitles:Set("friend"..index,settings.companionGameTitles[index])end
+state.GetCloneGameTitle=function(key)return cloneGameTitles:Get(key)end
+state.SetCloneGameTitle=function(key,id)
+    if not cloneGameTitles:Set(key,id)then return false end
+    if key=="clone"then settings.cloneGameTitle=id
+    elseif key=="friend1"then settings.companionGameTitles[1]=id
+    else settings.companionGameTitles[2]=id end
+    persistSettings();return true
+end
 local appliedDisplayName=localPlayer.DisplayName
 state.GetDisplayName=function()return (state.originalAppearance or state.avatarBusy)and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
@@ -543,6 +555,7 @@ local function refreshDeveloperReal()
     end
 end
 state.SetDeveloperCloneModel=function(model, shownName)
+    cloneGameTitles:Attach("clone",model)
     if model then developerNameplate:Attach(model,"clone",nil,shownName)
     else developerNameplate:Detach("clone") end
 end
@@ -557,6 +570,7 @@ state.GetDeveloperCloneStyle=function()
 end
 state.SetDeveloperCompanionModel=function(index,model,shownName)
     local key="friend"..tostring(index)
+    cloneGameTitles:Attach(key,model)
     if model then developerNameplate:Attach(model,key,nil,shownName)
     else developerNameplate:Detach(key) end
 end
@@ -2834,6 +2848,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
+    cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()
     extras:Disable()

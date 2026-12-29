@@ -88,6 +88,8 @@ class BuildCatalogTests(unittest.TestCase):
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
                    for name in ("PortableCyborg", "CyborgAttachments", "PortableDual", "PortableTriple", "NativeCombatData", "NativeWeaponPoses", "SessionSettings", "Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "LightningPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
+        for name in ("GameTitleData", "GameTitles", "CloneTitlePicker"):
+            sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         for name in ("PortableNorth", "FrostboundWorld"):
@@ -98,6 +100,7 @@ class BuildCatalogTests(unittest.TestCase):
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
         self.assertIn("MagnetPreview", names)
         self.assertIn("FrostboundPreview", names)
+        self.assertTrue({"GameTitleData", "GameTitles", "CloneTitlePicker"}.issubset(names))
         self.assertIn("FrostboundWorld", names)
         self.assertIn("PortableNorth", names)
         self.assertIn("FruitModels", names, "Studio package must include the UI's new dependency")

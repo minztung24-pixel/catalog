@@ -1,3 +1,4 @@
+local GameTitles = require(script.Parent.GameTitles)
 local Settings={}
 function Settings.new(api)
     local legacy="BloxCatalog_Visualizer_"..tostring(api.placeId)..".json"
@@ -12,7 +13,7 @@ function Settings.new(api)
         developerRole="off",developerRoleColors={owner="red",admin="red",developer="red",creator="red"},
         developerOwnerShine="white",developerAdminShine="white",
         developerDeveloperShine="white",developerCreatorShine="white",
-        cloneTitleMode="follow",cloneRole="follow",
+        cloneTitleMode="follow",cloneRole="follow",cloneGameTitle="",companionGameTitles={"",""},
         companionTitles={companionDefaults(),companionDefaults()},
         companionUsernames={"",""},companionPacks={"default","default"},
         developerShineDirection="right",developerHeight=0.75,developerSize=1,
@@ -76,6 +77,12 @@ function Settings.new(api)
             if value.cloneRole=="follow" or value.cloneRole=="off"
                 or value.cloneRole=="owner" or value.cloneRole=="admin"
                 or value.cloneRole=="developer" or value.cloneRole=="creator" then data.cloneRole=value.cloneRole end
+            if GameTitles.valid(value.cloneGameTitle)then data.cloneGameTitle=value.cloneGameTitle end
+            if type(value.companionGameTitles)=="table"then
+                for index=1,2 do
+                    if GameTitles.valid(value.companionGameTitles[index])then data.companionGameTitles[index]=value.companionGameTitles[index]end
+                end
+            end
             if type(value.companionTitles)=="table" then
                 for index=1,2 do
                     local saved=value.companionTitles[index]

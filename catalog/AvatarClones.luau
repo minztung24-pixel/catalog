@@ -2,6 +2,7 @@ local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
+local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -1081,6 +1082,7 @@ local socialButton = makeButton("Social", 15, "Nhân vật: TẮT", Color3.fromR
 local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(95, 48, 87))
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
+local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
 if hostPage then
     panel.Parent = hostPage
     panel.Size = UDim2.fromOffset(340, 700)
@@ -1508,6 +1510,7 @@ local function cleanup()
 		return
 	end
 	closed = true
+	if gameTitlePicker then gameTitlePicker:Destroy()end
 	clearWorld()
 	social:Destroy()
 	for _, connection in ipairs(connections) do
