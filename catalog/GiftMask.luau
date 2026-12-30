@@ -9,6 +9,7 @@ function GiftMask.new(playerGui, getPlayers)
         saved[row]=nil
     end
     local function playerRow(row, players)
+        if row:GetAttribute("BloxCatalogGiftRecipient")then return false end
         local button=row:FindFirstChild("TextButton")
         if button then
             local store,global=button:FindFirstChild("Store"),button:FindFirstChild("Global")

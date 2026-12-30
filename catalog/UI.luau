@@ -29,6 +29,7 @@ local SessionSettings = require(script.Parent.SessionSettings)
 local LightningPreview = require(script.Parent.LightningPreview)
 local ReceivedGifts = require(script.Parent.ReceivedGifts)
 local GivePanel = require(script.Parent.GivePanel)
+local GiftRecipients = require(script.Parent.GiftRecipients)
 local UI = {}
 
 function UI.start()
@@ -116,8 +117,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.104", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.104");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.105", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.105");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -306,7 +307,7 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts,shopPurchases,giftHistory,received,givePanel,giftIndicators
+    local shopGifts,shopPurchases,giftHistory,received,givePanel,giftIndicators,giftRecipients
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local function balanceChanged(message,notificationText,incoming)
         gui:SetAttribute("VisualRobux",state.balance.robux)
@@ -367,7 +368,8 @@ function UI.start()
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
     giftIndicators=GiftIndicators.new(player,state,received,giftHistory)
-    givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
+    giftRecipients=GiftRecipients.new(playerGui,state,{present=NativeShop.present,onChange=saveSession,closeWindow=function()NativeShop.closeOutgoing(playerGui)end})
+    givePanel=GivePanel.new({recipients=giftRecipients,received=received,resolve=function(name)return identities:resolve(name)end,
         tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,activate=activateIncoming,
         make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()
             local ok,why=giftHistory:reset();if not ok then tell(why)end
@@ -1280,7 +1282,7 @@ function UI.start()
         fruitModels:close()
         nativeEquip:close()
         frostbound:destroy()
-        received:close();givePanel:close()
+        received:close();givePanel:close();giftRecipients:close()
         rolls:close();shopGifts:close();shopPurchases:close()
         if giftHistory then giftHistory:close()end
         if giftIndicators then giftIndicators:close()end
