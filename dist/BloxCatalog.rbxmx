@@ -996,150 +996,6 @@ function Indicators.new(player,state,received,history)
     return self
 end
 return Indicators
-</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">InstinctV2</string><ProtectedString name="Source">local Catalog = require(script.Parent.Catalog)
-local Players=game:GetService("Players")
-local Collection=game:GetService("CollectionService")
-local Vision={}
-function Vision.ratio(current,maximum)
-    if type(current)~="number"or current~=current or type(maximum)~="number"or maximum~=maximum or maximum&lt;=0 then return 0 end
-    return math.clamp(current/maximum,0,1)
-end
-function Vision.equipment(model,owner)
-    local rows,seen={},{}
-    local function add(name)
-        if type(name)~="string"or name==""or seen[name]then return end
-        seen[name]=true
-        local id=Catalog.byToolName[name]or Catalog.byToolName[name:gsub(" V%d$","")]
-        table.insert(rows,{name=name,item=id and Catalog.byId[id]or nil})
-    end
-    for _,key in ipairs({"DevilFruit","FightingStyle","Sword","Gun","Accessory","Race"})do
-        local name=model:GetAttribute(key)
-        if not name and owner then
-            local data=owner:FindFirstChild("Data");local node=data and data:FindFirstChild(key)
-            name=node and node:IsA("StringValue")and node.Value or nil
-        end
-        add(name)
-    end
-    for _,container in ipairs({model,owner and owner:FindFirstChildOfClass("Backpack")or model})do
-        for _,tool in ipairs(container:GetChildren())do if tool:IsA("Tool")then add(tool.Name)end end
-    end
-    return rows
-end
-function Vision.targets(player)
-    local targets={}
-    local function add(model)
-        if typeof(model)=="Instance"and model:IsA("Model")and model~=player.Character and model.Parent
-            and model:FindFirstChildOfClass("Humanoid")and model:FindFirstChild("HumanoidRootPart")then targets[model]=true end
-    end
-    for _,peer in ipairs(Players:GetPlayers())do add(peer.Character)end
-    for _,name in ipairs({"Characters","Enemies"})do
-        local folder=workspace:FindFirstChild(name)
-        if folder then for _,model in ipairs(folder:GetChildren())do add(model)end end
-    end
-    for _,model in ipairs(Collection:GetTagged("BloxCatalogObservationTarget"))do add(model)end
-    return targets
-end
-local function overlay(model)
-    local gui=Instance.new("BillboardGui");gui.Name="BloxCatalogInstinctV2";gui.Adornee=model.HumanoidRootPart
-    gui.Size=UDim2.fromOffset(180,94);gui.AlwaysOnTop=true;gui.MaxDistance=200
-    gui.StudsOffsetWorldSpace=Vector3.new(0,-3.2,0);gui.Parent=model.HumanoidRootPart
-    local function bar(name,y,color)
-        local back=Instance.new("Frame");back.Name=name;back.BorderSizePixel=0;back.BackgroundColor3=Color3.fromRGB(20,28,35)
-        back.BackgroundTransparency=.15;back.Position=UDim2.fromOffset(10,y);back.Size=UDim2.fromOffset(160,7);back.Parent=gui
-        local fill=Instance.new("Frame");fill.Name="Fill";fill.BorderSizePixel=0;fill.BackgroundColor3=color
-        fill.Size=UDim2.fromScale(1,1);fill.Parent=back;return fill
-    end
-    local function label(name,y,height)
-        local node=Instance.new("TextLabel");node.Name=name;node.Font=Enum.Font.SourceSansSemibold
-        node.TextSize=11;node.TextColor3=Color3.new(1,1,1);node.TextStrokeTransparency=.3;node.RichText=false
-        node.BackgroundTransparency=1;node.Position=UDim2.fromOffset(0,y);node.Size=UDim2.new(1,0,0,height);node.Parent=gui;return node
-    end
-    local health=bar("Health",0,Color3.fromRGB(55,255,30))
-    local energy=bar("Energy",9,Color3.fromRGB(0,190,238))
-    local stats=label("Stats",17,15)
-    local gear=label("Equipment",61,30);gear.TextWrapped=true
-    local icons=Instance.new("Frame");icons.Name="Icons";icons.BackgroundTransparency=1
-    icons.Position=UDim2.fromOffset(10,34);icons.Size=UDim2.fromOffset(160,26);icons.Parent=gui
-    local highlight=Instance.new("Highlight");highlight.Name="BloxCatalogInstinctTarget";highlight.Adornee=model
-    highlight.FillTransparency=.85;highlight.OutlineColor=Color3.fromRGB(200,240,255)
-    highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;highlight.Parent=gui
-    return {gui=gui,health=health,energy=energy,stats=stats,gear=gear,icons=icons}
-end
-local function energyFor(model,owner)
-    local value=model:FindFirstChild("Energy")or owner and owner:FindFirstChild("Energy")
-    local current=tonumber(model:GetAttribute("Energy"))
-    local maximum=tonumber(model:GetAttribute("MaxEnergy"))
-    if value and(value:IsA("NumberValue")or value:IsA("IntValue"))then
-        current=value.Value;maximum=value:GetAttribute("MaxValue")or value:GetAttribute("MaxEnergy")or maximum
-    end
-    if not maximum then
-        local node=model:FindFirstChild("MaxEnergy")or owner and owner:FindFirstChild("MaxEnergy")
-        maximum=node and(node:IsA("NumberValue")or node:IsA("IntValue"))and node.Value or nil
-    end
-    return current,maximum
-end
-function Vision.new(player)
-    local self={entries={},enabled=false,elapsed=0}
-    local function clear()
-        for _,entry in pairs(self.entries)do entry.gui:Destroy()end;table.clear(self.entries)
-        if self.tint then self.tint:Destroy();self.tint=nil end
-    end
-    function self:update()
-        if not self.enabled then return end
-        local targets=Vision.targets(player)
-        local ownRoot=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-        for model in pairs(targets)do
-            if ownRoot and(model.HumanoidRootPart.Position-ownRoot.Position).Magnitude&gt;200 then targets[model]=nil end
-        end
-        for model,entry in pairs(self.entries)do
-            if not targets[model]or not entry.gui.Parent then entry.gui:Destroy();self.entries[model]=nil end
-        end
-        for model in pairs(targets)do
-            local entry=self.entries[model]or overlay(model);self.entries[model]=entry
-            local humanoid=model:FindFirstChildOfClass("Humanoid")
-            local owner=Players:GetPlayerFromCharacter(model)
-            local energy,maxEnergy=energyFor(model,owner)
-            entry.health.Size=UDim2.fromScale(Vision.ratio(humanoid.Health,humanoid.MaxHealth),1)
-            entry.energy.Size=UDim2.fromScale(Vision.ratio(energy,maxEnergy),1)
-            entry.stats.Text=math.floor(humanoid.Health).." / "..math.floor(humanoid.MaxHealth).." HP · "..(energy and tostring(math.floor(energy))or "—").." EN"
-            local names,rows={},Vision.equipment(model,owner)
-            for _,row in ipairs(rows)do table.insert(names,row.name)end
-            local signature=table.concat(names," · ")
-            if entry.signature~=signature then
-                entry.signature=signature;entry.gear.Text=signature~=""and signature or "Chưa có trang bị hiển thị"
-                entry.icons:ClearAllChildren();local position=0
-                for _,row in ipairs(rows)do
-                    local item=row.item
-                    if item and item.icon and item.icon~=""and position&lt;6 then
-                        local icon=Instance.new("ImageLabel");icon.Name="Item_"..item.id;icon.Image=item.icon
-                        icon.ImageRectOffset=item.iconRectOffset and Vector2.new(table.unpack(item.iconRectOffset))or Vector2.zero
-                        icon.ImageRectSize=item.iconRectSize and Vector2.new(table.unpack(item.iconRectSize))or Vector2.zero
-                        icon.BackgroundTransparency=.4;icon.BackgroundColor3=Color3.fromRGB(30,30,40)
-                        icon.Position=UDim2.fromOffset(position*27,0);icon.Size=UDim2.fromOffset(25,25);icon.Parent=entry.icons;position+=1
-                    end
-                end
-            end
-        end
-    end
-    function self:toggle()
-        if self.closed then return false end
-        self.enabled=not self.enabled
-        if self.enabled then
-            self.tint=Instance.new("ColorCorrectionEffect");self.tint.Name="BloxCatalogInstinctV2Tint"
-            self.tint.Saturation=-.45;self.tint.TintColor=Color3.fromRGB(210,240,255);self.tint.Parent=workspace.CurrentCamera
-            self:update()
-        else clear()end
-        return self.enabled
-    end
-    self.connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
-        self.elapsed+=dt;if self.elapsed&lt;.3 then return end;self.elapsed=0
-        if self.enabled then local ok,why=pcall(self.update,self);self.error=not ok and tostring(why)or nil end
-    end)
-    function self:reset()self.enabled=false;clear()end
-    function self:close()self.closed=true;self.connection:Disconnect();self:reset()end
-    return self
-end
-return Vision
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CrewImages</string><ProtectedString name="Source">-- User-supplied crew logo presets. Keep a stable key in saved profiles.
 local Images={}
 Images.christmas={key="preset:christmas",label="Giáng sinh",bytes=1198242,
@@ -1207,14 +1063,20 @@ function Profiles.imageAsset(value)
 end
 function Profiles.clean(value)
     value=type(value)=="table"and value or {}
+    local team=value.team=="Marines"and "Marines"or value.team=="Neutral"and "Neutral"or "Pirates"
     local honor=tonumber(value.honor)
-    return {team=value.team=="Marines"and "Marines"or "Pirates",
-        honor=honor and honor==honor and math.clamp(math.floor(honor),0,9007199254740991)or 2500000,
-        rank=caption(value.rank,60,"Sea Wanderers"),
-        crewName=caption(value.crewName,60,""),
-        crewImage=Profiles.image(value.crewImage),
-        displayName=caption(value.displayName,60,""),
-        title=caption(value.title,80,""),
+    honor=honor and honor==honor and math.clamp(math.floor(honor),team=="Neutral"and -10 or 0,9007199254740991)or 2500000
+    local legacy=value.profileVersion~=2
+    local crewName=caption(value.crewName,60,"")
+    if legacy and team=="Pirates"and crewName==""then crewName=caption(value.rank,60,"Sea Wanderers")end
+    local rank=caption(value.rank,60,"")
+    if team~="Marines"then rank=""elseif rank==""or rank=="Sea Wanderers"then rank=honor&gt;=2500000 and "Commander"or "Seaman Recruit"end
+    local crewBounty=tonumber(value.crewBounty)
+    return {profileVersion=2,team=team,honor=honor,rank=rank,crewName=crewName,
+        crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
+        crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
+        peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,
+        race=value.race=="Angel"and "Angel"or "Cyborg",
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -1229,23 +1091,29 @@ function Profiles.mount(parent,api,index,order)
     end
     local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty / Title ▾",0)
     local expanded=false
+    local expandedHeight=660
+    local reflow
     local loadSuggestion
     header.Activated:Connect(function()
-        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and 616 or 32)
+        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
         if expanded and loadSuggestion then loadSuggestion()end
     end)
     local profile=Profiles.clean(api.GetCompanionProfile(index))
-    local pirate=button("Pirates","Hải tặc",40,.5,0)
-    local marine=button("Marines","Hải quân",40,.5,.5)
+    local pirate=button("Pirates","Hải tặc",40,1/3,0)
+    local marine=button("Marines","Hải quân",40,1/3,1/3)
+    local neutral=button("Neutral","Trung lập",40,1/3,2/3)
     local function refresh()
         pirate.BackgroundColor3=profile.team=="Pirates"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
         marine.BackgroundColor3=profile.team=="Marines"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+        neutral.BackgroundColor3=profile.team=="Neutral"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+        if reflow then reflow()end
     end
     pirate.Activated:Connect(function()profile.team="Pirates";refresh()end)
     marine.Activated:Connect(function()profile.team="Marines";refresh()end)
+    neutral.Activated:Connect(function()profile.team="Neutral";refresh()end)
     local inputs={}
     local titleEdited=false
-    for i,entry in ipairs({{"honor","Bounty / Honor"},{"rank","Cấp bậc / nhóm mặc định"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"},{"crewName","Tên nhóm trên đầu bản sao"},{"crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG trong Workspace"}})do
+    for i,entry in ipairs({{"honor","Bounty / Honor cá nhân"},{"crewBounty","Crew Bounty · Tổng thưởng của nhóm"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"},{"crewName","Tên nhóm trên đầu bản sao"},{"crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG trong Workspace"}})do
         local b=Instance.new("TextBox");b.Name=entry[1];b.Text=tostring(profile[entry[1]])
         b.PlaceholderText=entry[2];b.ClearTextOnFocus=false;b.Position=UDim2.fromOffset(0,80+(i-1)*40)
         b.Size=UDim2.new(1,-4,0,34);b.TextSize=11;b.Font=Enum.Font.Gotham;b.TextColor3=Color3.new(1,1,1)
@@ -1303,7 +1171,37 @@ function Profiles.mount(parent,api,index,order)
     inputs.crewImage:GetPropertyChangedSignal("Text"):Connect(selection);selection()
     local hint=Instance.new("TextLabel");hint.Name="AdminHint";hint.BackgroundTransparency=1;hint.Text="40M / 50M: mức Admin cho bản sao cục bộ"
     hint.Position=UDim2.fromOffset(0,550);hint.Size=UDim2.new(1,0,0,18);hint.TextSize=10;hint.TextColor3=Color3.fromRGB(178,168,195);hint.Parent=card
-    button("ApplyProfile","Lưu &amp; áp dụng bạn "..index,576).Activated:Connect(function()
+    local footer=584
+    local raceButtons={}
+    if index==1 then
+        local caption=Instance.new("TextLabel");caption.Name="CompanionRaceTitle";caption.Text="Tộc bạn 1"
+        caption.BackgroundTransparency=1;caption.TextSize=11;caption.TextColor3=Color3.fromRGB(210,199,241)
+        caption.TextXAlignment=Enum.TextXAlignment.Left;caption.Position=UDim2.fromOffset(4,footer);caption.Size=UDim2.new(1,-8,0,18);caption.Parent=card
+        for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
+            local choice=button("Race"..entry[1],entry[2],footer+24,.5,(i-1)*.5);raceButtons[entry[1]]=choice
+            choice.Activated:Connect(function()profile.race=entry[1];if reflow then reflow()end end)
+        end
+        footer+=70
+    end
+    local peopleOpen=false
+    local people=button("PeopleOptions","★ People / Bounty-Honor ▾",footer)
+    local function input(name,description,y)
+        local node=Instance.new("TextBox");node.Name=name;node.Text=tostring(profile[name]or "");node.PlaceholderText=description
+        node.ClearTextOnFocus=false;node.Position=UDim2.fromOffset(0,y);node.Size=UDim2.new(1,-4,0,34)
+        node.BackgroundColor3=Color3.fromRGB(41,35,59);node.TextColor3=Color3.new(1,1,1);node.TextSize=11;node.Font=Enum.Font.Gotham;node.Parent=card
+        local tip=Instance.new("TextLabel",node);tip.BackgroundTransparency=1;tip.Text=description;tip.TextSize=9;tip.TextColor3=Color3.fromRGB(178,168,195)
+        tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left
+        inputs[name]=node;return node
+    end
+    local peopleName=input("peopleName","Tên trên bảng · trống = tên bản sao",footer+40)
+    local showRow=button("PeopleVisible","",footer+80)
+    local star=button("PeopleStar","",footer+120)
+    local marineRank=input("rank","Cấp bậc Hải quân · chỉ dùng cho Marines",footer+160)
+    showRow.Activated:Connect(function()profile.peopleVisible=not profile.peopleVisible;reflow()end)
+    star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;reflow()end)
+    people.Activated:Connect(function()peopleOpen=not peopleOpen;reflow()end)
+    local apply=button("ApplyProfile","Lưu &amp; áp dụng bạn "..index,576)
+    apply.Activated:Connect(function()
         local raw=inputs.crewImage.Text:match("^%s*(.-)%s*$")
         if raw~=""and Profiles.image(raw)==""then if api.SetStatus then api.SetStatus("Ảnh nhóm: nhập ID Roblox hoặc tên file PNG/JPG trong Workspace.")end;return end
         if raw~=""and Profiles.imageAsset(raw)==""then if api.SetStatus then api.SetStatus("Không tìm thấy ảnh trong Workspace của trình chạy.")end;return end
@@ -1314,10 +1212,204 @@ function Profiles.mount(parent,api,index,order)
         updateImage()
         if api.SetStatus then api.SetStatus(ok and "Đã lưu thông số bạn "..index or tostring(why))end
     end)
+    reflow=function()
+        peopleName.Visible=peopleOpen;showRow.Visible=peopleOpen;star.Visible=peopleOpen
+        marineRank.Visible=peopleOpen and profile.team=="Marines"
+        showRow.Text=profile.peopleVisible and "Hiện tên bản sao trong People: BẬT"or "Hiện tên bản sao trong People: TẮT"
+        star.Text=profile.peopleStar and "★ Biểu tượng ngôi sao: BẬT"or "☆ Biểu tượng ngôi sao: TẮT"
+        for race,choice in pairs(raceButtons)do choice.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+        local bottom=footer+40+(peopleOpen and(profile.team=="Marines"and 160 or 120)or 0)
+        apply.Position=UDim2.fromOffset(0,bottom+8);expandedHeight=bottom+48
+        card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
+    end
     refresh();updateImage()
     return card
 end
 return Profiles
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ClonePeople</string><ProtectedString name="Source">-- Companion rows live in the game's existing list; no Player instances are created.
+local People={}
+local tag="BloxCatalogPeopleEntry"
+function People.short(value)
+    local n=tonumber(value)or 0
+    local unit,divisor="",1
+    if math.abs(n)&gt;=1000000000 then unit="B";divisor=1000000000
+    elseif math.abs(n)&gt;=1000000 then unit="M";divisor=1000000
+    elseif math.abs(n)&gt;=1000 then unit="K";divisor=1000 end
+    local number=string.format(divisor==1 and "%.0f"or "%.1f",n/divisor):gsub("%.0$","")
+    return number..unit
+end
+function People.new(gui)
+    local self={rows={},writes={},closed=false}
+    local collection=game:GetService("CollectionService")
+    local function write(node,key,value)
+        local props=self.writes[node];if not props then props={};self.writes[node]=props end
+        local previous=props[key]
+        if not previous or node[key]~=previous.last then previous={original=node[key]};props[key]=previous end
+        node[key]=value;previous.last=value
+    end
+    local function restore()
+        for node,props in pairs(self.writes)do
+            if node.Parent then for key,entry in pairs(props)do if node[key]==entry.last then node[key]=entry.original end end end
+        end
+        table.clear(self.writes)
+    end
+    local function text(parent,name,value,x,width)
+        local label=Instance.new("TextLabel");label.Name=name;label.BackgroundTransparency=1;label.Text=value
+        label.Font=Enum.Font.BuilderSansMedium;label.TextSize=15;label.TextColor3=Color3.new(1,1,1)
+        label.TextXAlignment=Enum.TextXAlignment.Left;label.TextTruncate=Enum.TextTruncate.AtEnd
+        label.Position=UDim2.new(0,x,0,0);label.Size=UDim2.new(1,width,1,0);label.Parent=parent;return label
+    end
+    function self:step()
+        if self.closed then return end
+        local screen=gui:FindFirstChild("PlayerList")
+        local offset=screen and screen:FindFirstChild("OffsetUndoFrame",true)
+        local valid={};local totals={};local count=0
+        if offset then
+            for _,model in ipairs(collection:GetTagged(tag))do
+                if model:IsDescendantOf(workspace)and model:GetAttribute("PeopleVisible")~=false then
+                    local team=model:GetAttribute("Team")or "Pirates"
+                    local group=offset:FindFirstChild("TeamList_"..team)
+                    if group then
+                        valid[model]=true;count+=1
+                        local row=self.rows[model]
+                        if not row or row.Parent~=group then
+                            if row then row:Destroy()end
+                            row=Instance.new("Frame");row.Name="BloxCatalogCloneRow";row:SetAttribute("BloxCatalogOwned",true)
+                            row.BorderSizePixel=0;row.BackgroundColor3=Color3.fromRGB(30,34,40);row.BackgroundTransparency=.35
+                            row.Size=UDim2.new(1,0,0,40);row.LayoutOrder=100+count
+                            text(row,"PlayerName","",30,-98)
+                            local stat=text(row,"PlayerStatDisplay","",0,0);stat.Position=UDim2.new(1,-64,0,0);stat.Size=UDim2.fromOffset(64,40)
+                            local star=text(row,"Star","★",8,0);star.Size=UDim2.fromOffset(20,40);star.TextSize=19
+                            row.Parent=group;self.rows[model]=row
+                        end
+                        local star=model:GetAttribute("PeopleStar")==true
+                        row.Star.Visible=star
+                        row.PlayerName.Position=UDim2.fromOffset(star and 30 or 10,0)
+                        row.PlayerName.Size=UDim2.new(1,star and -98 or -78,1,0)
+                        row.PlayerName.Text=model:GetAttribute("PeopleName")or model:GetAttribute("DisplayName")or model.Name
+                        local honor=model:GetAttribute("BountyHonor")or 0
+                        row.PlayerStatDisplay.Text=People.short(honor)
+                        totals[team]=(totals[team]or 0)+honor
+                    end
+                end
+            end
+        end
+        for model,row in pairs(self.rows)do if not valid[model]then row:Destroy();self.rows[model]=nil end end
+        if not offset or count==0 then
+            restore()
+            if offset then for _,node in ipairs(offset:GetDescendants())do
+                if node.Name=="TeamEntry"and node:GetAttribute("BloxCatalogOwned")then node:Destroy()end
+            end end
+            return
+        end
+        for team,amount in pairs(totals)do
+            local group=offset:FindFirstChild("TeamList_"..team)
+            local entry=group and group:FindFirstChild("TeamEntry")
+            if not entry and group then
+                entry=Instance.new("Frame");entry.Name="TeamEntry";entry:SetAttribute("BloxCatalogOwned",true)
+                entry.BackgroundColor3=Color3.fromRGB(92,94,101);entry.BackgroundTransparency=.2
+                entry.Size=UDim2.new(1,0,0,24);entry.LayoutOrder=-1
+                text(entry,"TeamName",team,10,-80)
+                local stat=text(entry,"PlayerStatDisplay","",0,0);stat.Position=UDim2.new(1,-64,0,0);stat.Size=UDim2.new(0,64,1,0)
+                entry.Parent=group
+            end
+            local stat=entry and entry:FindFirstChild("PlayerStatDisplay",true)
+            if stat then
+                local real=0
+                for _,player in ipairs(game.Players:GetPlayers())do
+                    if player.Team and player.Team.Name==team then
+                        local folder=player:FindFirstChild("leaderstats");local value=folder and folder:FindFirstChild("Bounty/Honor")
+                        if value then real+=value.Value end
+                    end
+                end
+                write(stat,"Text",People.short(real+amount))
+            end
+        end
+        -- Auto-size on the native team frames drives their true combined height.
+        local scroll=offset.Parent
+        if scroll and scroll:IsA("ScrollingFrame")then
+            local height=math.max(88,offset.AbsoluteSize.Y)
+            write(scroll,"CanvasSize",UDim2.fromOffset(0,height))
+            write(scroll,"Size",UDim2.new(1,-4,0,math.min(height,320)))
+            local body=scroll.Parent and scroll.Parent.Parent
+            if body and body.Name=="Body"then write(body,"Size",UDim2.new(1,0,0,math.min(height,320)))end
+        end
+        -- Restore an emptied team's total, keeping current totals owned until the next tick.
+        for node,props in pairs(self.writes)do
+            if node:IsA("TextLabel")then
+                local group=node:FindFirstAncestorWhichIsA("Frame")
+                while group and not group.Name:match("^TeamList_")do group=group.Parent end
+                if group and not totals[group.Name:sub(10)]then
+                    local entry=props.Text;if entry and node.Text==entry.last then node.Text=entry.original end
+                    self.writes[node]=nil
+                end
+            end
+        end
+        for _,group in ipairs(offset:GetChildren())do
+            if group.Name:match("^TeamList_")and not totals[group.Name:sub(10)]then
+                local entry=group:FindFirstChild("TeamEntry");if entry and entry:GetAttribute("BloxCatalogOwned")then entry:Destroy()end
+            end
+        end
+    end
+    function self:close()
+        self.closed=true;if self.connection then self.connection:Disconnect()end
+        for _,row in pairs(self.rows)do row:Destroy()end;table.clear(self.rows);restore()
+        local screen=gui:FindFirstChild("PlayerList")
+        if screen then for _,node in ipairs(screen:GetDescendants())do if node.Name=="TeamEntry"and node:GetAttribute("BloxCatalogOwned")then node:Destroy()end end end
+    end
+    local elapsed=0
+    self.connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
+        elapsed+=dt;if elapsed&gt;=.25 then elapsed=0;self:step()end
+    end)
+    return self
+end
+return People
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AngelV4</string><ProtectedString name="Source">-- Self-contained visual preview: six feathered wings and a halo, without race remotes.
+local Angel={}
+local function part(parent,name,size,frame,color,kind)
+    local node=Instance.new(kind or "Part");node.Name=name;node.Size=size;node.CFrame=frame
+    node.Color=color;node.Material=Enum.Material.SmoothPlastic;node.Anchored=true;node.CanCollide=false
+    node.CanTouch=false;node.CanQuery=false;node.CastShadow=false;node.Parent=parent;return node
+end
+local function mount(parent,name,body,frame)
+    local group=Instance.new("Model");group.Name=name;group.Parent=parent
+    local root=part(group,"RootPart",Vector3.new(.1,.1,.1),CFrame.identity,Color3.new(1,1,1));root.Transparency=1
+    group:SetAttribute("RaceBody",body);group:SetAttribute("RaceHandle","RootPart")
+    group:SetAttribute("RaceC0",frame);group:SetAttribute("RaceC1",CFrame.identity)
+    group:SetAttribute("RaceVersion",4);return group
+end
+function Angel.build()
+    local model=Instance.new("Model");model.Name="AngelV4";model:SetAttribute("VisualPreview",true)
+    local white=Color3.fromRGB(250,247,237);local gold=Color3.fromRGB(255,218,94)
+    for _,side in ipairs({-1,1})do for level=1,3 do
+        local angle=({42,3,-35})[level]*side
+        local group=mount(model,"AngelWing"..side.."_"..level,"UpperTorso",CFrame.new(side*.28,.5-(level-1)*.28,.62)*CFrame.Angles(0,0,math.rad(angle)))
+        group:SetAttribute("AngelWing",side);group:SetAttribute("AngelLevel",level)
+        local scale=level==1 and 1 or level==2 and .92 or .78
+        part(group,"WingArm",Vector3.new(2.2*scale,.16,.19),CFrame.new(side*1.15*scale,0,0)*CFrame.Angles(0,0,side*.08),white)
+        for i=1,13 do
+            local t=(i-1)/12
+            local length=(.62+math.sin(t*math.pi*.85)*.7)*scale
+            local frame=CFrame.new(side*(.42+t*2.25)*scale,-length*.36,-.025)*CFrame.Angles(0,0,side*(-.23-t*.5))
+            part(group,"Feather"..i,Vector3.new(.24*scale,length,.1),frame,white,"WedgePart")
+        end
+        for i=1,8 do
+            local t=(i-1)/7
+            part(group,"CoverFeather"..i,Vector3.new(.26*scale,.5*scale,.13),CFrame.new(side*(.35+t*1.8)*scale,-.1,.075)*CFrame.Angles(0,0,-side*.35),Color3.fromRGB(230,230,226),"WedgePart")
+        end
+    end end
+    local halo=mount(model,"AngelHalo","Head",CFrame.new(0,1.15,0));halo:SetAttribute("AngelHalo",true)
+    for i=1,32 do
+        local angle=i*math.pi/16
+        local node=part(halo,"HaloSegment"..i,Vector3.new(.16,.09,.09),CFrame.new(math.cos(angle)*.75,0,math.sin(angle)*.75)*CFrame.Angles(0,-angle-math.pi/2,0),gold)
+        node.Material=Enum.Material.Neon
+    end
+    return model
+end
+function Angel.motion(side,level,time)
+    return CFrame.Angles(0,math.sin(time*1.7+(level or 1)*.35)*.075*(side or 1),0)
+end
+return Angel
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CompanionSwordPicker</string><ProtectedString name="Source">--!strict
 local Picker={}
 type Api={GetCompanionProfile:(number)-&gt;any,SetCompanionSword:(number,string)-&gt;(boolean,string?),SetStatus:((string)-&gt;())?}
@@ -30069,6 +30161,7 @@ function Chat.new(api)
 end
 return Chat
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CloneGear</string><ProtectedString name="Source">local PortableModels = require(script.Parent.PortableModels)
+local AngelV4 = require(script.Parent.AngelV4)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
@@ -30136,17 +30229,18 @@ function Gear.new(model,random,build,options)
         if choice.race then
         AvatarWearables.stripRaceAccessories(model)
         model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil)
-        local race=PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
+        local race=choice.race=="Angel"and AngelV4.build()or PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
+        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or nil)
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
             if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
-            local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
+            local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")or item:GetAttribute("RaceBody")=="UpperTorso"and model:FindFirstChild("Torso")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")
             local frame=item:GetAttribute("RaceC0")*item:GetAttribute("RaceC1"):Inverse()
             for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
                 part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
-                table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame)})
+                table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame),angel=item:GetAttribute("AngelWing"),level=item:GetAttribute("AngelLevel"),pivot=frame,localFrame=handle.CFrame:ToObjectSpace(part.CFrame)})
             end end
             local idle=item:FindFirstChild("Idle",true)or item.Name=="CyborgWingsV3"and item:FindFirstChildWhichIsA("Animation",true)
             local controller=item:FindFirstChildOfClass("AnimationController")
@@ -30253,6 +30347,7 @@ function Gear.new(model,random,build,options)
         for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then
             local motor=entry.motor
             local frame=motor and motor.Parent and entry.mountFrame*entry.motorRoot*motor.C0*motor.Transform*motor.C1:Inverse()or entry.frame
+            if entry.angel then frame=entry.pivot*AngelV4.motion(entry.angel,entry.level,os.clock())*entry.localFrame end
             entry.part.CFrame=entry.body.CFrame*frame
         end end
     end
@@ -30314,9 +30409,13 @@ function Actor.loadAvatar(players,identity,character)
     return model
 end
 function Actor.attachInfo(model,template,profile,displayName)
-    game:GetService("CollectionService"):AddTag(model,"BloxCatalogObservationTarget")
+    local titleColor=profile.titleColor;profile=CompanionProfiles.clean(profile);profile.titleColor=titleColor
     model:SetAttribute("Team",profile.team);model:SetAttribute("BountyHonor",profile.honor)
-    model:SetAttribute("CrewName",profile.crewName or "")
+    model:SetAttribute("CrewName",profile.crewName);model:SetAttribute("CrewBounty",profile.crewBounty)
+    model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or profile.displayName~=""and profile.displayName or displayName or model.Name)
+    model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
+    game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
+    local hasCrew=profile.team=="Pirates"and profile.crewName~=""
     local root=model.HumanoidRootPart
     local plate=template and template:Clone()or Instance.new("BillboardGui")
     local head=model:FindFirstChild("Head")or root
@@ -30341,10 +30440,10 @@ function Actor.attachInfo(model,template,profile,displayName)
         elseif v:IsA("Frame")then v.Visible=true
         elseif v:IsA("TextLabel")then
             v.RichText=false
-            if v.Name=="Rank"then v.Text=profile.crewName and profile.crewName~=""and profile.crewName or profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
+            if v.Name=="Rank"then v.Text=profile.team=="Marines"and profile.rank or profile.crewName;v.Visible=profile.team=="Marines"or hasCrew;v.TextColor3=Color3.new(1,1,1)
             elseif v.Name=="Bounty"then
-                v.Text=(profile.team=="Pirates"and "Crew Bounty: "or "Honor: ")..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
-                v.Visible=true;v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
+                v.Text=(hasCrew and "Crew Bounty: "or "Honor: ")..tostring(hasCrew and profile.crewBounty or profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+                v.Visible=hasCrew or profile.team=="Marines";v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
             elseif v.Name=="Title"then
                 v.Text=profile.title;v.Visible=profile.title~=""
                 v.TextColor3=profile.titleColor or Color3.fromRGB(255,245,186)
@@ -30356,7 +30455,7 @@ function Actor.attachInfo(model,template,profile,displayName)
         frame.Position=UDim2.fromScale(0,0);frame.Size=UDim2.fromScale(1,3.333/height)
         local old=frame:FindFirstChild("Logo");if old then old:Destroy()end
         local logo=Instance.new("ImageLabel",frame)
-        logo.Name="Logo";logo.BackgroundTransparency=1;logo.AnchorPoint=Vector2.new(.5,0)
+        logo.Name="Logo";logo.BackgroundTransparency=1;logo.Visible=hasCrew or profile.team=="Marines";logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
         local custom=CompanionProfiles.imageAsset(profile.crewImage)
         logo.Image=custom~=""and custom or profile.team=="Pirates"and "rbxassetid://3025004395"or "rbxassetid://11906397741"
@@ -30374,7 +30473,7 @@ function Actor.profile(random)
     local level=random:NextInteger(1,3)
     if pirate then
         local flash=random:NextInteger(1,2)==1
-        return {team="Pirates",rank=({"Sea Wanderers","Crimson Sail","Ocean Dawn"})[level],honor=random:NextInteger(3500000,26000000),
+        return {profileVersion=2,team="Pirates",crewName=({"Sea Wanderers","Crimson Sail","Ocean Dawn"})[level],honor=random:NextInteger(3500000,26000000),crewBounty=random:NextInteger(3500000,60000000),
             title=flash and "[The Flash]"or "[God Blade]",titleColor=flash and Color3.fromRGB(175,221,255)or Color3.fromRGB(255,190,255)}
     end
     return {team="Marines",rank=({"Seaman Recruit","Lieutenant Commander","Commander"})[level],
@@ -31797,7 +31896,7 @@ local social = createCloneSocialFeature({
 	getGear=function(index)
 		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
 		local sword=profile.sword or selectedCompanionSwords[index]
-		if index==1 then return {race="Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
+		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
 		if sword and sword~=""then return {sword=sword}end
 	end,
 	onActorModel = function(index,model,shownName)
@@ -33195,15 +33294,11 @@ end
 
 end
 return AvatarClones
-</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CharacterControls</string><ProtectedString name="Source">local InstinctV2 = require(script.Parent.InstinctV2)
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CharacterControls</string><ProtectedString name="Source">-- Observation previews are removed. The native game owns the E key.
 local Controls={}
 function Controls.new(player,raceFor)
-    local self={owned={},vision={},effects={},workers={},cooldowns={}}
+    local self={owned={},effects={},workers={},cooldowns={}}
     local storage=game.ReplicatedStorage
-    local function cleanVision()
-        if self.instinct then self.instinct:reset()end
-        for _,node in ipairs(self.vision)do node:Destroy()end;table.clear(self.vision)
-    end
     function self:activate(key)
         local character=assert(player.Character,"Wait for character")
         local root=assert(character:FindFirstChild("HumanoidRootPart"),"Wait for character")
@@ -33213,9 +33308,6 @@ function Controls.new(player,raceFor)
             if character:FindFirstChild("HasBuso")then return true end
             own=Instance.new("Folder");own.Name="HasBuso";own:SetAttribute("BloxCatalogOwned",true);own.Parent=character
             self.owned.aura=own;return true
-        elseif key=="E"then
-            if not self.instinct then self.instinct=InstinctV2.new(player)end
-            return self.instinct:toggle()
         elseif key=="R"then
             if os.clock()&lt;(self.cooldowns.R or 0)then return false end
             self.cooldowns.R=os.clock()+3
@@ -33265,12 +33357,11 @@ function Controls.new(player,raceFor)
         self.cooldowns.T=nil
     end
     function self:reset()
-        cleanVision()
         for _,node in pairs(self.owned)do node:Destroy()end;table.clear(self.owned)
         self:clearRace()
         table.clear(self.cooldowns)
     end
-    function self:close()self:reset();if self.instinct then self.instinct:close()end end
+    self.close=self.reset
     return self
 end
 return Controls
@@ -33283,7 +33374,6 @@ States.V4=RaceV4
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
     {key="J",name="Aura",action="BoundActionBuso",order=3,offset=Vector2.new(107,107),ids={1445}},
-    {key="E",name="Instinct",action="BoundActionKen",order=4,offset=Vector2.new(0,107),ids={1458,1459}},
     {key="R",name="Flash Step",action="BoundActionSoru",order=5,offset=Vector2.new(0,0),ids={1460}},
 }
 States.races={
@@ -33556,6 +33646,7 @@ function States.new(player)
     end
     function self:missing()return States.missingControls(function(def)return self:owns(def)end,self.added)end
     function self:addControl(def)
+        if def.key=="E"then return false end -- Observation is handled by the native game.
         if self:owns(def)or self.added[def.key]then return false end
         local parent=contextParents();assert(parent,"Wait for the native hotbar")
         local controllers=storage:FindFirstChild("Controllers")
@@ -33607,12 +33698,6 @@ function States.new(player)
         if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
         return Enum.ContextActionResult.Sink
     end,false,10003,Enum.KeyCode.T,Enum.KeyCode.DPadUp)
-    game.ContextActionService:BindActionAtPriority(self.actionPrefix.."InstinctV2",function(_,state)
-        if state~=Enum.UserInputState.Begin or self.added.E or game.UserInputService:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
-        local ok,message=pcall(self.activateControl,self,"E")
-        if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
-        return Enum.ContextActionResult.Sink
-    end,false,10003,Enum.KeyCode.E)
     function self:addMissing()
         local count=0
         for _,def in ipairs(self:missing())do if self:addControl(def)then count+=1 end end
@@ -34000,7 +34085,6 @@ function States.new(player)
         self.closed=true
         clearProxyWatchers()
         game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
-        game.ContextActionService:UnbindAction(self.actionPrefix.."InstinctV2")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end
         if self.meleeCombat then self.meleeCombat:close()end
@@ -34024,6 +34108,7 @@ local AvatarTitles = require(script.Parent.AvatarTitles)
 local GameTitles = require(script.Parent.GameTitles)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local TradeActor = require(script.Parent.TradeActor)
+local ClonePeople = require(script.Parent.ClonePeople)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -34331,12 +34416,6 @@ if options.states then
     local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,748,340,32,theme.card)
     clear.Name="ClearRaceStates"
     on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
-    local instinct=makeButton(page,"Haki quan sát V2 · Bật / Tắt (E)",0,795,340,32,theme.purple)
-    instinct.Name="ToggleInstinctV2"
-    on(instinct.MouseButton1Click,function()perform(function()
-        return controller:activateControl("E")and "Đã bật Haki V2 · trang bị dưới HP / Energy"or "Đã tắt Haki V2"
-    end)end)
-    page.CanvasSize=UDim2.fromOffset(0,845)
     on(tabs.states.MouseButton1Click,update);update()
 end
 section(avatarPage,"NGƯỜI CHƠI",0)
@@ -34544,6 +34623,7 @@ state.SetCloneGameTitle=function(key,id)
     persistSettings();return true
 end
 local companionModels={}
+local clonePeople=ClonePeople.new(playerGui)
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
@@ -34558,10 +34638,12 @@ state.GetCompanionProfile=function(index)return settings.companionProfiles[index
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)
-    if not number or number~=number or number&lt;0 or number&gt;9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    if not number or number~=number or number&lt;(profile.team=="Neutral"and -10 or 0)or number&gt;9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên hợp lệ (Neutral cho phép -10)"end
+    local crew=tonumber(profile.crewBounty)
+    if crew and(crew~=crew or crew&lt;0 or crew&gt;9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
-    if previous.sword~=settings.companionProfiles[index].sword and state.RefreshCompanionGear then
+    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
@@ -36918,6 +37000,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
+    clonePeople:close()
     cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()
@@ -37100,8 +37183,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.101", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.101");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.103", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.103");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

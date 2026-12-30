@@ -1178,7 +1178,7 @@ local social = createCloneSocialFeature({
 	getGear=function(index)
 		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
 		local sword=profile.sword or selectedCompanionSwords[index]
-		if index==1 then return {race="Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
+		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
 		if sword and sword~=""then return {sword=sword}end
 	end,
 	onActorModel = function(index,model,shownName)

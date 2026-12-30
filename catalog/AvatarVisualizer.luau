@@ -7,6 +7,7 @@ local AvatarTitles = require(script.Parent.AvatarTitles)
 local GameTitles = require(script.Parent.GameTitles)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local TradeActor = require(script.Parent.TradeActor)
+local ClonePeople = require(script.Parent.ClonePeople)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -314,12 +315,6 @@ if options.states then
     local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,748,340,32,theme.card)
     clear.Name="ClearRaceStates"
     on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
-    local instinct=makeButton(page,"Haki quan sát V2 · Bật / Tắt (E)",0,795,340,32,theme.purple)
-    instinct.Name="ToggleInstinctV2"
-    on(instinct.MouseButton1Click,function()perform(function()
-        return controller:activateControl("E")and "Đã bật Haki V2 · trang bị dưới HP / Energy"or "Đã tắt Haki V2"
-    end)end)
-    page.CanvasSize=UDim2.fromOffset(0,845)
     on(tabs.states.MouseButton1Click,update);update()
 end
 section(avatarPage,"NGƯỜI CHƠI",0)
@@ -527,6 +522,7 @@ state.SetCloneGameTitle=function(key,id)
     persistSettings();return true
 end
 local companionModels={}
+local clonePeople=ClonePeople.new(playerGui)
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
@@ -541,10 +537,12 @@ state.GetCompanionProfile=function(index)return settings.companionProfiles[index
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)
-    if not number or number~=number or number<0 or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    if not number or number~=number or number<(profile.team=="Neutral"and -10 or 0)or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên hợp lệ (Neutral cho phép -10)"end
+    local crew=tonumber(profile.crewBounty)
+    if crew and(crew~=crew or crew<0 or crew>9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
-    if previous.sword~=settings.companionProfiles[index].sword and state.RefreshCompanionGear then
+    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
@@ -2901,6 +2899,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
+    clonePeople:close()
     cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()

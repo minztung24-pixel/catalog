@@ -1,4 +1,5 @@
 local PortableModels = require(script.Parent.PortableModels)
+local AngelV4 = require(script.Parent.AngelV4)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
@@ -66,17 +67,18 @@ function Gear.new(model,random,build,options)
         if choice.race then
         AvatarWearables.stripRaceAccessories(model)
         model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil)
-        local race=PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
+        local race=choice.race=="Angel"and AngelV4.build()or PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
+        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or nil)
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
             if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
-            local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")
+            local body=model:FindFirstChild(item:GetAttribute("RaceBody")or "")or item:GetAttribute("RaceBody")=="UpperTorso"and model:FindFirstChild("Torso")
             local handle=item:FindFirstChild(item:GetAttribute("RaceHandle")or "Handle")
             assert(body and handle,"Clone race attachment unavailable")
             local frame=item:GetAttribute("RaceC0")*item:GetAttribute("RaceC1"):Inverse()
             for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
                 part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.LocalTransparencyModifier=0
-                table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame)})
+                table.insert(self.entries,{part=part,body=body,frame=frame*handle.CFrame:ToObjectSpace(part.CFrame),angel=item:GetAttribute("AngelWing"),level=item:GetAttribute("AngelLevel"),pivot=frame,localFrame=handle.CFrame:ToObjectSpace(part.CFrame)})
             end end
             local idle=item:FindFirstChild("Idle",true)or item.Name=="CyborgWingsV3"and item:FindFirstChildWhichIsA("Animation",true)
             local controller=item:FindFirstChildOfClass("AnimationController")
@@ -183,6 +185,7 @@ function Gear.new(model,random,build,options)
         for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then
             local motor=entry.motor
             local frame=motor and motor.Parent and entry.mountFrame*entry.motorRoot*motor.C0*motor.Transform*motor.C1:Inverse()or entry.frame
+            if entry.angel then frame=entry.pivot*AngelV4.motion(entry.angel,entry.level,os.clock())*entry.localFrame end
             entry.part.CFrame=entry.body.CFrame*frame
         end end
     end

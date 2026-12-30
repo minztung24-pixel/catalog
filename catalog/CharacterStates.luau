@@ -7,7 +7,6 @@ States.V4=RaceV4
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
     {key="J",name="Aura",action="BoundActionBuso",order=3,offset=Vector2.new(107,107),ids={1445}},
-    {key="E",name="Instinct",action="BoundActionKen",order=4,offset=Vector2.new(0,107),ids={1458,1459}},
     {key="R",name="Flash Step",action="BoundActionSoru",order=5,offset=Vector2.new(0,0),ids={1460}},
 }
 States.races={
@@ -280,6 +279,7 @@ function States.new(player)
     end
     function self:missing()return States.missingControls(function(def)return self:owns(def)end,self.added)end
     function self:addControl(def)
+        if def.key=="E"then return false end -- Observation is handled by the native game.
         if self:owns(def)or self.added[def.key]then return false end
         local parent=contextParents();assert(parent,"Wait for the native hotbar")
         local controllers=storage:FindFirstChild("Controllers")
@@ -331,12 +331,6 @@ function States.new(player)
         if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
         return Enum.ContextActionResult.Sink
     end,false,10003,Enum.KeyCode.T,Enum.KeyCode.DPadUp)
-    game.ContextActionService:BindActionAtPriority(self.actionPrefix.."InstinctV2",function(_,state)
-        if state~=Enum.UserInputState.Begin or self.added.E or game.UserInputService:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
-        local ok,message=pcall(self.activateControl,self,"E")
-        if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
-        return Enum.ContextActionResult.Sink
-    end,false,10003,Enum.KeyCode.E)
     function self:addMissing()
         local count=0
         for _,def in ipairs(self:missing())do if self:addControl(def)then count+=1 end end
@@ -724,7 +718,6 @@ function States.new(player)
         self.closed=true
         clearProxyWatchers()
         game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
-        game.ContextActionService:UnbindAction(self.actionPrefix.."InstinctV2")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end
         if self.meleeCombat then self.meleeCombat:close()end

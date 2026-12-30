@@ -1,12 +1,8 @@
-local InstinctV2 = require(script.Parent.InstinctV2)
+-- Observation previews are removed. The native game owns the E key.
 local Controls={}
 function Controls.new(player,raceFor)
-    local self={owned={},vision={},effects={},workers={},cooldowns={}}
+    local self={owned={},effects={},workers={},cooldowns={}}
     local storage=game.ReplicatedStorage
-    local function cleanVision()
-        if self.instinct then self.instinct:reset()end
-        for _,node in ipairs(self.vision)do node:Destroy()end;table.clear(self.vision)
-    end
     function self:activate(key)
         local character=assert(player.Character,"Wait for character")
         local root=assert(character:FindFirstChild("HumanoidRootPart"),"Wait for character")
@@ -16,9 +12,6 @@ function Controls.new(player,raceFor)
             if character:FindFirstChild("HasBuso")then return true end
             own=Instance.new("Folder");own.Name="HasBuso";own:SetAttribute("BloxCatalogOwned",true);own.Parent=character
             self.owned.aura=own;return true
-        elseif key=="E"then
-            if not self.instinct then self.instinct=InstinctV2.new(player)end
-            return self.instinct:toggle()
         elseif key=="R"then
             if os.clock()<(self.cooldowns.R or 0)then return false end
             self.cooldowns.R=os.clock()+3
@@ -68,12 +61,11 @@ function Controls.new(player,raceFor)
         self.cooldowns.T=nil
     end
     function self:reset()
-        cleanVision()
         for _,node in pairs(self.owned)do node:Destroy()end;table.clear(self.owned)
         self:clearRace()
         table.clear(self.cooldowns)
     end
-    function self:close()self:reset();if self.instinct then self.instinct:close()end end
+    self.close=self.reset
     return self
 end
 return Controls

@@ -48,9 +48,13 @@ function Actor.loadAvatar(players,identity,character)
     return model
 end
 function Actor.attachInfo(model,template,profile,displayName)
-    game:GetService("CollectionService"):AddTag(model,"BloxCatalogObservationTarget")
+    local titleColor=profile.titleColor;profile=CompanionProfiles.clean(profile);profile.titleColor=titleColor
     model:SetAttribute("Team",profile.team);model:SetAttribute("BountyHonor",profile.honor)
-    model:SetAttribute("CrewName",profile.crewName or "")
+    model:SetAttribute("CrewName",profile.crewName);model:SetAttribute("CrewBounty",profile.crewBounty)
+    model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or profile.displayName~=""and profile.displayName or displayName or model.Name)
+    model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
+    game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
+    local hasCrew=profile.team=="Pirates"and profile.crewName~=""
     local root=model.HumanoidRootPart
     local plate=template and template:Clone()or Instance.new("BillboardGui")
     local head=model:FindFirstChild("Head")or root
@@ -75,10 +79,10 @@ function Actor.attachInfo(model,template,profile,displayName)
         elseif v:IsA("Frame")then v.Visible=true
         elseif v:IsA("TextLabel")then
             v.RichText=false
-            if v.Name=="Rank"then v.Text=profile.crewName and profile.crewName~=""and profile.crewName or profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
+            if v.Name=="Rank"then v.Text=profile.team=="Marines"and profile.rank or profile.crewName;v.Visible=profile.team=="Marines"or hasCrew;v.TextColor3=Color3.new(1,1,1)
             elseif v.Name=="Bounty"then
-                v.Text=(profile.team=="Pirates"and "Crew Bounty: "or "Honor: ")..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
-                v.Visible=true;v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
+                v.Text=(hasCrew and "Crew Bounty: "or "Honor: ")..tostring(hasCrew and profile.crewBounty or profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+                v.Visible=hasCrew or profile.team=="Marines";v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
             elseif v.Name=="Title"then
                 v.Text=profile.title;v.Visible=profile.title~=""
                 v.TextColor3=profile.titleColor or Color3.fromRGB(255,245,186)
@@ -90,7 +94,7 @@ function Actor.attachInfo(model,template,profile,displayName)
         frame.Position=UDim2.fromScale(0,0);frame.Size=UDim2.fromScale(1,3.333/height)
         local old=frame:FindFirstChild("Logo");if old then old:Destroy()end
         local logo=Instance.new("ImageLabel",frame)
-        logo.Name="Logo";logo.BackgroundTransparency=1;logo.AnchorPoint=Vector2.new(.5,0)
+        logo.Name="Logo";logo.BackgroundTransparency=1;logo.Visible=hasCrew or profile.team=="Marines";logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
         local custom=CompanionProfiles.imageAsset(profile.crewImage)
         logo.Image=custom~=""and custom or profile.team=="Pirates"and "rbxassetid://3025004395"or "rbxassetid://11906397741"
@@ -108,7 +112,7 @@ function Actor.profile(random)
     local level=random:NextInteger(1,3)
     if pirate then
         local flash=random:NextInteger(1,2)==1
-        return {team="Pirates",rank=({"Sea Wanderers","Crimson Sail","Ocean Dawn"})[level],honor=random:NextInteger(3500000,26000000),
+        return {profileVersion=2,team="Pirates",crewName=({"Sea Wanderers","Crimson Sail","Ocean Dawn"})[level],honor=random:NextInteger(3500000,26000000),crewBounty=random:NextInteger(3500000,60000000),
             title=flash and "[The Flash]"or "[God Blade]",titleColor=flash and Color3.fromRGB(175,221,255)or Color3.fromRGB(255,190,255)}
     end
     return {team="Marines",rank=({"Seaman Recruit","Lieutenant Commander","Commander"})[level],

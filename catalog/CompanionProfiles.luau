@@ -28,14 +28,20 @@ function Profiles.imageAsset(value)
 end
 function Profiles.clean(value)
     value=type(value)=="table"and value or {}
+    local team=value.team=="Marines"and "Marines"or value.team=="Neutral"and "Neutral"or "Pirates"
     local honor=tonumber(value.honor)
-    return {team=value.team=="Marines"and "Marines"or "Pirates",
-        honor=honor and honor==honor and math.clamp(math.floor(honor),0,9007199254740991)or 2500000,
-        rank=caption(value.rank,60,"Sea Wanderers"),
-        crewName=caption(value.crewName,60,""),
-        crewImage=Profiles.image(value.crewImage),
-        displayName=caption(value.displayName,60,""),
-        title=caption(value.title,80,""),
+    honor=honor and honor==honor and math.clamp(math.floor(honor),team=="Neutral"and -10 or 0,9007199254740991)or 2500000
+    local legacy=value.profileVersion~=2
+    local crewName=caption(value.crewName,60,"")
+    if legacy and team=="Pirates"and crewName==""then crewName=caption(value.rank,60,"Sea Wanderers")end
+    local rank=caption(value.rank,60,"")
+    if team~="Marines"then rank=""elseif rank==""or rank=="Sea Wanderers"then rank=honor>=2500000 and "Commander"or "Seaman Recruit"end
+    local crewBounty=tonumber(value.crewBounty)
+    return {profileVersion=2,team=team,honor=honor,rank=rank,crewName=crewName,
+        crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
+        crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
+        peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,
+        race=value.race=="Angel"and "Angel"or "Cyborg",
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -50,23 +56,29 @@ function Profiles.mount(parent,api,index,order)
     end
     local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty / Title ▾",0)
     local expanded=false
+    local expandedHeight=660
+    local reflow
     local loadSuggestion
     header.Activated:Connect(function()
-        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and 616 or 32)
+        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
         if expanded and loadSuggestion then loadSuggestion()end
     end)
     local profile=Profiles.clean(api.GetCompanionProfile(index))
-    local pirate=button("Pirates","Hải tặc",40,.5,0)
-    local marine=button("Marines","Hải quân",40,.5,.5)
+    local pirate=button("Pirates","Hải tặc",40,1/3,0)
+    local marine=button("Marines","Hải quân",40,1/3,1/3)
+    local neutral=button("Neutral","Trung lập",40,1/3,2/3)
     local function refresh()
         pirate.BackgroundColor3=profile.team=="Pirates"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
         marine.BackgroundColor3=profile.team=="Marines"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+        neutral.BackgroundColor3=profile.team=="Neutral"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
+        if reflow then reflow()end
     end
     pirate.Activated:Connect(function()profile.team="Pirates";refresh()end)
     marine.Activated:Connect(function()profile.team="Marines";refresh()end)
+    neutral.Activated:Connect(function()profile.team="Neutral";refresh()end)
     local inputs={}
     local titleEdited=false
-    for i,entry in ipairs({{"honor","Bounty / Honor"},{"rank","Cấp bậc / nhóm mặc định"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"},{"crewName","Tên nhóm trên đầu bản sao"},{"crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG trong Workspace"}})do
+    for i,entry in ipairs({{"honor","Bounty / Honor cá nhân"},{"crewBounty","Crew Bounty · Tổng thưởng của nhóm"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"},{"crewName","Tên nhóm trên đầu bản sao"},{"crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG trong Workspace"}})do
         local b=Instance.new("TextBox");b.Name=entry[1];b.Text=tostring(profile[entry[1]])
         b.PlaceholderText=entry[2];b.ClearTextOnFocus=false;b.Position=UDim2.fromOffset(0,80+(i-1)*40)
         b.Size=UDim2.new(1,-4,0,34);b.TextSize=11;b.Font=Enum.Font.Gotham;b.TextColor3=Color3.new(1,1,1)
@@ -124,7 +136,37 @@ function Profiles.mount(parent,api,index,order)
     inputs.crewImage:GetPropertyChangedSignal("Text"):Connect(selection);selection()
     local hint=Instance.new("TextLabel");hint.Name="AdminHint";hint.BackgroundTransparency=1;hint.Text="40M / 50M: mức Admin cho bản sao cục bộ"
     hint.Position=UDim2.fromOffset(0,550);hint.Size=UDim2.new(1,0,0,18);hint.TextSize=10;hint.TextColor3=Color3.fromRGB(178,168,195);hint.Parent=card
-    button("ApplyProfile","Lưu & áp dụng bạn "..index,576).Activated:Connect(function()
+    local footer=584
+    local raceButtons={}
+    if index==1 then
+        local caption=Instance.new("TextLabel");caption.Name="CompanionRaceTitle";caption.Text="Tộc bạn 1"
+        caption.BackgroundTransparency=1;caption.TextSize=11;caption.TextColor3=Color3.fromRGB(210,199,241)
+        caption.TextXAlignment=Enum.TextXAlignment.Left;caption.Position=UDim2.fromOffset(4,footer);caption.Size=UDim2.new(1,-8,0,18);caption.Parent=card
+        for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
+            local choice=button("Race"..entry[1],entry[2],footer+24,.5,(i-1)*.5);raceButtons[entry[1]]=choice
+            choice.Activated:Connect(function()profile.race=entry[1];if reflow then reflow()end end)
+        end
+        footer+=70
+    end
+    local peopleOpen=false
+    local people=button("PeopleOptions","★ People / Bounty-Honor ▾",footer)
+    local function input(name,description,y)
+        local node=Instance.new("TextBox");node.Name=name;node.Text=tostring(profile[name]or "");node.PlaceholderText=description
+        node.ClearTextOnFocus=false;node.Position=UDim2.fromOffset(0,y);node.Size=UDim2.new(1,-4,0,34)
+        node.BackgroundColor3=Color3.fromRGB(41,35,59);node.TextColor3=Color3.new(1,1,1);node.TextSize=11;node.Font=Enum.Font.Gotham;node.Parent=card
+        local tip=Instance.new("TextLabel",node);tip.BackgroundTransparency=1;tip.Text=description;tip.TextSize=9;tip.TextColor3=Color3.fromRGB(178,168,195)
+        tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left
+        inputs[name]=node;return node
+    end
+    local peopleName=input("peopleName","Tên trên bảng · trống = tên bản sao",footer+40)
+    local showRow=button("PeopleVisible","",footer+80)
+    local star=button("PeopleStar","",footer+120)
+    local marineRank=input("rank","Cấp bậc Hải quân · chỉ dùng cho Marines",footer+160)
+    showRow.Activated:Connect(function()profile.peopleVisible=not profile.peopleVisible;reflow()end)
+    star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;reflow()end)
+    people.Activated:Connect(function()peopleOpen=not peopleOpen;reflow()end)
+    local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index,576)
+    apply.Activated:Connect(function()
         local raw=inputs.crewImage.Text:match("^%s*(.-)%s*$")
         if raw~=""and Profiles.image(raw)==""then if api.SetStatus then api.SetStatus("Ảnh nhóm: nhập ID Roblox hoặc tên file PNG/JPG trong Workspace.")end;return end
         if raw~=""and Profiles.imageAsset(raw)==""then if api.SetStatus then api.SetStatus("Không tìm thấy ảnh trong Workspace của trình chạy.")end;return end
@@ -135,6 +177,16 @@ function Profiles.mount(parent,api,index,order)
         updateImage()
         if api.SetStatus then api.SetStatus(ok and "Đã lưu thông số bạn "..index or tostring(why))end
     end)
+    reflow=function()
+        peopleName.Visible=peopleOpen;showRow.Visible=peopleOpen;star.Visible=peopleOpen
+        marineRank.Visible=peopleOpen and profile.team=="Marines"
+        showRow.Text=profile.peopleVisible and "Hiện tên bản sao trong People: BẬT"or "Hiện tên bản sao trong People: TẮT"
+        star.Text=profile.peopleStar and "★ Biểu tượng ngôi sao: BẬT"or "☆ Biểu tượng ngôi sao: TẮT"
+        for race,choice in pairs(raceButtons)do choice.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+        local bottom=footer+40+(peopleOpen and(profile.team=="Marines"and 160 or 120)or 0)
+        apply.Position=UDim2.fromOffset(0,bottom+8);expandedHeight=bottom+48
+        card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
+    end
     refresh();updateImage()
     return card
 end
