@@ -1,4 +1,10 @@
 return function(Shop,Inventory,Prompt)
+    local definition={Index={IdType="Moveset",ItemId=123}}
+    local owned=false;local config={match=function()return {unwrap=function()return definition end}end}
+    local replication={IsOwned={readClient=function(id)assert(id==123);return owned end}}
+    assert(not Shop.ownsPermanent(123,config,replication));owned=true;assert(Shop.ownsPermanent(123,config,replication))
+    definition={Index={IdType="Redeemable"}};config.Query={select=function()return {{Index={IdType="Moveset",ItemId=123},Variant={IsFoundation=true},Moveset={}}}end}
+    assert(Shop.ownsPermanent(999,config,replication),"An owned Permanent uses Equip instead of local Buy")
     local a={id="399",name="Permanent Dragon",category="Permanent"}
     local b={id="1517",name="Permanent Magnet",category="Permanent"}
     local state=Inventory.new();Inventory.setBalance(state,"5000")

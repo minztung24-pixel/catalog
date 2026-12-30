@@ -17,6 +17,7 @@ local FruitModels = require(script.Parent.FruitModels)
 local FruitArchive = require(script.Parent.FruitArchive)
 local AvatarVisualizer = require(script.Parent.AvatarVisualizer)
 local CharacterStates = require(script.Parent.CharacterStates)
+local GiftIndicators = require(script.Parent.GiftIndicators)
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
@@ -115,8 +116,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.99", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.99");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.100", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.100");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -305,7 +306,7 @@ function UI.start()
         gui:SetAttribute("Restoring",restoring)
         if not restoring then gui:SetAttribute("RestoreError",nil)end
     end
-    local shopGifts,shopPurchases,giftHistory,received,givePanel
+    local shopGifts,shopPurchases,giftHistory,received,givePanel,giftIndicators
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local function balanceChanged(message,notificationText,incoming)
         gui:SetAttribute("VisualRobux",state.balance.robux)
@@ -314,6 +315,7 @@ function UI.start()
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
         if giftHistory then giftHistory:refresh()end
+        if giftIndicators then giftIndicators:refresh()end
         if (tab=="Give"and incoming)or tab=="Balance"or tab=="Shop Spin"then render()end
         saveSession()
         if message and (tab~="Give"or incoming)then tell(message)end
@@ -350,7 +352,10 @@ function UI.start()
         end)
         if not ok then tell(tostring(why))end
     end
-    received=ReceivedGifts.new(state,{guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
+    received=ReceivedGifts.new(state,{grant=function(item,commit)
+            local ok,why=Inventory.add(state,item);if not ok then return false,why end
+            commit();return true
+        end,guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
         onChange=function(message)balanceChanged(message,nil,true)end,spin=function(quantity,commit)
             local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
             local wasOpen=controller:IsOpen()
@@ -361,6 +366,7 @@ function UI.start()
         end})
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
+    giftIndicators=GiftIndicators.new(player,state,received,giftHistory)
     givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
         tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,activate=activateIncoming,
         make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()
@@ -416,6 +422,7 @@ function UI.start()
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();shopPurchases:refresh();rolls:refresh()
             if giftHistory then giftHistory:refresh()end
+            if giftIndicators then giftIndicators:refresh()end
             task.wait(0.2)
         end
     end)
@@ -1276,6 +1283,7 @@ function UI.start()
         received:close();givePanel:close()
         rolls:close();shopGifts:close();shopPurchases:close()
         if giftHistory then giftHistory:close()end
+        if giftIndicators then giftIndicators:close()end
         trade:close()
         if nativeDialogue then nativeDialogue:close() end
         if state.native then

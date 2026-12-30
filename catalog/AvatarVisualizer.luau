@@ -314,6 +314,12 @@ if options.states then
     local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,748,340,32,theme.card)
     clear.Name="ClearRaceStates"
     on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
+    local instinct=makeButton(page,"Haki quan sát V2 · Bật / Tắt (E)",0,795,340,32,theme.purple)
+    instinct.Name="ToggleInstinctV2"
+    on(instinct.MouseButton1Click,function()perform(function()
+        return controller:activateControl("E")and "Đã bật Haki V2 · trang bị dưới HP / Energy"or "Đã tắt Haki V2"
+    end)end)
+    page.CanvasSize=UDim2.fromOffset(0,845)
     on(tabs.states.MouseButton1Click,update);update()
 end
 section(avatarPage,"NGƯỜI CHƠI",0)

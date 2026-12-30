@@ -1,8 +1,10 @@
+local InstinctV2 = require(script.Parent.InstinctV2)
 local Controls={}
 function Controls.new(player,raceFor)
     local self={owned={},vision={},effects={},workers={},cooldowns={}}
     local storage=game.ReplicatedStorage
     local function cleanVision()
+        if self.instinct then self.instinct:reset()end
         for _,node in ipairs(self.vision)do node:Destroy()end;table.clear(self.vision)
     end
     function self:activate(key)
@@ -15,20 +17,8 @@ function Controls.new(player,raceFor)
             own=Instance.new("Folder");own.Name="HasBuso";own:SetAttribute("BloxCatalogOwned",true);own.Parent=character
             self.owned.aura=own;return true
         elseif key=="E"then
-            if #self.vision>0 then cleanVision();return false end
-            local tint=Instance.new("ColorCorrectionEffect",workspace.CurrentCamera)
-            tint.Name="BloxCatalogInstinct";tint.Saturation=-.6;table.insert(self.vision,tint)
-            for _,folder in ipairs({workspace:FindFirstChild("Characters"),workspace:FindFirstChild("Enemies")})do
-                if folder then for _,target in ipairs(folder:GetChildren())do
-                    if target~=character and target:FindFirstChildOfClass("Humanoid")then
-                        local highlight=Instance.new("Highlight");highlight.Name="BloxCatalogInstinctTarget"
-                        highlight.Adornee=target;highlight.FillTransparency=.8;highlight.OutlineColor=Color3.fromRGB(200,240,255)
-                        highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;highlight.Parent=workspace.CurrentCamera
-                        table.insert(self.vision,highlight)
-                    end
-                end end
-            end
-            return true
+            if not self.instinct then self.instinct=InstinctV2.new(player)end
+            return self.instinct:toggle()
         elseif key=="R"then
             if os.clock()<(self.cooldowns.R or 0)then return false end
             self.cooldowns.R=os.clock()+3
@@ -83,7 +73,7 @@ function Controls.new(player,raceFor)
         self:clearRace()
         table.clear(self.cooldowns)
     end
-    self.close=self.reset
+    function self:close()self:reset();if self.instinct then self.instinct:close()end end
     return self
 end
 return Controls

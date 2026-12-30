@@ -2,6 +2,7 @@ local AvatarBody = require(script.Parent.AvatarBody)
 local CloneMovement = require(script.Parent.CloneMovement)
 local CloneGear = require(script.Parent.CloneGear)
 local TradeSeats = require(script.Parent.TradeSeats)
+local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local Actor={}
 
 function Actor.opposite(own)
@@ -47,6 +48,9 @@ function Actor.loadAvatar(players,identity,character)
     return model
 end
 function Actor.attachInfo(model,template,profile,displayName)
+    game:GetService("CollectionService"):AddTag(model,"BloxCatalogObservationTarget")
+    model:SetAttribute("Team",profile.team);model:SetAttribute("BountyHonor",profile.honor)
+    model:SetAttribute("CrewName",profile.crewName or "")
     local root=model.HumanoidRootPart
     local plate=template and template:Clone()or Instance.new("BillboardGui")
     local head=model:FindFirstChild("Head")or root
@@ -71,7 +75,7 @@ function Actor.attachInfo(model,template,profile,displayName)
         elseif v:IsA("Frame")then v.Visible=true
         elseif v:IsA("TextLabel")then
             v.RichText=false
-            if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
+            if v.Name=="Rank"then v.Text=profile.crewName and profile.crewName~=""and profile.crewName or profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
             elseif v.Name=="Bounty"then
                 v.Text=(profile.team=="Pirates"and "Crew Bounty: "or "Honor: ")..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
                 v.Visible=true;v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
@@ -88,7 +92,8 @@ function Actor.attachInfo(model,template,profile,displayName)
         local logo=Instance.new("ImageLabel",frame)
         logo.Name="Logo";logo.BackgroundTransparency=1;logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
-        logo.Image=profile.team=="Pirates"and "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=3025004395"or "rbxassetid://11906397741"
+        local custom=CompanionProfiles.imageAsset(profile.crewImage)
+        logo.Image=custom~=""and custom or profile.team=="Pirates"and "rbxassetid://3025004395"or "rbxassetid://11906397741"
     end
     local name=Instance.new("TextLabel",plate);name.Name="DisplayName";name.BackgroundTransparency=1
     name.Position=UDim2.fromScale(0,(statsHeight+.4)/height);name.Size=UDim2.fromScale(1,.6/height)

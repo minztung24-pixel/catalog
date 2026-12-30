@@ -28,8 +28,8 @@ return function(Gifts,Session,Inventory)
     mode="ok";now=110;assert(gifts:claim(row.uid)and row.claimedAt==110)
     assert(not gifts:claim(row.uid)and #gifts:pending()==0)
     local history=gifts:rows("History",{})
-    assert(#history==0 and #gifts:rows("Gifts",{})==0,"A claimed Give gift disappears without becoming an outgoing Shop transaction")
-    assert(#gifts:rows("History",native)==1,"Genuine native history remains untouched")
+    assert(#history==1 and history[1].UID==row.uid and history[1].ClaimedAt==110 and history[1].Message=="Enjoy!"and #gifts:rows("Gifts",{})==0,"A received gift moves to Claimed Gifts after a successful claim")
+    assert(#gifts:rows("History",history)==1,"A projected row must not duplicate on refresh")
     local _,second=gifts:add(identity,10);mode="postCommitError"
     assert(gifts:claim(second.uid)and not gifts:claim(second.uid),"A post-grant UI error must never enable duplicate awards")
     local _,pending=gifts:add(identity,1)
@@ -49,11 +49,11 @@ return function(Gifts,Session,Inventory)
     gifts:resetHistory();assert(#state.receivedGifts==1 and state.receivedGifts[1]==pending)
     assert(not gifts:claim("CatalogReceived_unknown"))
     assert(Gifts.owns("CatalogReceived_unknown")and not Gifts.owns("real"))
-    for _=2,50 do assert(gifts:add(identity,1))end
-    assert(not gifts:add(identity,1)and #gifts:pending()==50)
-    local copy=Gifts.clean(state.receivedGifts);table.insert(copy,copy[1]);assert(#Gifts.clean(copy)==50)
+    for _=2,Gifts.MAX_PENDING do assert(gifts:add(identity,1))end
+    assert(not gifts:add(identity,1)and #gifts:pending()==Gifts.MAX_PENDING)
+    local copy=Gifts.clean(state.receivedGifts);table.insert(copy,copy[1]);assert(#Gifts.clean(copy)==Gifts.MAX_PENDING)
     gifts.busy[pending.uid]=true
-    assert(not gifts:clearAll()and #gifts:pending()==50,"Reset cannot race with an award")
+    assert(not gifts:clearAll()and #gifts:pending()==Gifts.MAX_PENDING,"Reset cannot race with an award")
     gifts.busy[pending.uid]=nil
     state.hiddenGiftEntries.History.nativeClaim=true
     local cleared=Session.snapshot(state,{})
@@ -64,5 +64,11 @@ return function(Gifts,Session,Inventory)
     local clean=Gifts.cleanHidden({Gifts={[1]=true,bad="true",good=true},History=false})
     assert(clean.Gifts.good and not clean.Gifts.bad and not clean.Gifts[1]and next(clean.History)==nil)
     gifts:close();assert(not gifts:add(identity,1)and not gifts:claim(pending.uid))
+    local premiumState=Inventory.new();local committed=false
+    local premium=Gifts.new(premiumState,{guid=function()return "premium"end,now=function()return 100 end,
+        grant=function(item,commit)assert(item.id=="390");commit();committed=true;return true end})
+    local added,row=premium:add(identity,1,nil,390);assert(added and row.itemId==390)
+    assert(#premium:rows("Gifts",{})==1 and premium:claim(row.uid)and committed)
+    assert(#premium:rows("Gifts",{})==0 and #premium:rows("History",{})==1)
     return true
 end

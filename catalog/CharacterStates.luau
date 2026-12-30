@@ -331,6 +331,12 @@ function States.new(player)
         if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
         return Enum.ContextActionResult.Sink
     end,false,10003,Enum.KeyCode.T,Enum.KeyCode.DPadUp)
+    game.ContextActionService:BindActionAtPriority(self.actionPrefix.."InstinctV2",function(_,state)
+        if state~=Enum.UserInputState.Begin or self.added.E or game.UserInputService:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+        local ok,message=pcall(self.activateControl,self,"E")
+        if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
+        return Enum.ContextActionResult.Sink
+    end,false,10003,Enum.KeyCode.E)
     function self:addMissing()
         local count=0
         for _,def in ipairs(self:missing())do if self:addControl(def)then count+=1 end end
@@ -718,6 +724,7 @@ function States.new(player)
         self.closed=true
         clearProxyWatchers()
         game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
+        game.ContextActionService:UnbindAction(self.actionPrefix.."InstinctV2")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end
         if self.meleeCombat then self.meleeCombat:close()end

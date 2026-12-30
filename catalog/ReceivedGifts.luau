@@ -1,6 +1,11 @@
 -- Local incoming-gift simulation. Never sends a gift/claim request to the server.
-local Gifts={PREFIX="CatalogReceived_"}
+local Catalog = require(script.Parent.Catalog)
+local Gifts={PREFIX="CatalogReceived_",MAX_PENDING=1000,MAX_RECORDS=1500}
 local products={[1]=1785,[3]=1786,[10]=1787}
+function Gifts.item(id)
+    local item=Catalog.byId[tostring(id)]
+    return item and item.idType=="Redeemable"and(item.category=="Permanent"or item.category=="Premium")and item or nil
+end
 local function integer(n,max)return type(n)=="number"and n==n and n>=0 and n<=max and n%1==0 end
 local function giftNote(value)
     if type(value)~="string"then return ""end
@@ -29,9 +34,9 @@ function Gifts.clean(rows)
     local result,seen={},{}
     if type(rows)~="table"then return result end
     for i,row in ipairs(rows)do
-        if i>100 then break end
+        if i>Gifts.MAX_RECORDS then break end
         if type(row)=="table"and Gifts.owns(row.uid)and #row.uid<=80 and row.uid:match("^[%w_%-]+$")and not seen[row.uid]
-            and products[row.quantity]==row.itemId and integer(row.userId,9007199254740991)and row.userId>0
+            and(products[row.quantity]==row.itemId or row.quantity==1 and Gifts.item(row.itemId))and integer(row.userId,9007199254740991)and row.userId>0
             and type(row.username)=="string"and #row.username>=3 and #row.username<=20 and row.username:match("^[%w_]+$")
             and integer(row.sentAt,4102444800)and row.sentAt>0
             and (row.claimedAt==nil or integer(row.claimedAt,4102444800)and row.claimedAt>=row.sentAt)then
@@ -58,16 +63,17 @@ function Gifts.new(state,options)
         local rows={};for _,row in ipairs(state.receivedGifts)do if not row.claimedAt then table.insert(rows,row)end end
         return rows
     end
-    function self:add(identity,quantity,message)
+    function self:add(identity,quantity,message,itemId)
         if self.closed then return false,"Give đã đóng."end
         if not products[quantity]then return false,"Chọn x1, x3 hoặc x10."end
-        if #self:pending()>=50 then return false,"Nhận bớt quà trước (tối đa 50 quà chờ)."end
-        local row={uid=Gifts.PREFIX..options.guid(),itemId=products[quantity],quantity=quantity,
+        if itemId and(quantity~=1 or not Gifts.item(itemId))then return false,"Chọn quà Permanent / Premium hợp lệ."end
+        if #self:pending()>=Gifts.MAX_PENDING then return false,"Nhận bớt quà trước (tối đa 1000 quà chờ)."end
+        local row={uid=Gifts.PREFIX..options.guid(),itemId=itemId or products[quantity],quantity=quantity,
             userId=identity and identity.userId,username=identity and identity.username,
             displayName=identity and identity.displayName,sentAt=options.now(),message=giftNote(message)}
         if #Gifts.clean({row})~=1 then return false,"Xác minh tài khoản người gửi trước."end
         table.insert(state.receivedGifts,1,row)
-        while #state.receivedGifts>100 do
+        while #state.receivedGifts>Gifts.MAX_RECORDS do
             for i=#state.receivedGifts,1,-1 do if state.receivedGifts[i].claimedAt then table.remove(state.receivedGifts,i);break end end
         end
         changed("Đã thêm quà x"..quantity.." từ @"..row.username.." · mô phỏng cục bộ.")
@@ -81,13 +87,15 @@ function Gifts.new(state,options)
         if next(self.busy)then return false,"Đang nhận quà, vui lòng đợi."end
         self.busy[uid]=true;changed()
         local committed=false
-        local called,ok,why=pcall(options.spin,row.quantity,function()
+        local grant=products[row.quantity]==row.itemId and options.spin or options.grant
+        if type(grant)~="function"then self.busy[uid]=nil;return false,"Chưa kết nối phần nhận vật phẩm."end
+        local called,ok,why=pcall(grant,products[row.quantity]==row.itemId and row.quantity or Gifts.item(row.itemId),function()
             -- No yield between inventory award and marking this gift claimed.
             row.claimedAt=math.max(row.sentAt,options.now());committed=true
             state.receivedGiftRevision=(state.receivedGiftRevision or 0)+1
         end)
         self.busy[uid]=nil
-        changed(committed and ("Đã nhận & quay x"..row.quantity.." từ @"..row.username)or "Chưa nhận quà: "..tostring(called and why or ok))
+        changed(committed and ("Đã nhận quà từ @"..row.username)or "Chưa nhận quà: "..tostring(called and why or ok))
         return committed,not committed and tostring(called and why or ok)or nil
     end
     function self:rows(category,native)
@@ -95,7 +103,7 @@ function Gifts.new(state,options)
         local hidden=state.hiddenGiftEntries[category]or {}
         for _,row in ipairs(native or {})do if not hidden[row.UID]and not Gifts.owns(row.UID)then table.insert(rows,row)end end
         for _,row in ipairs(state.receivedGifts)do
-            if not hidden[row.uid]and category=="Gifts"and not row.claimedAt then
+            if not hidden[row.uid]and(category=="Gifts"and not row.claimedAt or category=="History"and row.claimedAt)then
                 table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
                     SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
                     Message=row.message~=""and row.message or nil})
