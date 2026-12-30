@@ -1,4 +1,4 @@
--- Catalog v12.98 simulator. Snapshot place version 478.
+-- Catalog v12.99 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -1196,7 +1196,7 @@ function Gifts.new(state,options)
         local hidden=state.hiddenGiftEntries[category]or {}
         for _,row in ipairs(native or {})do if not hidden[row.UID]and not Gifts.owns(row.UID)then table.insert(rows,row)end end
         for _,row in ipairs(state.receivedGifts)do
-            if not hidden[row.uid]and(category=="Gifts"and not row.claimedAt or category=="History"and row.claimedAt)then
+            if not hidden[row.uid]and category=="Gifts"and not row.claimedAt then
                 table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
                     SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
                     Message=row.message~=""and row.message or nil})
@@ -25563,11 +25563,34 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
     end
     return self
 end
-function NativeShop.historyRows(_gifts,nativeRows,_player)
+function NativeShop.outgoingCaption(gift)
+    local function escape(value)return tostring(value):gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;"):gsub('"',"&quot;")end
+    return 'You sent <font color="#55FF55">&lt;'..escape(gift.ItemName)..'&gt;</font> to @'..escape(gift.RecipientName)
+end
+function NativeShop.isOutgoing(uid)return type(uid)=="string"and uid:sub(1,12)=="BloxCatalog_"end
+function NativeShop.outgoingDetails(element,gift,React)
+    local children=table.clone(element.props.children)
+    local sender=children.Sender;local senderChildren=table.clone(sender.props.children)
+    local labels=senderChildren.Labels;local labelChildren=table.clone(labels.props.children)
+    labelChildren.Title=React.cloneElement(labelChildren.Title,{Text=NativeShop.outgoingCaption(gift)})
+    senderChildren.Labels=React.cloneElement(labels,{children=labelChildren})
+    senderChildren.Thumbnail=React.cloneElement(senderChildren.Thumbnail,{Image=gift.RecipientUserId and("rbxthumb://type=AvatarHeadShot&id="..gift.RecipientUserId.."&w=150&h=150")or ""})
+    children.Sender=React.cloneElement(sender,{children=senderChildren})
+    return React.cloneElement(element,{children=children})
+end
+function NativeShop.historyRows(gifts,nativeRows,player,recipientIds)
     local rows={}
     for _,row in ipairs(nativeRows or {})do
         local uid=row.UID
         if not ReceivedGifts.owns(uid)and not(type(uid)=="string"and uid:sub(1,12)=="BloxCatalog_")then table.insert(rows,row)end
+    end
+    for _,gift in ipairs(gifts or {})do
+        local id=tonumber(gift.id)
+        if id and gift.uid and gift.sentAt and gift.cost then
+            table.insert(rows,{UID="BloxCatalog_"..gift.uid,ItemId=id,SenderUserId=player.UserId,SenderName=player.Name,
+                SentAt=gift.sentAt,ClaimedAt=gift.sentAt,IsFailure=false,CatalogOutgoing=true,
+                RecipientName=gift.recipient,RecipientUserId=recipientIds and recipientIds[gift.recipient],ItemName=gift.name})
+        end
     end
     table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt or 0,b.ClaimedAt or b.SentAt or 0;if x~=y then return x>y end;return a.UID<b.UID end)
     return table.freeze(rows)
@@ -25576,7 +25599,8 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
     local self={};local storage=game:GetService("ReplicatedStorage")
     local network,target,original,changed
     local claimTarget,claimOriginal,busyTarget,busyOriginal,claimChanged
-    local caches={}
+    local caches={};local recipientIds,recipientPending={},{}
+    local rowTarget,rowOriginal
     local function restoreClaims()
         if claimTarget and claimOriginal then pcall(hookfunction,claimTarget,claimOriginal)end
         if busyTarget and busyOriginal then pcall(hookfunction,busyTarget,busyOriginal)end
@@ -25609,6 +25633,24 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                     end
                 end
                 assert(changed,"Native History signal unavailable")
+                local React=require(storage.Packages.React)
+                local rowModule=storage.React.Components.GiftClaim.GiftList.GiftRow
+                local details=require(rowModule.Details)
+                local function outgoingDetails(props)
+                    local nativeProps=table.clone(props);local gift=nativeProps.CatalogGift;nativeProps.CatalogGift=nil
+                    return NativeShop.outgoingDetails(details(nativeProps),gift,React)
+                end
+                rowTarget=require(rowModule)
+                rowOriginal=hookfunction(rowTarget,function(props)
+                    local result=rowOriginal(props)
+                    if not active()or not props.Gift or not props.Gift.CatalogOutgoing then return result end
+                    local outer=table.clone(result.props.children);local context=outer.ContextLayer
+                    local inner=table.clone(context.props.children);local detailProps=table.clone(inner.Details.props)
+                    detailProps.CatalogGift=props.Gift
+                    inner.Details=React.createElement(outgoingDetails,detailProps)
+                    outer.ContextLayer=React.cloneElement(context,{children=inner})
+                    return React.cloneElement(result,{children=outer})
+                end)
                 target=network.getEntries
                 original=hookfunction(target,function(category)
                     local native=original(category)
@@ -25618,7 +25660,7 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                     if not saved or saved.base~=native or saved.revision~=current then
                         local rows=native
                         if category=="History"then
-                            rows=NativeShop.historyRows(state.gifts,rows,game:GetService("Players").LocalPlayer)
+                            rows=NativeShop.historyRows(state.gifts,rows,game:GetService("Players").LocalPlayer,recipientIds)
                         end
                         if received then rows=received:rows(category,rows)end
                         saved={base=native,revision=current,rows=rows};caches[category]=saved
@@ -25632,11 +25674,13 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                     end
                     busyTarget=network.getIfClaiming
                     busyOriginal=hookfunction(busyTarget,function(uid)
+                        if NativeShop.isOutgoing(uid)then return false end
                         if ReceivedGifts.owns(uid)then return received.busy[uid]==true end
                         return busyOriginal(uid)
                     end)
                     claimTarget=network.claimAsync
                     claimOriginal=hookfunction(claimTarget,function(uid)
+                        if NativeShop.isOutgoing(uid)then return false end
                         if not ReceivedGifts.owns(uid)then return claimOriginal(uid)end
                         if not active()then return false end
                         if claimChanged then task.defer(function()claimChanged:Fire(uid)end)end
@@ -25649,10 +25693,22 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                 self.ready=true;self.error=nil
             end)
             if not ok then
+                if rowTarget and rowOriginal then pcall(hookfunction,rowTarget,rowOriginal)end;rowTarget=nil;rowOriginal=nil
                 if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
                 restoreClaims();network=nil;changed=nil;self.ready=false;self.error=tostring(why)
             end
         end
+        if network then for _,gift in ipairs(state.gifts or {})do
+            local name=gift.recipient
+            if not recipientIds[name]and not recipientPending[name]then
+                recipientPending[name]=true
+                task.spawn(function()
+                    local ok,id=pcall(function()return game:GetService("Players"):GetUserIdFromNameAsync(name)end)
+                    if self.closed then return end
+                    if ok and type(id)=="number"and id>0 then recipientIds[name]=id;caches={};if changed then changed:Fire("History")end end
+                end)
+            end
+        end end
         if not network and not self.error then self.error="Trình chạy chưa hỗ trợ kết nối Gifts (hookfunction/debug.getupvalues)."end
         local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
         if changed and self.lastRevision~=current then
@@ -25661,6 +25717,7 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
     end
     function self:close()
         self.closed=true;self.ready=false;restoreClaims()
+        if rowTarget and rowOriginal then pcall(hookfunction,rowTarget,rowOriginal)end
         if target and original then pcall(hookfunction,target,original)end
         if changed then changed:Fire("History");changed:Fire("Gifts")end
     end
@@ -36937,8 +36994,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.98", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.98");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.99", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.99");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

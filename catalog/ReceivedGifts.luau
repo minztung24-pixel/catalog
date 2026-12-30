@@ -95,7 +95,7 @@ function Gifts.new(state,options)
         local hidden=state.hiddenGiftEntries[category]or {}
         for _,row in ipairs(native or {})do if not hidden[row.UID]and not Gifts.owns(row.UID)then table.insert(rows,row)end end
         for _,row in ipairs(state.receivedGifts)do
-            if not hidden[row.uid]and(category=="Gifts"and not row.claimedAt or category=="History"and row.claimedAt)then
+            if not hidden[row.uid]and category=="Gifts"and not row.claimedAt then
                 table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
                     SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
                     Message=row.message~=""and row.message or nil})
