@@ -26,6 +26,13 @@ return function(Profiles,Settings)
     click("Bounty40");assert(card.honor.Text=="40000000")
     click("Bounty50");card.crewName.Text="Saved Crew";card.crewImage.Text="3025004395";click("ApplyProfile")
     assert(applied and applied.honor==50000000 and applied.crewName=="Saved Crew"and applied.crewImage=="rbxassetid://3025004395"and applied.sword=="Triple Dark Blade")
+    click("Toggle");assert(card.Size.Y.Offset==616)
+    click("CrewSuggestionChristmas");task.wait(.1)
+    assert(card.crewImage.Text=="preset:christmas"and card.CrewSuggestionChristmas:GetAttribute("Selected"))
+    assert(card.CrewPreview.Image~=""and card.CrewSuggestionChristmas.Thumbnail.Image==card.CrewPreview.Image)
+    click("ApplyProfile");assert(applied.crewImage=="preset:christmas"and applied.crewName=="Saved Crew"and applied.sword=="Triple Dark Blade")
+    local restored=Settings.new({http=game.HttpService,raw=game.HttpService:JSONEncode({version=1,companionProfiles={applied}})})
+    assert(restored.companionProfiles[1].crewImage=="preset:christmas")
     frame:Destroy()
     return true
 end

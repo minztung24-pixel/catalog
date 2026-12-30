@@ -1,3 +1,4 @@
+local CrewImages = require(script.Parent.CrewImages)
 local Profiles={}
 local function caption(value,limit,fallback)
     if type(value)~="string"then return fallback end
@@ -8,6 +9,7 @@ end
 function Profiles.image(value)
     if type(value)~="string"then return ""end
     value=value:match("^%s*(.-)%s*$")
+    local preset=CrewImages.find(value);if preset then return preset.key end
     local id=value:match("^rbxassetid://(%d+)$")or value:match("^(%d+)$")
     if id and #id<=20 and tonumber(id)>0 then return "rbxassetid://"..id end
     if #value<=120 and value:match("^[%w_%-%. ]+%.[Pp][Nn][Gg]$")or #value<=120 and value:match("^[%w_%-%. ]+%.[Jj][Pp][Ee]?[Gg]$")then
@@ -17,6 +19,7 @@ function Profiles.image(value)
 end
 function Profiles.imageAsset(value)
     local image=Profiles.image(value)
+    if CrewImages.find(image)then return CrewImages.resolve(image)end
     if image==""or image:match("^rbxassetid://")then return image end
     if type(getcustomasset)=="function"and type(isfile)=="function"and isfile(image)then
         local ok,result=pcall(getcustomasset,image);if ok then return result end
@@ -47,7 +50,11 @@ function Profiles.mount(parent,api,index,order)
     end
     local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty / Title ▾",0)
     local expanded=false
-    header.Activated:Connect(function()expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and 496 or 32)end)
+    local loadSuggestion
+    header.Activated:Connect(function()
+        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and 616 or 32)
+        if expanded and loadSuggestion then loadSuggestion()end
+    end)
     local profile=Profiles.clean(api.GetCompanionProfile(index))
     local pirate=button("Pirates","Hải tặc",40,.5,0)
     local marine=button("Marines","Hải quân",40,.5,.5)
@@ -78,9 +85,46 @@ function Profiles.mount(parent,api,index,order)
     local function updateImage()preview.Image=Profiles.imageAsset(inputs.crewImage.Text)end
     inputs.crewImage.FocusLost:Connect(updateImage)
     button("PreviewCrewImage","Xem ảnh nhóm",378,.72,.28).Activated:Connect(updateImage)
+    local suggestions=Instance.new("TextLabel");suggestions.Name="CrewSuggestionsTitle";suggestions.Text="Ảnh đề xuất"
+    suggestions.BackgroundTransparency=1;suggestions.TextColor3=Color3.fromRGB(210,199,241);suggestions.TextSize=11
+    suggestions.Font=Enum.Font.GothamMedium;suggestions.TextXAlignment=Enum.TextXAlignment.Left
+    suggestions.Position=UDim2.fromOffset(4,438);suggestions.Size=UDim2.new(1,-8,0,18);suggestions.Parent=card
+    local choice=button("CrewSuggestionChristmas","",462);choice.Size=UDim2.new(1,-4,0,80)
+    choice.BackgroundColor3=Color3.fromRGB(41,35,59)
+    local border=Instance.new("UIStroke",choice);border.Thickness=1
+    local thumbnail=Instance.new("ImageLabel");thumbnail.Name="Thumbnail";thumbnail.BackgroundTransparency=1
+    thumbnail.Position=UDim2.fromOffset(8,8);thumbnail.Size=UDim2.fromOffset(64,64);thumbnail.ScaleType=Enum.ScaleType.Fit;thumbnail.Parent=choice
+    local function choiceText(name,value,y,size)
+        local label=Instance.new("TextLabel");label.Name=name;label.Text=value;label.TextSize=size;label.Font=Enum.Font.Gotham
+        label.TextColor3=Color3.fromRGB(228,220,245);label.TextXAlignment=Enum.TextXAlignment.Left;label.BackgroundTransparency=1
+        label.Position=UDim2.fromOffset(84,y);label.Size=UDim2.new(1,-92,0,20);label.Parent=choice;return label
+    end
+    choiceText("Title",CrewImages.christmas.label,13,12)
+    local suggestionHint=choiceText("Hint","Bấm để chọn ảnh này",40,10)
+    local function selection()
+        local selected=inputs.crewImage.Text==CrewImages.christmas.key
+        border.Color=selected and Color3.fromRGB(164,118,255)or Color3.fromRGB(76,62,111)
+        choice:SetAttribute("Selected",selected)
+    end
+    local loading=false
+    loadSuggestion=function(selectImage)
+        if selectImage then inputs.crewImage.Text=CrewImages.christmas.key;selection()end
+        if loading then return end
+        loading=true;suggestionHint.Text="Đang tải ảnh…"
+        task.spawn(function()
+            local asset,why=CrewImages.resolve(CrewImages.christmas.key)
+            loading=false;if not card.Parent then return end
+            thumbnail.Image=asset
+            suggestionHint.Text=asset~=""and "Bấm chọn · Lưu & áp dụng"or "Chưa tải được · Bấm thử lại"
+            if inputs.crewImage.Text==CrewImages.christmas.key then preview.Image=asset end
+            if asset==""and selectImage and api.SetStatus then api.SetStatus(tostring(why))end
+        end)
+    end
+    choice.Activated:Connect(function()loadSuggestion(true)end)
+    inputs.crewImage:GetPropertyChangedSignal("Text"):Connect(selection);selection()
     local hint=Instance.new("TextLabel");hint.Name="AdminHint";hint.BackgroundTransparency=1;hint.Text="40M / 50M: mức Admin cho bản sao cục bộ"
-    hint.Position=UDim2.fromOffset(0,434);hint.Size=UDim2.new(1,0,0,18);hint.TextSize=10;hint.TextColor3=Color3.fromRGB(178,168,195);hint.Parent=card
-    button("ApplyProfile","Lưu & áp dụng bạn "..index,458).Activated:Connect(function()
+    hint.Position=UDim2.fromOffset(0,550);hint.Size=UDim2.new(1,0,0,18);hint.TextSize=10;hint.TextColor3=Color3.fromRGB(178,168,195);hint.Parent=card
+    button("ApplyProfile","Lưu & áp dụng bạn "..index,576).Activated:Connect(function()
         local raw=inputs.crewImage.Text:match("^%s*(.-)%s*$")
         if raw~=""and Profiles.image(raw)==""then if api.SetStatus then api.SetStatus("Ảnh nhóm: nhập ID Roblox hoặc tên file PNG/JPG trong Workspace.")end;return end
         if raw~=""and Profiles.imageAsset(raw)==""then if api.SetStatus then api.SetStatus("Không tìm thấy ảnh trong Workspace của trình chạy.")end;return end
