@@ -48,10 +48,12 @@ function Actor.loadAvatar(players,identity,character)
     return model
 end
 function Actor.attachInfo(model,template,profile,displayName)
-    local titleColor=profile.titleColor;profile=CompanionProfiles.clean(profile);profile.titleColor=titleColor
+    local titleColor,nameColor=profile.titleColor,profile.nameColor;profile=CompanionProfiles.clean(profile);profile.titleColor=titleColor
+    local shownName=profile.displayName~=""and profile.displayName or displayName or model:GetAttribute("DisplayName")or model.Name
+    model:SetAttribute("DisplayName",shownName)
     model:SetAttribute("Team",profile.team);model:SetAttribute("BountyHonor",profile.honor)
     model:SetAttribute("CrewName",profile.crewName);model:SetAttribute("CrewBounty",profile.crewBounty)
-    model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or profile.displayName~=""and profile.displayName or displayName or model.Name)
+    model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or shownName)
     model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
     game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
     local hasCrew=profile.team=="Pirates"and profile.crewName~=""
@@ -102,8 +104,8 @@ function Actor.attachInfo(model,template,profile,displayName)
     local name=Instance.new("TextLabel",plate);name.Name="DisplayName";name.BackgroundTransparency=1
     name.Position=UDim2.fromScale(0,(statsHeight+.4)/height);name.Size=UDim2.fromScale(1,.6/height)
     name.Font=Enum.Font.SourceSans;name.RichText=false;name.TextScaled=true;name.TextStrokeTransparency=.5
-    name.Text=displayName or model:GetAttribute("DisplayName")or ""
-    name.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
+    name.Text=shownName
+    name.TextColor3=typeof(nameColor)=="Color3"and nameColor or profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
     plate.Parent=root
     return plate
 end

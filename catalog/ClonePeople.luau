@@ -1,6 +1,53 @@
 -- Companion rows live in the game's existing list; no Player instances are created.
 local People={}
 local tag="BloxCatalogPeopleEntry"
+function People.makeStar(parent)
+    -- Five-point outline and three trailing streaks match the requested shooting-star badge.
+    local icon=Instance.new("Frame");icon.Name="Star";icon.BackgroundTransparency=1
+    icon.Size=UDim2.fromOffset(20,20);icon:SetAttribute("Shape","ShootingStar");icon.Parent=parent
+    local function line(name,a,b)
+        local delta=b-a;local node=Instance.new("Frame");node.Name=name;node.BorderSizePixel=0
+        node.BackgroundColor3=Color3.new(1,1,1);node.AnchorPoint=Vector2.new(.5,.5)
+        node.Position=UDim2.fromOffset((a.X+b.X)/2,(a.Y+b.Y)/2)
+        node.Size=UDim2.fromOffset(delta.Magnitude,1.6);node.Rotation=math.deg(math.atan2(delta.Y,delta.X))
+        node.Parent=icon;Instance.new("UICorner",node).CornerRadius=UDim.new(0,1)
+    end
+    local points={}
+    for i=0,9 do
+        local angle=-math.pi/2+i*math.pi/5;local radius=i%2==0 and 6.7 or 3.1
+        points[i+1]=Vector2.new(13.2+math.cos(angle)*radius,7+math.sin(angle)*radius)
+    end
+    for i=1,10 do line("StarEdge"..i,points[i],points[i%10+1])end
+    line("Streak1",Vector2.new(.5,17),Vector2.new(7,9))
+    line("Streak2",Vector2.new(4,19),Vector2.new(10,12))
+    line("Streak3",Vector2.new(1,11),Vector2.new(5.5,6))
+    return icon
+end
+function People.styleRow(row,offset)
+    local sample
+    for _,node in ipairs(offset:GetDescendants())do
+        if node.Name:match("^PlayerEntry_")and node:IsA("GuiObject")then sample=node;break end
+    end
+    row.BackgroundTransparency=sample and sample.BackgroundTransparency or 1
+    if sample then row.BackgroundColor3=sample.BackgroundColor3 end
+    local padding=34
+    if sample then
+        for _,node in ipairs(sample:GetDescendants())do
+            if node:IsA("TextLabel")and(node.Name=="PlayerName"or node.Name=="PlayerStatDisplay")then
+                local label=row[node.Name]
+                label.FontFace=node.FontFace;label.TextSize=node.TextSize;label.TextColor3=node.TextColor3
+                label.TextXAlignment=node.TextXAlignment;label.TextYAlignment=node.TextYAlignment
+                if node.Name=="PlayerName"then
+                    local measured=node.AbsolutePosition.X-sample.AbsolutePosition.X
+                    if measured>=24 and measured<=60 then padding=measured end
+                end
+            end
+        end
+    end
+    row.PlayerName.Position=UDim2.fromOffset(padding,0)
+    row.PlayerName.Size=UDim2.new(1,-padding-68,1,0)
+    row.Star.Position=UDim2.new(0,padding-27,.5,-10)
+end
 function People.short(value)
     local n=tonumber(value)or 0
     local unit,divisor="",1
@@ -10,9 +57,10 @@ function People.short(value)
     local number=string.format(divisor==1 and "%.0f"or "%.1f",n/divisor):gsub("%.0$","")
     return number..unit
 end
-function People.new(gui)
+function People.new(gui,targets)
     local self={rows={},writes={},closed=false}
     local collection=game:GetService("CollectionService")
+    targets=targets or function()return collection:GetTagged(tag)end
     local function write(node,key,value)
         local props=self.writes[node];if not props then props={};self.writes[node]=props end
         local previous=props[key]
@@ -37,7 +85,7 @@ function People.new(gui)
         local offset=screen and screen:FindFirstChild("OffsetUndoFrame",true)
         local valid={};local totals={};local count=0
         if offset then
-            for _,model in ipairs(collection:GetTagged(tag))do
+            for _,model in ipairs(targets())do
                 if model:IsDescendantOf(workspace)and model:GetAttribute("PeopleVisible")~=false then
                     local team=model:GetAttribute("Team")or "Pirates"
                     local group=offset:FindFirstChild("TeamList_"..team)
@@ -47,17 +95,16 @@ function People.new(gui)
                         if not row or row.Parent~=group then
                             if row then row:Destroy()end
                             row=Instance.new("Frame");row.Name="BloxCatalogCloneRow";row:SetAttribute("BloxCatalogOwned",true)
-                            row.BorderSizePixel=0;row.BackgroundColor3=Color3.fromRGB(30,34,40);row.BackgroundTransparency=.35
+                            row.BorderSizePixel=0;row.BackgroundTransparency=1
                             row.Size=UDim2.new(1,0,0,40);row.LayoutOrder=100+count
                             text(row,"PlayerName","",30,-98)
                             local stat=text(row,"PlayerStatDisplay","",0,0);stat.Position=UDim2.new(1,-64,0,0);stat.Size=UDim2.fromOffset(64,40)
-                            local star=text(row,"Star","★",8,0);star.Size=UDim2.fromOffset(20,40);star.TextSize=19
+                            People.makeStar(row)
                             row.Parent=group;self.rows[model]=row
                         end
                         local star=model:GetAttribute("PeopleStar")==true
                         row.Star.Visible=star
-                        row.PlayerName.Position=UDim2.fromOffset(star and 30 or 10,0)
-                        row.PlayerName.Size=UDim2.new(1,star and -98 or -78,1,0)
+                        People.styleRow(row,offset)
                         row.PlayerName.Text=model:GetAttribute("PeopleName")or model:GetAttribute("DisplayName")or model.Name
                         local honor=model:GetAttribute("BountyHonor")or 0
                         row.PlayerStatDisplay.Text=People.short(honor)

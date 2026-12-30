@@ -217,12 +217,12 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1570)
-        page.ScrollingDirection=Enum.ScrollingDirection.Y
+        page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,id=="states"and 804 or 820)
-        page.ScrollingDirection=Enum.ScrollingDirection.Y
+        page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
         usernameBox:ReleaseFocus(false)
@@ -531,7 +531,10 @@ local function refreshCompanionProfile(index)
     local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
     entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
     local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
-    TradeActor.attachInfo(entry.model,template,profile,profile.displayName~=""and profile.displayName or entry.name)
+    local shownName=profile.displayName~=""and profile.displayName or entry.name
+    profile.nameColor=developerNameplate:NameColor("friend"..index)
+    TradeActor.attachInfo(entry.model,template,profile,shownName)
+    developerNameplate:Attach(entry.model,"friend"..index,nil,shownName)
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
 state.SetCompanionProfile=function(index,profile)
@@ -619,8 +622,7 @@ state.SetDeveloperCompanionModel=function(index,model,shownName)
     local key="friend"..tostring(index)
     companionModels[index]=model and {model=model,name=shownName}or nil
     refreshCompanionProfile(index)
-    if model then developerNameplate:Attach(model,key,nil,shownName)
-    else developerNameplate:Detach(key) end
+    if not model then developerNameplate:Detach(key)end
 end
 state.GetDeveloperCompanionStyle=function(index)
     return settings.companionTitles[index]
@@ -629,6 +631,7 @@ state.SetDeveloperCompanionStyle=function(index,style)
     if index~=1 and index~=2 then return end
     developerNameplate:SetCompanionStyle(index,style)
     settings.companionTitles[index]=style
+    refreshCompanionProfile(index)
     persistSettings()
 end
 state.GetCompanionPreferences=function(index)

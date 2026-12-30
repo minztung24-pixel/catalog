@@ -50,6 +50,11 @@ return function(Actor)
     assert(plate.StudsOffsetWorldSpace.Y-plate.Size.Y.Scale/2>head.Size.Y/2,"The whole group stays above the head")
     assert(plate.Frame.Visible and plate.Frame.Rank.Visible and plate.Frame.Rank.Text=="Commander"and plate.Frame.Title.Visible)
     assert(not frame.Visible,"Leave the real player's information untouched")
+    plate:Destroy()
+    local color=Color3.fromRGB(132,215,255)
+    local named=Actor.attachInfo(avatar,template,{profileVersion=2,team="Pirates",displayName="Zenith_VFX",crewName="VFX",crewBounty=50000000,honor=50000000,nameColor=color},"Old Name")
+    assert(named.DisplayName.Text=="Zenith_VFX"and named.DisplayName.TextColor3==color)
+    assert(named.Frame.Rank.Text=="VFX"and avatar:GetAttribute("PeopleName")=="Zenith_VFX"and avatar:GetAttribute("DisplayName")=="Zenith_VFX","Crew text cannot replace the person's name")
     avatar:Destroy();template:Destroy();native:Destroy();nativeRoot:Destroy()
     local teams={}
     for seed=1,40 do

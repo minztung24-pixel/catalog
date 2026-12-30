@@ -264,6 +264,11 @@ local function createDeveloperNameplate(api)
 		return enabled
 	end
 
+    function feature:NameColor(key)
+        local style=companionStyles[key]
+        return palette[style and style.color or colorKey].text
+    end
+
 	function feature:Attach(model, key, visualModel, nameOverride)
 		if destroyed then
 			return nil

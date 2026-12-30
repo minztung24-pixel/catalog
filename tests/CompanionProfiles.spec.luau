@@ -27,6 +27,12 @@ return function(Profiles,Settings)
     local function click(name)
         for _,c in ipairs(getconnections(card[name].Activated))do if c.Function then c.Function()end end
     end
+    assert(card.RaceAngel.Position.Y.Offset<card.displayName.Position.Y.Offset and card.ApplyProfile.Position.Y.Offset<card.displayName.Position.Y.Offset)
+    assert(not card:FindFirstChild("rank"),"Crew settings are not a rank editor")
+    card.displayName.Text="Zenith_VFX";card.crewName.Text="VFX"
+    for _,c in ipairs(getconnections(card.displayName.FocusLost))do if c.Function then c.Function(false)end end
+    assert(applied.displayName=="Zenith_VFX"and applied.crewName=="VFX","Leaving the name field immediately applies the full name")
+    click("RaceAngel");assert(applied.race=="Angel","Race selection applies without reaching a hidden Save button")
     click("Bounty40");assert(card.honor.Text=="40000000")
     click("Bounty50");card.crewName.Text="Saved Crew";card.crewImage.Text="3025004395";click("ApplyProfile")
     assert(applied and applied.honor==50000000 and applied.crewName=="Saved Crew"and applied.crewImage=="rbxassetid://3025004395"and applied.sword=="Triple Dark Blade")
