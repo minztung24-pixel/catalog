@@ -3,7 +3,8 @@ local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value>=0 and value<=max and value%1==0 end
 function Session.snapshot(state,flags)
     local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
-        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={},receivedGifts=ReceivedGifts.clean(state.receivedGifts)}
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={},receivedGifts=ReceivedGifts.clean(state.receivedGifts),
+        hiddenGiftEntries=ReceivedGifts.cleanHidden(state.hiddenGiftEntries)}
     for i,gift in ipairs(state.gifts or {})do
         if i>50 then break end
         table.insert(data.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
@@ -21,6 +22,7 @@ end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
     state.receivedGifts=ReceivedGifts.clean(data.receivedGifts)
+    state.hiddenGiftEntries=ReceivedGifts.cleanHidden(data.hiddenGiftEntries)
     if type(data.gifts)=="table"then
         state.gifts={};local seen={}
         for i,gift in ipairs(data.gifts)do

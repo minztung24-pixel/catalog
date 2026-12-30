@@ -88,7 +88,7 @@ class BuildCatalogTests(unittest.TestCase):
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
                    for name in ("PortableCyborg", "CyborgAttachments", "PortableDual", "PortableTriple", "CompanionProfiles", "ReceivedGifts", "GivePanel", "NativeCombatData", "NativeWeaponPoses", "SessionSettings", "Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "LightningPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
-        for name in ("GameTitleData", "GameTitles", "CloneTitlePicker"):
+        for name in ("GameTitleData", "GameTitles", "CloneTitlePicker", "CompanionSwordPicker", "TradeSeats"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
@@ -99,6 +99,7 @@ class BuildCatalogTests(unittest.TestCase):
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
         self.assertIn("MagnetPreview", names)
+        self.assertIn("CompanionSwordPicker", names)
         self.assertIn("FrostboundPreview", names)
         self.assertTrue({"GameTitleData", "GameTitles", "CloneTitlePicker"}.issubset(names))
         self.assertIn("FrostboundWorld", names)

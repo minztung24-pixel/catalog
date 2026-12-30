@@ -6,7 +6,8 @@ function Profiles.clean(value)
         honor=honor and honor==honor and math.clamp(math.floor(honor),0,9007199254740991)or 2500000,
         rank=type(value.rank)=="string"and value.rank:sub(1,60)or "Sea Wanderers",
         displayName=type(value.displayName)=="string"and value.displayName:sub(1,60)or "",
-        title=type(value.title)=="string"and value.title:sub(1,80)or ""}
+        title=type(value.title)=="string"and value.title:sub(1,80)or "",
+        sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
     if not api or not api.GetCompanionProfile then return end
@@ -41,8 +42,9 @@ function Profiles.mount(parent,api,index,order)
         tip.BackgroundTransparency=1;tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left;tip.Parent=b
         if entry[1]=="title"then b:GetPropertyChangedSignal("Text"):Connect(function()titleEdited=true end)end
     end
-    button("ApplyProfile","Áp dụng thông số bạn "..index,246).Activated:Connect(function()
+    button("ApplyProfile","Áp dụng thông số bạn "..index,240).Activated:Connect(function()
         for key,input in pairs(inputs)do profile[key]=input.Text end
+        profile.sword=api.GetCompanionProfile(index).sword
         if not titleEdited then profile.title=api.GetCompanionProfile(index).title end
         local ok,why=api.SetCompanionProfile(index,profile)
         if api.SetStatus then api.SetStatus(ok and "Đã cập nhật thông số bạn "..index or tostring(why))end

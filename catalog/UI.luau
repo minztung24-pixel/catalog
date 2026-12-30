@@ -115,8 +115,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.91", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.91");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.98", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.98");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -307,16 +307,16 @@ function UI.start()
     end
     local shopGifts,shopPurchases,giftHistory,received,givePanel
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
-    local function balanceChanged(message,notificationText)
+    local function balanceChanged(message,notificationText,incoming)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
         gui:SetAttribute("VisualPlusDiscount",state.balance.plusDiscount)
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
         if giftHistory then giftHistory:refresh()end
-        if tab=="Give"or tab=="Balance"or tab=="Shop Spin"then render()end
+        if (tab=="Give"and incoming)or tab=="Balance"or tab=="Shop Spin"then render()end
         saveSession()
-        if message then tell(message)end
+        if message and (tab~="Give"or incoming)then tell(message)end
         if notificationText then
             local balance=state.balance
             displayNotification(notificationText,"GiftNotificationStatus",function()return state.balance==balance and balance.applied end)
@@ -325,17 +325,33 @@ function UI.start()
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
     shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
-        return sourceFor(item)or fruitModels:load(item)
+          return fruitModels:load(item)or sourceFor(item)
     end)
-    local function openReceivedGifts()
+    local function activateIncoming()
         local ok,why=pcall(function()
-            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            local cancelled,message=rolls:cancelPurchase();assert(cancelled,message)
+            shopGifts:cancel(false,true);shopPurchases:cancel()
+            NativeShop.closeOutgoing(playerGui)
+            NativeGacha.closeShop()
+        end)
+        if not ok then return false,"Chưa đóng được cửa mua/gửi quà: "..tostring(why)end
+        return true
+    end
+    local function openReceivedGifts()
+        local active,message=activateIncoming()
+        if not active then tell(message);return end
+        if giftHistory then
+            giftHistory:refresh()
+            if not giftHistory.ready then tell(giftHistory.error or "Gifts chưa sẵn sàng.");return end
+        end
+        local ok,why=pcall(function()
+            local controller=require(game:GetService("ReplicatedStorage").Controllers.UI.GiftClaimWindow)
             NativeShop.present(controller.Open,controller)
         end)
         if not ok then tell(tostring(why))end
     end
     received=ReceivedGifts.new(state,{guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
-        onChange=balanceChanged,spin=function(quantity,commit)
+        onChange=function(message)balanceChanged(message,nil,true)end,spin=function(quantity,commit)
             local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
             local wasOpen=controller:IsOpen()
             if wasOpen then NativeShop.present(controller.Close,controller)end
@@ -346,8 +362,10 @@ function UI.start()
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
     givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
-        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,
-        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()giftHistory:reset()end})
+        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,activate=activateIncoming,
+        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()
+            local ok,why=giftHistory:reset();if not ok then tell(why)end
+        end})
     rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
@@ -660,6 +678,10 @@ function UI.start()
         table.insert(navigation,"Give")
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
+                if key=="Give"then
+                    local ok,why=activateIncoming();if not ok then tell(why);return end
+                    tell("Xác minh người gửi rồi thêm quà cho mình.")
+                end
                 if key == "Avatar" then closeModal() end
                 tab = key; category = key == "Visual" and "Swords" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()

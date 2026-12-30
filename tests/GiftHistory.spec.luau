@@ -7,8 +7,8 @@ return function(Shop,Inventory,Session)
     local player={UserId=123,Name="Own_User"}
     local original={{UID="real",ItemId=399,SentAt=1,ClaimedAt=1}}
     local rows=Shop.historyRows(state.gifts,original,player)
-    assert(#rows==2 and #original==1 and rows[1].Message:find("Bot_123",1,true))
-    assert(rows[1].UID:match("^BloxCatalog_")and rows[2]==original[1])
+    assert(#rows==1 and #original==1 and rows[1]==original[1],"Outgoing purchases do not belong in native Claimed Gifts")
+    assert(#Shop.historyRows(state.gifts,{{UID="CatalogReceived_old",ClaimedAt=1},{UID="BloxCatalog_old",ClaimedAt=1},original[1]},player)==1,"Drop stale generated rows before projecting current received gifts")
     local snapshot=Session.snapshot(state,{})
     state.gifts[1].recipient="Changed_123"
     local restored=Inventory.new();Session.restore(snapshot,restored,{}, {})

@@ -1,4 +1,4 @@
-return function(NativeTrade, NativeItems)
+return function(NativeTrade, NativeItems, TradeSeats)
     local pg=Instance.new("Folder")
     local main=Instance.new("ScreenGui",pg);main.Name="Main"
     local source=Instance.new("Frame",main);source.Name="Trade";source.Visible=true
@@ -70,7 +70,7 @@ return function(NativeTrade, NativeItems)
         assert(binding.root.Container["1"].TextLabel.Text=="Applied Display"and binding.root.Container["2"].TextLabel.Text=="Opponent Display","Overwrite both copied native labels with current Display Names")
         assert(binding.gui.InputShield.BackgroundTransparency==1 and not binding.gui.InputShield.Active
             and not binding.gui.InputShield:IsA("GuiButton"),"Outside world input must reach the camera")
-        assert(binding.music and binding.music.SoundId=="rbxassetid://9165268097"and binding.music.Looped,"Use the native Trade track")
+        assert(not binding.music and not binding.ownsMusic,"Preview does not start a separate music asset")
         assert(NativeTrade.borderSize(0)==2 and NativeTrade.borderSize(250)==24 and NativeTrade.borderSize(1000)==90,"Border follows the native loudness curve")
         assert(binding.root.Size==source.Size and binding.root.Position==source.Position and binding.root.AnchorPoint==source.AnchorPoint,"Keep the native Trade geometry unchanged")
         assert(NativeTrade.evaluate({{{price=100,reducer=.3,special=true}},{{price=70,reducer=0}}}).limitPercent==70,
@@ -95,12 +95,12 @@ return function(NativeTrade, NativeItems)
         local currentGui=binding.gui
         assert(binding:cancel(2)and binding.gui==currentGui and binding.phase=="Open"and binding.remaining==0)
         assert(binding.ready[1]and not binding.ready[2]and #binding.offers[1]==2 and #binding.offers[2]==2,"Cancel only withdraws that side's Ready; keep both offers")
-        assert(binding.music==music and music.IsPlaying,"Cancel keeps the open Trade music")
+        assert(binding.music==music,"Cancel preserves the current audio source")
         binding:step(20);assert(binding.phase=="Open","Cancelled readiness cannot complete later")
         assert(binding:accept(2)and binding.phase=="Countdown")
         binding:endTrade();binding:step(20)
         assert(binding.phase=="Cancelled"and not binding.gui,"Cancel must stop the countdown")
-        assert(not music.IsPlaying and not binding.music,"Cancel stops preview music")
+        assert(not binding.music,"Cancel releases the preview audio reference")
         assert(quantity[1]==2 and quantity[2]==1,"Preview never writes inventory")
         assert(binding:open());assert(binding:add(1,"1")and binding:add(2,"2"))
         assert(not binding:accept(1),"Block values differing by more than 40 percent")
@@ -112,7 +112,7 @@ return function(NativeTrade, NativeItems)
         binding:endTrade();quantity[1]=2
         assert(binding:open());assert(binding:add(1,"1")and binding:add(2,"1"))
         assert(binding:accept(1)and binding:accept(2));music=binding.music;binding:step(10)
-        assert(binding.phase=="Completed"and not binding.gui and quantity[1]==2 and not music.IsPlaying)
+        assert(binding.phase=="Completed"and not binding.gui and quantity[1]==2 and not binding.music)
         assert(binding.completedCount==1 and notices[#notices]=="Trade completed (1/5).\nCheck your Inventory.")
         assert(colors[#colors]=="Green")
         for count=2,6 do
@@ -164,23 +164,40 @@ return function(NativeTrade, NativeItems)
         local stateChanged=Instance.new("BindableEvent")
         local died=Instance.new("BindableEvent")
         local removing=Instance.new("BindableEvent")
-        local seated={SeatPart={},StateChanged=stateChanged.Event,Died=died.Event,GetPropertyChangedSignal=function()return seatChanged.Event end}
-        local owner={Character={FindFirstChildOfClass=function()return seated end},CharacterRemoving=removing.Event}
+        local nativeSeat=Instance.new("Seat",pg)
+        local seated={SeatPart=nativeSeat,Sit=false,StateChanged=stateChanged.Event,Died=died.Event,GetPropertyChangedSignal=function()return seatChanged.Event end}
+        local owner={Character={FindFirstChildOfClass=function()return seated end,HasTag=function()return false end},CharacterRemoving=removing.Event}
         local lifecycle=NativeTrade.new(pg,inventory,nil,hud,owner)
         assert(lifecycle:setPartner("Seat_User")and lifecycle:open())
         seated.SeatPart=nil;seatChanged:Fire();task.wait()
         assert(not lifecycle.gui and lifecycle.phase=="Cancelled","Leaving the chair ends the whole Trade")
         assert(lifecycle:open());stateChanged:Fire(Enum.HumanoidStateType.Running,Enum.HumanoidStateType.Jumping);task.wait()
         assert(not lifecycle.gui,"Jumping ends Trade even when opened while standing")
-        lifecycle:close();seatChanged:Destroy();stateChanged:Destroy();died:Destroy();removing:Destroy()
-        local native=make("Sound",source,"NativeMusic");native.SoundId="rbxassetid://9165268097";native.Volume=0;native:Play()
-        assert(binding:open()and binding.music==native and not binding.ownsMusic,"Reuse music from an active real trade")
-        binding:endTrade();assert(native.IsPlaying,"A preview must not stop an ongoing real trade's music");native:Stop();native:Destroy()
+        lifecycle:close();nativeSeat:Destroy();seatChanged:Destroy();stateChanged:Destroy();died:Destroy();removing:Destroy()
+        local serverCharacter=Instance.new("Model")
+        local serverHumanoid=Instance.new("Humanoid",serverCharacter);serverHumanoid.Sit=true
+        local serverSeat=Instance.new("Part",pg);serverSeat:AddTag("ServerSeat");serverSeat:SetAttribute("ServerSeatOccupant",4242)
+        local serverRemoving=Instance.new("BindableEvent")
+        local serverOwner={UserId=4242,Character=serverCharacter,CharacterRemoving=serverRemoving.Event}
+        local currentSeat=TradeSeats.current
+        TradeSeats.current=function(player)return player==serverOwner and serverSeat or currentSeat(player)end
+        local serverBinding=NativeTrade.new(pg,inventory,nil,hud,serverOwner)
+        local serverOk,serverWhy=xpcall(function()
+            assert(serverBinding:setPartner("Server_Seat_User")and serverBinding:open())
+            assert(not serverHumanoid.SeatPart,"Exercise the custom server seat path")
+            serverSeat:SetAttribute("ServerSeatOccupant",nil);task.wait()
+            assert(not serverBinding.gui and serverBinding.phase=="Cancelled","Releasing a custom ServerSeat closes local Trade")
+        end,debug.traceback)
+        TradeSeats.current=currentSeat;serverBinding:close();serverCharacter:Destroy();serverSeat:Destroy();serverRemoving:Destroy()
+        assert(serverOk,serverWhy)
+        local native=make("Sound",source,"NativeMusic")
+        assert(binding:open()and not binding.music and not binding.ownsMusic,"An inactive native source is not started by the preview")
+        binding:endTrade();assert(native.Parent==source,"A preview leaves the native audio source intact");native:Destroy()
         assert(binding:open());music=binding.music;binding.gui:Destroy();task.wait()
-        assert(not binding.gui and not music.IsPlaying,"External UI destruction also stops preview audio")
+        assert(not binding.gui and not binding.music,"External UI destruction releases the audio reference")
         assert(binding:open());for _=1,4 do assert(binding:add(2,"1"))end
         assert(not binding:add(2,"2"),"Each side has four slots")
-        music=binding.music;binding:close();assert(not binding:open()and source.Visible and not music.IsPlaying)
+        music=binding.music;binding:close();assert(not binding:open()and source.Visible and not binding.music)
     end)
     binding:close();pg:Destroy()
     assert(ok,why)

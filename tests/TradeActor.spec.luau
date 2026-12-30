@@ -21,6 +21,7 @@ return function(Actor)
     local finished,fullBlend=Actor.sitFrame(approach,seated,1)
     assert(finished==seated and fullBlend==1)
     assert(Actor.departure(0)=="Jumping"and Actor.departure(.8)=="Leaving"and Actor.departure(3)=="Idle","Finish Trade by jumping, taking a few steps and staying in the world")
+    assert(Actor.departure(.75,6/36)=="Leaving"and Actor.departure(.9,6/36)=="Idle","Departure uses the same native travel speed")
     local native=Instance.new("HumanoidDescription")
     local nativeRoot=Instance.new("Part");nativeRoot.Size=Vector3.new(3,3,1.5)
     local humanoid={RigType=Enum.HumanoidRigType.R15,GetAppliedDescription=function()return native:Clone()end}
@@ -67,6 +68,13 @@ return function(Actor)
         m:Destroy()
     end
     assert(teams.Marines and teams.Pirates,"Generate both factions")
+    local joint=Instance.new("Motor6D");joint.Name="LeftHip";joint.Transform=CFrame.Angles(.1,0,0)
+    local sitting=CFrame.Angles(math.pi/2,0,0)
+    assert(Actor.jointPose(joint,true,sitting,1,false,0)==sitting,"Native locomotion must not override the final seated pose")
+    assert(Actor.jointPose(joint,true,sitting,0,false,0)==joint.Transform)
+    local halfway=Actor.jointPose(joint,true,sitting,.5,false,0)
+    assert(halfway~=sitting and halfway~=joint.Transform,"Blend into the seated pose after arrival")
+    joint:Destroy()
     tables:Destroy()
     return "Shared head anchor, readable faction names, collapsed title row, delayed sitting and native seat timing passed"
 end

@@ -1,6 +1,10 @@
 local Equipment = require(script.Parent.Equipment)
 local FruitAnimations = require(script.Parent.FruitAnimations)
 local FruitModels = {}
+function FruitModels.previewName(item)
+    local ok,definition=pcall(function()return require(game:GetService("ReplicatedStorage").ItemConfig).tryGet(tonumber(item.id))end)
+    return ok and definition and definition.Index and definition.Index.DebugLabel or nil
+end
 
 function FruitModels.new(fileExists, assetUri, getObjects)
     fileExists = fileExists or (typeof(isfile) == "function" and isfile)
@@ -15,9 +19,11 @@ function FruitModels.new(fileExists, assetUri, getObjects)
         if self.closed then return nil end
         local holder=tool.Parent
         local preview=holder and holder.Name=="__ReplicatedSpinnerInstances" and holder.Parent and holder.Parent:IsA("PlayerGui")
+        local id=tool:GetAttribute("ItemId")
+        local matches=id~=nil and tostring(id)==item.id or id==nil and preview and tool.Name==FruitModels.previewName(item)
         if not (item.category=="Fruits" or item.isPhysicalFruit) or not (tool:IsA("Tool") or preview and tool:IsA("Model")) or not holder
             or tool:GetAttribute("BloxCatalogOwned") or tool:GetAttribute("ClientCatalogOwned")
-            or tostring(tool:GetAttribute("ItemId")) ~= item.id then return nil end
+            or not matches then return nil end
         -- Prefer a captured held Tool over transient preview copies of the same item.
         if preview and self.native[item.id] and self.native[item.id]~=tool then return self.models[item.id] end
         if self.native[item.id] == tool and not refresh then return self.models[item.id] end
@@ -38,6 +44,16 @@ function FruitModels.new(fileExists, assetUri, getObjects)
     end
     function cache:watch(player,items,onChange)
         assert(not self.closed and not stopWatching,"Fruit source watcher already started or closed")
+        local previewItems={}
+        for _,item in pairs(items)do if item.category=="Fruits"or item.isPhysicalFruit then
+            local name=FruitModels.previewName(item);if name then previewItems[name]=item end
+        end end
+        local function sourceItem(source)
+            local id=source:GetAttribute("ItemId")
+            if id~=nil then return items[tostring(id)]end
+            local holder=source.Parent
+            if holder and holder.Name=="__ReplicatedSpinnerInstances"and holder.Parent and holder.Parent:IsA("PlayerGui")then return previewItems[source.Name]end
+        end
         local watched,pending,connections={}, {}, {}
         local players=game:GetService("Players")
         local peers={}
@@ -67,7 +83,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
             task.defer(function()
                 pending[source]=nil
                 if stopped or self.closed or sourceFor(source)~=source then return end
-                local item=items[tostring(source:GetAttribute("ItemId")or "")]
+                local item=sourceItem(source)
                 if not item or not (item.category=="Fruits"or item.isPhysicalFruit)then return end
                 local parent=source.Parent
                 local foreign=parent and parent~=player.Character and parent:IsA("Model") and players:GetPlayerFromCharacter(parent)~=nil
@@ -94,6 +110,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
                 watchedCount+=1
                 watched[source]={
                     source:GetAttributeChangedSignal("ItemId"):Connect(function()queue(source)end),
+                    source:GetPropertyChangedSignal("Name"):Connect(function()queue(source)end),
                     source.AncestryChanged:Connect(function()
                         if sourceFor(source)==source then queue(source)else unwatch(source)end
                     end),

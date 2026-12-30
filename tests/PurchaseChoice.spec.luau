@@ -22,8 +22,13 @@ return function(Gacha,Inventory)
         assert(binding:choosePurchase(10,1699));choose("Gift",1787);assert(gifts==1 and buys==1)
         assert(binding:choosePurchase(1,199));enabled=false;choose("Buy",1785)
         assert(buys==1 and not binding.choice and state.balance.robux==5000)
-        enabled=true;assert(binding:choosePurchase(3,575));binding:close();choose("Buy",1786)
-        assert(buys==1 and gifts==1 and closed==5 and not binding.choice)
+        enabled=true;assert(binding:choosePurchase(3,575));local cancelled=choose
+        assert(binding:cancelPurchase());cancelled("Gift",1786)
+        assert(buys==1 and gifts==1 and not binding.choice,"Give must invalidate an old outgoing choice callback")
+        binding.quote={paid=true};assert(not binding:cancelPurchase(),"Do not discard a paid spin")
+        binding.quote=nil
+        assert(binding:choosePurchase(3,575));binding:close();choose("Buy",1786)
+        assert(buys==1 and gifts==1 and closed==6 and not binding.choice)
     end)
     binding:close();root:Destroy();assert(ok,why);return true
 end

@@ -536,11 +536,22 @@ state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)
     if not number or number~=number or number<0 or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    if previous.sword~=settings.companionProfiles[index].sword and state.RefreshCompanionGear then
+        local ok,why=state.RefreshCompanionGear(index)
+        if not ok then settings.companionProfiles[index]=previous;return false,why end
+    end
     if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
     refreshCompanionProfile(index);persistSettings();return true
 end
-local originalSetTitle=state.SetCloneGameTitle
+  state.SetCompanionSword=function(index,sword)
+      if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+      if sword~="Dark Blade V3"and sword~="Triple Dark Blade"then return false,"Chọn Dark Blade hoặc Triple Dark Blade"end
+      local profile=table.clone(settings.companionProfiles[index]);profile.sword=sword
+      return state.SetCompanionProfile(index,profile)
+  end
+  local originalSetTitle=state.SetCloneGameTitle
 state.SetCloneGameTitle=function(key,id)
     local ok=originalSetTitle(key,id)
     if ok and key~="clone"then
@@ -1249,9 +1260,9 @@ local function animationAssetId(value)
 end
 
 local function resolveCloneClips(source, description, rig)
-    local defaults = rig == "R6" and {walk = "180426354", run = "180426354",
+    local defaults = rig == "R6" and {idle="180435571",walk = "180426354", run = "180426354",
         jump = "125750702", fall = "180436148"}
-        or {walk = "507777826", run = "507767714",
+        or {idle="507766666",walk = "507777826", run = "507767714",
             jump = "507765000", fall = "507767968"}
     local animate = source and source:FindFirstChild("Animate")
     local function fromAnimate(pose)
@@ -1271,7 +1282,8 @@ local function resolveCloneClips(source, description, rig)
     local fall = fromAnimate("fall")
         or rig == "R15" and animationAssetId(description and description.FallAnimation)
         or defaults.fall
-    return {walk = walk, run = run, fallbackWalk = defaults.walk,
+    local idle=fromAnimate("idle")or rig=="R15"and animationAssetId(description and description.IdleAnimation)or defaults.idle
+    return {idle=idle,fallbackIdle=defaults.idle,walk = walk, run = run, fallbackWalk = defaults.walk,
         fallbackRun = defaults.run, jump = jump, fall = fall,
         fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig,
         blox = game.GameId==994732206 and animate~=nil}
@@ -1326,7 +1338,7 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
                 end
                 if current() and track.Length > 0 then
                     track.Looped = pose ~= "jump"
-                    track.Priority = api.Enum.AnimationPriority.Movement
+                    track.Priority = pose=="idle"and api.Enum.AnimationPriority.Idle or api.Enum.AnimationPriority.Movement
                     driver.resources[#driver.resources + 1] = {track = track, animation = animation}
                     return track
                 end
@@ -1344,6 +1356,7 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
             driver.tracks.run = ids.run == ids.walk and walk
                 or loadClip(ids.run, ids.fallbackRun, "run") or walk
             driver.ready = current()
+            if current()and api.playIdle then driver.tracks.idle=loadClip(ids.idle,ids.fallbackIdle,"idle")end
             if current() then driver.tracks.jump = loadClip(ids.jump, ids.fallbackJump, "jump") end
             if current() then driver.tracks.fall = loadClip(ids.fall, ids.fallbackFall, "fall") end
         end
@@ -1351,18 +1364,19 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
     function driver:Step(motion)
         if not current() or not self.ready or not motion then return false end
         local speed = tonumber(motion.speed) or 0
-        if motion.grounded and ((motion.amount or 0) < 0.025 or speed < 0.5) then
+        local resting=motion.grounded and((motion.amount or 0)<.025 or speed<.5)
+        if resting and not api.playIdle then
             stopPose()
             return false
         end
-        local pose = not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
+        local pose = resting and "idle"or not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
             or (motion.running==true or motion.running==nil and speed>=12) and "run" or "walk"
         local track = self.tracks[pose]
         if not track then stopPose(); return false end
         local nominal = ids.blox and (pose=="run"and 26 or 18)or ids.rig == "R6" and 14.5
             or self.tracks.run == self.tracks.walk and 16
             or pose == "run" and 16 or 8
-        local rate = (pose == "jump" or pose == "fall") and 1
+        local rate = (pose == "idle"or pose == "jump" or pose == "fall") and 1
             or math.clamp(speed / nominal, 0.1, 3.5)
         if self.active ~= track then
             stopPose(0.14)
@@ -2258,9 +2272,9 @@ local roomBodyDisplay = createRoomBodyDisplay({Instance = Instance, CFrame = CFr
         setStatus("Hiển thị thân lỗi; đã khôi phục")
     end,
 })
-state.CreateCloneClipDriver = function(model, source, rig, current)
+state.CreateCloneClipDriver = function(model, source, rig, current, settings)
     return createCloneClipDriver({Instance=Instance, Enum=Enum, Workspace=game:GetService("Workspace"),
-        task=task, clock=os.clock}, model, resolveCloneClips(source, nil, rig), current)
+        task=task, clock=os.clock,playIdle=settings and settings.idle==true}, model, resolveCloneClips(source, nil, rig), current)
 end
 local weaponReportFrame,weaponReportBox
 local function showWeaponReport(report)

@@ -356,6 +356,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         local choice={};self.choice=choice
         local ok,why=pcall(function()
             local function pick(action,id)
+                if NativeShop.catalogInputBlocked(playerGui)then return end
                 if self.choice~=choice then return end;self:closeChoice()
                 if not active()then return end
                 if action=="Buy"then local good,message=self:checkout(quantity,price);if not good then onChange(message)end
@@ -383,6 +384,11 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     function self:spinGift(quantity,onCommit)
         if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
         return self:spin(quantity,onCommit,true)
+    end
+    function self:cancelPurchase()
+        if self.quote and self.quote.paid then return false,"Đóng xác nhận lượt mua đã hoàn tất trước."end
+        self.pending=nil;self:closeChoice();closePrompt()
+        return true
     end
     function self:spin(quantity,onCommit,gift)
         local function available()return not self.closed and (gift or active())end
@@ -566,7 +572,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
                                 for _,n in ipairs(nodes)do for _,tag in ipairs(collection:GetTags(n))do collection:RemoveTag(n,tag)end end
                                 clone.Name="BloxCatalogRollCover";clone:SetAttribute("BloxCatalogRollCover",true);clone.Interactable=true;clone.Active=true
                                 local cover={clone=clone,visible=button.Visible,interactable=button.Interactable,selectable=button.Selectable}
-                                cover.connection=clone.Activated:Connect(function()
+                                cover.connection=clone.Activated:Connect(function(input)
+                                    if NativeShop.catalogInputBlocked(playerGui,input)then return end
                                     if not active()or not visible(clone)then return end
                                     local price=NativeGacha.buttonPrice(button)
                                     if not price then onChange("Native roll price unavailable. Reopen Shop.");return end

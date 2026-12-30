@@ -6,6 +6,26 @@ local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
 
+function NativeShop.catalogInputBlocked(playerGui,input)
+    local gui=playerGui:FindFirstChild("BloxCatalogSim")
+    if not gui or not gui.Enabled then return false end
+    local panel=gui:FindFirstChild("Panel")
+    if not panel or not panel.Visible then return false end
+    local userInput=game:GetService("UserInputService")
+    local focused=userInput:GetFocusedTextBox()
+    if focused and focused:IsDescendantOf(gui)then return true end
+    local guiService=game:GetService("GuiService")
+    local selected=guiService.SelectedObject
+    if selected and userInput:GetLastInputType().Name:match("^Gamepad")and selected:IsDescendantOf(gui)then return true end
+    local position=input and input.Position or userInput:GetMouseLocation()
+    local inset=guiService:GetGuiInset()
+    local x,y=position.X-inset.X,position.Y-inset.Y
+    local origin,size=panel.AbsolutePosition,panel.AbsoluteSize
+    -- Reserve the visible Catalog panel before the native global input router.
+    -- Its GUI hit list also contains passive/hidden game layers above this panel.
+    return x>=origin.X and y>=origin.Y and x<origin.X+size.X and y<origin.Y+size.Y
+end
+
 function NativeShop.giftContext(caption,ownName)
     local username=caption:match("^Gifting%s*%[([A-Za-z0-9_]+)%]")
     local name=caption:match("<([^<>]+)>")
@@ -23,6 +43,25 @@ function NativeShop.present(fn,...)
     setfenv(fn,original)
     if not result[1]then error(result[2],0)end
     return table.unpack(result,2,result.n)
+end
+
+function NativeShop.closeOutgoing(playerGui)
+    local screen=playerGui:FindFirstChild("GiftWindow")
+    if not screen or not screen.Enabled then return end
+    local window=screen:FindFirstChild("Window")
+    local content=window and window:FindFirstChild("Content")
+    local buttons=content and content:FindFirstChild("Buttons")
+    local cancel=buttons and buttons:FindFirstChild("Cancel")
+    if cancel and type(getconnections)=="function"then
+        for _,entry in ipairs(getconnections(cancel.Activated))do
+            if entry.Enabled~=false and type(entry.Function)=="function"then
+                NativeShop.present(entry.Function)
+                if not screen.Enabled then return end
+            end
+        end
+    end
+    local controller=require(game:GetService("ReplicatedStorage").Controllers.UI.GiftWindow)
+    NativeShop.present(controller.Close,controller)
 end
 
 function NativeShop.notify(message)
@@ -249,10 +288,11 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
         checkout=view.gui
         binding.phase=completed and "Completed"or "Confirm";elapsed=0
     end
-    function binding:cancel(animated)
+    function binding:cancel(animated,silent)
         local completed=self.phase=="Completed" and quote
         dismiss(animated)
-        if completed then scheduleNotices(completed)end
+        if silent then pendingNotice=nil
+        elseif completed then scheduleNotices(completed)end
     end
     local function quoteMatches(button,item,username,price)
         return quote and button==quote.button and item==quote.item and username==quote.username
@@ -378,7 +418,9 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             overlay:SetAttribute("LocalSimulation",true)
             overlay.Interactable=true;overlay.Active=true;overlay.Selectable=true
             overlay.Parent=button.Parent
-            connection=overlay.Activated:Connect(function()self:buy()end)
+            connection=overlay.Activated:Connect(function(input)
+                if not NativeShop.catalogInputBlocked(playerGui,input)then self:buy()end
+            end)
         end
         original.Visible=false;original.Interactable=false;original.Selectable=false
         overlay.Visible=savedVisible
@@ -523,6 +565,7 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
         local ok,why=self:checkout(id);if not ok then onChange(why)end
         return true
     end
+    function self:cancel()dismiss()end
     function self:refresh()
         if self.closed then return end
         if not active()and self.quote then dismiss()end
@@ -533,25 +576,34 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
             assert(type(confirmation)=="function"and type(shop)=="function","Native Shop UI changed")
             local originalConfirmation
             originalConfirmation=hookfunction(confirmation,function(props)
+                local updated=table.clone(props)
+                for _,key in ipairs({"OnBuy","OnGift"})do
+                    if type(props[key])=="function"then
+                        updated[key]=function(...)
+                            if NativeShop.catalogInputBlocked(playerGui)then return end
+                            return props[key](...)
+                        end
+                    end
+                end
                 -- Winter spin purchases already use their own local spinner checkout.
                 if active()and not(props.ItemId>=1785 and props.ItemId<=1788)then
-                    local updated=table.clone(props)
                     updated.OnBuy=function()
+                        if NativeShop.catalogInputBlocked(playerGui)then return end
                         if not active()then if props.OnCancel then props.OnCancel()end;return end
                         buy(props.ItemId,props.OnCancel)
                     end
-                    return originalConfirmation(updated)
                 end
-                return originalConfirmation(props)
+                return originalConfirmation(updated)
             end)
             self.hooks[confirmation]=originalConfirmation
             local originalShop
             originalShop=hookfunction(shop,function(props)
-                if active()and type(props.OnInteraction)=="function"then
+                if type(props.OnInteraction)=="function"then
                     local updated=table.clone(props)
                     updated.OnInteraction=function(action)
-                        if action.Type=="PurchaseProduct"then
-                            if active()then buy(action.ItemId)end
+                        if NativeShop.catalogInputBlocked(playerGui)then return end
+                        if action.Type=="PurchaseProduct"and active()then
+                            buy(action.ItemId)
                             return
                         end
                         return props.OnInteraction(action)
@@ -574,17 +626,13 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
     end
     return self
 end
-function NativeShop.historyRows(gifts,nativeRows,player)
-    local rows=table.clone(nativeRows or {})
-    for _,gift in ipairs(gifts)do
-        local id=tonumber(gift.id)
-        if id and gift.uid and gift.sentAt and gift.cost then
-            table.insert(rows,{UID="BloxCatalog_"..gift.uid,ItemId=id,SenderUserId=player.UserId,SenderName=player.Name,
-                SentAt=gift.sentAt,ClaimedAt=gift.sentAt,IsFailure=false,RecipientName=gift.recipient,ItemName=gift.name,
-                Message=(gift.recipient==player.Name and "Stored for yourself"or "Sent to @"..gift.recipient).." · "..gift.cost.." Robux"})
-        end
+function NativeShop.historyRows(_gifts,nativeRows,_player)
+    local rows={}
+    for _,row in ipairs(nativeRows or {})do
+        local uid=row.UID
+        if not ReceivedGifts.owns(uid)and not(type(uid)=="string"and uid:sub(1,12)=="BloxCatalog_")then table.insert(rows,row)end
     end
-    table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt>b.ClaimedAt end;return a.UID<b.UID end)
+    table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt or 0,b.ClaimedAt or b.SentAt or 0;if x~=y then return x>y end;return a.UID<b.UID end)
     return table.freeze(rows)
 end
 function NativeShop.history(playerGui,state,onChange,enabled,received)
@@ -599,10 +647,19 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
     end
     local function active()return not self.closed and enabled()end
     function self:reset()
+        self:refresh()
+        if not self.ready then return false,self.error or "Chưa kết nối được Gifts. Mở lại Gifts rồi thử."end
+        if received and next(received.busy)then return false,"Đợi nhận quà xong rồi xóa."end
+        local hidden=ReceivedGifts.cleanHidden(state.hiddenGiftEntries)
+        for _,category in ipairs({"Gifts","History"})do
+            for _,row in ipairs(original(category)or {})do hidden[category][row.UID]=true end
+        end
+        state.hiddenGiftEntries=ReceivedGifts.cleanHidden(hidden)
         Inventory.resetGiftHistory(state);caches={}
-        if received then received:resetHistory()end
-        if changed then changed:Fire("History")end
-        onChange("Gift History reset.")
+        if received then received:clearAll()end
+        self.lastRevision=nil;self:refresh()
+        onChange("Đã xóa hiển thị Gifts và Claimed Gifts.")
+        return true
     end
     function self:refresh()
         if self.closed then return end
@@ -623,6 +680,9 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                     local saved=caches[category]
                     if not saved or saved.base~=native or saved.revision~=current then
                         local rows=native
+                        if category=="History"then
+                            rows=NativeShop.historyRows(state.gifts,rows,game:GetService("Players").LocalPlayer)
+                        end
                         if received then rows=received:rows(category,rows)end
                         saved={base=native,revision=current,rows=rows};caches[category]=saved
                     end
@@ -649,19 +709,21 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                         return ok
                     end)
                 end
+                self.ready=true;self.error=nil
             end)
             if not ok then
                 if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
-                restoreClaims();network=nil;changed=nil;self.error=tostring(why)
+                restoreClaims();network=nil;changed=nil;self.ready=false;self.error=tostring(why)
             end
         end
+        if not network and not self.error then self.error="Trình chạy chưa hỗ trợ kết nối Gifts (hookfunction/debug.getupvalues)."end
         local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
         if changed and self.lastRevision~=current then
             self.lastRevision=current;caches={};changed:Fire("History");changed:Fire("Gifts")
         end
     end
     function self:close()
-        self.closed=true;restoreClaims()
+        self.closed=true;self.ready=false;restoreClaims()
         if target and original then pcall(hookfunction,target,original)end
         if changed then changed:Fire("History");changed:Fire("Gifts")end
     end

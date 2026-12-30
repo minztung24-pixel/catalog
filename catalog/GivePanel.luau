@@ -8,12 +8,18 @@ function GivePanel.new(options)
         text(parent,"GiveScope","Mô phỏng cục bộ · không phải quà gửi thật",UDim2.fromOffset(4,29),UDim2.new(1,-8,0,30),11,true)
         local input=box(parent,"GiveSender","@username người gửi",UDim2.fromOffset(4,66),UDim2.new(.68,-8,0,38));input.Text=self.username
         input:GetPropertyChangedSignal("Text"):Connect(function()
+            if self.closed or not input.Parent or input.Text==self.username then return end
             self.username=input.Text;self.identity=nil;self.generation+=1
             local preview=parent:FindFirstChild("SenderPreview");if preview then preview:Destroy()end
         end)
         button(parent,"ResolveGiveSender",self.resolving and "Đang tìm…"or "Xác minh",UDim2.new(.68,4,0,66),UDim2.new(.32,-8,0,38),function()
             if self.resolving then return end
+            self.username=input.Text
+            if options.activate then
+                local ok,why=options.activate();if not ok then options.tell(why);return end
+            end
             self.resolving=true;self.generation+=1;local token=self.generation;local name=self.username
+            parent.ResolveGiveSender.Text="Đang tìm…"
             task.spawn(function()
                 local called,result,why=pcall(options.resolve,name)
                 self.resolving=false
@@ -37,11 +43,14 @@ function GivePanel.new(options)
             end,self.quantity==q and options.colors.edge or nil)
         end
         button(parent,"CreateReceivedGift","Thêm rương x"..self.quantity.." cho mình",UDim2.fromOffset(4,228),UDim2.new(1,-8,0,40),function()
+            if options.activate then
+                local ok,why=options.activate();if not ok then options.tell(why);return end
+            end
             local ok,why=options.received:add(self.identity,self.quantity)
             if not ok then options.tell(why)end
         end,options.colors.green)
         button(parent,"OpenReceivedGifts","Mở Gifts / History",UDim2.fromOffset(4,278),UDim2.new(1,-8,0,38),options.open)
-        button(parent,"ResetGiftHistory","Reset lịch sử (chỉ dữ liệu script)",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
+        button(parent,"ResetGiftHistory","Xóa Gifts / History",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
         local rows=options.received:pending()
         text(parent,"PendingCount",#rows.." quà chưa nhận",UDim2.fromOffset(4,364),UDim2.new(1,-8,0,28),13)
         for i,row in ipairs(rows)do

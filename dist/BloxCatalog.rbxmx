@@ -971,7 +971,8 @@ function Profiles.clean(value)
         honor=honor and honor==honor and math.clamp(math.floor(honor),0,9007199254740991)or 2500000,
         rank=type(value.rank)=="string"and value.rank:sub(1,60)or "Sea Wanderers",
         displayName=type(value.displayName)=="string"and value.displayName:sub(1,60)or "",
-        title=type(value.title)=="string"and value.title:sub(1,80)or ""}
+        title=type(value.title)=="string"and value.title:sub(1,80)or "",
+        sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
     if not api or not api.GetCompanionProfile then return end
@@ -1006,8 +1007,9 @@ function Profiles.mount(parent,api,index,order)
         tip.BackgroundTransparency=1;tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left;tip.Parent=b
         if entry[1]=="title"then b:GetPropertyChangedSignal("Text"):Connect(function()titleEdited=true end)end
     end
-    button("ApplyProfile","Áp dụng thông số bạn "..index,246).Activated:Connect(function()
+    button("ApplyProfile","Áp dụng thông số bạn "..index,240).Activated:Connect(function()
         for key,input in pairs(inputs)do profile[key]=input.Text end
+        profile.sword=api.GetCompanionProfile(index).sword
         if not titleEdited then profile.title=api.GetCompanionProfile(index).title end
         local ok,why=api.SetCompanionProfile(index,profile)
         if api.SetStatus then api.SetStatus(ok and "Đã cập nhật thông số bạn "..index or tostring(why))end
@@ -1016,11 +1018,71 @@ function Profiles.mount(parent,api,index,order)
     return card
 end
 return Profiles
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CompanionSwordPicker</string><ProtectedString name="Source">--!strict
+local Picker={}
+type Api={GetCompanionProfile:(number)-&gt;any,SetCompanionSword:(number,string)-&gt;(boolean,string?),SetStatus:((string)-&gt;())?}
+function Picker.mount(parent:Instance,api:Api,index:number,order:number):Frame
+    local row=Instance.new("Frame")
+    row.Name="Friend"..index.."SwordPicker";row.LayoutOrder=order
+    row.Size=UDim2.new(1,0,0,52);row.BackgroundTransparency=1
+    local label=Instance.new("TextLabel")
+    label.Name="Caption";label.Text="Sword bạn "..index;label.TextSize=10;label.Font=Enum.Font.GothamMedium
+    label.BackgroundTransparency=1;label.TextColor3=Color3.fromRGB(178,167,206)
+    label.TextXAlignment=Enum.TextXAlignment.Left;label.Size=UDim2.new(1,0,0,16);label.Parent=row
+    local buttons:{[string]:TextButton}={}
+    local function refresh()
+        local profile=api.GetCompanionProfile(index)
+        local selected=profile.sword
+        if selected==""or selected==nil then selected=index==1 and "Dark Blade V3"or ""end
+        for sword,button in pairs(buttons)do
+            button.BackgroundColor3=sword==selected and Color3.fromRGB(112,77,226)or Color3.fromRGB(47,48,69)
+            button.Text=(sword==selected and "✓ "or "")..(sword=="Dark Blade V3"and "Dark Blade"or sword)
+        end
+    end
+    for choice,sword in ipairs({"Dark Blade V3","Triple Dark Blade"})do
+        local button=Instance.new("TextButton")
+        button.Name=choice==1 and "DarkBlade"or "TripleDarkBlade"
+        button.Position=UDim2.new((choice-1)*.52,0,0,20);button.Size=UDim2.new(.48,0,0,32)
+        button.TextColor3=Color3.new(1,1,1);button.Font=Enum.Font.GothamMedium;button.TextSize=11;button.BorderSizePixel=0
+        local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,6);corner.Parent=button
+        button.Activated:Connect(function()
+            local ok,why=api.SetCompanionSword(index,sword)
+            if ok then refresh()end
+            if api.SetStatus then api.SetStatus(ok and "Sword bạn "..index..": "..sword or tostring(why))end
+        end)
+        buttons[sword]=button;button.Parent=row
+    end
+    refresh();row.Parent=parent
+    return row
+end
+return Picker
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ReceivedGifts</string><ProtectedString name="Source">-- Local incoming-gift simulation. Never sends a gift/claim request to the server.
 local Gifts={PREFIX="CatalogReceived_"}
 local products={[1]=1785,[3]=1786,[10]=1787}
 local function integer(n,max)return type(n)=="number"and n==n and n&gt;=0 and n&lt;=max and n%1==0 end
+local function giftNote(value)
+    if type(value)~="string"then return ""end
+    local ok,cut=pcall(utf8.offset,value,51)
+    return ok and(cut and value:sub(1,cut-1)or value)or ""
+end
 function Gifts.owns(uid)return type(uid)=="string"and uid:sub(1,#Gifts.PREFIX)==Gifts.PREFIX end
+function Gifts.cleanHidden(value)
+    local result={Gifts={},History={}}
+    if type(value)~="table"then return result end
+    for category,target in pairs(result)do
+        local source=value[category]
+        if type(source)=="table"then
+            local count=0
+            for uid,hidden in pairs(source)do
+                if hidden==true and type(uid)=="string"and #uid&gt;0 and #uid&lt;=160 then
+                    count+=1;if count&gt;1000 then break end
+                    target[uid]=true
+                end
+            end
+        end
+    end
+    return result
+end
 function Gifts.clean(rows)
     local result,seen={},{}
     if type(rows)~="table"then return result end
@@ -1034,29 +1096,33 @@ function Gifts.clean(rows)
             seen[row.uid]=true
             table.insert(result,{uid=row.uid,itemId=row.itemId,quantity=row.quantity,userId=row.userId,username=row.username,
                 displayName=type(row.displayName)=="string"and row.displayName:sub(1,100)or row.username,
-                sentAt=row.sentAt,claimedAt=row.claimedAt})
+                sentAt=row.sentAt,claimedAt=row.claimedAt,message=giftNote(row.message)})
         end
     end
     return result
 end
 function Gifts.new(state,options)
     state.receivedGifts=Gifts.clean(state.receivedGifts)
+    state.hiddenGiftEntries=Gifts.cleanHidden(state.hiddenGiftEntries)
     local self={busy={},closed=false}
     local function changed(message)
         state.receivedGiftRevision=(state.receivedGiftRevision or 0)+1
-        if options.onChange then options.onChange(message)end
+        if options.onChange then
+            local ok,why=pcall(options.onChange,message)
+            if not ok then warn("[Catalog Give] "..tostring(why))end
+        end
     end
     function self:pending()
         local rows={};for _,row in ipairs(state.receivedGifts)do if not row.claimedAt then table.insert(rows,row)end end
         return rows
     end
-    function self:add(identity,quantity)
+    function self:add(identity,quantity,message)
         if self.closed then return false,"Give đã đóng."end
         if not products[quantity]then return false,"Chọn x1, x3 hoặc x10."end
         if #self:pending()&gt;=50 then return false,"Nhận bớt quà trước (tối đa 50 quà chờ)."end
         local row={uid=Gifts.PREFIX..options.guid(),itemId=products[quantity],quantity=quantity,
             userId=identity and identity.userId,username=identity and identity.username,
-            displayName=identity and identity.displayName,sentAt=options.now()}
+            displayName=identity and identity.displayName,sentAt=options.now(),message=giftNote(message)}
         if #Gifts.clean({row})~=1 then return false,"Xác minh tài khoản người gửi trước."end
         table.insert(state.receivedGifts,1,row)
         while #state.receivedGifts&gt;100 do
@@ -1083,12 +1149,14 @@ function Gifts.new(state,options)
         return committed,not committed and tostring(called and why or ok)or nil
     end
     function self:rows(category,native)
-        local rows=table.clone(native or {})
+        local rows={}
+        local hidden=state.hiddenGiftEntries[category]or {}
+        for _,row in ipairs(native or {})do if not hidden[row.UID]and not Gifts.owns(row.UID)then table.insert(rows,row)end end
         for _,row in ipairs(state.receivedGifts)do
-            if (category=="History"and row.claimedAt)or (category=="Gifts"and not row.claimedAt)then
+            if not hidden[row.uid]and(category=="Gifts"and not row.claimedAt or category=="History"and row.claimedAt)then
                 table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
                     SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
-                    Message="Chromatic Gacha Box x"..row.quantity.." · Local simulation"})
+                    Message=row.message~=""and row.message or nil})
             end
         end
         table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt,b.ClaimedAt or b.SentAt;if x~=y then return x&gt;y end;return a.UID&lt;b.UID end)
@@ -1096,6 +1164,11 @@ function Gifts.new(state,options)
     end
     function self:resetHistory()
         state.receivedGifts=self:pending();changed("Đã reset lịch sử Give; giữ quà chưa nhận.")
+    end
+    function self:clearAll()
+        if next(self.busy)then return false,"Đợi nhận quà xong rồi xóa."end
+        state.receivedGifts={};changed()
+        return true
     end
     function self:close()self.closed=true end
     return self
@@ -1111,12 +1184,18 @@ function GivePanel.new(options)
         text(parent,"GiveScope","Mô phỏng cục bộ · không phải quà gửi thật",UDim2.fromOffset(4,29),UDim2.new(1,-8,0,30),11,true)
         local input=box(parent,"GiveSender","@username người gửi",UDim2.fromOffset(4,66),UDim2.new(.68,-8,0,38));input.Text=self.username
         input:GetPropertyChangedSignal("Text"):Connect(function()
+            if self.closed or not input.Parent or input.Text==self.username then return end
             self.username=input.Text;self.identity=nil;self.generation+=1
             local preview=parent:FindFirstChild("SenderPreview");if preview then preview:Destroy()end
         end)
         button(parent,"ResolveGiveSender",self.resolving and "Đang tìm…"or "Xác minh",UDim2.new(.68,4,0,66),UDim2.new(.32,-8,0,38),function()
             if self.resolving then return end
+            self.username=input.Text
+            if options.activate then
+                local ok,why=options.activate();if not ok then options.tell(why);return end
+            end
             self.resolving=true;self.generation+=1;local token=self.generation;local name=self.username
+            parent.ResolveGiveSender.Text="Đang tìm…"
             task.spawn(function()
                 local called,result,why=pcall(options.resolve,name)
                 self.resolving=false
@@ -1140,11 +1219,14 @@ function GivePanel.new(options)
             end,self.quantity==q and options.colors.edge or nil)
         end
         button(parent,"CreateReceivedGift","Thêm rương x"..self.quantity.." cho mình",UDim2.fromOffset(4,228),UDim2.new(1,-8,0,40),function()
+            if options.activate then
+                local ok,why=options.activate();if not ok then options.tell(why);return end
+            end
             local ok,why=options.received:add(self.identity,self.quantity)
             if not ok then options.tell(why)end
         end,options.colors.green)
         button(parent,"OpenReceivedGifts","Mở Gifts / History",UDim2.fromOffset(4,278),UDim2.new(1,-8,0,38),options.open)
-        button(parent,"ResetGiftHistory","Reset lịch sử (chỉ dữ liệu script)",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
+        button(parent,"ResetGiftHistory","Xóa Gifts / History",UDim2.fromOffset(4,324),UDim2.new(1,-8,0,34),options.reset)
         local rows=options.received:pending()
         text(parent,"PendingCount",#rows.." quà chưa nhận",UDim2.fromOffset(4,364),UDim2.new(1,-8,0,28),13)
         for i,row in ipairs(rows)do
@@ -1369,7 +1451,8 @@ local Session={}
 local function integer(value,max)return type(value)=="number"and value==value and value&gt;=0 and value&lt;=max and value%1==0 end
 function Session.snapshot(state,flags)
     local data={version=1,items={},balance=table.clone(state.balance),flags=table.clone(flags),held=nil,rollOdds=state.rollOdds,
-        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={},receivedGifts=ReceivedGifts.clean(state.receivedGifts)}
+        rollProgress=state.rollProgress and {rolls=state.rollProgress.rolls},gifts={},receivedGifts=ReceivedGifts.clean(state.receivedGifts),
+        hiddenGiftEntries=ReceivedGifts.cleanHidden(state.hiddenGiftEntries)}
     for i,gift in ipairs(state.gifts or {})do
         if i&gt;50 then break end
         table.insert(data.gifts,{id=gift.id,name=gift.name,recipient=gift.recipient,uid=gift.uid,sentAt=gift.sentAt,cost=gift.cost})
@@ -1387,6 +1470,7 @@ end
 function Session.restore(data,state,catalog,flags)
     if type(data)~="table"or data.version~=1 then return {} end
     state.receivedGifts=ReceivedGifts.clean(data.receivedGifts)
+    state.hiddenGiftEntries=ReceivedGifts.cleanHidden(data.hiddenGiftEntries)
     if type(data.gifts)=="table"then
         state.gifts={};local seen={}
         for i,gift in ipairs(data.gifts)do
@@ -23871,6 +23955,10 @@ return FruitArchive
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">FruitModels</string><ProtectedString name="Source">local Equipment = require(script.Parent.Equipment)
 local FruitAnimations = require(script.Parent.FruitAnimations)
 local FruitModels = {}
+function FruitModels.previewName(item)
+    local ok,definition=pcall(function()return require(game:GetService("ReplicatedStorage").ItemConfig).tryGet(tonumber(item.id))end)
+    return ok and definition and definition.Index and definition.Index.DebugLabel or nil
+end
 
 function FruitModels.new(fileExists, assetUri, getObjects)
     fileExists = fileExists or (typeof(isfile) == "function" and isfile)
@@ -23885,9 +23973,11 @@ function FruitModels.new(fileExists, assetUri, getObjects)
         if self.closed then return nil end
         local holder=tool.Parent
         local preview=holder and holder.Name=="__ReplicatedSpinnerInstances" and holder.Parent and holder.Parent:IsA("PlayerGui")
+        local id=tool:GetAttribute("ItemId")
+        local matches=id~=nil and tostring(id)==item.id or id==nil and preview and tool.Name==FruitModels.previewName(item)
         if not (item.category=="Fruits" or item.isPhysicalFruit) or not (tool:IsA("Tool") or preview and tool:IsA("Model")) or not holder
             or tool:GetAttribute("BloxCatalogOwned") or tool:GetAttribute("ClientCatalogOwned")
-            or tostring(tool:GetAttribute("ItemId")) ~= item.id then return nil end
+            or not matches then return nil end
         -- Prefer a captured held Tool over transient preview copies of the same item.
         if preview and self.native[item.id] and self.native[item.id]~=tool then return self.models[item.id] end
         if self.native[item.id] == tool and not refresh then return self.models[item.id] end
@@ -23908,6 +23998,16 @@ function FruitModels.new(fileExists, assetUri, getObjects)
     end
     function cache:watch(player,items,onChange)
         assert(not self.closed and not stopWatching,"Fruit source watcher already started or closed")
+        local previewItems={}
+        for _,item in pairs(items)do if item.category=="Fruits"or item.isPhysicalFruit then
+            local name=FruitModels.previewName(item);if name then previewItems[name]=item end
+        end end
+        local function sourceItem(source)
+            local id=source:GetAttribute("ItemId")
+            if id~=nil then return items[tostring(id)]end
+            local holder=source.Parent
+            if holder and holder.Name=="__ReplicatedSpinnerInstances"and holder.Parent and holder.Parent:IsA("PlayerGui")then return previewItems[source.Name]end
+        end
         local watched,pending,connections={}, {}, {}
         local players=game:GetService("Players")
         local peers={}
@@ -23937,7 +24037,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
             task.defer(function()
                 pending[source]=nil
                 if stopped or self.closed or sourceFor(source)~=source then return end
-                local item=items[tostring(source:GetAttribute("ItemId")or "")]
+                local item=sourceItem(source)
                 if not item or not (item.category=="Fruits"or item.isPhysicalFruit)then return end
                 local parent=source.Parent
                 local foreign=parent and parent~=player.Character and parent:IsA("Model") and players:GetPlayerFromCharacter(parent)~=nil
@@ -23964,6 +24064,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
                 watchedCount+=1
                 watched[source]={
                     source:GetAttributeChangedSignal("ItemId"):Connect(function()queue(source)end),
+                    source:GetPropertyChangedSignal("Name"):Connect(function()queue(source)end),
                     source.AncestryChanged:Connect(function()
                         if sourceFor(source)==source then queue(source)else unwatch(source)end
                     end),
@@ -24670,6 +24771,26 @@ local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
 
+function NativeShop.catalogInputBlocked(playerGui,input)
+    local gui=playerGui:FindFirstChild("BloxCatalogSim")
+    if not gui or not gui.Enabled then return false end
+    local panel=gui:FindFirstChild("Panel")
+    if not panel or not panel.Visible then return false end
+    local userInput=game:GetService("UserInputService")
+    local focused=userInput:GetFocusedTextBox()
+    if focused and focused:IsDescendantOf(gui)then return true end
+    local guiService=game:GetService("GuiService")
+    local selected=guiService.SelectedObject
+    if selected and userInput:GetLastInputType().Name:match("^Gamepad")and selected:IsDescendantOf(gui)then return true end
+    local position=input and input.Position or userInput:GetMouseLocation()
+    local inset=guiService:GetGuiInset()
+    local x,y=position.X-inset.X,position.Y-inset.Y
+    local origin,size=panel.AbsolutePosition,panel.AbsoluteSize
+    -- Reserve the visible Catalog panel before the native global input router.
+    -- Its GUI hit list also contains passive/hidden game layers above this panel.
+    return x&gt;=origin.X and y&gt;=origin.Y and x&lt;origin.X+size.X and y&lt;origin.Y+size.Y
+end
+
 function NativeShop.giftContext(caption,ownName)
     local username=caption:match("^Gifting%s*%[([A-Za-z0-9_]+)%]")
     local name=caption:match("&lt;([^&lt;&gt;]+)&gt;")
@@ -24687,6 +24808,25 @@ function NativeShop.present(fn,...)
     setfenv(fn,original)
     if not result[1]then error(result[2],0)end
     return table.unpack(result,2,result.n)
+end
+
+function NativeShop.closeOutgoing(playerGui)
+    local screen=playerGui:FindFirstChild("GiftWindow")
+    if not screen or not screen.Enabled then return end
+    local window=screen:FindFirstChild("Window")
+    local content=window and window:FindFirstChild("Content")
+    local buttons=content and content:FindFirstChild("Buttons")
+    local cancel=buttons and buttons:FindFirstChild("Cancel")
+    if cancel and type(getconnections)=="function"then
+        for _,entry in ipairs(getconnections(cancel.Activated))do
+            if entry.Enabled~=false and type(entry.Function)=="function"then
+                NativeShop.present(entry.Function)
+                if not screen.Enabled then return end
+            end
+        end
+    end
+    local controller=require(game:GetService("ReplicatedStorage").Controllers.UI.GiftWindow)
+    NativeShop.present(controller.Close,controller)
 end
 
 function NativeShop.notify(message)
@@ -24913,10 +25053,11 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
         checkout=view.gui
         binding.phase=completed and "Completed"or "Confirm";elapsed=0
     end
-    function binding:cancel(animated)
+    function binding:cancel(animated,silent)
         local completed=self.phase=="Completed" and quote
         dismiss(animated)
-        if completed then scheduleNotices(completed)end
+        if silent then pendingNotice=nil
+        elseif completed then scheduleNotices(completed)end
     end
     local function quoteMatches(button,item,username,price)
         return quote and button==quote.button and item==quote.item and username==quote.username
@@ -25042,7 +25183,9 @@ function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
             overlay:SetAttribute("LocalSimulation",true)
             overlay.Interactable=true;overlay.Active=true;overlay.Selectable=true
             overlay.Parent=button.Parent
-            connection=overlay.Activated:Connect(function()self:buy()end)
+            connection=overlay.Activated:Connect(function(input)
+                if not NativeShop.catalogInputBlocked(playerGui,input)then self:buy()end
+            end)
         end
         original.Visible=false;original.Interactable=false;original.Selectable=false
         overlay.Visible=savedVisible
@@ -25187,6 +25330,7 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
         local ok,why=self:checkout(id);if not ok then onChange(why)end
         return true
     end
+    function self:cancel()dismiss()end
     function self:refresh()
         if self.closed then return end
         if not active()and self.quote then dismiss()end
@@ -25197,25 +25341,34 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
             assert(type(confirmation)=="function"and type(shop)=="function","Native Shop UI changed")
             local originalConfirmation
             originalConfirmation=hookfunction(confirmation,function(props)
+                local updated=table.clone(props)
+                for _,key in ipairs({"OnBuy","OnGift"})do
+                    if type(props[key])=="function"then
+                        updated[key]=function(...)
+                            if NativeShop.catalogInputBlocked(playerGui)then return end
+                            return props[key](...)
+                        end
+                    end
+                end
                 -- Winter spin purchases already use their own local spinner checkout.
                 if active()and not(props.ItemId&gt;=1785 and props.ItemId&lt;=1788)then
-                    local updated=table.clone(props)
                     updated.OnBuy=function()
+                        if NativeShop.catalogInputBlocked(playerGui)then return end
                         if not active()then if props.OnCancel then props.OnCancel()end;return end
                         buy(props.ItemId,props.OnCancel)
                     end
-                    return originalConfirmation(updated)
                 end
-                return originalConfirmation(props)
+                return originalConfirmation(updated)
             end)
             self.hooks[confirmation]=originalConfirmation
             local originalShop
             originalShop=hookfunction(shop,function(props)
-                if active()and type(props.OnInteraction)=="function"then
+                if type(props.OnInteraction)=="function"then
                     local updated=table.clone(props)
                     updated.OnInteraction=function(action)
-                        if action.Type=="PurchaseProduct"then
-                            if active()then buy(action.ItemId)end
+                        if NativeShop.catalogInputBlocked(playerGui)then return end
+                        if action.Type=="PurchaseProduct"and active()then
+                            buy(action.ItemId)
                             return
                         end
                         return props.OnInteraction(action)
@@ -25238,17 +25391,13 @@ function NativeShop.purchases(playerGui,state,onChange,enabled,resolveProduct)
     end
     return self
 end
-function NativeShop.historyRows(gifts,nativeRows,player)
-    local rows=table.clone(nativeRows or {})
-    for _,gift in ipairs(gifts)do
-        local id=tonumber(gift.id)
-        if id and gift.uid and gift.sentAt and gift.cost then
-            table.insert(rows,{UID="BloxCatalog_"..gift.uid,ItemId=id,SenderUserId=player.UserId,SenderName=player.Name,
-                SentAt=gift.sentAt,ClaimedAt=gift.sentAt,IsFailure=false,RecipientName=gift.recipient,ItemName=gift.name,
-                Message=(gift.recipient==player.Name and "Stored for yourself"or "Sent to @"..gift.recipient).." · "..gift.cost.." Robux"})
-        end
+function NativeShop.historyRows(_gifts,nativeRows,_player)
+    local rows={}
+    for _,row in ipairs(nativeRows or {})do
+        local uid=row.UID
+        if not ReceivedGifts.owns(uid)and not(type(uid)=="string"and uid:sub(1,12)=="BloxCatalog_")then table.insert(rows,row)end
     end
-    table.sort(rows,function(a,b)if a.ClaimedAt~=b.ClaimedAt then return a.ClaimedAt&gt;b.ClaimedAt end;return a.UID&lt;b.UID end)
+    table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt or 0,b.ClaimedAt or b.SentAt or 0;if x~=y then return x&gt;y end;return a.UID&lt;b.UID end)
     return table.freeze(rows)
 end
 function NativeShop.history(playerGui,state,onChange,enabled,received)
@@ -25263,10 +25412,19 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
     end
     local function active()return not self.closed and enabled()end
     function self:reset()
+        self:refresh()
+        if not self.ready then return false,self.error or "Chưa kết nối được Gifts. Mở lại Gifts rồi thử."end
+        if received and next(received.busy)then return false,"Đợi nhận quà xong rồi xóa."end
+        local hidden=ReceivedGifts.cleanHidden(state.hiddenGiftEntries)
+        for _,category in ipairs({"Gifts","History"})do
+            for _,row in ipairs(original(category)or {})do hidden[category][row.UID]=true end
+        end
+        state.hiddenGiftEntries=ReceivedGifts.cleanHidden(hidden)
         Inventory.resetGiftHistory(state);caches={}
-        if received then received:resetHistory()end
-        if changed then changed:Fire("History")end
-        onChange("Gift History reset.")
+        if received then received:clearAll()end
+        self.lastRevision=nil;self:refresh()
+        onChange("Đã xóa hiển thị Gifts và Claimed Gifts.")
+        return true
     end
     function self:refresh()
         if self.closed then return end
@@ -25287,6 +25445,9 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                     local saved=caches[category]
                     if not saved or saved.base~=native or saved.revision~=current then
                         local rows=native
+                        if category=="History"then
+                            rows=NativeShop.historyRows(state.gifts,rows,game:GetService("Players").LocalPlayer)
+                        end
                         if received then rows=received:rows(category,rows)end
                         saved={base=native,revision=current,rows=rows};caches[category]=saved
                     end
@@ -25313,19 +25474,21 @@ function NativeShop.history(playerGui,state,onChange,enabled,received)
                         return ok
                     end)
                 end
+                self.ready=true;self.error=nil
             end)
             if not ok then
                 if target and original then pcall(hookfunction,target,original);target=nil;original=nil end
-                restoreClaims();network=nil;changed=nil;self.error=tostring(why)
+                restoreClaims();network=nil;changed=nil;self.ready=false;self.error=tostring(why)
             end
         end
+        if not network and not self.error then self.error="Trình chạy chưa hỗ trợ kết nối Gifts (hookfunction/debug.getupvalues)."end
         local current=tostring(state.giftHistoryRevision or 0)..":"..tostring(state.receivedGiftRevision or 0)
         if changed and self.lastRevision~=current then
             self.lastRevision=current;caches={};changed:Fire("History");changed:Fire("Gifts")
         end
     end
     function self:close()
-        self.closed=true;restoreClaims()
+        self.closed=true;self.ready=false;restoreClaims()
         if target and original then pcall(hookfunction,target,original)end
         if changed then changed:Fire("History");changed:Fire("Gifts")end
     end
@@ -25690,6 +25853,7 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         local choice={};self.choice=choice
         local ok,why=pcall(function()
             local function pick(action,id)
+                if NativeShop.catalogInputBlocked(playerGui)then return end
                 if self.choice~=choice then return end;self:closeChoice()
                 if not active()then return end
                 if action=="Buy"then local good,message=self:checkout(quantity,price);if not good then onChange(message)end
@@ -25717,6 +25881,11 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     function self:spinGift(quantity,onCommit)
         if self.choice or self.prompt or self.pending then return false,"Finish the current purchase first."end
         return self:spin(quantity,onCommit,true)
+    end
+    function self:cancelPurchase()
+        if self.quote and self.quote.paid then return false,"Đóng xác nhận lượt mua đã hoàn tất trước."end
+        self.pending=nil;self:closeChoice();closePrompt()
+        return true
     end
     function self:spin(quantity,onCommit,gift)
         local function available()return not self.closed and (gift or active())end
@@ -25900,7 +26069,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
                                 for _,n in ipairs(nodes)do for _,tag in ipairs(collection:GetTags(n))do collection:RemoveTag(n,tag)end end
                                 clone.Name="BloxCatalogRollCover";clone:SetAttribute("BloxCatalogRollCover",true);clone.Interactable=true;clone.Active=true
                                 local cover={clone=clone,visible=button.Visible,interactable=button.Interactable,selectable=button.Selectable}
-                                cover.connection=clone.Activated:Connect(function()
+                                cover.connection=clone.Activated:Connect(function(input)
+                                    if NativeShop.catalogInputBlocked(playerGui,input)then return end
                                     if not active()or not visible(clone)then return end
                                     local price=NativeGacha.buttonPrice(button)
                                     if not price then onChange("Native roll price unavailable. Reopen Shop.");return end
@@ -26208,7 +26378,69 @@ function Layout.measure(size,full,center)
     return result
 end
 return Layout
-</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">NativeTrade</string><ProtectedString name="Source">local NativeTrade={}
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">TradeSeats</string><ProtectedString name="Source">local CollectionService=game:GetService("CollectionService")
+local Seats={}
+function Seats.isSeat(part)
+    return typeof(part)=="Instance"and part:IsA("BasePart")and(part:IsA("Seat")or part:HasTag("ServerSeat"))
+end
+function Seats.occupied(part)
+    if not Seats.isSeat(part)then return false end
+    if part:IsA("Seat")then return part.Occupant~=nil end
+    local id=part:GetAttribute("ServerSeatOccupant")
+    return type(id)=="number"and id&gt;0
+end
+function Seats.available(part)
+    return Seats.isSeat(part)and part.Parent~=nil and part:GetAttribute("ServerSeatDisabled")~=true and not Seats.occupied(part)
+end
+function Seats.isUsing(player,seat)
+    if not Seats.isSeat(seat)or not seat.Parent then return false end
+    local character=player.Character
+    local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return false end
+    if seat:IsA("Seat")then return humanoid.SeatPart==seat end
+    return seat:GetAttribute("ServerSeatOccupant")==player.UserId and(humanoid.Sit or character:HasTag("ServerSeated"))
+end
+function Seats.current(player,tagged)
+    local character=player and player.Character
+    local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return nil end
+    local native=humanoid.SeatPart
+    if Seats.isSeat(native)then return native end
+    if not humanoid.Sit and not character:HasTag("ServerSeated")then return nil end
+    for _,seat in ipairs(tagged or CollectionService:GetTagged("ServerSeat"))do
+        if Seats.isUsing(player,seat)then return seat end
+    end
+    return nil
+end
+function Seats.opposite(own)
+    if not Seats.isSeat(own)or not own.Parent then return nil end
+    local peer=own.Parent:FindFirstChild(own.Name=="P1"and "P2"or own.Name=="P2"and "P1"or "")
+    return Seats.available(peer)and peer or nil
+end
+function Seats.chairParts(seat)
+    local result={seat}
+    if not Seats.isSeat(seat)or not seat.Parent then return result end
+    -- Native ServerSeat markers and their chair meshes are siblings of the table.
+    -- Permit contact only with the small chair geometry surrounding this marker.
+    for _,part in ipairs(seat.Parent:GetDescendants())do
+        if part~=seat and part:IsA("BasePart")and not Seats.isSeat(part)then
+            local relative=seat.CFrame:ToObjectSpace(part.CFrame)
+            local center=relative.Position
+            if Vector2.new(center.X,center.Z).Magnitude&lt;=2.25 then
+                local fits=true
+                for _,x in ipairs({-1,1})do for _,y in ipairs({-1,1})do for _,z in ipairs({-1,1})do
+                    local point=relative:PointToWorldSpace(Vector3.new(x*part.Size.X/2,y*part.Size.Y/2,z*part.Size.Z/2))
+                    if math.abs(point.X)&gt;3.25 or math.abs(point.Z)&gt;3.25 then fits=false end
+                end end end
+                if fits and part.Size.Magnitude&lt;9 then table.insert(result,part)end
+            end
+        end
+    end
+    return result
+end
+return Seats
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">NativeTrade</string><ProtectedString name="Source">local TradeSeats = require(script.Parent.TradeSeats)
+local NativeTrade={}
 
 function NativeTrade.borderSize(loudness)
     return 2+loudness/1000*88
@@ -26614,22 +26846,18 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
             local border=clone:FindFirstChild("Border")
             local function startMusic()
                 local native=source:FindFirstChildWhichIsA("Sound")
-                if source.Visible and native and native.IsPlaying and native.SoundId=="rbxassetid://9165268097"then
+                if source.Visible and native and native.IsPlaying then
                     self.music=native;self.ownsMusic=false
                 else
-                    local sound=Instance.new("Sound")
-                    sound.Name="TradeMusic";sound.SoundId="rbxassetid://9165268097";sound.Looped=true;sound.Volume=.85
-                    local group=native and native.SoundGroup or game:GetService("SoundService"):FindFirstChild("HighPriority")
-                    if group and group:IsA("SoundGroup")then sound.SoundGroup=group end
-                    sound.Parent=clone;self.music=sound;self.ownsMusic=true;sound:Play()
+                    self.music=nil;self.ownsMusic=false
                 end
-                gui:SetAttribute("TradeMusicMode",self.ownsMusic and "Local"or "Native")
+                gui:SetAttribute("TradeMusicMode",self.music and "Native"or "None")
             end
             startMusic()
             table.insert(connections,game:GetService("RunService").RenderStepped:Connect(function()
                 -- Reuse active native music; never layer another copy over a real trade.
-                if not self.ownsMusic and (not self.music.Parent or not self.music.IsPlaying)then startMusic()end
-                if border then border.BorderSizePixel=NativeTrade.borderSize(self.music.PlaybackLoudness)end
+                if not self.music or not self.music.Parent or not self.music.IsPlaying then startMusic()end
+                if border then border.BorderSizePixel=NativeTrade.borderSize(self.music and self.music.PlaybackLoudness or 0)end
             end))
             clone.Info.Accept.Activated:Connect(function()self:accept(1)end)
             clone.Info.Cancel.Activated:Connect(function()self:cancel(1)end)
@@ -26650,10 +26878,18 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
             local character=owner and owner.Character
             local humanoid=character and character:FindFirstChildOfClass("Humanoid")
             if humanoid then
-                local seat=humanoid.SeatPart
+                local seat=TradeSeats.current(owner)
+                local function changedSeat()
+                    if seat and not TradeSeats.isUsing(owner,seat)then self:endTrade()end
+                end
                 table.insert(connections,humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
-                    if seat and humanoid.SeatPart~=seat then self:endTrade()end
+                    changedSeat()
                 end))
+                if seat and not seat:IsA("Seat")then
+                    table.insert(connections,seat:GetAttributeChangedSignal("ServerSeatOccupant"):Connect(changedSeat))
+                    table.insert(connections,humanoid:GetPropertyChangedSignal("Sit"):Connect(changedSeat))
+                    table.insert(connections,character:GetAttributeChangedSignal("ServerSeatTarget"):Connect(changedSeat))
+                end
                 table.insert(connections,humanoid.StateChanged:Connect(function(_,state)
                     if state==Enum.HumanoidStateType.Jumping then self:endTrade()end
                 end))
@@ -29193,19 +29429,107 @@ function Movement.floor(api,character,point)
     local hit=api.Workspace:Raycast(point+Vector3.new(0,6,0),Vector3.new(0,-30,0),params(api,character))
     return hit and hit.Normal.Y&gt;.8 and hit.Position or nil
 end
-function Movement.path(api,start,finish)
-    local path=api.PathfindingService:CreatePath({AgentRadius=1.5,AgentHeight=4,AgentCanJump=false,WaypointSpacing=3})
+local bodyNames={HumanoidRootPart=true,Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
+    ["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
+    LeftUpperArm=true,LeftLowerArm=true,LeftHand=true,RightUpperArm=true,RightLowerArm=true,RightHand=true,
+    LeftUpperLeg=true,LeftLowerLeg=true,LeftFoot=true,RightUpperLeg=true,RightLowerLeg=true,RightFoot=true}
+function Movement.profile(model,root,offset)
+    local low,high=Vector3.new(math.huge,math.huge,math.huge),Vector3.new(-math.huge,-math.huge,-math.huge)
+    for _,part in ipairs(model:GetChildren())do if part:IsA("BasePart")and bodyNames[part.Name]then
+        local relative=root.CFrame:ToObjectSpace(part.CFrame);local half=part.Size/2
+        for _,x in ipairs({-1,1})do for _,y in ipairs({-1,1})do for _,z in ipairs({-1,1})do
+            local point=relative:PointToWorldSpace(Vector3.new(x*half.X,y*half.Y,z*half.Z))
+            low=low:Min(point);high=high:Max(point)
+        end end end
+    end end
+    local full=high-low
+    assert(full.Y&lt;100 and full.Y&gt;.1,"Clone body bounds unavailable")
+    low+=Vector3.new(-.08,.18,-.08);high+=Vector3.new(.08,-.04,.08)
+    local size=high-low
+    local seatedLow=math.max(low.Y,-root.Size.Y*.35)
+    return {size=size,center=(low+high)/2,radius=math.max(size.X,size.Z)/2+.05,height=full.Y+.1,offset=offset,
+        seatedSize=Vector3.new(size.X,high.Y-seatedLow,size.Z),seatedCenter=Vector3.new((low.X+high.X)/2,(seatedLow+high.Y)/2,(low.Z+high.Z)/2)}
+end
+function Movement.guard(api,character,model,root,offset)
+    local profile=Movement.profile(model,root,offset)
+    local probe=Instance.new("Part");probe.Name="CatalogCloneBodyProbe";probe.Anchored=true;probe.Transparency=1
+    probe.CanCollide=false;probe.CanTouch=false;probe.CanQuery=false;probe.Size=profile.size
+    probe.Parent=api.Workspace.CurrentCamera or api.Workspace
+    local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude;ray.RespectCanCollide=true;ray.IgnoreWater=true
+    local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude;overlap.RespectCanCollide=true;overlap.MaxParts=1
+    local excluded={character,model,probe}
+    if api.Workspace.CurrentCamera then table.insert(excluded,api.Workspace.CurrentCamera)end
+    local self={profile=profile,checks=0,blocked=0}
+    local function setup(mode,ignored)
+        local filter=table.clone(excluded)
+        for _,part in ipairs(ignored or {})do table.insert(filter,part)end
+        ray.FilterDescendantsInstances=filter;overlap.FilterDescendantsInstances=filter
+        return mode=="seated"and profile.seatedSize or profile.size,mode=="seated"and profile.seatedCenter or profile.center
+    end
+    function self:Clear(frame,mode,ignored)
+        if self.closed then return false end
+        local size,center=setup(mode,ignored)
+        probe.Size=size;probe.CFrame=frame*CFrame.new(center);self.checks+=1
+        local hits=api.Workspace:GetPartsInPart(probe,overlap)
+        if hits[1]then self.lastHit=hits[1];self.blocked+=1;return false end
+        return true
+    end
+    function self:Sweep(from,to,mode,ignored)
+        if self.closed then return false end
+        local size,center=setup(mode,ignored)
+        local _,angle=from.Rotation:ToObjectSpace(to.Rotation):ToAxisAngle()
+        local steps=math.max(1,math.ceil((to.Position-from.Position).Magnitude/2),math.ceil(math.abs(angle)/(math.pi/16)))
+        local previous=from
+        if not self:Clear(from,mode,ignored)then return false end
+        for i=1,steps do
+            local frame=from:Lerp(to,i/steps)
+            local a,b=previous*CFrame.new(center),frame*CFrame.new(center)
+            local delta=b.Position-a.Position
+            if delta.Magnitude&gt;.0001 then
+                local hit=api.Workspace:Blockcast(a,size,delta,ray);self.checks+=1
+                if hit then self.lastHit=hit.Instance;self.blocked+=1;return false end
+            end
+            if not self:Clear(frame,mode,ignored)then return false end
+            previous=frame
+        end
+        return true
+    end
+    function self:Destroy()if self.closed then return end;self.closed=true;probe:Destroy()end
+    return self
+end
+function Movement.path(api,start,finish,guard)
+    local profile=guard and guard.profile
+    local path=api.PathfindingService:CreatePath({AgentRadius=profile and profile.radius or 1.5,AgentHeight=profile and profile.height or 4,AgentCanJump=false,WaypointSpacing=3})
     local ok=pcall(path.ComputeAsync,path,start,finish)
     local points
     if ok and path.Status==Enum.PathStatus.Success then
         points={start}
-        for _,v in ipairs(path:GetWaypoints())do if(v.Position-points[#points]).Magnitude&gt;.1 then points[#points+1]=v.Position end end
-        if(finish-points[#points]).Magnitude&gt;.1 then points[#points+1]=finish end
+        for _,v in ipairs(path:GetWaypoints())do
+            if v.Action==Enum.PathWaypointAction.Jump then points=nil;break end
+            if(v.Position-points[#points]).Magnitude&gt;.1 then points[#points+1]=v.Position end
+        end
+        if points and(finish-points[#points]).Magnitude&gt;.1 then points[#points+1]=finish end
     end
     path:Destroy()
-    return points and #points&gt;=2 and points or nil
+    if not points or #points&lt;2 then return nil end
+    if guard then
+        local previous
+        for i=2,#points do
+            local a,b=points[i-1],points[i]
+            if math.abs(a.Y-start.Y)&gt;.75 or math.abs(b.Y-start.Y)&gt;.75 then return nil end
+            local delta=Vector3.new(b.X-a.X,0,b.Z-a.Z)
+            if delta.Magnitude&gt;.001 then
+                local from=CFrame.lookAt(a+Vector3.new(0,profile.offset,0),a+Vector3.new(0,profile.offset,0)+delta)
+                local to=CFrame.new(b+Vector3.new(0,profile.offset,0))*from.Rotation
+                if previous and not guard:Sweep(previous,from)then return nil end
+                if not guard:Sweep(from,to)then return nil end
+                previous=to
+            end
+        end
+    end
+    return points
 end
-function Movement.wander(api,character,model,root,offset)
+function Movement.wander(api,character,model,root,offset,guard)
     local self={active=false,closed=false,busy=false,elapsed=0,phase="Idle"}
     local random=Random.new()
     function self:Start(frame)
@@ -29222,14 +29546,19 @@ function Movement.wander(api,character,model,root,offset)
             local frame=self.plan:frame(distance)
             local height=self.jumpAt and Movement.hop((self.elapsed-self.jumpAt)/.65,1.8)or 0
             frame+=Vector3.new(0,height,0)
-            if distance&gt;=self.plan.total then
-                self.anchor=self.plan:frame(self.plan.total);self.plan=nil;self.wait=random:NextNumber(1.5,4);self.phase="Idle"
+            if guard and not guard:Sweep(root.CFrame,frame)then
+                self.plan=nil;self.anchor=root.CFrame;self.wait=1.5;self.phase="Idle"
                 return self.anchor,false,0,false
+            end
+            if distance&gt;=self.plan.total then
+                self.anchor=self.plan:frame(self.plan.total);self.plan=nil;self.wait=random:NextNumber(1.5,4);self.phase="Wandering"
+                -- This frame still travels to the endpoint. Settle to idle on the next frame.
+                return self.anchor,true,self.speed,false
             end
             self.phase="Wandering"
             return frame,true,self.speed,height&gt;.01
         end
-        self.wait-=dt
+        self.phase="Idle";self.wait-=dt
         if self.wait&lt;=0 and not self.busy then
             self.busy=true
             task.spawn(function()
@@ -29241,12 +29570,12 @@ function Movement.wander(api,character,model,root,offset)
                     local floor=Movement.floor(api,character,target)
                     local start=root.Position-Vector3.new(0,offset,0)
                     if floor and math.abs(floor.Y-self.home.Y)&lt;1.5 and(floor-start).Magnitude&gt;3 then
-                        local points=Movement.path(api,start,floor)
+                        local points=Movement.path(api,start,floor,guard)
                         if points and not self.closed and model.Parent then
                             local plan=Movement.plan(points,offset)
                             if plan.total&lt;=35 then
                                 self.plan=plan;self.elapsed=0;self.speed=Movement.speed(false)
-                                self.jumpAt=plan.total&gt;8 and random:NextInteger(1,4)==1 and .5 or nil
+                                self.jumpAt=nil
                                 break
                             end
                         end
@@ -29356,17 +29685,68 @@ local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local NativeWeaponPoses = require(script.Parent.NativeWeaponPoses)
 local Gear={}
+function Gear.startSwordIdle(model,tracks)
+    -- Native DarkBlade/TripleDarkBlade Unequip uses these two continuous rig clips.
+    local count=0
+    for _,group in ipairs(model:GetChildren())do
+        if group.Name=="Right"or group.Name=="Left"or group.Name=="Head"then
+            for _,entry in ipairs({{"DarkBlade","rbxassetid://15013593124"},{"Hidden","rbxassetid://15013609350"}})do
+                local rig=assert(group:FindFirstChild(entry[1]),"Sword animation rig missing: "..entry[1])
+                local controller=assert(rig:FindFirstChildOfClass("AnimationController"),"Sword animation controller missing")
+                local animator=controller:FindFirstChildOfClass("Animator")
+                if not animator then animator=Instance.new("Animator");animator.Parent=controller end
+                local animation=Instance.new("Animation");animation.Name="CompanionSwordIdle";animation.AnimationId=entry[2];animation.Parent=controller
+                local track=animator:LoadAnimation(animation)
+                track.Looped=true;track.Priority=Enum.AnimationPriority.Idle;track:Play(.1)
+                table.insert(tracks,track);count+=1
+            end
+        end
+    end
+    model:SetAttribute("WeaponIdleTrackCount",count)
+    model:SetAttribute("UnequipAnimationReady",count&gt;0)
+    return count
+end
+function Gear.swordPoses(name)
+    local result
+    local ok=pcall(function()
+        local shared=require(game:GetService("ReplicatedStorage").SharedComponents.WeaponToolShared)
+        for _,value in pairs(debug.getupvalues(shared._rescaleTool))do
+            if type(value)=="table"then
+                for _,key in ipairs({name,name:lower():gsub("%s+","")})do
+                    local poses=value[key]
+                    if type(poses)=="table"and poses.Unequipped and typeof(poses.Unequipped.Right)=="CFrame"then result=poses;return end
+                end
+            end
+        end
+    end)
+    return ok and result or nil
+end
 function Gear.pick(random)
     return {race=({"Shark","Draco","Cyborg"})[random:NextInteger(1,3)],wingColor="Green",
         sword=({"Dark Blade V1","Midnight Blade","Cursed Dual Katana"})[random:NextInteger(1,3)],gun="Skull Guitar"}
 end
-function Gear.new(model,random,build)
+function Gear.tripleMount(model,weapon)
+    local body=assert(model:FindFirstChild("LowerTorso")or model:FindFirstChild("Torso")or model:FindFirstChild("UpperTorso"))
+    local attachment=body:FindFirstChild("LeftHipRigAttachment")
+    local hip=attachment and attachment.Position or Vector3.new(-body.Size.X/2,-body.Size.Y/2,0)
+    local target=Vector3.new(-body.Size.X/2-.15,hip.Y+.25,.1)
+    local reference=DarkBladePreview.backPose(body,weapon.centerToHandle)
+    local rotation=CFrame.Angles(0,math.pi/2,0)*reference.Rotation
+    local group=weapon.model.Right
+    local guard=group.DarkBlade:FindFirstChild("gold.002")
+    assert(guard and guard:IsA("BasePart"),"Dark Blade crossguard unavailable")
+    local anchor=group.Handle.CFrame:PointToObjectSpace(guard.Position)
+    return CFrame.new(target)*rotation*CFrame.new(-anchor),body
+end
+function Gear.new(model,random,build,options)
     local choice=build or Gear.pick(random or Random.new())
-    local self={entries={}}
+    local self={entries={},tracks={}}
+    local weaponAnimations={}
     local folder=Instance.new("Folder");folder.Name="CloneEquipment"
     local ok,message=pcall(function()
+        if choice.race then
         AvatarWearables.stripRaceAccessories(model)
-        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil);model:SetAttribute("Sword",choice.sword);model:SetAttribute("Gun",choice.gun)
+        model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil)
         local race=PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
@@ -29383,14 +29763,28 @@ function Gear.new(model,random,build)
             local controller=item:FindFirstChildOfClass("AnimationController")
             if idle and controller then
                 local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
-                local track=animator:LoadAnimation(idle);track.Looped=true;track:Play(.15)
+                table.insert(weaponAnimations,{animator=animator,animation=idle})
             end
         end
+        end
+        model:SetAttribute("Sword",choice.sword)
+        if choice.gun then model:SetAttribute("Gun",choice.gun)end
         local body=assert(model:FindFirstChild("UpperTorso")or model:FindFirstChild("Torso"))
-        for _,key in ipairs({"guitar",choice.sword:match("^Dark Blade")and "sword"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight"})do
+        local weapons={}
+        if choice.gun then table.insert(weapons,"guitar")end
+        if choice.sword then table.insert(weapons,choice.sword:match("^Dark Blade")and "sword"or choice.sword=="Triple Dark Blade"and "triple"or choice.sword=="Cursed Dual Katana"and "dual"or "midnight")end
+        for _,key in ipairs(weapons)do
             local source=PortableModels.load(key)
-            local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source)
+            local itemId=key=="triple"and 1190 or key=="dual"and 1239 or 1250
+            local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source,itemId)
+            local singleBack=key=="sword"and options and options.singleSwordMount=="Back"
             source:Destroy();weapon.model.Parent=folder
+            weapon.model.Name=key=="guitar"and "CompanionSkullGuitar"or "CompanionSword"
+            if key=="sword"or key=="triple"then
+                DarkBladePreview.setHeld(weapon,false)
+                table.insert(weaponAnimations,{model=weapon.model})
+                weapon.model:SetAttribute("PoseSource",singleBack and "Dark Blade back attachment"or "Reference hip attachment")
+            end
             if choice.sword=="Dark Blade V3"and key=="sword"then
                 weapon.model:SetAttribute("Stage",3)
                 for _,part in ipairs(weapon.model:GetDescendants())do
@@ -29399,17 +29793,30 @@ function Gear.new(model,random,build)
                     end
                 end
             end
-            local frame
+            local frame,tripleBody
             if key=="guitar"then frame=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
             elseif key=="midnight"then frame=CFrame.new(-.0370025635,-.049987793,.6199951172,-.7071342468,.7070792913,0,-.7070792913,-.7071342468,0,0,0,1)
+            elseif singleBack then
+                local poses=Gear.swordPoses("Dark Blade")
+                frame=poses and poses.Unequipped.Right or DarkBladePreview.backPose(body,weapon.centerToHandle)
+            elseif key=="triple"or key=="sword"then
+                frame,tripleBody=Gear.tripleMount(model,weapon)
             else frame=DarkBladePreview.backPose(body,weapon.centerToHandle)end
             for _,entry in ipairs(weapon.parts)do
+                local mountBody,mountFrame,localFrame,motorRoot=body,frame,entry.offset,entry.rootOffset
                 if key=="dual"then
                     local poses=NativeWeaponPoses["Cursed Dual Katana"].Unequipped
                     local hip=assert(DarkBladePreview.attachmentBody(model,1239,false,entry.group),"Clone katana hip unavailable")
                     local pose=assert(poses[entry.group],"Clone katana group unavailable")
-                    table.insert(self.entries,{part=entry.part,body=hip,frame=CFrame.new(table.unpack(pose))*entry.groupOffset})
-                else table.insert(self.entries,{part=entry.part,body=body,frame=frame*entry.offset})end
+                    mountBody=hip;mountFrame=CFrame.new(table.unpack(pose));localFrame=entry.groupOffset;motorRoot=entry.groupRootOffset
+                elseif key=="triple"or key=="sword"and not singleBack then
+                    mountBody=tripleBody
+                    local spread=key=="triple"and (({Left=-1,Right=0,Head=1})[entry.group]or 0)or 0
+                    local base=CFrame.new(frame.Position+Vector3.new(0,spread*.1,spread*.12))*CFrame.Angles(math.rad(spread*7),0,0)*frame.Rotation
+                    mountFrame=base;localFrame=entry.groupOffset;motorRoot=entry.groupRootOffset
+                end
+                table.insert(self.entries,{part=entry.part,body=mountBody,frame=mountFrame*localFrame,
+                    mountFrame=mountFrame,motor=entry.motor,motorRoot=motorRoot})
             end
         end
         if choice.cape then
@@ -29439,13 +29846,31 @@ function Gear.new(model,random,build)
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end
         folder.Parent=model
+        for _,entry in ipairs(weaponAnimations)do
+            local animated,animationError=pcall(function()
+            if entry.animator then
+                local track=entry.animator:LoadAnimation(entry.animation);track.Looped=true;track:Play(.15)
+                table.insert(self.tracks,track)
+            else
+                Gear.startSwordIdle(entry.model,self.tracks)
+            end
+            end)
+            if not animated then folder:SetAttribute("AnimationWarning",tostring(animationError))end
+        end
     end)
     if not ok then folder:Destroy();error(message)end
     function self:refresh()end
     function self:sync()
-        for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then entry.part.CFrame=entry.body.CFrame*entry.frame end end
+        for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then
+            local motor=entry.motor
+            local frame=motor and motor.Parent and entry.mountFrame*entry.motorRoot*motor.C0*motor.Transform*motor.C1:Inverse()or entry.frame
+            entry.part.CFrame=entry.body.CFrame*frame
+        end end
     end
-    function self:close()folder:Destroy()end
+    function self:close()
+        for _,track in ipairs(self.tracks)do track:Stop(0);track:Destroy()end
+        table.clear(self.tracks);folder:Destroy()
+    end
     self:sync()
     return self
 end
@@ -29453,13 +29878,11 @@ return Gear
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">TradeActor</string><ProtectedString name="Source">local AvatarBody = require(script.Parent.AvatarBody)
 local CloneMovement = require(script.Parent.CloneMovement)
 local CloneGear = require(script.Parent.CloneGear)
+local TradeSeats = require(script.Parent.TradeSeats)
 local Actor={}
 
 function Actor.opposite(own)
-    if not own or not own:IsA("Seat")or not own.Parent then return nil end
-    local other=own.Parent:FindFirstChild(own.Name=="P1"and "P2"or own.Name=="P2"and "P1"or "")
-    if other and other:IsA("Seat")and not other.Occupant then return other end
-    return nil
+    return TradeSeats.opposite(own)
 end
 function Actor.phase(elapsed,walkTime)
     return elapsed&lt;walkTime and "Walking"or elapsed&lt;walkTime+1 and "Sitting"or "Seated"
@@ -29474,6 +29897,17 @@ function Actor.sitFrame(approach,seated,elapsed)
 end
 function Actor.departure(elapsed,walkTime)
     return elapsed&lt;.7 and "Jumping"or elapsed&lt;.7+(walkTime or 2)and "Leaving"or "Idle"
+end
+function Actor.jointPose(joint,nativePose,seatedPose,alpha,walking,elapsed)
+    local transform=nativePose and joint.Transform or CFrame.identity
+    if alpha&gt;0 and seatedPose then return transform:Lerp(seatedPose,alpha)end
+    if nativePose then return transform end
+    local name=joint.Name:lower()
+    local angle=0
+    if name:find("hip")then angle=walking and math.sin(elapsed*9+(name:find("left")and 0 or math.pi))*.55 or math.pi/2*alpha
+    elseif name:find("knee")then angle=-math.pi/2*alpha
+    elseif name:find("shoulder")then angle=walking and math.sin(elapsed*9+(name:find("left")and math.pi or 0))*.4 or -.12*alpha end
+    return CFrame.fromAxisAngle(joint.C0.Rotation:VectorToObjectSpace(Vector3.xAxis),angle)
 end
 function Actor.loadAvatar(players,identity,character)
     local description=players:GetHumanoidDescriptionFromUserIdAsync(identity.userId)
@@ -29554,17 +29988,24 @@ function Actor.profile(random)
         title=level==1 and ""or level==2 and "[Celestial Swordsman]"or "[Sea Monster]",
         titleColor=level==2 and Color3.fromRGB(190,255,190)or Color3.fromRGB(255,245,186)}
 end
-local function route(api,own,seat,character)
+local function restPose(links)
+    for _,link in ipairs(links)do
+        local joint=link.joint
+        link.child.CFrame=link.forward and link.parent.CFrame*joint.C0*joint.C1:Inverse()or link.parent.CFrame*joint.C1*joint.C0:Inverse()
+    end
+end
+local function route(api,own,seat,character,guard)
     local function floor(point)return CloneMovement.floor(api,character,point)end
     -- Approach beside the chair; the last second settles onto the seat, never through the table.
     for _,side in ipairs({1,-1})do
-        local finish=floor(seat.Position+seat.CFrame.RightVector*3.5*side)
+        local clearance=math.max(4.25,guard.profile.radius+seat.Size.X/2+.9)
+        local finish=floor(seat.Position+seat.CFrame.RightVector*clearance*side)
         if finish then
             for _,offset in ipairs({Vector3.new(0,0,64),Vector3.new(0,0,-64),Vector3.new(0,0,48),Vector3.new(0,0,-48),Vector3.new(0,0,32),Vector3.new(0,0,-32),Vector3.new(18,0,12),Vector3.new(18,0,-12)})do
                 if not api.isCurrent()then return nil end
                 local start=floor(own.CFrame:PointToWorldSpace(offset))
-                if start and math.abs(start.Y-finish.Y)&lt;2 and (start-finish).Magnitude&gt;=16 then
-                    local points=CloneMovement.path(api,start,finish)
+                if start and math.abs(start.Y-finish.Y)&lt;.75 and (start-finish).Magnitude&gt;=16 then
+                    local points=CloneMovement.path(api,start,finish,guard)
                     if points then return points end
                 end
             end
@@ -29584,23 +30025,31 @@ function Actor.standing(api,identity,onReady,onStop)
     local profile=Actor.profile(Random.new());model:SetAttribute("Team",profile.team);model:SetAttribute("DisplayName",identity.displayName)
     Actor.attachInfo(model,realRoot:FindFirstChild("InfoBBG"),profile,identity.displayName)
     local links=api.buildLinks(model,root)
-    local point=realRoot.CFrame:PointToWorldSpace(Vector3.new(4,0,-4))
-    local floor=CloneMovement.floor(api,character,point)
-    if not floor then model:Destroy();return nil,"Không có mặt đất an toàn để đặt clone"end
+    restPose(links)
     local height=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
-    local position=floor+Vector3.new(0,height,0)
-    root.CFrame=CFrame.lookAt(position,Vector3.new(realRoot.Position.X,position.Y,realRoot.Position.Z))
-    local self={model=model,identity=identity,profile=profile,phase="Idle",opened=false}
-    local ok,worn=pcall(CloneGear.new,model)
-    if not ok then model:Destroy();return nil,tostring(worn)end
+    local guard=CloneMovement.guard(api,character,model,root,height)
+    local placement
+    for _,offset in ipairs({Vector3.new(4,0,-4),Vector3.new(-4,0,-4),Vector3.new(6,0,2),Vector3.new(-6,0,2),Vector3.new(0,0,8)})do
+        local floor=CloneMovement.floor(api,character,realRoot.CFrame:PointToWorldSpace(offset))
+        if floor then
+            local position=floor+Vector3.new(0,height,0)
+            local frame=CFrame.lookAt(position,Vector3.new(realRoot.Position.X,position.Y,realRoot.Position.Z))
+            if guard:Clear(frame)then placement=frame;break end
+        end
+    end
+    if not placement then guard:Destroy();model:Destroy();return nil,"Không có chỗ đứng đủ rộng cho clone; thử vị trí khác."end
+    root.CFrame=placement;restPose(links)
+    local self={model=model,identity=identity,profile=profile,phase="Idle",opened=false,guard=guard}
+    model.Parent=api.Workspace.CurrentCamera or api.Workspace
+    local ok,worn=pcall(CloneGear.new,model,nil,nil,{singleSwordMount="Back"})
+    if not ok then guard:Destroy();model:Destroy();return nil,tostring(worn)end
     local connection
     function self:Destroy(reason)
         if self.closed then return end;self.closed=true
         if connection then connection:Disconnect()end
-        worn:close();model:Destroy();if reason and onStop then onStop(reason)end
+        worn:close();guard:Destroy();model:Destroy();if reason and onStop then onStop(reason)end
     end
     function self:Leave()self:Destroy();return true end
-    model.Parent=api.Workspace.CurrentCamera or api.Workspace
     local function step()
         if not api.isCurrent()or character~=api.player.Character or not model.Parent then self:Destroy();return end
         for _,link in ipairs(links)do
@@ -29616,24 +30065,29 @@ end
 function Actor.new(api,identity,onReady,onStop)
     local character=api.player.Character
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-    local own=humanoid and humanoid.SeatPart
+    local own=TradeSeats.current(api.player)
     local seat=Actor.opposite(own)
     if not seat then
-        if not own then return Actor.standing(api,identity,onReady,onStop)end
+        if not own then
+            if character and character:HasTag("ServerSeated")then return nil,"Chờ game xác nhận ghế Trade rồi bấm Clone Spawn lại."end
+            return Actor.standing(api,identity,onReady,onStop)
+        end
         return nil,"Bàn Trade cần có ghế trống đối diện."
     end
-    local points=route(api,own,seat,character)
-    if not api.isCurrent()then return nil,"Clone spawn cancelled."end
-    if not points then return nil,"No clear walking route to the opposite chair. Try another table."end
-    if humanoid.SeatPart~=own or seat.Occupant then return nil,"The table changed. Sit down and try again."end
     local model=Actor.loadAvatar(api.Players,identity,character)
-    if not api.isCurrent()or humanoid.SeatPart~=own or seat.Occupant then model:Destroy();return nil,"Clone spawn cancelled: the table changed."end
+    if not api.isCurrent()or not TradeSeats.isUsing(api.player,own)or not TradeSeats.available(seat)then model:Destroy();return nil,"Clone spawn cancelled: the table changed."end
     api.prepareCopy(model)
     model.Name="CatalogTradeClone";model:SetAttribute("Simulation",true)
     local root=model:FindFirstChild("HumanoidRootPart")
     local realRoot=character:FindFirstChild("HumanoidRootPart")
     local hum=model:FindFirstChildOfClass("Humanoid")
     if not root or not realRoot or not hum then model:Destroy();return nil,"Avatar is not ready to clone."end
+    local links=api.buildLinks(model,root);restPose(links)
+    local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+    local guard=CloneMovement.guard(api,character,model,root,groundOffset)
+    local points=route(api,own,seat,character,guard)
+    if not api.isCurrent()or not TradeSeats.isUsing(api.player,own)or not TradeSeats.available(seat)then guard:Destroy();model:Destroy();return nil,"The table changed. Sit down and try again."end
+    if not points then guard:Destroy();model:Destroy();return nil,"Không có đường đủ rộng tới ghế đối diện; clone sẽ không đi xuyên vật cản."end
     for _,v in ipairs(model:GetDescendants())do if v:IsA("BillboardGui")then v:Destroy()end end
     hum.DisplayName=identity.displayName;hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
     hum.NameDisplayDistance=100;hum.HealthDisplayDistance=0
@@ -29641,41 +30095,55 @@ function Actor.new(api,identity,onReady,onStop)
     model:SetAttribute("Team",profile.team)
     local native=realRoot:FindFirstChild("InfoBBG")
     Actor.attachInfo(model,native,profile,identity.displayName)
-    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,profile=profile}
+    local chairParts=TradeSeats.chairParts(seat)
+    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,profile=profile,guard=guard,chairParts=chairParts}
     model:SetAttribute("DisplayName",identity.displayName)
-    local links=api.buildLinks(model,root)
     local seatedPoses={}
     for _,joint in ipairs(character:GetDescendants())do
         if joint:IsA("Motor6D")and joint.Part0 and joint.Part1 then
             seatedPoses[joint.Part0.Name.."/"..joint.Name.."/"..joint.Part1.Name]=joint.C0:Inverse()*joint.Part0.CFrame:ToObjectSpace(joint.Part1.CFrame)*joint.C1
         end
     end
-    local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
     local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local plan=CloneMovement.plan(points,groundOffset)
     local total=plan.total
     self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false))
-    local wander=CloneMovement.wander(api,character,model,root,groundOffset)
+    local wander=CloneMovement.wander(api,character,model,root,groundOffset,guard)
     local connection,driver
-    local prepared,worn=pcall(CloneGear.new,model)
-    if not prepared then wander:Destroy();model:Destroy();return nil,tostring(worn)end
+    root.CFrame=plan:frame(0);restPose(links)
+    model.Parent=api.Workspace.CurrentCamera or api.Workspace
+    local prepared,worn=pcall(CloneGear.new,model,nil,nil,{singleSwordMount="Back"})
+    if not prepared then wander:Destroy();guard:Destroy();model:Destroy();return nil,tostring(worn)end
     function self:Destroy(reason)
         if self.closed then return end
         self.closed=true;self.phase="Closed"
         if connection then connection:Disconnect()end
         if driver then driver:Destroy()end
-        wander:Destroy();worn:close();model:Destroy()
+        wander:Destroy();worn:close();guard:Destroy();model:Destroy()
         if reason and onStop then onStop(reason)end
     end
     local function current()
         return not self.closed and model.Parent and api.isCurrent()and character==api.player.Character and humanoid.Parent==character
             and humanoid.Health&gt;0
     end
-    model.Parent=api.Workspace.CurrentCamera or api.Workspace
     worn:refresh()
-    if api.createDriver then driver=api.createDriver(model,character,hum.RigType.Name,function()return not self.closed and api.isCurrent()end)end
+    if api.createDriver then driver=api.createDriver(model,character,hum.RigType.Name,function()return not self.closed and api.isCurrent()end,{idle=true})end
     local function walkFrame(distance)return plan:frame(distance)end
     local lastWalk=walkFrame(total)
+    local function replan()
+        if self.repathBusy then return end
+        self.repathCount=(self.repathCount or 0)+1
+        if self.repathCount&gt;3 then self:Destroy("Clone dừng vì đường tới ghế bị chặn.");return end
+        self.repathBusy=true
+        task.spawn(function()
+            local ok,nextPoints=pcall(CloneMovement.path,api,root.Position-Vector3.new(0,groundOffset,0),points[#points],guard)
+            self.repathBusy=false
+            if not current()or self.exitElapsed then return end
+            if not ok or not nextPoints then self:Destroy("Clone không tìm được đường tránh vật cản tới ghế.");return end
+            points=nextPoints;plan=CloneMovement.plan(points,groundOffset);total=plan.total
+            self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false));self.elapsed=0;lastWalk=walkFrame(total)
+        end)
+    end
     function self:Leave()
         if self.closed or self.exitElapsed then return false end
         self.exitElapsed=0;self.exitStart=root.CFrame
@@ -29688,10 +30156,11 @@ function Actor.new(api,identity,onReady,onStop)
     local refreshTime=0
     local function step(dt)
         if not current()then self:Destroy("Clone stopped: the character changed.");return end
-        if not self.exitElapsed and (humanoid.SeatPart~=own or not own.Parent or not seat.Parent or seat.Occupant)then
+        if not self.exitElapsed and (not TradeSeats.isUsing(api.player,own)or not TradeSeats.available(seat))then
             self:Leave()
             if onStop then onStop("Trade ended: you left the table or the opposite chair is occupied.")end
         end
+        if self.repathBusy then worn:sync();return end
         self.elapsed+=dt
         local phase=Actor.phase(self.elapsed,self.walkTime)
         local alpha=phase=="Seated"and 1 or 0
@@ -29702,11 +30171,6 @@ function Actor.new(api,identity,onReady,onStop)
         if phase=="Sitting"then
             frame,alpha,walking,airborne=Actor.sitFrame(lastWalk,seatedFrame,self.elapsed-self.walkTime)
             speed=walking and (lastWalk.Position-seatedFrame.Position).Magnitude/.72 or 0
-        end
-        if phase=="Walking"then
-            local duration=math.min(.65,self.walkTime*.2)
-            local jump=CloneMovement.hop((self.elapsed-self.walkTime*.16)/duration,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/duration,2.2)
-            frame+=Vector3.new(0,jump,0);airborne=jump&gt;.01
         end
         if self.exitElapsed then
             self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed,self.exitWalkTime);alpha=0
@@ -29727,23 +30191,19 @@ function Actor.new(api,identity,onReady,onStop)
         if walking and self.elapsed&gt;dt then
             frame=CFrame.new(frame.Position)*root.CFrame.Rotation:Lerp(frame.Rotation,1-math.exp(-dt*14))
         end
+        local seatedMode=phase=="Sitting"or phase=="Seated"or phase=="Jumping"
+        if not guard:Sweep(root.CFrame,frame,seatedMode and "seated"or nil,seatedMode and chairParts or nil)then
+            if phase=="Walking"and not self.exitElapsed then replan()
+            else self:Destroy("Clone dừng trước vật cản; không thể đi xuyên bàn hoặc tường.")end
+            return
+        end
         root.CFrame=frame
         for _,link in ipairs(links)do
             local joint=link.joint
-            local transform=joint:IsA("Motor6D")and nativePose and joint.Transform or CFrame.identity
-            if joint:IsA("Motor6D")and not nativePose then
+            local transform=CFrame.identity
+            if joint:IsA("Motor6D")then
                 local seatedPose=seatedPoses[joint.Part0.Name.."/"..joint.Name.."/"..joint.Part1.Name]
-                if alpha&gt;0 and seatedPose then
-                    transform=CFrame.identity:Lerp(seatedPose,alpha)
-                else
-                    local name=joint.Name:lower()
-                    local angle=0
-                    if name:find("hip")then
-                        angle=walking and math.sin(self.elapsed*9+(name:find("left")and 0 or math.pi))*.55 or math.pi/2*alpha
-                    elseif name:find("knee")then angle=-math.pi/2*alpha
-                    elseif name:find("shoulder")then angle=walking and math.sin(self.elapsed*9+(name:find("left")and math.pi or 0))*.4 or -.12*alpha end
-                    transform=CFrame.fromAxisAngle(joint.C0.Rotation:VectorToObjectSpace(Vector3.xAxis),angle)
-                end
+                transform=Actor.jointPose(joint,nativePose,seatedPose,alpha,walking,self.elapsed)
             end
             link.child.CFrame=link.forward and link.parent.CFrame*joint.C0*transform*joint.C1:Inverse()
                 or link.parent.CFrame*joint.C1*transform:Inverse()*joint.C0:Inverse()
@@ -29769,6 +30229,7 @@ local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
 local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
+local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
@@ -30327,8 +30788,9 @@ local function createCloneSocialFeature(api)
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
             if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
         end
-        if index==1 then
-            local equipped,gear=pcall(CloneGear.new,model,nil,{race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"})
+        local build=api.getGear and api.getGear(index)or index==1 and {race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}
+        if build then
+            local equipped,gear=pcall(CloneGear.new,model,nil,build)
             if equipped then actor.gear=gear else report("Trang bị bạn 1: "..tostring(gear))end
         end
         preparePack(actor,motionKeys[index])
@@ -30389,6 +30851,21 @@ local function createCloneSocialFeature(api)
         actorGeneration[index]+=1
         task.spawn(loadActor,index,name,generation,actorGeneration[index],clone)
         report("Đang áp dụng @"..name.." cho nhân vật "..index.."...")
+        return true
+    end
+    function self:RefreshGear(index)
+        local actor=actors[index]
+        if not actor then return true end
+        local build=api.getGear and api.getGear(index)
+        if not build then
+            if actor.gear then actor.gear:close();actor.gear=nil end
+            actor.model:SetAttribute("Sword",nil)
+            return true
+        end
+        local ok,gear=pcall(CloneGear.new,actor.model,nil,build)
+        if not ok then return false,tostring(gear)end
+        if actor.gear then actor.gear:close()end
+        actor.gear=gear
         return true
     end
     function self:SetMotionPack(index,key)
@@ -30496,8 +30973,8 @@ local function createCloneSocialFeature(api)
                 end
                 updateTrack(actor)
                 placeActor(actor,bob)
-                if actor.gear then actor.gear:sync()end
                 poseActor(actor)
+                if actor.gear then actor.gear:sync()end
                 -- Recheck rarely: cleanModel already sets these before parenting.
                 if not actor.collisionCheckedAt or now-actor.collisionCheckedAt&gt;=1 then
                     actor.collisionCheckedAt=now
@@ -30858,8 +31335,7 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
 local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
-CompanionProfiles.mount(panel,integrationState,1,11)
-CompanionProfiles.mount(panel,integrationState,2,14)
+local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
 if hostPage then
     panel.Parent = hostPage
     panel.ZIndex=23
@@ -30919,10 +31395,17 @@ local function setStatus(message)
 	end
 end
 
+local selectedCompanionSwords={"Dark Blade V3",""}
 local social = createCloneSocialFeature({
 	Players = Players, UserService = game:GetService("UserService"), Workspace = Workspace, player = player,
 	getClone = function() return clone end,
 	worldParent = folder, onStatus = setStatus,
+	getGear=function(index)
+		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
+		local sword=profile.sword or selectedCompanionSwords[index]
+		if index==1 then return {race="Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
+		if sword and sword~=""then return {sword=sword}end
+	end,
 	onActorModel = function(index,model,shownName)
 		if type(integrationState) == "table"
 			and type(integrationState.SetDeveloperCompanionModel) == "function" then
@@ -30933,8 +31416,31 @@ local social = createCloneSocialFeature({
 if type(integrationState)=="table"then
     integrationState.ApplyCompanion=function(index,name)return social:ApplyActor(index,name)end
     integrationState.GetCompanionModel=function(index)return social:GetActor(index)end
+    integrationState.RefreshCompanionGear=function(index)return social:RefreshGear(index)end
     integrationState.ClearCompanions=function()social:Stop()end
 end
+local swordPickerApi={
+    GetCompanionProfile=function(index)
+        if integrationState and integrationState.GetCompanionProfile then return integrationState.GetCompanionProfile(index)end
+        return {sword=selectedCompanionSwords[index]}
+    end,
+    SetCompanionSword=function(index,sword)
+        if integrationState and integrationState.SetCompanionSword then return integrationState.SetCompanionSword(index,sword)end
+        local previous=selectedCompanionSwords[index];selectedCompanionSwords[index]=sword
+        local ok,why=social:RefreshGear(index)
+        if not ok then selectedCompanionSwords[index]=previous end
+        return ok,why
+    end,
+    SetStatus=setStatus,
+}
+local companionSwordCards={CompanionSwordPicker.mount(panel,swordPickerApi,1,12),CompanionSwordPicker.mount(panel,swordPickerApi,2,17)}
+socialNameA.LayoutOrder=10;socialApplyA.Parent.LayoutOrder=11
+companionCards[1].frame.LayoutOrder=13
+if companionProfileCards[1]then companionProfileCards[1].LayoutOrder=14 end
+socialNameB.LayoutOrder=15;socialApplyB.Parent.LayoutOrder=16
+companionCards[2].frame.LayoutOrder=18
+if companionProfileCards[2]then companionProfileCards[2].LayoutOrder=19 end
+socialButton.LayoutOrder=20;removeButton.LayoutOrder=21;closeButton.LayoutOrder=22;hint.LayoutOrder=23
 
 local function cameraTarget()
 	if not clone or not clone.Parent then return nil end
@@ -32004,6 +32510,7 @@ connect(collapseButton.MouseButton1Click, function()
 		item.Visible = not collapsed
 	end
 	for _, card in ipairs(companionCards) do card.frame.Visible = not collapsed and hasCompanionTitles end
+	for _, card in ipairs(companionSwordCards)do card.Visible=not collapsed end
 	refreshClonePanelHeight()
 	collapseButton.Text = collapsed and "+" or "−"
 end)
@@ -33655,11 +34162,22 @@ state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)
     if not number or number~=number or number&lt;0 or number&gt;9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên không âm"end
+    local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    if previous.sword~=settings.companionProfiles[index].sword and state.RefreshCompanionGear then
+        local ok,why=state.RefreshCompanionGear(index)
+        if not ok then settings.companionProfiles[index]=previous;return false,why end
+    end
     if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
     refreshCompanionProfile(index);persistSettings();return true
 end
-local originalSetTitle=state.SetCloneGameTitle
+  state.SetCompanionSword=function(index,sword)
+      if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+      if sword~="Dark Blade V3"and sword~="Triple Dark Blade"then return false,"Chọn Dark Blade hoặc Triple Dark Blade"end
+      local profile=table.clone(settings.companionProfiles[index]);profile.sword=sword
+      return state.SetCompanionProfile(index,profile)
+  end
+  local originalSetTitle=state.SetCloneGameTitle
 state.SetCloneGameTitle=function(key,id)
     local ok=originalSetTitle(key,id)
     if ok and key~="clone"then
@@ -34368,9 +34886,9 @@ local function animationAssetId(value)
 end
 
 local function resolveCloneClips(source, description, rig)
-    local defaults = rig == "R6" and {walk = "180426354", run = "180426354",
+    local defaults = rig == "R6" and {idle="180435571",walk = "180426354", run = "180426354",
         jump = "125750702", fall = "180436148"}
-        or {walk = "507777826", run = "507767714",
+        or {idle="507766666",walk = "507777826", run = "507767714",
             jump = "507765000", fall = "507767968"}
     local animate = source and source:FindFirstChild("Animate")
     local function fromAnimate(pose)
@@ -34390,7 +34908,8 @@ local function resolveCloneClips(source, description, rig)
     local fall = fromAnimate("fall")
         or rig == "R15" and animationAssetId(description and description.FallAnimation)
         or defaults.fall
-    return {walk = walk, run = run, fallbackWalk = defaults.walk,
+    local idle=fromAnimate("idle")or rig=="R15"and animationAssetId(description and description.IdleAnimation)or defaults.idle
+    return {idle=idle,fallbackIdle=defaults.idle,walk = walk, run = run, fallbackWalk = defaults.walk,
         fallbackRun = defaults.run, jump = jump, fall = fall,
         fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig,
         blox = game.GameId==994732206 and animate~=nil}
@@ -34445,7 +34964,7 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
                 end
                 if current() and track.Length &gt; 0 then
                     track.Looped = pose ~= "jump"
-                    track.Priority = api.Enum.AnimationPriority.Movement
+                    track.Priority = pose=="idle"and api.Enum.AnimationPriority.Idle or api.Enum.AnimationPriority.Movement
                     driver.resources[#driver.resources + 1] = {track = track, animation = animation}
                     return track
                 end
@@ -34463,6 +34982,7 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
             driver.tracks.run = ids.run == ids.walk and walk
                 or loadClip(ids.run, ids.fallbackRun, "run") or walk
             driver.ready = current()
+            if current()and api.playIdle then driver.tracks.idle=loadClip(ids.idle,ids.fallbackIdle,"idle")end
             if current() then driver.tracks.jump = loadClip(ids.jump, ids.fallbackJump, "jump") end
             if current() then driver.tracks.fall = loadClip(ids.fall, ids.fallbackFall, "fall") end
         end
@@ -34470,18 +34990,19 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
     function driver:Step(motion)
         if not current() or not self.ready or not motion then return false end
         local speed = tonumber(motion.speed) or 0
-        if motion.grounded and ((motion.amount or 0) &lt; 0.025 or speed &lt; 0.5) then
+        local resting=motion.grounded and((motion.amount or 0)&lt;.025 or speed&lt;.5)
+        if resting and not api.playIdle then
             stopPose()
             return false
         end
-        local pose = not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
+        local pose = resting and "idle"or not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
             or (motion.running==true or motion.running==nil and speed&gt;=12) and "run" or "walk"
         local track = self.tracks[pose]
         if not track then stopPose(); return false end
         local nominal = ids.blox and (pose=="run"and 26 or 18)or ids.rig == "R6" and 14.5
             or self.tracks.run == self.tracks.walk and 16
             or pose == "run" and 16 or 8
-        local rate = (pose == "jump" or pose == "fall") and 1
+        local rate = (pose == "idle"or pose == "jump" or pose == "fall") and 1
             or math.clamp(speed / nominal, 0.1, 3.5)
         if self.active ~= track then
             stopPose(0.14)
@@ -35377,9 +35898,9 @@ local roomBodyDisplay = createRoomBodyDisplay({Instance = Instance, CFrame = CFr
         setStatus("Hiển thị thân lỗi; đã khôi phục")
     end,
 })
-state.CreateCloneClipDriver = function(model, source, rig, current)
+state.CreateCloneClipDriver = function(model, source, rig, current, settings)
     return createCloneClipDriver({Instance=Instance, Enum=Enum, Workspace=game:GetService("Workspace"),
-        task=task, clock=os.clock}, model, resolveCloneClips(source, nil, rig), current)
+        task=task, clock=os.clock,playIdle=settings and settings.idle==true}, model, resolveCloneClips(source, nil, rig), current)
 end
 local weaponReportFrame,weaponReportBox
 local function showWeaponReport(report)
@@ -36181,8 +36702,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.91", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.91");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.98", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.98");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -36373,16 +36894,16 @@ function UI.start()
     end
     local shopGifts,shopPurchases,giftHistory,received,givePanel
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
-    local function balanceChanged(message,notificationText)
+    local function balanceChanged(message,notificationText,incoming)
         gui:SetAttribute("VisualRobux",state.balance.robux)
         gui:SetAttribute("ShopGiftsApplied",state.balance.applied)
         gui:SetAttribute("VisualPlusDiscount",state.balance.plusDiscount)
         gui:SetAttribute("GiftCount",#state.gifts)
         if shopGifts then shopGifts:refresh()end
         if giftHistory then giftHistory:refresh()end
-        if tab=="Give"or tab=="Balance"or tab=="Shop Spin"then render()end
+        if (tab=="Give"and incoming)or tab=="Balance"or tab=="Shop Spin"then render()end
         saveSession()
-        if message then tell(message)end
+        if message and (tab~="Give"or incoming)then tell(message)end
         if notificationText then
             local balance=state.balance
             displayNotification(notificationText,"GiftNotificationStatus",function()return state.balance==balance and balance.applied end)
@@ -36391,17 +36912,33 @@ function UI.start()
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
     shopPurchases=NativeShop.purchases(playerGui,state,balanceChanged,function()return flags.Balance end)
     local rolls=NativeGacha.new(playerGui,state,balanceChanged,function()return flags.Balance end,function(item)
-        return sourceFor(item)or fruitModels:load(item)
+          return fruitModels:load(item)or sourceFor(item)
     end)
-    local function openReceivedGifts()
+    local function activateIncoming()
         local ok,why=pcall(function()
-            local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
+            local cancelled,message=rolls:cancelPurchase();assert(cancelled,message)
+            shopGifts:cancel(false,true);shopPurchases:cancel()
+            NativeShop.closeOutgoing(playerGui)
+            NativeGacha.closeShop()
+        end)
+        if not ok then return false,"Chưa đóng được cửa mua/gửi quà: "..tostring(why)end
+        return true
+    end
+    local function openReceivedGifts()
+        local active,message=activateIncoming()
+        if not active then tell(message);return end
+        if giftHistory then
+            giftHistory:refresh()
+            if not giftHistory.ready then tell(giftHistory.error or "Gifts chưa sẵn sàng.");return end
+        end
+        local ok,why=pcall(function()
+            local controller=require(game:GetService("ReplicatedStorage").Controllers.UI.GiftClaimWindow)
             NativeShop.present(controller.Open,controller)
         end)
         if not ok then tell(tostring(why))end
     end
     received=ReceivedGifts.new(state,{guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
-        onChange=balanceChanged,spin=function(quantity,commit)
+        onChange=function(message)balanceChanged(message,nil,true)end,spin=function(quantity,commit)
             local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
             local wasOpen=controller:IsOpen()
             if wasOpen then NativeShop.present(controller.Close,controller)end
@@ -36412,8 +36949,10 @@ function UI.start()
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
     givePanel=GivePanel.new({received=received,resolve=function(name)return identities:resolve(name)end,
-        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,
-        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()giftHistory:reset()end})
+        tell=tell,render=function()if alive and tab=="Give"then render()end end,open=openReceivedGifts,activate=activateIncoming,
+        make=make,text=text,button=button,box=box,colors=colors,state=state,reset=function()
+            local ok,why=giftHistory:reset();if not ok then tell(why)end
+        end})
     rolls.onGift=function(item)return shopGifts:openGift(item)end
     shopGifts.onPurchase=function(item,username)
         if username~=player.Name then return end
@@ -36726,6 +37265,10 @@ function UI.start()
         table.insert(navigation,"Give")
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
+                if key=="Give"then
+                    local ok,why=activateIncoming();if not ok then tell(why);return end
+                    tell("Xác minh người gửi rồi thêm quà cho mình.")
+                end
                 if key == "Avatar" then closeModal() end
                 tab = key; category = key == "Visual" and "Swords" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()

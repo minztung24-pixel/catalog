@@ -1,3 +1,4 @@
+local TradeSeats = require(script.Parent.TradeSeats)
 local NativeTrade={}
 
 function NativeTrade.borderSize(loudness)
@@ -404,22 +405,18 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
             local border=clone:FindFirstChild("Border")
             local function startMusic()
                 local native=source:FindFirstChildWhichIsA("Sound")
-                if source.Visible and native and native.IsPlaying and native.SoundId=="rbxassetid://9165268097"then
+                if source.Visible and native and native.IsPlaying then
                     self.music=native;self.ownsMusic=false
                 else
-                    local sound=Instance.new("Sound")
-                    sound.Name="TradeMusic";sound.SoundId="rbxassetid://9165268097";sound.Looped=true;sound.Volume=.85
-                    local group=native and native.SoundGroup or game:GetService("SoundService"):FindFirstChild("HighPriority")
-                    if group and group:IsA("SoundGroup")then sound.SoundGroup=group end
-                    sound.Parent=clone;self.music=sound;self.ownsMusic=true;sound:Play()
+                    self.music=nil;self.ownsMusic=false
                 end
-                gui:SetAttribute("TradeMusicMode",self.ownsMusic and "Local"or "Native")
+                gui:SetAttribute("TradeMusicMode",self.music and "Native"or "None")
             end
             startMusic()
             table.insert(connections,game:GetService("RunService").RenderStepped:Connect(function()
                 -- Reuse active native music; never layer another copy over a real trade.
-                if not self.ownsMusic and (not self.music.Parent or not self.music.IsPlaying)then startMusic()end
-                if border then border.BorderSizePixel=NativeTrade.borderSize(self.music.PlaybackLoudness)end
+                if not self.music or not self.music.Parent or not self.music.IsPlaying then startMusic()end
+                if border then border.BorderSizePixel=NativeTrade.borderSize(self.music and self.music.PlaybackLoudness or 0)end
             end))
             clone.Info.Accept.Activated:Connect(function()self:accept(1)end)
             clone.Info.Cancel.Activated:Connect(function()self:cancel(1)end)
@@ -440,10 +437,18 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
             local character=owner and owner.Character
             local humanoid=character and character:FindFirstChildOfClass("Humanoid")
             if humanoid then
-                local seat=humanoid.SeatPart
+                local seat=TradeSeats.current(owner)
+                local function changedSeat()
+                    if seat and not TradeSeats.isUsing(owner,seat)then self:endTrade()end
+                end
                 table.insert(connections,humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
-                    if seat and humanoid.SeatPart~=seat then self:endTrade()end
+                    changedSeat()
                 end))
+                if seat and not seat:IsA("Seat")then
+                    table.insert(connections,seat:GetAttributeChangedSignal("ServerSeatOccupant"):Connect(changedSeat))
+                    table.insert(connections,humanoid:GetPropertyChangedSignal("Sit"):Connect(changedSeat))
+                    table.insert(connections,character:GetAttributeChangedSignal("ServerSeatTarget"):Connect(changedSeat))
+                end
                 table.insert(connections,humanoid.StateChanged:Connect(function(_,state)
                     if state==Enum.HumanoidStateType.Jumping then self:endTrade()end
                 end))

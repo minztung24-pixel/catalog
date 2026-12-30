@@ -4,6 +4,7 @@ local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
 local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
+local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
@@ -562,8 +563,9 @@ local function createCloneSocialFeature(api)
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
             if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
         end
-        if index==1 then
-            local equipped,gear=pcall(CloneGear.new,model,nil,{race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"})
+        local build=api.getGear and api.getGear(index)or index==1 and {race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}
+        if build then
+            local equipped,gear=pcall(CloneGear.new,model,nil,build)
             if equipped then actor.gear=gear else report("Trang bị bạn 1: "..tostring(gear))end
         end
         preparePack(actor,motionKeys[index])
@@ -624,6 +626,21 @@ local function createCloneSocialFeature(api)
         actorGeneration[index]+=1
         task.spawn(loadActor,index,name,generation,actorGeneration[index],clone)
         report("Đang áp dụng @"..name.." cho nhân vật "..index.."...")
+        return true
+    end
+    function self:RefreshGear(index)
+        local actor=actors[index]
+        if not actor then return true end
+        local build=api.getGear and api.getGear(index)
+        if not build then
+            if actor.gear then actor.gear:close();actor.gear=nil end
+            actor.model:SetAttribute("Sword",nil)
+            return true
+        end
+        local ok,gear=pcall(CloneGear.new,actor.model,nil,build)
+        if not ok then return false,tostring(gear)end
+        if actor.gear then actor.gear:close()end
+        actor.gear=gear
         return true
     end
     function self:SetMotionPack(index,key)
@@ -731,8 +748,8 @@ local function createCloneSocialFeature(api)
                 end
                 updateTrack(actor)
                 placeActor(actor,bob)
-                if actor.gear then actor.gear:sync()end
                 poseActor(actor)
+                if actor.gear then actor.gear:sync()end
                 -- Recheck rarely: cleanModel already sets these before parenting.
                 if not actor.collisionCheckedAt or now-actor.collisionCheckedAt>=1 then
                     actor.collisionCheckedAt=now
@@ -1093,8 +1110,7 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
 local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
-CompanionProfiles.mount(panel,integrationState,1,11)
-CompanionProfiles.mount(panel,integrationState,2,14)
+local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
 if hostPage then
     panel.Parent = hostPage
     panel.ZIndex=23
@@ -1154,10 +1170,17 @@ local function setStatus(message)
 	end
 end
 
+local selectedCompanionSwords={"Dark Blade V3",""}
 local social = createCloneSocialFeature({
 	Players = Players, UserService = game:GetService("UserService"), Workspace = Workspace, player = player,
 	getClone = function() return clone end,
 	worldParent = folder, onStatus = setStatus,
+	getGear=function(index)
+		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
+		local sword=profile.sword or selectedCompanionSwords[index]
+		if index==1 then return {race="Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
+		if sword and sword~=""then return {sword=sword}end
+	end,
 	onActorModel = function(index,model,shownName)
 		if type(integrationState) == "table"
 			and type(integrationState.SetDeveloperCompanionModel) == "function" then
@@ -1168,8 +1191,31 @@ local social = createCloneSocialFeature({
 if type(integrationState)=="table"then
     integrationState.ApplyCompanion=function(index,name)return social:ApplyActor(index,name)end
     integrationState.GetCompanionModel=function(index)return social:GetActor(index)end
+    integrationState.RefreshCompanionGear=function(index)return social:RefreshGear(index)end
     integrationState.ClearCompanions=function()social:Stop()end
 end
+local swordPickerApi={
+    GetCompanionProfile=function(index)
+        if integrationState and integrationState.GetCompanionProfile then return integrationState.GetCompanionProfile(index)end
+        return {sword=selectedCompanionSwords[index]}
+    end,
+    SetCompanionSword=function(index,sword)
+        if integrationState and integrationState.SetCompanionSword then return integrationState.SetCompanionSword(index,sword)end
+        local previous=selectedCompanionSwords[index];selectedCompanionSwords[index]=sword
+        local ok,why=social:RefreshGear(index)
+        if not ok then selectedCompanionSwords[index]=previous end
+        return ok,why
+    end,
+    SetStatus=setStatus,
+}
+local companionSwordCards={CompanionSwordPicker.mount(panel,swordPickerApi,1,12),CompanionSwordPicker.mount(panel,swordPickerApi,2,17)}
+socialNameA.LayoutOrder=10;socialApplyA.Parent.LayoutOrder=11
+companionCards[1].frame.LayoutOrder=13
+if companionProfileCards[1]then companionProfileCards[1].LayoutOrder=14 end
+socialNameB.LayoutOrder=15;socialApplyB.Parent.LayoutOrder=16
+companionCards[2].frame.LayoutOrder=18
+if companionProfileCards[2]then companionProfileCards[2].LayoutOrder=19 end
+socialButton.LayoutOrder=20;removeButton.LayoutOrder=21;closeButton.LayoutOrder=22;hint.LayoutOrder=23
 
 local function cameraTarget()
 	if not clone or not clone.Parent then return nil end
@@ -2239,6 +2285,7 @@ connect(collapseButton.MouseButton1Click, function()
 		item.Visible = not collapsed
 	end
 	for _, card in ipairs(companionCards) do card.frame.Visible = not collapsed and hasCompanionTitles end
+	for _, card in ipairs(companionSwordCards)do card.Visible=not collapsed end
 	refreshClonePanelHeight()
 	collapseButton.Text = collapsed and "+" or "−"
 end)

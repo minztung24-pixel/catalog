@@ -2,7 +2,29 @@
 local Gifts={PREFIX="CatalogReceived_"}
 local products={[1]=1785,[3]=1786,[10]=1787}
 local function integer(n,max)return type(n)=="number"and n==n and n>=0 and n<=max and n%1==0 end
+local function giftNote(value)
+    if type(value)~="string"then return ""end
+    local ok,cut=pcall(utf8.offset,value,51)
+    return ok and(cut and value:sub(1,cut-1)or value)or ""
+end
 function Gifts.owns(uid)return type(uid)=="string"and uid:sub(1,#Gifts.PREFIX)==Gifts.PREFIX end
+function Gifts.cleanHidden(value)
+    local result={Gifts={},History={}}
+    if type(value)~="table"then return result end
+    for category,target in pairs(result)do
+        local source=value[category]
+        if type(source)=="table"then
+            local count=0
+            for uid,hidden in pairs(source)do
+                if hidden==true and type(uid)=="string"and #uid>0 and #uid<=160 then
+                    count+=1;if count>1000 then break end
+                    target[uid]=true
+                end
+            end
+        end
+    end
+    return result
+end
 function Gifts.clean(rows)
     local result,seen={},{}
     if type(rows)~="table"then return result end
@@ -16,29 +38,33 @@ function Gifts.clean(rows)
             seen[row.uid]=true
             table.insert(result,{uid=row.uid,itemId=row.itemId,quantity=row.quantity,userId=row.userId,username=row.username,
                 displayName=type(row.displayName)=="string"and row.displayName:sub(1,100)or row.username,
-                sentAt=row.sentAt,claimedAt=row.claimedAt})
+                sentAt=row.sentAt,claimedAt=row.claimedAt,message=giftNote(row.message)})
         end
     end
     return result
 end
 function Gifts.new(state,options)
     state.receivedGifts=Gifts.clean(state.receivedGifts)
+    state.hiddenGiftEntries=Gifts.cleanHidden(state.hiddenGiftEntries)
     local self={busy={},closed=false}
     local function changed(message)
         state.receivedGiftRevision=(state.receivedGiftRevision or 0)+1
-        if options.onChange then options.onChange(message)end
+        if options.onChange then
+            local ok,why=pcall(options.onChange,message)
+            if not ok then warn("[Catalog Give] "..tostring(why))end
+        end
     end
     function self:pending()
         local rows={};for _,row in ipairs(state.receivedGifts)do if not row.claimedAt then table.insert(rows,row)end end
         return rows
     end
-    function self:add(identity,quantity)
+    function self:add(identity,quantity,message)
         if self.closed then return false,"Give đã đóng."end
         if not products[quantity]then return false,"Chọn x1, x3 hoặc x10."end
         if #self:pending()>=50 then return false,"Nhận bớt quà trước (tối đa 50 quà chờ)."end
         local row={uid=Gifts.PREFIX..options.guid(),itemId=products[quantity],quantity=quantity,
             userId=identity and identity.userId,username=identity and identity.username,
-            displayName=identity and identity.displayName,sentAt=options.now()}
+            displayName=identity and identity.displayName,sentAt=options.now(),message=giftNote(message)}
         if #Gifts.clean({row})~=1 then return false,"Xác minh tài khoản người gửi trước."end
         table.insert(state.receivedGifts,1,row)
         while #state.receivedGifts>100 do
@@ -65,12 +91,14 @@ function Gifts.new(state,options)
         return committed,not committed and tostring(called and why or ok)or nil
     end
     function self:rows(category,native)
-        local rows=table.clone(native or {})
+        local rows={}
+        local hidden=state.hiddenGiftEntries[category]or {}
+        for _,row in ipairs(native or {})do if not hidden[row.UID]and not Gifts.owns(row.UID)then table.insert(rows,row)end end
         for _,row in ipairs(state.receivedGifts)do
-            if (category=="History"and row.claimedAt)or (category=="Gifts"and not row.claimedAt)then
+            if not hidden[row.uid]and(category=="Gifts"and not row.claimedAt or category=="History"and row.claimedAt)then
                 table.insert(rows,{UID=row.uid,ItemId=row.itemId,SenderUserId=row.userId,SenderName=row.username,
                     SentAt=row.sentAt,ClaimedAt=row.claimedAt,IsFailure=false,
-                    Message="Chromatic Gacha Box x"..row.quantity.." · Local simulation"})
+                    Message=row.message~=""and row.message or nil})
             end
         end
         table.sort(rows,function(a,b)local x,y=a.ClaimedAt or a.SentAt,b.ClaimedAt or b.SentAt;if x~=y then return x>y end;return a.UID<b.UID end)
@@ -78,6 +106,11 @@ function Gifts.new(state,options)
     end
     function self:resetHistory()
         state.receivedGifts=self:pending();changed("Đã reset lịch sử Give; giữ quà chưa nhận.")
+    end
+    function self:clearAll()
+        if next(self.busy)then return false,"Đợi nhận quà xong rồi xóa."end
+        state.receivedGifts={};changed()
+        return true
     end
     function self:close()self.closed=true end
     return self
