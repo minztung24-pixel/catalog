@@ -8,6 +8,7 @@ local GameTitles = require(script.Parent.GameTitles)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local TradeActor = require(script.Parent.TradeActor)
 local ClonePeople = require(script.Parent.ClonePeople)
+local NativeShop = require(script.Parent.NativeShop)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -522,7 +523,7 @@ state.SetCloneGameTitle=function(key,id)
     persistSettings();return true
 end
 local companionModels={}
-local clonePeople=ClonePeople.new(playerGui)
+local clonePeople=ClonePeople.new(playerGui,nil,{present=NativeShop.present,tell=setStatus})
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
@@ -536,19 +537,21 @@ local function refreshCompanionProfile(index)
     developerNameplate:Detach("friend"..index)
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
-state.GetCompanionLightningSkin=function()
-    local actor=options.states and options.states.lightningCombat
-    if actor and actor.tool and actor.tool.Parent then return actor.tool:GetAttribute("BloxCatalogSkinId")==464 and 464 or 461 end
+state.GetCompanionLightningSkin=function(index)
+    local profile=settings.companionProfiles[index or 1]
+    return profile and profile.lightningSkin~=0 and profile.lightningSkin or nil
 end
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+    local level=tonumber(profile.level or 1)
+    if not level or level~=level or level%1~=0 or level<1 or level>1000000 then return false,"Level phải là số nguyên từ 1 đến 1000000"end
     local number=tonumber(profile.honor)
     if not number or number~=number or number<(profile.team=="Neutral"and -10 or 0)or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên hợp lệ (Neutral cho phép -10)"end
     local crew=tonumber(profile.crewBounty)
     if crew and(crew~=crew or crew<0 or crew>9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
-    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race)and state.RefreshCompanionGear then
+    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end

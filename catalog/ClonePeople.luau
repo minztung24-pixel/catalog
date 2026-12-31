@@ -1,185 +1,142 @@
--- Companion rows live in the game's existing list; no Player instances are created.
+-- Local data adapter for the existing native PlayerList and dropdown.
 local People={}
-local tag="BloxCatalogPeopleEntry"
-function People.makeStar(parent)
-    -- Five-point outline and three trailing streaks match the requested shooting-star badge.
-    local icon=Instance.new("Frame");icon.Name="Star";icon.BackgroundTransparency=1
-    icon.Size=UDim2.fromOffset(20,20);icon:SetAttribute("Shape","ShootingStar");icon.Parent=parent
-    local function line(name,a,b)
-        local delta=b-a;local node=Instance.new("Frame");node.Name=name;node.BorderSizePixel=0
-        node.BackgroundColor3=Color3.new(1,1,1);node.AnchorPoint=Vector2.new(.5,.5)
-        node.Position=UDim2.fromOffset((a.X+b.X)/2,(a.Y+b.Y)/2)
-        node.Size=UDim2.fromOffset(delta.Magnitude,1.6);node.Rotation=math.deg(math.atan2(delta.Y,delta.X))
-        node.Parent=icon;Instance.new("UICorner",node).CornerRadius=UDim.new(0,1)
-    end
-    local points={}
-    for i=0,9 do
-        local angle=-math.pi/2+i*math.pi/5;local radius=i%2==0 and 6.7 or 3.1
-        points[i+1]=Vector2.new(13.2+math.cos(angle)*radius,7+math.sin(angle)*radius)
-    end
-    for i=1,10 do line("StarEdge"..i,points[i],points[i%10+1])end
-    line("Streak1",Vector2.new(.5,17),Vector2.new(7,9))
-    line("Streak2",Vector2.new(4,19),Vector2.new(10,12))
-    line("Streak3",Vector2.new(1,11),Vector2.new(5.5,6))
-    return icon
-end
-function People.styleRow(row,offset)
-    local sample
-    for _,node in ipairs(offset:GetDescendants())do
-        if node.Name:match("^PlayerEntry_")and node:IsA("GuiObject")then sample=node;break end
-    end
-    row.BackgroundTransparency=sample and sample.BackgroundTransparency or 1
-    if sample then row.BackgroundColor3=sample.BackgroundColor3 end
-    local padding=34
-    if sample then
-        for _,node in ipairs(sample:GetDescendants())do
-            if node:IsA("TextLabel")and(node.Name=="PlayerName"or node.Name=="PlayerStatDisplay")then
-                local label=row[node.Name]
-                label.FontFace=node.FontFace;label.TextSize=node.TextSize;label.TextColor3=node.TextColor3
-                label.TextXAlignment=node.TextXAlignment;label.TextYAlignment=node.TextYAlignment
-                if node.Name=="PlayerName"then
-                    local measured=node.AbsolutePosition.X-sample.AbsolutePosition.X
-                    if measured>=24 and measured<=60 then padding=measured end
-                end
-            end
-        end
-    end
-    row.PlayerName.Position=UDim2.fromOffset(padding,0)
-    row.PlayerName.Size=UDim2.new(1,-padding-68,1,0)
-    row.Star.Position=UDim2.new(0,padding-27,.5,-10)
-end
 function People.short(value)
-    local n=tonumber(value)or 0
-    local unit,divisor="",1
-    if math.abs(n)>=1000000000 then unit="B";divisor=1000000000
-    elseif math.abs(n)>=1000000 then unit="M";divisor=1000000
-    elseif math.abs(n)>=1000 then unit="K";divisor=1000 end
-    local number=string.format(divisor==1 and "%.0f"or "%.1f",n/divisor):gsub("%.0$","")
-    return number..unit
+ local n=tonumber(value)or 0;local unit,divisor="",1
+ if math.abs(n)>=1000000000 then unit="B";divisor=1000000000 elseif math.abs(n)>=1000000 then unit="M";divisor=1000000 elseif math.abs(n)>=1000 then unit="K";divisor=1000 end
+ return string.format(divisor==1 and "%.0f"or "%.1f",n/divisor):gsub("%.0$","")..unit
 end
-function People.new(gui,targets)
-    local self={rows={},writes={},closed=false}
-    local collection=game:GetService("CollectionService")
-    targets=targets or function()return collection:GetTagged(tag)end
-    local function write(node,key,value)
-        local props=self.writes[node];if not props then props={};self.writes[node]=props end
-        local previous=props[key]
-        if not previous or node[key]~=previous.last then previous={original=node[key]};props[key]=previous end
-        node[key]=value;previous.last=value
+function People.identity(model)
+ local id=model:GetAttribute("UserId");local username=model:GetAttribute("Username")
+ if type(id)~="number"or id%1~=0 or id<=0 or type(username)~="string"or not username:match("^[%w_]+$")then return end
+ local player={UserId=id,Name=username,Parent=game.Players,MembershipType=Enum.MembershipType.None,HasRobloxSubscription=false,__companion=model}
+ function player:GetPropertyChangedSignal(key)return model:GetAttributeChangedSignal(key=="DisplayName"and "PeopleName"or key)end
+ function player:GetAttribute(key)return model:GetAttribute(key)end
+ return setmetatable(player,{__index=function(_,key)
+  if key=="DisplayName"then return model:GetAttribute("PeopleName")or model:GetAttribute("DisplayName")or username end
+  if key=="HasVerifiedBadge"then return model:GetAttribute("HasVerifiedBadge")==true end
+ end})
+end
+function People.profile(model)
+ local crew=model:GetAttribute("Team")=="Pirates"and(model:GetAttribute("CrewName")or "")or ""
+ return {TitleText="",Level=model:GetAttribute("PeopleLevel")or 1,BackgroundIndex=model:GetAttribute("PeopleBackground"),Settings={LevelVisible="Everyone",CrewVisible="Everyone"},IsInCrew=crew~="",CrewName=crew,Verified=model:GetAttribute("PeopleVerified")==true}
+end
+function People.badge(row,enabled)
+ local container=row:FindFirstChild("PlayerName",true)
+ if not container then return end
+ local label=container:IsA("TextLabel")and container or container:FindFirstChild("PlayerName")
+ if not label or not label:IsA("TextLabel")then return end
+ local holder=label.Parent
+ local icon=holder:FindFirstChild("BloxCatalogVerifiedBadge")
+ if not enabled then if icon then icon:Destroy()end;return end
+ if not icon then
+  icon=Instance.new("ImageLabel");icon.Name="BloxCatalogVerifiedBadge";icon.Image="rbxasset://textures/ui/VerifiedBadgeNameIcon.png"
+  icon.BackgroundTransparency=1;icon.Size=UDim2.fromOffset(16,16);icon.AnchorPoint=Vector2.new(0,.5);icon.Parent=holder
+ end
+ icon.Position=UDim2.new(0,math.min(label.TextBounds.X+4,math.max(0,holder.AbsoluteSize.X-16)),.5,0)
+end
+function People.merge(snapshot,entries)
+ local result=table.clone(snapshot);result.teams={};local teams,seen={},{}
+ for _,team in ipairs(snapshot.teams)do
+  local copy=table.clone(team);copy.players=table.clone(team.players);copy.stats=table.clone(team.stats)
+  teams[team.name]=copy;table.insert(result.teams,copy)
+  for _,row in ipairs(team.players)do seen[row.userId]=true end
+ end
+ local added=0
+ for _,player in pairs(entries)do
+  local model=player.__companion;local team=teams[model:GetAttribute("Team")or "Pirates"]
+  if team and not seen[player.UserId]then
+   seen[player.UserId]=true;added+=1
+   table.insert(team.players,{player=player,userId=player.UserId,isLocal=false,stats={["Bounty/Honor"]=model:GetAttribute("BountyHonor")or 0}})
+  end
+ end
+ if added==0 then return snapshot end
+ for _,team in ipairs(result.teams)do
+  team.showEntry=not team.isNeutral or #team.players>0
+  table.sort(team.players,function(a,b)local av,bv=a.stats["Bounty/Honor"]or 0,b.stats["Bounty/Honor"]or 0;return av~=bv and av>bv or av==bv and a.userId<b.userId end)
+  for _,stat in ipairs(snapshot.gameStats)do
+   local total=0;for _,row in ipairs(team.players)do if type(row.stats[stat.name])=="number"then total+=row.stats[stat.name]end end
+   team.stats[stat.name]=total
+  end
+ end
+ result.playerCount=(snapshot.playerCount or 0)+added;result.teamCount=#result.teams
+ return result
+end
+function People.new(gui,targets,options)
+ options=options or {};local self={entries={},models={},closed=false,original={}}
+ targets=targets or function()return game:GetService("CollectionService"):GetTagged("BloxCatalogPeopleEntry")end
+ local function present(fn,...)if options.present then return options.present(fn,...)end;return fn(...)end
+ local function bind()
+  if self.controller then return true end
+  local ok,ui=pcall(function()return options.controller or require(game.ReplicatedStorage.Controllers.UI.PlayerList)end)
+  if not ok or not ui or not ui._store or not ui._social or not ui._profiles then return false end
+  self.controller=ui
+  local function replace(object,key,make)
+   local original=object[key];local wrapped=make(original);object[key]=wrapped
+   table.insert(self.original,{object=object,key=key,original=original,wrapped=wrapped});return original
+  end
+  self.snapshot=replace(ui._store,"GetSnapshot",function(original)return function(store)return People.merge(original(store),self.entries)end end)
+  self.fire=replace(ui._store.Changed,"Fire",function(original)return function(signal,snapshot,...)return original(signal,People.merge(snapshot,self.entries),...)end end)
+  replace(ui._social,"Get",function(original)return function(social,id)
+   local player=self.entries[id]
+   if player then return {relationship={isBlocked=false,isFollowing=false,friendStatus=Enum.FriendStatus.NotFriend},iconInfo={isPlaceOwner=false,specialGroup=player.__companion:GetAttribute("PeopleStar")and "Star"or nil}}end
+   return original(social,id)
+  end end)
+  replace(ui._profiles,"Get",function(original)return function(profiles,id)local player=self.entries[id];return player and People.profile(player.__companion)or original(profiles,id)end end)
+  replace(ui._profiles,"Request",function(original)return function(profiles,player)
+   if type(player)=="table"and player.__companion then present(profiles.Changed.Fire,profiles.Changed,player.UserId);return end
+   return original(profiles,player)
+  end end)
+  replace(ui,"_handleAction",function(original)return function(controller,action)
+   local player=action.Player
+   if type(player)=="table"and player.__companion then
+    if action.Type=="ViewProfile"or action.Type=="Examine"then return original(controller,action)end
+    if options.tell then options.tell("Bản sao chỉ hiển thị cục bộ. View Profile / Examine dùng đúng tài khoản đã xác minh.")end
+    return
+   end
+   return original(controller,action)
+  end end)
+  return true
+ end
+ function self:step()
+  if self.closed or not bind()then return end
+  local entries,models,signature={},{},{}
+  local candidates=targets()
+  table.sort(candidates,function(a,b)return (a:GetAttribute("CompanionIndex")or 99)<(b:GetAttribute("CompanionIndex")or 99)end)
+  for _,model in ipairs(candidates)do
+   if model:IsDescendantOf(workspace)and model:GetAttribute("PeopleVisible")~=false then
+    local id=model:GetAttribute("UserId")
+    if id and not entries[id]and not game.Players:GetPlayerByUserId(id)then
+     local player=self.models[model]or People.identity(model)
+     if player then
+      entries[id]=player;models[model]=player
+      table.insert(signature,table.concat({id,player.DisplayName,model:GetAttribute("Team")or "",model:GetAttribute("BountyHonor")or 0,model:GetAttribute("CrewName")or "",tostring(model:GetAttribute("PeopleStar")),tostring(model:GetAttribute("PeopleVerified")),model:GetAttribute("PeopleLevel")or 1,model:GetAttribute("PeopleBackground")or 0},"|"))
+     end
     end
-    local function restore()
-        for node,props in pairs(self.writes)do
-            if node.Parent then for key,entry in pairs(props)do if node[key]==entry.last then node[key]=entry.original end end end
-        end
-        table.clear(self.writes)
-    end
-    local function text(parent,name,value,x,width)
-        local label=Instance.new("TextLabel");label.Name=name;label.BackgroundTransparency=1;label.Text=value
-        label.Font=Enum.Font.BuilderSansMedium;label.TextSize=15;label.TextColor3=Color3.new(1,1,1)
-        label.TextXAlignment=Enum.TextXAlignment.Left;label.TextTruncate=Enum.TextTruncate.AtEnd
-        label.Position=UDim2.new(0,x,0,0);label.Size=UDim2.new(1,width,1,0);label.Parent=parent;return label
-    end
-    function self:step()
-        if self.closed then return end
-        local screen=gui:FindFirstChild("PlayerList")
-        local offset=screen and screen:FindFirstChild("OffsetUndoFrame",true)
-        local valid={};local totals={};local count=0
-        if offset then
-            for _,model in ipairs(targets())do
-                if model:IsDescendantOf(workspace)and model:GetAttribute("PeopleVisible")~=false then
-                    local team=model:GetAttribute("Team")or "Pirates"
-                    local group=offset:FindFirstChild("TeamList_"..team)
-                    if group then
-                        valid[model]=true;count+=1
-                        local row=self.rows[model]
-                        if not row or row.Parent~=group then
-                            if row then row:Destroy()end
-                            row=Instance.new("Frame");row.Name="BloxCatalogCloneRow";row:SetAttribute("BloxCatalogOwned",true)
-                            row.BorderSizePixel=0;row.BackgroundTransparency=1
-                            row.Size=UDim2.new(1,0,0,40);row.LayoutOrder=100+count
-                            text(row,"PlayerName","",30,-98)
-                            local stat=text(row,"PlayerStatDisplay","",0,0);stat.Position=UDim2.new(1,-64,0,0);stat.Size=UDim2.fromOffset(64,40)
-                            People.makeStar(row)
-                            row.Parent=group;self.rows[model]=row
-                        end
-                        local star=model:GetAttribute("PeopleStar")==true
-                        row.Star.Visible=star
-                        People.styleRow(row,offset)
-                        row.PlayerName.Text=model:GetAttribute("PeopleName")or model:GetAttribute("DisplayName")or model.Name
-                        local honor=model:GetAttribute("BountyHonor")or 0
-                        row.PlayerStatDisplay.Text=People.short(honor)
-                        totals[team]=(totals[team]or 0)+honor
-                    end
-                end
-            end
-        end
-        for model,row in pairs(self.rows)do if not valid[model]then row:Destroy();self.rows[model]=nil end end
-        if not offset or count==0 then
-            restore()
-            if offset then for _,node in ipairs(offset:GetDescendants())do
-                if node.Name=="TeamEntry"and node:GetAttribute("BloxCatalogOwned")then node:Destroy()end
-            end end
-            return
-        end
-        for team,amount in pairs(totals)do
-            local group=offset:FindFirstChild("TeamList_"..team)
-            local entry=group and group:FindFirstChild("TeamEntry")
-            if not entry and group then
-                entry=Instance.new("Frame");entry.Name="TeamEntry";entry:SetAttribute("BloxCatalogOwned",true)
-                entry.BackgroundColor3=Color3.fromRGB(92,94,101);entry.BackgroundTransparency=.2
-                entry.Size=UDim2.new(1,0,0,24);entry.LayoutOrder=-1
-                text(entry,"TeamName",team,10,-80)
-                local stat=text(entry,"PlayerStatDisplay","",0,0);stat.Position=UDim2.new(1,-64,0,0);stat.Size=UDim2.new(0,64,1,0)
-                entry.Parent=group
-            end
-            local stat=entry and entry:FindFirstChild("PlayerStatDisplay",true)
-            if stat then
-                local real=0
-                for _,player in ipairs(game.Players:GetPlayers())do
-                    if player.Team and player.Team.Name==team then
-                        local folder=player:FindFirstChild("leaderstats");local value=folder and folder:FindFirstChild("Bounty/Honor")
-                        if value then real+=value.Value end
-                    end
-                end
-                write(stat,"Text",People.short(real+amount))
-            end
-        end
-        -- Auto-size on the native team frames drives their true combined height.
-        local scroll=offset.Parent
-        if scroll and scroll:IsA("ScrollingFrame")then
-            local height=math.max(88,offset.AbsoluteSize.Y)
-            write(scroll,"CanvasSize",UDim2.fromOffset(0,height))
-            write(scroll,"Size",UDim2.new(1,-4,0,math.min(height,320)))
-            local body=scroll.Parent and scroll.Parent.Parent
-            if body and body.Name=="Body"then write(body,"Size",UDim2.new(1,0,0,math.min(height,320)))end
-        end
-        -- Restore an emptied team's total, keeping current totals owned until the next tick.
-        for node,props in pairs(self.writes)do
-            if node:IsA("TextLabel")then
-                local group=node:FindFirstAncestorWhichIsA("Frame")
-                while group and not group.Name:match("^TeamList_")do group=group.Parent end
-                if group and not totals[group.Name:sub(10)]then
-                    local entry=props.Text;if entry and node.Text==entry.last then node.Text=entry.original end
-                    self.writes[node]=nil
-                end
-            end
-        end
-        for _,group in ipairs(offset:GetChildren())do
-            if group.Name:match("^TeamList_")and not totals[group.Name:sub(10)]then
-                local entry=group:FindFirstChild("TeamEntry");if entry and entry:GetAttribute("BloxCatalogOwned")then entry:Destroy()end
-            end
-        end
-    end
-    function self:close()
-        self.closed=true;if self.connection then self.connection:Disconnect()end
-        for _,row in pairs(self.rows)do row:Destroy()end;table.clear(self.rows);restore()
-        local screen=gui:FindFirstChild("PlayerList")
-        if screen then for _,node in ipairs(screen:GetDescendants())do if node.Name=="TeamEntry"and node:GetAttribute("BloxCatalogOwned")then node:Destroy()end end end
-    end
-    local elapsed=0
-    self.connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
-        elapsed+=dt;if elapsed>=.25 then elapsed=0;self:step()end
-    end)
-    return self
+   end
+  end
+  table.sort(signature);signature=table.concat(signature,"\n")
+  self.entries=entries;self.models=models
+  if signature~=self.signature then
+   self.signature=signature
+   present(self.controller._store.Changed.Fire,self.controller._store.Changed,self.snapshot(self.controller._store))
+   present(self.controller._social.Changed.Fire,self.controller._social.Changed)
+   present(self.controller._profiles.Changed.Fire,self.controller._profiles.Changed)
+  end
+  local screen=gui and gui:FindFirstChild("PlayerList")
+  if screen then for id,player in pairs(self.entries)do
+   local row=screen:FindFirstChild("PlayerEntry_"..id,true)
+   if row then People.badge(row,player.__companion:GetAttribute("PeopleVerified")==true)end
+  end end
+ end
+ function self:close()
+  if self.closed then return end;self.closed=true
+  if self.connection then self.connection:Disconnect()end
+  self.entries={};self.models={}
+  for i=#self.original,1,-1 do local entry=self.original[i];if entry.object[entry.key]==entry.wrapped then entry.object[entry.key]=entry.original end end
+  if self.controller then present(self.controller._store.Changed.Fire,self.controller._store.Changed,self.snapshot(self.controller._store))end
+ end
+ local elapsed=0
+ self.connection=game.RunService.Heartbeat:Connect(function(dt)elapsed+=dt;if elapsed>=.25 then elapsed=0;self:step()end end)
+ return self
 end
 return People

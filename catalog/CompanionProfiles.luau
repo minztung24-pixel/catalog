@@ -1,5 +1,19 @@
 local CrewImages = require(script.Parent.CrewImages)
 local Profiles={}
+local function whole(value,low,high,fallback)
+    local n=tonumber(value)
+    return n and n==n and n>=low and n<=high and math.floor(n)or fallback
+end
+function Profiles.backgrounds()
+    local ok,data=pcall(function()return require(game.ReplicatedStorage.Modules.ProfileBackgrounds)end)
+    if not ok then return {}end
+    local rows={}
+    for id,name in pairs(data.IdToNameMap)do
+        local definition=data.List[name]
+        if tonumber(id)and definition and type(definition.Image)=="string"then table.insert(rows,{id=tonumber(id),name=name,image=definition.Image})end
+    end
+    table.sort(rows,function(a,b)return a.id<b.id end);return rows
+end
 function Profiles.teamColor(team)
     local native=game:GetService("Teams"):FindFirstChild(team)
     if native then return native.TeamColor.Color end
@@ -45,8 +59,9 @@ function Profiles.clean(value)
     return {profileVersion=2,team=team,honor=honor,rank=rank,crewName=crewName,
         crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
         crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
-        peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,
-        race=value.race=="Angel"and "Angel"or "Cyborg",
+        peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,peopleVerified=value.peopleVerified==true,
+        race=value.race=="Angel"and "Angel"or "Cyborg",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
+        level=whole(value.level,1,1000000,1),background=whole(value.background,0,1000000,0),
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -55,7 +70,7 @@ function Profiles.mount(parent,api,index,order)
     local card=Instance.new("Frame");card.Name="Friend"..index.."Profile";card.BackgroundTransparency=1
     card.LayoutOrder=order;card.ClipsDescendants=true;card.Parent=parent
     local expanded,crewOpen,peopleOpen=true,false,false
-    local inputs,raceButtons={},{}
+    local inputs,raceButtons,lightningButtons={},{},{}
     local reflow,applyProfile
     local function button(name,label,width,x)
         local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Size=UDim2.new(width or 1,-4,0,32)
@@ -92,6 +107,10 @@ function Profiles.mount(parent,api,index,order)
         local b=button("Race"..entry[1],entry[2],.5,(i-1)*.5);raceButtons[entry[1]]=b
         b.Activated:Connect(function()local previous=profile.race;profile.race=entry[1];if not applyProfile()then profile.race=previous end;reflow()end)
     end end
+    for i,entry in ipairs({{0,"Lightning: Tắt"},{461,"Lightning: Blue"},{464,"Lightning: Purple"}})do
+        local b=button("Lightning"..entry[1],entry[2],1/3,(i-1)/3);b.TextSize=10;lightningButtons[entry[1]]=b
+        b.Activated:Connect(function()local previous=profile.lightningSkin;profile.lightningSkin=entry[1];if not applyProfile()then profile.lightningSkin=previous end;reflow()end)
+    end
     local crew=button("CrewOptions","Nhóm Hải tặc · Tên / Ảnh [+]")
     local crewName=input("crewName","Tên nhóm trên đầu bản sao")
     local crewBounty=input("crewBounty","Crew Bounty · Tổng thưởng của nhóm")
@@ -122,10 +141,27 @@ function Profiles.mount(parent,api,index,order)
     crew.Activated:Connect(function()crewOpen=not crewOpen;if crewOpen then loadSuggestion()end;reflow()end)
     local people=button("PeopleOptions","People · Tên / Biểu tượng [+]")
     local peopleName=input("peopleName","Tên trên People · trống = tên bản sao")
-    local showRow=button("PeopleVisible","");local star=button("PeopleStar","")
+    local level=input("level","Level hồ sơ · nhập thủ công")
+    level.FocusLost:Connect(function()if applyProfile then applyProfile()end end)
+    local backgroundOpen=false
+    local backgroundButton=button("ProfileBackgrounds","Chọn nền hồ sơ [+]")
+    local backgrounds=Profiles.backgrounds()
+    local backgroundList=Instance.new("ScrollingFrame",card);backgroundList.Name="ProfileBackgroundList";backgroundList.BackgroundTransparency=1
+    backgroundList.BorderSizePixel=0;backgroundList.Size=UDim2.new(1,-4,0,154);backgroundList.Active=true;backgroundList.ClipsDescendants=true
+    backgroundList.ScrollBarThickness=4;backgroundList.ScrollingDirection=Enum.ScrollingDirection.Y;backgroundList.CanvasSize=UDim2.fromOffset(0,#backgrounds*60)
+    for i,entry in ipairs(backgrounds)do
+        local b=button("Background"..entry.id,"");b.Parent=backgroundList;b.Size=UDim2.new(1,-8,0,54);b.Position=UDim2.fromOffset(0,(i-1)*60)
+        local image=Instance.new("ImageLabel",b);image.Image=entry.image;image.BackgroundTransparency=1;image.Position=UDim2.fromOffset(4,4);image.Size=UDim2.fromOffset(108,46);image.ScaleType=Enum.ScaleType.Crop
+        local name=Instance.new("TextLabel",b);name.Text=entry.name;name.TextWrapped=true;name.BackgroundTransparency=1;name.TextSize=11;name.Font=Enum.Font.Gotham
+        name.TextColor3=Color3.new(1,1,1);name.Position=UDim2.fromOffset(120,2);name.Size=UDim2.new(1,-124,1,-4)
+        b.Activated:Connect(function()profile.background=entry.id;applyProfile();reflow()end)
+    end
+    backgroundButton.Activated:Connect(function()backgroundOpen=not backgroundOpen;reflow()end)
+    local showRow=button("PeopleVisible","");local star=button("PeopleStar","");local verified=button("PeopleVerified","")
     people.Activated:Connect(function()peopleOpen=not peopleOpen;reflow()end)
     showRow.Activated:Connect(function()profile.peopleVisible=not profile.peopleVisible;applyProfile();reflow()end)
     star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
+    verified.Activated:Connect(function()profile.peopleVerified=not profile.peopleVerified;applyProfile();reflow()end)
     local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index)
     applyProfile=function()
         local raw=crewImage.Text:match("^%s*(.-)%s*$")
@@ -160,6 +196,8 @@ function Profiles.mount(parent,api,index,order)
                 row({raceButtons.Cyborg,raceButtons.Angel})
                 for race,b in pairs(raceButtons)do b.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
             end
+            row({lightningButtons[0],lightningButtons[461],lightningButtons[464]})
+            for skin,b in pairs(lightningButtons)do b.BackgroundColor3=profile.lightningSkin==skin and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
             if profile.team=="Pirates"then
                 crew.Text="Nhóm Hải tặc · Tên / Ảnh "..(crewOpen and "[-]"or "[+]");row({crew})
                 if crewOpen then row({crewName},42);row({crewBounty},42);row({crewImage},42);row({preview,imageButton},56);row({choice},66)end
@@ -168,7 +206,11 @@ function Profiles.mount(parent,api,index,order)
             if peopleOpen then
                 showRow.Text="Hiện trong People: "..(profile.peopleVisible and "BẬT"or "TẮT")
                 star.Text="Sao băng: "..(profile.peopleStar and "BẬT"or "TẮT")
-                row({peopleName},42);row({showRow});row({star})
+                verified.Text="Tích xanh (hiển thị): "..(profile.peopleVerified and "BẬT"or "TẮT")
+                row({peopleName},42);row({level},42);row({showRow});row({star});row({verified})
+                local selected="Mặc định";for _,entry in ipairs(backgrounds)do if entry.id==profile.background then selected=entry.name end end
+                backgroundButton.Text="Nền: "..selected..(backgroundOpen and " [-]"or " [+]");row({backgroundButton})
+                if backgroundOpen then row({backgroundList},154)end
             end
             row({apply})
         end

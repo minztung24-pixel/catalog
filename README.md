@@ -1,6 +1,6 @@
 # Catalog
 
-Bản **12.106** thêm icon quà Give, thu gọn Bản sao, bỏ bảng Danh hiệu, sửa màu phe / vị trí Dark Blade và áp dụng hiệu ứng Lightning đang trang bị cho bạn 1/2. **Chromatic vẫn dùng UI thưởng gốc; model 3D ngoài Daydream Portal còn thiếu.** [Chi tiết](docs/RELEASE-v12.106.md).
+Bản **12.107** dùng hàng People và popup hồ sơ gốc, thêm Level thủ công, chọn nền có sẵn trong game, tích xanh cục bộ, Lightning riêng và Xóa riêng bạn 1/2. [Chi tiết](docs/RELEASE-v12.107.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 

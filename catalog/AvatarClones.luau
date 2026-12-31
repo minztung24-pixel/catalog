@@ -6,6 +6,12 @@ local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
 local AvatarClones={}
+function AvatarClones.gearBuild(profile,index)
+    local lightning=profile.lightningSkin~=0 and(profile.lightningSkin or 464)or nil
+    local sword=profile.sword
+    if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
+    if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
+end
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
 do
@@ -158,6 +164,14 @@ local function createCloneSocialFeature(api)
         return active and not destroyed
     end
     function self:GetActor(index)return actors[index]and actors[index].model end
+    function self:RemoveActor(index)
+        if not validIndex(index)then return false end
+        actorGeneration[index]+=1;usernames[index]=""
+        destroyActor(actors[index]);actors[index]=nil
+        if usernames[3-index]==""then active=false;disconnectClone()end
+        report("Đã xóa bạn "..index.."; giữ username và cấu hình để Apply lại.")
+        return true
+    end
     local function bindClone(model)
         if model == cloneRef then return end
         disconnectClone()
@@ -469,11 +483,13 @@ local function createCloneSocialFeature(api)
     local function loadActor(index,name,lifeToken,actorToken,clone)
         local model,description
         local shownName=name
+        local userId,verified
         local ok,problem=pcall(function()
-            local userId=Players:GetUserIdFromNameAsync(name)
+            userId=Players:GetUserIdFromNameAsync(name)
             local roomPlayer=Players:GetPlayerByUserId(userId)
             if roomPlayer and type(roomPlayer.DisplayName)=="string" and roomPlayer.DisplayName~="" then
                 shownName=roomPlayer.DisplayName
+                verified=roomPlayer.HasVerifiedBadge
             else
                 local okUsers,users=pcall(function()
                     return UserService:GetUserInfosByUserIdsAsync({userId})
@@ -481,6 +497,7 @@ local function createCloneSocialFeature(api)
                 if okUsers and type(users)=="table" and type(users[1])=="table"
                     and type(users[1].DisplayName)=="string" and users[1].DisplayName~="" then
                     shownName=users[1].DisplayName
+                    verified=users[1].HasVerifiedBadge
                 end
             end
             local info=Players:GetCharacterAppearanceInfoAsync(userId)
@@ -519,6 +536,7 @@ local function createCloneSocialFeature(api)
             local defaultClips=modelClips(model,fallbackClips)
             cleanModel(model)
             model.Name="LocalCompanion"..index.."_"..name
+            model:SetAttribute("UserId",userId);model:SetAttribute("Username",name);model:SetAttribute("HasVerifiedBadge",verified==true);model:SetAttribute("CompanionIndex",index)
             local anchor=spawnPoint(index,clone,actors[index])
             if not anchor then error("no safe ground near clone") end
             local height=footOffset(model,root)
@@ -981,18 +999,20 @@ local function makeSocialActionRow(name, order, firstText, secondText)
 	row.Parent=panel
 	local first=makeButton(name.."Apply",order,firstText,Color3.fromRGB(106,68,166))
 	first.Parent=row
-	first.Size=UDim2.new(0.48,0,1,0)
+	first.Size=UDim2.new(0.36,-4,1,0)
 	first.Position=UDim2.fromScale(0,0)
 	local second=makeButton(name.."Pack",order,secondText,Color3.fromRGB(70,76,121))
 	second.Parent=row
-	second.Size=UDim2.new(0.48,0,1,0)
-	second.Position=UDim2.fromScale(0.52,0)
+	second.Size=UDim2.new(0.38,-4,1,0)
+	second.Position=UDim2.fromScale(0.36,0)
+	local remove=makeButton(name.."Remove",order,"Xóa bạn "..name:sub(-1),Color3.fromRGB(95,48,87))
+	remove.Parent=row;remove.Size=UDim2.new(.26,0,1,0);remove.Position=UDim2.fromScale(.74,0);remove.TextSize=11
 	first.TextSize=11; second.TextSize=11
-	return first,second
+	return first,second,remove
 end
-local socialApplyA,socialPackA=makeSocialActionRow("Friend1",10,"Apply bạn 1","Động tác 1: GỐC")
+local socialApplyA,socialPackA,socialRemoveA=makeSocialActionRow("Friend1",10,"Apply bạn 1","Động tác 1: GỐC")
 local socialNameB = makeSocialNameBox("SocialUsername2", 12, "@username bạn thứ hai")
-local socialApplyB,socialPackB=makeSocialActionRow("Friend2",13,"Apply bạn 2","Động tác 2: GỐC")
+local socialApplyB,socialPackB,socialRemoveB=makeSocialActionRow("Friend2",13,"Apply bạn 2","Động tác 2: GỐC")
 local savedCompanionPacks={"default","default"}
 if type(integrationState)=="table"
     and type(integrationState.GetCompanionPreferences)=="function" then
@@ -1076,9 +1096,7 @@ local social = createCloneSocialFeature({
 	getGear=function(index)
 		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
 		local sword=profile.sword or selectedCompanionSwords[index]
-		local lightning=integrationState and integrationState.GetCompanionLightningSkin and integrationState.GetCompanionLightningSkin()
-		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
-		if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
+		local build=table.clone(profile);build.sword=sword;return AvatarClones.gearBuild(build,index)
 	end,
 	onActorModel = function(index,model,shownName)
 		if type(integrationState) == "table"
@@ -1092,6 +1110,7 @@ if type(integrationState)=="table"then
     integrationState.GetCompanionModel=function(index)return social:GetActor(index)end
     integrationState.RefreshCompanionGear=function(index)return social:RefreshGear(index)end
     integrationState.ClearCompanions=function()social:Stop()end
+    integrationState.RemoveCompanion=function(index)return social:RemoveActor(index)end
 end
 local swordPickerApi={
     GetCompanionProfile=function(index)
@@ -2347,6 +2366,8 @@ end
 connect(socialNameA.FocusLost,function() rememberSocialName(1,socialNameA) end)
 connect(socialNameB.FocusLost,function() rememberSocialName(2,socialNameB) end)
 connect(socialApplyA.MouseButton1Click, function() applySocialActor(1, socialNameA) end)
+connect(socialRemoveA.MouseButton1Click,function()social:RemoveActor(1);socialButton.Text=social:IsActive()and "Nhân vật: BẬT"or "Nhân vật: TẮT"end)
+connect(socialRemoveB.MouseButton1Click,function()social:RemoveActor(2);socialButton.Text=social:IsActive()and "Nhân vật: BẬT"or "Nhân vật: TẮT"end)
 connect(socialApplyB.MouseButton1Click, function() applySocialActor(2, socialNameB) end)
 connect(socialPackA.MouseButton1Click, function() cycleSocialPack(1, socialPackA) end)
 connect(socialPackB.MouseButton1Click, function() cycleSocialPack(2, socialPackB) end)

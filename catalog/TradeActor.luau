@@ -45,6 +45,7 @@ function Actor.loadAvatar(players,identity,character)
     end)
     description:Destroy()
     if not ok then if model then model:Destroy()end;error(why)end
+    model:SetAttribute("UserId",identity.userId);model:SetAttribute("Username",identity.username)
     return model
 end
 function Actor.attachInfo(model,template,profile,displayName)
@@ -55,6 +56,8 @@ function Actor.attachInfo(model,template,profile,displayName)
     model:SetAttribute("CrewName",profile.crewName);model:SetAttribute("CrewBounty",profile.crewBounty)
     model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or shownName)
     model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
+    model:SetAttribute("PeopleVerified",profile.peopleVerified)
+    model:SetAttribute("PeopleLevel",profile.level);model:SetAttribute("PeopleBackground",profile.background)
     game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
     local hasCrew=profile.team=="Pirates"and profile.crewName~=""
     local root=model.HumanoidRootPart
