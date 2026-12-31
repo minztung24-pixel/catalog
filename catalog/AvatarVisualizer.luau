@@ -526,17 +526,20 @@ local clonePeople=ClonePeople.new(playerGui)
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
-    local title=GameTitles.byId[settings.companionGameTitles[index]]
-    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
+    profile.title=""
     local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
     entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
     local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
     local shownName=profile.displayName~=""and profile.displayName or entry.name
-    profile.nameColor=developerNameplate:NameColor("friend"..index)
+    profile.nameColor=CompanionProfiles.teamColor(profile.team)
     TradeActor.attachInfo(entry.model,template,profile,shownName)
-    developerNameplate:Attach(entry.model,"friend"..index,nil,shownName)
+    developerNameplate:Detach("friend"..index)
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
+state.GetCompanionLightningSkin=function()
+    local actor=options.states and options.states.lightningCombat
+    if actor and actor.tool and actor.tool.Parent then return actor.tool:GetAttribute("BloxCatalogSkinId")==464 and 464 or 461 end
+end
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)

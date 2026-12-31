@@ -22,6 +22,30 @@ function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
     return {icon=sprite.Image,iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y},iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}}
 end
+function Lightning.companion(character,skin)
+    assert(skin==461 or skin==464,"Unsupported companion Lightning skin")
+    local root=assert(character:FindFirstChild("HumanoidRootPart"))
+    assert(character:FindFirstChildOfClass("Humanoid"),"Companion humanoid unavailable")
+    local owner=Instance.new("Folder");owner.Name="BloxCatalogCompanionLightning";owner:SetAttribute("BloxCatalogOwned",true)
+    local palette=Instance.new("Folder",owner);palette.Name="LightningFruitVFXColor"
+    for _,name in ipairs({"Default","Shifted"})do local channel=Instance.new("Folder",palette);channel.Name=name end
+    local proxy=Instance.new("Folder",owner);proxy.Name="LightningOrbs";proxy:SetAttribute("Absorbed",0)
+    for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i end
+    local self={owner=owner,skin=skin}
+    function self:close()if self.closed then return end;self.closed=true;owner:Destroy()end
+    local ok,why=xpcall(function()
+        require(game.ReplicatedStorage.Util.SkinVFX).updateVFXFolder(palette,skin)
+        owner.Parent=character
+        local effect=require(game.ReplicatedStorage.EffectContainer.Lightning2.Passive)
+        local identity=type(getthreadidentity)=="function"and getthreadidentity()
+        if identity and type(setthreadidentity)=="function"then setthreadidentity(2)end
+        local played,message=xpcall(effect,debug.traceback,{Player=owner,Character=character,Root=root,Proxy=proxy})
+        if identity and type(setthreadidentity)=="function"then setthreadidentity(identity)end
+        assert(played,message)
+    end,debug.traceback)
+    if not ok then self:close();error(why)end
+    return self
+end
 -- Fruit passive lifetime belongs to the applied fruit, not to a held combat Tool/rig.
 function Lightning.passive(player,sourceFor,owner,effect,purple)
     local character=assert(player.Character);assert(character:FindFirstChildOfClass("Humanoid"),"Lightning passive requires the native humanoid")

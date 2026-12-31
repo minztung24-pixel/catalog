@@ -1035,6 +1035,11 @@ end
 return Images
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">CompanionProfiles</string><ProtectedString name="Source">local CrewImages = require(script.Parent.CrewImages)
 local Profiles={}
+function Profiles.teamColor(team)
+    local native=game:GetService("Teams"):FindFirstChild(team)
+    if native then return native.TeamColor.Color end
+    return team=="Pirates"and Color3.fromRGB(255,89,89)or team=="Marines"and Color3.fromRGB(175,221,255)or Color3.fromRGB(163,162,165)
+end
 local function caption(value,limit,fallback)
     if type(value)~="string"then return fallback end
     value=value:gsub("%c"," ")
@@ -1081,165 +1086,130 @@ function Profiles.clean(value)
 end
 function Profiles.mount(parent,api,index,order)
     if not api or not api.GetCompanionProfile then return end
+    local profile=Profiles.clean(api.GetCompanionProfile(index))
     local card=Instance.new("Frame");card.Name="Friend"..index.."Profile";card.BackgroundTransparency=1
-    card.LayoutOrder=order;card.Size=UDim2.new(1,0,0,32);card.ClipsDescendants=true;card.Parent=parent
-    local function button(name,label,y,width,x)
-        local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Position=UDim2.new(x or 0,0,0,y)
-        b.Size=UDim2.new(width or 1,-4,0,32);b.BackgroundColor3=Color3.fromRGB(64,55,96);b.TextColor3=Color3.new(1,1,1)
+    card.LayoutOrder=order;card.ClipsDescendants=true;card.Parent=parent
+    local expanded,crewOpen,peopleOpen=true,false,false
+    local inputs,raceButtons={},{}
+    local reflow,applyProfile
+    local function button(name,label,width,x)
+        local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Size=UDim2.new(width or 1,-4,0,32)
+        b.Position=UDim2.fromScale(x or 0,0);b.BackgroundColor3=Color3.fromRGB(64,55,96);b.TextColor3=Color3.new(1,1,1)
         b.Font=Enum.Font.GothamMedium;b.TextSize=11;b.BorderSizePixel=0;b.Parent=card
         Instance.new("UICorner",b).CornerRadius=UDim.new(0,6);return b
     end
-    local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty / Title ▾",0)
-    local expanded=false
-    local expandedHeight=660
-    local reflow
-    local loadSuggestion
-    header.Activated:Connect(function()
-        expanded=not expanded;card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
-        if expanded and loadSuggestion then loadSuggestion()end
-    end)
-    local profile=Profiles.clean(api.GetCompanionProfile(index))
-    local pirate=button("Pirates","Hải tặc",40,1/3,0)
-    local marine=button("Marines","Hải quân",40,1/3,1/3)
-    local neutral=button("Neutral","Trung lập",40,1/3,2/3)
-    local function refresh()
-        pirate.BackgroundColor3=profile.team=="Pirates"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
-        marine.BackgroundColor3=profile.team=="Marines"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
-        neutral.BackgroundColor3=profile.team=="Neutral"and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)
-        if reflow then reflow()end
+    local function input(key,caption)
+        local b=Instance.new("TextBox");b.Name=key;b.Text=tostring(profile[key]or "");b.PlaceholderText=caption;b.ClearTextOnFocus=false
+        b.Size=UDim2.new(1,-4,0,42);b.BackgroundColor3=Color3.fromRGB(41,35,59);b.TextColor3=Color3.new(1,1,1)
+        b.TextSize=12;b.Font=Enum.Font.Gotham;b.BorderSizePixel=0;b.Parent=card;inputs[key]=b
+        local padding=Instance.new("UIPadding",b);padding.PaddingTop=UDim.new(0,12)
+        local label=Instance.new("TextLabel",b);label.Name="Caption";label.Text=caption;label.BackgroundTransparency=1
+        label.Position=UDim2.fromOffset(6,-10);label.Size=UDim2.new(1,-12,0,14);label.TextSize=10
+        label.TextColor3=Color3.fromRGB(178,168,195);label.Font=Enum.Font.Gotham;label.TextXAlignment=Enum.TextXAlignment.Left
+        if key=="displayName"or key=="crewName"or key=="peopleName"then b.FocusLost:Connect(function()if applyProfile then applyProfile()end end)end
+        return b
     end
-    pirate.Activated:Connect(function()profile.team="Pirates";refresh()end)
-    marine.Activated:Connect(function()profile.team="Marines";refresh()end)
-    neutral.Activated:Connect(function()profile.team="Neutral";refresh()end)
-    local inputs={}
-    local titleEdited=false
-    local applyProfile
-    for i,entry in ipairs({{"honor","Bounty / Honor cá nhân"},{"crewBounty","Crew Bounty · Tổng thưởng của nhóm"},{"displayName","Tên hiển thị (trống = avatar)"},{"title","Title tùy chỉnh (hoặc chọn trong 216)"},{"crewName","Tên nhóm trên đầu bản sao"},{"crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG trong Workspace"}})do
-        local b=Instance.new("TextBox");b.Name=entry[1];b.Text=tostring(profile[entry[1]])
-        b.PlaceholderText=entry[2];b.ClearTextOnFocus=false;b.Position=UDim2.fromOffset(0,80+(i-1)*40)
-        b.Size=UDim2.new(1,-4,0,34);b.TextSize=11;b.Font=Enum.Font.Gotham;b.TextColor3=Color3.new(1,1,1)
-        b.BackgroundColor3=Color3.fromRGB(41,35,59);b.Parent=card;inputs[entry[1]]=b
-        local tip=Instance.new("TextLabel");tip.Name="Caption";tip.Text=entry[2];tip.TextSize=9;tip.TextColor3=Color3.fromRGB(178,168,195)
-        tip.BackgroundTransparency=1;tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left;tip.Parent=b
-        if entry[1]=="displayName"or entry[1]=="crewName"then b.FocusLost:Connect(function()if applyProfile then applyProfile()end end)end
-        if entry[1]=="title"then b:GetPropertyChangedSignal("Text"):Connect(function()titleEdited=true end)end
+    local header=button("Toggle","Thông số bạn "..index.." · Phe / Bounty [+]")
+    header.Activated:Connect(function()expanded=not expanded;reflow()end)
+    local teams={}
+    for i,entry in ipairs({{"Pirates","Hải tặc"},{"Marines","Hải quân"},{"Neutral","Trung lập"}})do
+        local b=button(entry[1],entry[2],1/3,(i-1)/3);teams[entry[1]]=b
+        b.Activated:Connect(function()local previous=profile.team;profile.team=entry[1];if applyProfile and not applyProfile()then profile.team=previous end;reflow()end)
     end
-    for i,millions in ipairs({10,20,30,40,50})do
-        button("Bounty"..millions,millions.."M"..(millions&gt;=40 and " Admin"or ""),326,.2,(i-1)*.2).Activated:Connect(function()
-            inputs.honor.Text=tostring(millions*1000000)
-        end)
+    local honor=input("honor","Bounty / Honor cá nhân")
+    local presets={}
+    for i,n in ipairs({10,20,30,40,50})do
+        local b=button("Bounty"..n,n.."M"..(n&gt;=40 and " Admin"or ""),.2,(i-1)*.2);presets[i]=b
+        b.Activated:Connect(function()honor.Text=tostring(n*1000000);applyProfile()end)
     end
-    local preview=Instance.new("ImageLabel");preview.Name="CrewPreview";preview.BackgroundTransparency=1
-    preview.Position=UDim2.fromOffset(4,368);preview.Size=UDim2.fromOffset(64,64);preview.Parent=card
-    local function updateImage()preview.Image=Profiles.imageAsset(inputs.crewImage.Text)end
-    inputs.crewImage.FocusLost:Connect(updateImage)
-    button("PreviewCrewImage","Xem ảnh nhóm",378,.72,.28).Activated:Connect(updateImage)
-    local suggestions=Instance.new("TextLabel");suggestions.Name="CrewSuggestionsTitle";suggestions.Text="Ảnh đề xuất"
-    suggestions.BackgroundTransparency=1;suggestions.TextColor3=Color3.fromRGB(210,199,241);suggestions.TextSize=11
-    suggestions.Font=Enum.Font.GothamMedium;suggestions.TextXAlignment=Enum.TextXAlignment.Left
-    suggestions.Position=UDim2.fromOffset(4,438);suggestions.Size=UDim2.new(1,-8,0,18);suggestions.Parent=card
-    local choice=button("CrewSuggestionChristmas","",462);choice.Size=UDim2.new(1,-4,0,80)
-    choice.BackgroundColor3=Color3.fromRGB(41,35,59)
-    local border=Instance.new("UIStroke",choice);border.Thickness=1
-    local thumbnail=Instance.new("ImageLabel");thumbnail.Name="Thumbnail";thumbnail.BackgroundTransparency=1
-    thumbnail.Position=UDim2.fromOffset(8,8);thumbnail.Size=UDim2.fromOffset(64,64);thumbnail.ScaleType=Enum.ScaleType.Fit;thumbnail.Parent=choice
-    local function choiceText(name,value,y,size)
-        local label=Instance.new("TextLabel");label.Name=name;label.Text=value;label.TextSize=size;label.Font=Enum.Font.Gotham
-        label.TextColor3=Color3.fromRGB(228,220,245);label.TextXAlignment=Enum.TextXAlignment.Left;label.BackgroundTransparency=1
-        label.Position=UDim2.fromOffset(84,y);label.Size=UDim2.new(1,-92,0,20);label.Parent=choice;return label
-    end
-    choiceText("Title",CrewImages.christmas.label,13,12)
-    local suggestionHint=choiceText("Hint","Bấm để chọn ảnh này",40,10)
-    local function selection()
-        local selected=inputs.crewImage.Text==CrewImages.christmas.key
-        border.Color=selected and Color3.fromRGB(164,118,255)or Color3.fromRGB(76,62,111)
-        choice:SetAttribute("Selected",selected)
-    end
+    local name=input("displayName","Tên hiển thị (trống = avatar)")
+    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
+        local b=button("Race"..entry[1],entry[2],.5,(i-1)*.5);raceButtons[entry[1]]=b
+        b.Activated:Connect(function()local previous=profile.race;profile.race=entry[1];if not applyProfile()then profile.race=previous end;reflow()end)
+    end end
+    local crew=button("CrewOptions","Nhóm Hải tặc · Tên / Ảnh [+]")
+    local crewName=input("crewName","Tên nhóm trên đầu bản sao")
+    local crewBounty=input("crewBounty","Crew Bounty · Tổng thưởng của nhóm")
+    local crewImage=input("crewImage","Ảnh nhóm: ID Roblox hoặc file PNG/JPG")
+    local preview=Instance.new("ImageLabel",card);preview.Name="CrewPreview";preview.BackgroundTransparency=1;preview.Size=UDim2.fromOffset(56,56);preview.ScaleType=Enum.ScaleType.Fit
+    local function updateImage()preview.Image=Profiles.imageAsset(crewImage.Text)end
+    crewImage.FocusLost:Connect(updateImage)
+    local imageButton=button("PreviewCrewImage","Xem ảnh nhóm",.76,.24)
+    imageButton.Activated:Connect(updateImage)
+    local choice=button("CrewSuggestionChristmas","");choice.Size=UDim2.new(1,-4,0,66)
+    local thumbnail=Instance.new("ImageLabel",choice);thumbnail.Name="Thumbnail";thumbnail.BackgroundTransparency=1
+    thumbnail.Position=UDim2.fromOffset(5,5);thumbnail.Size=UDim2.fromOffset(56,56);thumbnail.ScaleType=Enum.ScaleType.Fit
+    local label=Instance.new("TextLabel",choice);label.Name="Hint";label.BackgroundTransparency=1;label.Text=CrewImages.christmas.label.."\nBấm để chọn ảnh"
+    label.TextWrapped=true;label.Position=UDim2.fromOffset(70,4);label.Size=UDim2.new(1,-78,1,-8);label.TextColor3=Color3.new(1,1,1);label.TextSize=11;label.Font=Enum.Font.Gotham
+    local function selection()choice:SetAttribute("Selected",crewImage.Text==CrewImages.christmas.key)end
     local loading=false
-    loadSuggestion=function(selectImage)
-        if selectImage then inputs.crewImage.Text=CrewImages.christmas.key;selection()end
-        if loading then return end
-        loading=true;suggestionHint.Text="Đang tải ảnh…"
+    local function loadSuggestion(selectImage)
+        if selectImage then crewImage.Text=CrewImages.christmas.key;selection()end
+        if loading then return end;loading=true
         task.spawn(function()
-            local asset,why=CrewImages.resolve(CrewImages.christmas.key)
-            loading=false;if not card.Parent then return end
-            thumbnail.Image=asset
-            suggestionHint.Text=asset~=""and "Bấm chọn · Lưu &amp; áp dụng"or "Chưa tải được · Bấm thử lại"
-            if inputs.crewImage.Text==CrewImages.christmas.key then preview.Image=asset end
-            if asset==""and selectImage and api.SetStatus then api.SetStatus(tostring(why))end
+            local asset,why=CrewImages.resolve(CrewImages.christmas.key);loading=false;if not card.Parent then return end
+            thumbnail.Image=asset;if crewImage.Text==CrewImages.christmas.key then preview.Image=asset end
+            if selectImage and asset==""and api.SetStatus then api.SetStatus(tostring(why))end
         end)
     end
     choice.Activated:Connect(function()loadSuggestion(true)end)
-    inputs.crewImage:GetPropertyChangedSignal("Text"):Connect(selection);selection()
-    local hint=Instance.new("TextLabel");hint.Name="AdminHint";hint.BackgroundTransparency=1;hint.Text="40M / 50M: mức Admin cho bản sao cục bộ"
-    hint.Position=UDim2.fromOffset(0,550);hint.Size=UDim2.new(1,0,0,18);hint.TextSize=10;hint.TextColor3=Color3.fromRGB(178,168,195);hint.Parent=card
-    -- Keep race and Save next to the basic fields instead of below the image gallery.
-    local shift=index==1 and 108 or 40
-    for _,node in ipairs(card:GetChildren())do
-        if node:IsA("GuiObject")and node~=header and node~=pirate and node~=marine and node~=neutral then
-            node.Position+=UDim2.fromOffset(0,shift)
-        end
-    end
-    local footer=584+shift
-    local raceButtons={}
-    if index==1 then
-        local caption=Instance.new("TextLabel");caption.Name="CompanionRaceTitle";caption.Text="Tộc bạn 1"
-        caption.BackgroundTransparency=1;caption.TextSize=11;caption.TextColor3=Color3.fromRGB(210,199,241)
-        caption.TextXAlignment=Enum.TextXAlignment.Left;caption.Position=UDim2.fromOffset(4,80);caption.Size=UDim2.new(1,-8,0,18);caption.Parent=card
-        for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
-            local choice=button("Race"..entry[1],entry[2],104,.5,(i-1)*.5);raceButtons[entry[1]]=choice
-            choice.Activated:Connect(function()
-                local previous=profile.race;profile.race=entry[1]
-                if applyProfile and not applyProfile()then profile.race=previous end
-                if reflow then reflow()end
-            end)
-        end
-    end
-    local peopleOpen=false
-    local people=button("PeopleOptions","★ People / Bounty-Honor ▾",footer)
-    local function input(name,description,y)
-        local node=Instance.new("TextBox");node.Name=name;node.Text=tostring(profile[name]or "");node.PlaceholderText=description
-        node.ClearTextOnFocus=false;node.Position=UDim2.fromOffset(0,y);node.Size=UDim2.new(1,-4,0,34)
-        node.BackgroundColor3=Color3.fromRGB(41,35,59);node.TextColor3=Color3.new(1,1,1);node.TextSize=11;node.Font=Enum.Font.Gotham;node.Parent=card
-        local tip=Instance.new("TextLabel",node);tip.BackgroundTransparency=1;tip.Text=description;tip.TextSize=9;tip.TextColor3=Color3.fromRGB(178,168,195)
-        tip.Position=UDim2.fromOffset(3,0);tip.Size=UDim2.new(1,-6,0,11);tip.TextXAlignment=Enum.TextXAlignment.Left
-        inputs[name]=node;return node
-    end
-    local peopleName=input("peopleName","Tên trên bảng · trống = tên bản sao",footer+40)
-    local showRow=button("PeopleVisible","",footer+80)
-    local star=button("PeopleStar","",footer+120)
-    
-    showRow.Activated:Connect(function()profile.peopleVisible=not profile.peopleVisible;reflow()end)
-    star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;reflow()end)
+    crewImage:GetPropertyChangedSignal("Text"):Connect(selection);selection()
+    crew.Activated:Connect(function()crewOpen=not crewOpen;if crewOpen then loadSuggestion()end;reflow()end)
+    local people=button("PeopleOptions","People · Tên / Biểu tượng [+]")
+    local peopleName=input("peopleName","Tên trên People · trống = tên bản sao")
+    local showRow=button("PeopleVisible","");local star=button("PeopleStar","")
     people.Activated:Connect(function()peopleOpen=not peopleOpen;reflow()end)
-    local apply=button("ApplyProfile","Lưu &amp; áp dụng bạn "..index,index==1 and 144 or 80)
-    local bottomApply=button("ApplyProfileBottom","Lưu &amp; áp dụng bạn "..index,footer+48)
+    showRow.Activated:Connect(function()profile.peopleVisible=not profile.peopleVisible;applyProfile();reflow()end)
+    star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
+    local apply=button("ApplyProfile","Lưu &amp; áp dụng bạn "..index)
     applyProfile=function()
-        local raw=inputs.crewImage.Text:match("^%s*(.-)%s*$")
-        if raw~=""and Profiles.image(raw)==""then if api.SetStatus then api.SetStatus("Ảnh nhóm: nhập ID Roblox hoặc tên file PNG/JPG trong Workspace.")end;return false end
-        if raw~=""and Profiles.imageAsset(raw)==""then if api.SetStatus then api.SetStatus("Không tìm thấy ảnh trong Workspace của trình chạy.")end;return false end
-        for key,input in pairs(inputs)do profile[key]=input.Text end
-        profile.sword=api.GetCompanionProfile(index).sword
-        if not titleEdited then profile.title=api.GetCompanionProfile(index).title end
-        local ok,why=api.SetCompanionProfile(index,profile)
-        updateImage()
+        local raw=crewImage.Text:match("^%s*(.-)%s*$")
+        if profile.team=="Pirates"and raw~=""and(Profiles.image(raw)==""or Profiles.imageAsset(raw)=="")then
+            if api.SetStatus then api.SetStatus("Ảnh nhóm: nhập ID Roblox hoặc tên file PNG/JPG có trong Workspace.")end;return false
+        end
+        local candidate=table.clone(profile);for key,node in pairs(inputs)do candidate[key]=node.Text end
+        candidate.sword=api.GetCompanionProfile(index).sword;candidate.title=""
+        local ok,why=api.SetCompanionProfile(index,candidate)
+        if ok then profile=Profiles.clean(candidate);updateImage()end
         if api.SetStatus then api.SetStatus(ok and "Đã lưu thông số bạn "..index or tostring(why))end
-        return ok
+        if reflow then reflow()end;return ok
     end
-    apply.Activated:Connect(applyProfile);bottomApply.Activated:Connect(applyProfile)
+    apply.Activated:Connect(applyProfile)
     reflow=function()
-        peopleName.Visible=peopleOpen;showRow.Visible=peopleOpen;star.Visible=peopleOpen
-        for _,key in ipairs({"crewName","crewBounty","crewImage"})do inputs[key].Visible=profile.team=="Pirates"end
-        preview.Visible=profile.team=="Pirates";choice.Visible=profile.team=="Pirates";suggestions.Visible=profile.team=="Pirates"
-        showRow.Text=profile.peopleVisible and "Hiện tên bản sao trong People: BẬT"or "Hiện tên bản sao trong People: TẮT"
-        star.Text=profile.peopleStar and "Sao băng: BẬT"or "Sao băng: TẮT"
-        for race,choice in pairs(raceButtons)do choice.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
-        local bottom=footer+40+(peopleOpen and 120 or 0)
-        bottomApply.Position=UDim2.fromOffset(0,bottom+8);expandedHeight=bottom+48
-        card.Size=UDim2.new(1,0,0,expanded and expandedHeight or 32)
+        for _,node in ipairs(card:GetChildren())do if node:IsA("GuiObject")then node.Visible=false end end
+        local y=0
+        local function row(nodes,height)
+            for _,node in ipairs(nodes)do node.Visible=true;node.Position=UDim2.new(node.Position.X.Scale,node.Position.X.Offset,0,y)end
+            y+=(height or 32)+8
+        end
+        header.Text="Thông số bạn "..index.." · Phe / Bounty "..(expanded and "[-]"or "[+]");row({header})
+        if expanded then
+            row({teams.Pirates,teams.Marines,teams.Neutral})
+            for team,b in pairs(teams)do
+                b.BackgroundColor3=profile.team==team and Profiles.teamColor(team)or Color3.fromRGB(46,44,68)
+                b.TextColor3=profile.team==team and team~="Pirates"and Color3.fromRGB(20,24,34)or Color3.new(1,1,1)
+                b.Text=(profile.team==team and "✓ "or "")..({Pirates="Hải tặc",Marines="Hải quân",Neutral="Trung lập"})[team]
+            end
+            row({honor},42);row(presets);row({name},42)
+            if index==1 then
+                row({raceButtons.Cyborg,raceButtons.Angel})
+                for race,b in pairs(raceButtons)do b.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+            end
+            if profile.team=="Pirates"then
+                crew.Text="Nhóm Hải tặc · Tên / Ảnh "..(crewOpen and "[-]"or "[+]");row({crew})
+                if crewOpen then row({crewName},42);row({crewBounty},42);row({crewImage},42);row({preview,imageButton},56);row({choice},66)end
+            end
+            people.Text="People · Tên / Biểu tượng "..(peopleOpen and "[-]"or "[+]");row({people})
+            if peopleOpen then
+                showRow.Text="Hiện trong People: "..(profile.peopleVisible and "BẬT"or "TẮT")
+                star.Text="Sao băng: "..(profile.peopleStar and "BẬT"or "TẮT")
+                row({peopleName},42);row({showRow});row({star})
+            end
+            row({apply})
+        end
+        card.Size=UDim2.new(1,0,0,y-8)
     end
-    refresh();updateImage()
-    return card
+    reflow();updateImage();return card
 end
 return Profiles
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">ClonePeople</string><ProtectedString name="Source">-- Companion rows live in the game's existing list; no Player instances are created.
@@ -1771,7 +1741,7 @@ return Recipients
 local GivePanel={}
 function GivePanel.eligible(item)
     local name=(item.name or ""):lower()
-    return item.idType=="Redeemable"and not(name:find("bundle",1,true)and name:find("2025",1,true))
+    return item.idType=="Redeemable"and item.id~="236"and not(name:find("bundle",1,true)and name:find("2025",1,true))
 end
 function GivePanel.new(options)
     local self={username="",quantity=1,generation=0}
@@ -1850,9 +1820,15 @@ function GivePanel.new(options)
             results:ClearAllChildren();local y=0
             for _,category in ipairs({"Premium","Permanent"})do for _,item in ipairs(Catalog.databases[category])do
                 if GivePanel.eligible(item)and Catalog.matches(item,search.Text)then
-                    button(results,"SelectGive_"..item.id,item.name,UDim2.fromOffset(0,y),UDim2.new(1,-8,0,28),function()
+                    local choice=button(results,"SelectGive_"..item.id,"",UDim2.fromOffset(0,y),UDim2.new(1,-8,0,58),function()
                         self.itemId=tonumber(item.id);self.itemName=item.name;self.query=search.Text;options.render()
-                    end,self.itemId==tonumber(item.id)and options.colors.edge or nil);y+=32
+                    end,self.itemId==tonumber(item.id)and options.colors.edge or nil)
+                    local icon=make("ImageLabel",choice,{Name="ItemIcon",Image=item.icon or "",BackgroundTransparency=1,Position=UDim2.fromOffset(5,5),Size=UDim2.fromOffset(48,48),ScaleType=Enum.ScaleType.Fit})
+                    if item.iconRectOffset then icon.ImageRectOffset=Vector2.new(table.unpack(item.iconRectOffset))end
+                    if item.iconRectSize then icon.ImageRectSize=Vector2.new(table.unpack(item.iconRectSize))end
+                    local caption=text(choice,"ItemName",item.name,UDim2.fromOffset(62,4),UDim2.new(1,-68,1,-8),12)
+                    caption.TextWrapped=true;caption.TextXAlignment=Enum.TextXAlignment.Left
+                    choice:SetAttribute("ItemId",tonumber(item.id));y+=64
                 end
             end end
             results.CanvasSize=UDim2.fromOffset(0,y)
@@ -21889,6 +21865,30 @@ function Lightning.icon()
     local sprite=require(game.ReplicatedStorage.ItemConfig).tryGet(464).Skin.EquippedAdorneeSprite
     return {icon=sprite.Image,iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y},iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}}
 end
+function Lightning.companion(character,skin)
+    assert(skin==461 or skin==464,"Unsupported companion Lightning skin")
+    local root=assert(character:FindFirstChild("HumanoidRootPart"))
+    assert(character:FindFirstChildOfClass("Humanoid"),"Companion humanoid unavailable")
+    local owner=Instance.new("Folder");owner.Name="BloxCatalogCompanionLightning";owner:SetAttribute("BloxCatalogOwned",true)
+    local palette=Instance.new("Folder",owner);palette.Name="LightningFruitVFXColor"
+    for _,name in ipairs({"Default","Shifted"})do local channel=Instance.new("Folder",palette);channel.Name=name end
+    local proxy=Instance.new("Folder",owner);proxy.Name="LightningOrbs";proxy:SetAttribute("Absorbed",0)
+    for i=1,4 do local orb=Instance.new("Folder",proxy);orb.Name="LightningOrb_"..i end
+    local self={owner=owner,skin=skin}
+    function self:close()if self.closed then return end;self.closed=true;owner:Destroy()end
+    local ok,why=xpcall(function()
+        require(game.ReplicatedStorage.Util.SkinVFX).updateVFXFolder(palette,skin)
+        owner.Parent=character
+        local effect=require(game.ReplicatedStorage.EffectContainer.Lightning2.Passive)
+        local identity=type(getthreadidentity)=="function"and getthreadidentity()
+        if identity and type(setthreadidentity)=="function"then setthreadidentity(2)end
+        local played,message=xpcall(effect,debug.traceback,{Player=owner,Character=character,Root=root,Proxy=proxy})
+        if identity and type(setthreadidentity)=="function"then setthreadidentity(identity)end
+        assert(played,message)
+    end,debug.traceback)
+    if not ok then self:close();error(why)end
+    return self
+end
 -- Fruit passive lifetime belongs to the applied fruit, not to a held combat Tool/rig.
 function Lightning.passive(player,sourceFor,owner,effect,purple)
     local character=assert(player.Character);assert(character:FindFirstChildOfClass("Humanoid"),"Lightning passive requires the native humanoid")
@@ -26488,6 +26488,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
                 if self.closed then return end
                 local model=source and NativeGacha.previewModel(source,Catalog.byId[id],name)
                 if model then table.insert(previewCopies,model);model.Parent=holder else table.insert(missing,id)end
+            elseif not name then
+                table.insert(missing,id)
             end
         end end
         self.missingPreviewIds=missing
@@ -26671,7 +26673,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             if gift then self.giftProgress=true end
             if onCommit then onCommit()end
             local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
-            onChange("Local roll complete: "..quantity.." result(s)."..(#names&gt;0 and " Bonus: "..table.concat(names,", ")or ""),
+            local unavailable={};for _,id in ipairs(self.missingPreviewIds or {})do table.insert(unavailable,Catalog.byId[id].name)end
+            onChange("Local roll complete: "..quantity.." result(s)."..(#names&gt;0 and " Bonus: "..table.concat(names,", ")or "")..(#unavailable&gt;0 and " · Chưa có model gốc: "..table.concat(unavailable,", ")or ""),
                 #names&gt;0 and "&lt;Color=Yellow&gt;Bonus unlocked: "..table.concat(names,", ").."&lt;Color=/&gt;"or nil)
             self:refreshProgress()
             playerGui:SetAttribute("BloxCatalogLastRollCount",quantity)
@@ -30393,6 +30396,7 @@ local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local NativeWeaponPoses = require(script.Parent.NativeWeaponPoses)
+local LightningPreview = require(script.Parent.LightningPreview)
 local Gear={}
 function Gear.startSwordIdle(model,tracks)
     -- Native DarkBlade/TripleDarkBlade Unequip uses these two continuous rig clips.
@@ -30487,7 +30491,7 @@ function Gear.new(model,random,build,options)
             local source=PortableModels.load(key)
             local itemId=key=="triple"and 1190 or key=="dual"and 1239 or 1250
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source,itemId)
-            local singleBack=key=="sword"and options and options.singleSwordMount=="Back"
+            local singleBack=key=="sword"
             source:Destroy();weapon.model.Parent=folder
             weapon.model.Name=key=="guitar"and "CompanionSkullGuitar"or "CompanionSword"
             if key=="sword"or key=="triple"then
@@ -30553,6 +30557,7 @@ function Gear.new(model,random,build,options)
             end
             model:SetAttribute("Accessory",choice.cape)
         end
+        if choice.lightningSkin then self.lightning=LightningPreview.companion(model,choice.lightningSkin);folder:SetAttribute("LightningSkinId",choice.lightningSkin)end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end
         folder.Parent=model
@@ -30568,7 +30573,7 @@ function Gear.new(model,random,build,options)
             if not animated then folder:SetAttribute("AnimationWarning",tostring(animationError))end
         end
     end)
-    if not ok then folder:Destroy();error(message)end
+    if not ok then if self.lightning then self.lightning:close()end;folder:Destroy();error(message)end
     function self:refresh()end
     function self:sync()
         for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then
@@ -30579,6 +30584,7 @@ function Gear.new(model,random,build,options)
         end end
     end
     function self:close()
+        if self.lightning then self.lightning:close();self.lightning=nil end
         for _,track in ipairs(self.tracks)do track:Stop(0);track:Destroy()end
         table.clear(self.tracks);folder:Destroy()
     end
@@ -30686,14 +30692,14 @@ function Actor.attachInfo(model,template,profile,displayName)
         local logo=Instance.new("ImageLabel",frame)
         logo.Name="Logo";logo.BackgroundTransparency=1;logo.Visible=hasCrew or profile.team=="Marines";logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
-        local custom=CompanionProfiles.imageAsset(profile.crewImage)
+        local custom=hasCrew and CompanionProfiles.imageAsset(profile.crewImage)or ""
         logo.Image=custom~=""and custom or profile.team=="Pirates"and "rbxassetid://3025004395"or "rbxassetid://11906397741"
     end
     local name=Instance.new("TextLabel",plate);name.Name="DisplayName";name.BackgroundTransparency=1
     name.Position=UDim2.fromScale(0,(statsHeight+.4)/height);name.Size=UDim2.fromScale(1,.6/height)
     name.Font=Enum.Font.SourceSans;name.RichText=false;name.TextScaled=true;name.TextStrokeTransparency=.5
     name.Text=shownName
-    name.TextColor3=typeof(nameColor)=="Color3"and nameColor or profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
+    name.TextColor3=typeof(nameColor)=="Color3"and nameColor or CompanionProfiles.teamColor(profile.team)
     plate.Parent=root
     return plate
 end
@@ -30949,7 +30955,6 @@ return Actor
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
-local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
@@ -31508,7 +31513,7 @@ local function createCloneSocialFeature(api)
         destroyActor(previous)
         if type(api.onActorModel)=="function" then
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
-            if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
+            if not attached then report("Thông tin bạn "..index.." lỗi: "..tostring(attachError)) end
         end
         local build=api.getGear and api.getGear(index)or index==1 and {race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}
         if build then
@@ -31888,9 +31893,17 @@ end
 
 local applyAvatarButton = makeButton("ApplyAvatar", 4, "Áp dụng avatar theo username", Color3.fromRGB(116, 69, 177))
 local placeButton = makeButton("Place", 5, "Đặt bản sao tại điểm chọn", Color3.fromRGB(83, 58, 139))
-local refreshButton = makeButton("Refresh", 6, "Làm mới ngoại hình và gậy", Color3.fromRGB(73, 83, 139))
+local refreshButton = makeButton("Refresh", 6, "Làm mới ngoại hình và trang bị", Color3.fromRGB(73, 83, 139))
 local viewButton = makeButton("View", 7, "Xem từ bản sao", Color3.fromRGB(80, 58, 124))
-local controlButton = makeButton("Control", 8, "Điều khiển bản sao: TẮT", Color3.fromRGB(118, 65, 149))
+local controlButton = makeButton("Control", 8, "Điều khiển: TẮT", Color3.fromRGB(118, 65, 149))
+local function actionPair(name,order,first,second)
+    local row=Instance.new("Frame",panel);row.Name=name;row.LayoutOrder=order;row.Size=UDim2.new(1,0,0,32);row.BackgroundTransparency=1
+    for i,b in ipairs({first,second})do b.Parent=row;b.Position=UDim2.fromScale((i-1)*.52,0);b.Size=UDim2.new(.48,0,1,0);b.TextSize=10 end
+    return row
+end
+placeButton.Text="Đặt bản sao";refreshButton.Text="Làm mới trang bị";viewButton.Text="Xem từ bản sao";controlButton.Text="Điều khiển: TẮT"
+local placementRow=actionPair("PlacementActions",5,placeButton,refreshButton)
+local cameraRow=actionPair("CameraActions",7,viewButton,controlButton)
 local function makeSocialNameBox(name, order, placeholder)
 	local box = Instance.new("TextBox")
 	box.Name = name
@@ -31931,113 +31944,6 @@ local function makeSocialActionRow(name, order, firstText, secondText)
 	return first,second
 end
 local socialApplyA,socialPackA=makeSocialActionRow("Friend1",10,"Apply bạn 1","Động tác 1: GỐC")
-local function companionDefaults()
-	return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
-		adminShine="white",developerShine="white",creatorShine="white",
-		direction="right",height=0.75,size=1}
-end
-local companionStyles = {companionDefaults(),companionDefaults()}
-local hasCompanionTitles = type(integrationState)=="table"
-	and type(integrationState.SetDeveloperCompanionStyle)=="function"
-if hasCompanionTitles and type(integrationState.GetDeveloperCompanionStyle)=="function" then
-	for index=1,2 do
-		local saved=integrationState.GetDeveloperCompanionStyle(index)
-		if type(saved)=="table" then companionStyles[index]=table.clone(saved) end
-	end
-end
-local function makeCompanionTitleCard(index,order)
-	local card=Instance.new("Frame")
-	card.Name="Friend"..index.."TitleSettings"
-	card.LayoutOrder=order
-	card.Size=UDim2.new(1,0,0,32)
-	card.BackgroundTransparency=1
-	card.ClipsDescendants=true
-	card.Visible=hasCompanionTitles
-	card.Parent=panel
-	local header=Instance.new("TextButton")
-	header.Name="Toggle"
-	header.Size=UDim2.new(1,0,0,32)
-	header.BackgroundColor3=Color3.fromRGB(55,70,116)
-	header.BorderSizePixel=0
-	header.TextColor3=Color3.fromRGB(255,255,255)
-	header.TextSize=11
-	header.Font=Enum.Font.GothamBold
-	header.Parent=card
-	local rounded=Instance.new("UICorner"); rounded.CornerRadius=UDim.new(0,6); rounded.Parent=header
-	local content=Instance.new("Frame")
-	content.Name="Options"
-	content.Position=UDim2.fromOffset(0,34)
-		content.Size=UDim2.new(1,0,0,629)
-	content.BackgroundColor3=Color3.fromRGB(32,29,50)
-	content.BorderSizePixel=0
-	content.Visible=false
-	content.Parent=card
-	local bgCorner=Instance.new("UICorner"); bgCorner.CornerRadius=UDim.new(0,6); bgCorner.Parent=content
-	local groups={}
-	local function row(key,caption,y,choices)
-		local label=Instance.new("TextLabel")
-		label.BackgroundTransparency=1
-		label.Position=UDim2.fromOffset(8,y)
-		label.Size=UDim2.new(1,-16,0,14)
-		label.Text=caption
-		label.TextSize=10
-		label.TextColor3=Color3.fromRGB(178,167,206)
-		label.Font=Enum.Font.GothamMedium
-		label.TextXAlignment=Enum.TextXAlignment.Left
-		label.Parent=content
-		groups[key]={}
-		local count=#choices
-		local width=(282-(count-1)*4)/count
-		for choiceIndex,choice in ipairs(choices) do
-			local wrappedRow=count&gt;=5
-			local topRow=not wrappedRow or choiceIndex&lt;=3
-			local buttonWidth=wrappedRow and (topRow and 91 or count==5 and 139 or 91) or width
-			local buttonX=wrappedRow and (topRow and 8+(choiceIndex-1)*95
-				or 8+(choiceIndex-4)*(count==5 and 143 or 95)) or 8+(choiceIndex-1)*(width+4)
-			local button=Instance.new("TextButton")
-			button.Name=key.."_"..choice[1]
-			button.Position=UDim2.fromOffset(buttonX,y+16+(wrappedRow and not topRow and 31 or 0))
-			button.Size=UDim2.fromOffset(buttonWidth,27)
-			button.BackgroundColor3=Color3.fromRGB(47,48,69)
-			button.BorderSizePixel=0
-			button.Text=choice[2]
-			button.TextColor3=Color3.fromRGB(244,246,255)
-			button.TextSize=key=="color" and choice[1]=="navy" and 8
-				or wrappedRow and 9 or count==4 and 9 or 10
-			button.Font=Enum.Font.GothamMedium
-			button.Parent=content
-			local corner=Instance.new("UICorner"); corner.CornerRadius=UDim.new(0,5); corner.Parent=button
-			if key=="color" then
-				local border=Instance.new("UIStroke")
-				border.Name="SelectedBorder"
-				border.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-				border.Color=Color3.fromRGB(255,255,255)
-				border.Parent=button
-			end
-			groups[key][choice[1]]=button
-		end
-		return label
-	end
-	row("mode","DANH HIỆU / TÊN HIỂN THỊ",5,{{"off","TẮT"},{"developer","DEVELOPER"},
-		{"creator","CREATOR"},{"owner","OWNER"},{"admin","ADMIN"},{"display","TÊN HIỂN THỊ"}})
-	row("role","VAI TRÒ TRÊN TÊN",90,{{"off","KHÔNG"},{"owner","OWNER"},
-		{"admin","ADMIN"},{"developer","DEVELOPER"},{"creator","CREATOR"}})
-	local colorCaption=row("color","MÀU DANH HIỆU / VAI TRÒ",175,{{"blue","XANH SÁNG"},{"sky","XANH TRỜI"},{"navy","XANH DƯƠNG ĐẬM"},{"red","ĐỎ"},{"yellow","VÀNG"}})
-	row("ownerShine","VỆT SÁNG OWNER",260,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("adminShine","VỆT SÁNG ADMIN",310,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("developerShine","VỆT SÁNG DEVELOPER",360,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("creatorShine","VỆT SÁNG CREATOR",410,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("direction","HƯỚNG VỆT SÁNG",460,{{"right","TRÁI → PHẢI"},{"left","PHẢI → TRÁI"}})
-	local function stepper(key,caption,y)
-		row(key,caption,y,{{"down","−"},{"value",""},{"up","+"}})
-		groups[key].value.AutoButtonColor=false
-	end
-	stepper("height","ĐỘ CAO TRÊN ĐẦU",510)
-	stepper("size","CỠ CHỮ",560)
-	return {frame=card,header=header,content=content,groups=groups,
-		colorCaption=colorCaption,expanded=false,index=index}
-end
-local companionCards={makeCompanionTitleCard(1,11)}
 local socialNameB = makeSocialNameBox("SocialUsername2", 12, "@username bạn thứ hai")
 local socialApplyB,socialPackB=makeSocialActionRow("Friend2",13,"Apply bạn 2","Động tác 2: GỐC")
 local savedCompanionPacks={"default","default"}
@@ -32051,12 +31957,10 @@ if type(integrationState)=="table"
         end
     end
 end
-companionCards[2]=makeCompanionTitleCard(2,14)
 local socialButton = makeButton("Social", 15, "Nhân vật: TẮT", Color3.fromRGB(67, 102, 161))
 local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(95, 48, 87))
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
-local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
-local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
+local hint = makeLabel("Hint", 18, 34, "Nhập username → Apply → chọn kiếm, phe và thông số từng bạn", Color3.fromRGB(158, 139, 178), 11)
 local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
 if hostPage then
     panel.Parent = hostPage
@@ -32125,8 +32029,9 @@ local social = createCloneSocialFeature({
 	getGear=function(index)
 		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
 		local sword=profile.sword or selectedCompanionSwords[index]
-		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
-		if sword and sword~=""then return {sword=sword}end
+		local lightning=integrationState and integrationState.GetCompanionLightningSkin and integrationState.GetCompanionLightningSkin()
+		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
+		if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
 	end,
 	onActorModel = function(index,model,shownName)
 		if type(integrationState) == "table"
@@ -32157,10 +32062,8 @@ local swordPickerApi={
 }
 local companionSwordCards={CompanionSwordPicker.mount(panel,swordPickerApi,1,12),CompanionSwordPicker.mount(panel,swordPickerApi,2,17)}
 socialNameA.LayoutOrder=10;socialApplyA.Parent.LayoutOrder=11
-companionCards[1].frame.LayoutOrder=13
 if companionProfileCards[1]then companionProfileCards[1].LayoutOrder=14 end
 socialNameB.LayoutOrder=15;socialApplyB.Parent.LayoutOrder=16
-companionCards[2].frame.LayoutOrder=18
 if companionProfileCards[2]then companionProfileCards[2].LayoutOrder=19 end
 socialButton.LayoutOrder=20;removeButton.LayoutOrder=21;closeButton.LayoutOrder=22;hint.LayoutOrder=23
 
@@ -32247,7 +32150,7 @@ local function stopControl()
 	displayedWalkSpeed = nil
 	planarVelocity = Vector3.zero
 	jumpRequested = false
-	controlButton.Text = "Điều khiển bản sao: TẮT"
+	controlButton.Text = "Điều khiển: TẮT"
 	controlButton.BackgroundColor3 = Color3.fromRGB(118, 65, 149)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -32278,7 +32181,7 @@ local function startControl()
 		cameraFollow.CFrame = CFrame.new(poseMirror.anchor.Position)
 	end
 	jumpRequested = false
-	controlButton.Text = "Điều khiển bản sao: BẬT"
+	controlButton.Text = "Điều khiển: BẬT"
 	controlButton.BackgroundColor3 = Color3.fromRGB(155, 81, 194)
 	ContextActionService:BindActionAtPriority(controlAction, function(_, inputState, input)
 		if not controllingClone then return Enum.ContextActionResult.Pass end
@@ -32352,7 +32255,7 @@ local function updateCloneMovement(dt)
 	local roundedSpeed = math.floor(speed * 10 + 0.5) / 10
 	if displayedWalkSpeed ~= roundedSpeed then
 		displayedWalkSpeed = roundedSpeed
-		controlButton.Text = ("Bản sao: %s %g | Ctrl đổi"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
+		controlButton.Text = ("%s %g | Ctrl"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
 	end
 	local parameters = RaycastParams.new()
 	parameters.FilterType = Enum.RaycastFilterType.Exclude
@@ -32523,7 +32426,6 @@ local function cleanup()
 		return
 	end
 	closed = true
-	if gameTitlePicker then gameTitlePicker:Destroy()end
 	clearWorld()
 	social:Destroy()
 	for _, connection in ipairs(connections) do
@@ -33225,13 +33127,13 @@ end
 connect(layout:GetPropertyChangedSignal("AbsoluteContentSize"), refreshClonePanelHeight)
 connect(collapseButton.MouseButton1Click, function()
 	collapsed = not collapsed
-	for _, item in ipairs({status, usernameBox, applyAvatarButton, placeButton, refreshButton,
+	for _, item in ipairs({status, usernameBox, applyAvatarButton, placementRow,cameraRow,placeButton, refreshButton,
 		viewButton, controlButton, socialNameA, socialNameB, socialApplyA.Parent,
 		socialApplyB.Parent, socialButton,
 		removeButton, closeButton, hint}) do
 		item.Visible = not collapsed
 	end
-	for _, card in ipairs(companionCards) do card.frame.Visible = not collapsed and hasCompanionTitles end
+	for _,card in ipairs(companionProfileCards)do card.Visible=not collapsed end
 	for _, card in ipairs(companionSwordCards)do card.Visible=not collapsed end
 	refreshClonePanelHeight()
 	collapseButton.Text = collapsed and "+" or "−"
@@ -33354,79 +33256,6 @@ connect(controlButton.MouseButton1Click, function()
 		startControl()
 	end
 end)
-local function paintCompanionCard(index)
-	local card=companionCards[index]
-	local style=companionStyles[index]
-	local colorChoices={
-		blue={"XANH SÁNG",Color3.fromRGB(0,140,235)},
-		sky={"XANH TRỜI",Color3.fromRGB(79,190,255)},
-		navy={"XANH DƯƠNG ĐẬM",Color3.fromRGB(32,122,248)},
-		red={"ĐỎ",Color3.fromRGB(231,72,83)},
-		yellow={"VÀNG",Color3.fromRGB(239,181,54)},
-	}
-	local title={off="TẮT",developer="DEVELOPER",creator="CREATOR",
-		owner="OWNER",admin="ADMIN",display="TÊN HIỂN THỊ"}
-	card.header.Text="Danh hiệu bạn "..index..": "..(title[style.mode] or "TẮT")
-		..(card.expanded and "  ▲" or "  ▼")
-	card.colorCaption.Text=style.mode=="display" and "MÀU VAI TRÒ"
-		or "MÀU DANH HIỆU"
-	for field,buttons in pairs(card.groups) do
-		if field~="height" and field~="size" then
-			for value,button in pairs(buttons) do
-				local selected=field=="color" and style.mode=="display"
-					and style.roleColor or style[field]
-				button.TextTransparency=0
-				if field=="color" then
-					local choice=colorChoices[value]
-					button.BackgroundColor3=choice[2]
-					button.Text=(selected==value and "✓ " or "")..choice[1]
-					button.TextColor3=(value=="sky" or value=="yellow")
-						and Color3.fromRGB(24,30,42) or Color3.fromRGB(255,255,255)
-					local border=button:FindFirstChild("SelectedBorder")
-					border.Thickness=selected==value and 2 or 1
-					border.Transparency=selected==value and 0 or 0.72
-				else
-					button.BackgroundColor3=selected==value and Color3.fromRGB(112,77,226)
-						or Color3.fromRGB(47,48,69)
-				end
-			end
-		end
-	end
-	card.groups.height.value.Text=string.format("+%.2f STUDS",style.height)
-	card.groups.size.value.Text=string.format("%d%%",math.floor(style.size*100+0.5))
-end
-for index,card in ipairs(companionCards) do
-	paintCompanionCard(index)
-	connect(card.header.MouseButton1Click,function()
-		card.expanded=not card.expanded
-		card.content.Visible=card.expanded
-		card.frame.Size=UDim2.new(1,0,0,card.expanded and 665 or 32)
-		paintCompanionCard(index)
-		refreshClonePanelHeight()
-	end)
-	for field,buttons in pairs(card.groups) do
-		for value,button in pairs(buttons) do
-			if value~="value" then
-				connect(button.MouseButton1Click,function()
-					local style=table.clone(companionStyles[index])
-					if field=="height" then
-						style.height=math.clamp(style.height+(value=="up" and 0.25 or -0.25),0,3)
-					elseif field=="size" then
-						style.size=math.clamp(math.floor((style.size+(value=="up" and 0.1 or -0.1))*10+0.5)/10,0.7,1.6)
-					elseif field=="color" and style.mode=="display" then
-						style.roleColor=value
-					else style[field]=value end
-					companionStyles[index]=style
-					integrationState.SetDeveloperCompanionStyle(index,style)
-					paintCompanionCard(index)
-					setStatus(field=="role" and style.mode~="display"
-						and "Vai trò chỉ hiện khi bạn "..index.." chọn TÊN HIỂN THỊ."
-						or "Đã chỉnh danh hiệu bạn "..index.." độc lập.")
-				end)
-			end
-		end
-	end
-end
 refreshClonePanelHeight()
 local socialPackKeys = {"default", "community", "aura"}
 local socialPackLabels = {"GỐC", "COMMUNITY", "AURA"}
@@ -34856,17 +34685,20 @@ local clonePeople=ClonePeople.new(playerGui)
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
-    local title=GameTitles.byId[settings.companionGameTitles[index]]
-    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
+    profile.title=""
     local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
     entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
     local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
     local shownName=profile.displayName~=""and profile.displayName or entry.name
-    profile.nameColor=developerNameplate:NameColor("friend"..index)
+    profile.nameColor=CompanionProfiles.teamColor(profile.team)
     TradeActor.attachInfo(entry.model,template,profile,shownName)
-    developerNameplate:Attach(entry.model,"friend"..index,nil,shownName)
+    developerNameplate:Detach("friend"..index)
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
+state.GetCompanionLightningSkin=function()
+    local actor=options.states and options.states.lightningCombat
+    if actor and actor.tool and actor.tool.Parent then return actor.tool:GetAttribute("BloxCatalogSkinId")==464 and 464 or 461 end
+end
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local number=tonumber(profile.honor)
@@ -37416,8 +37248,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.105", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.105");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.106", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.106");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

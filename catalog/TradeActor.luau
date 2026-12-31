@@ -98,14 +98,14 @@ function Actor.attachInfo(model,template,profile,displayName)
         local logo=Instance.new("ImageLabel",frame)
         logo.Name="Logo";logo.BackgroundTransparency=1;logo.Visible=hasCrew or profile.team=="Marines";logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
-        local custom=CompanionProfiles.imageAsset(profile.crewImage)
+        local custom=hasCrew and CompanionProfiles.imageAsset(profile.crewImage)or ""
         logo.Image=custom~=""and custom or profile.team=="Pirates"and "rbxassetid://3025004395"or "rbxassetid://11906397741"
     end
     local name=Instance.new("TextLabel",plate);name.Name="DisplayName";name.BackgroundTransparency=1
     name.Position=UDim2.fromScale(0,(statsHeight+.4)/height);name.Size=UDim2.fromScale(1,.6/height)
     name.Font=Enum.Font.SourceSans;name.RichText=false;name.TextScaled=true;name.TextStrokeTransparency=.5
     name.Text=shownName
-    name.TextColor3=typeof(nameColor)=="Color3"and nameColor or profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
+    name.TextColor3=typeof(nameColor)=="Color3"and nameColor or CompanionProfiles.teamColor(profile.team)
     plate.Parent=root
     return plate
 end

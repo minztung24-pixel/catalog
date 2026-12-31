@@ -289,6 +289,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
                 if self.closed then return end
                 local model=source and NativeGacha.previewModel(source,Catalog.byId[id],name)
                 if model then table.insert(previewCopies,model);model.Parent=holder else table.insert(missing,id)end
+            elseif not name then
+                table.insert(missing,id)
             end
         end end
         self.missingPreviewIds=missing
@@ -472,7 +474,8 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             if gift then self.giftProgress=true end
             if onCommit then onCommit()end
             local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
-            onChange("Local roll complete: "..quantity.." result(s)."..(#names>0 and " Bonus: "..table.concat(names,", ")or ""),
+            local unavailable={};for _,id in ipairs(self.missingPreviewIds or {})do table.insert(unavailable,Catalog.byId[id].name)end
+            onChange("Local roll complete: "..quantity.." result(s)."..(#names>0 and " Bonus: "..table.concat(names,", ")or "")..(#unavailable>0 and " · Chưa có model gốc: "..table.concat(unavailable,", ")or ""),
                 #names>0 and "<Color=Yellow>Bonus unlocked: "..table.concat(names,", ").."<Color=/>"or nil)
             self:refreshProgress()
             playerGui:SetAttribute("BloxCatalogLastRollCount",quantity)

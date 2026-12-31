@@ -2,7 +2,7 @@ local Catalog = require(script.Parent.Catalog)
 local GivePanel={}
 function GivePanel.eligible(item)
     local name=(item.name or ""):lower()
-    return item.idType=="Redeemable"and not(name:find("bundle",1,true)and name:find("2025",1,true))
+    return item.idType=="Redeemable"and item.id~="236"and not(name:find("bundle",1,true)and name:find("2025",1,true))
 end
 function GivePanel.new(options)
     local self={username="",quantity=1,generation=0}
@@ -81,9 +81,15 @@ function GivePanel.new(options)
             results:ClearAllChildren();local y=0
             for _,category in ipairs({"Premium","Permanent"})do for _,item in ipairs(Catalog.databases[category])do
                 if GivePanel.eligible(item)and Catalog.matches(item,search.Text)then
-                    button(results,"SelectGive_"..item.id,item.name,UDim2.fromOffset(0,y),UDim2.new(1,-8,0,28),function()
+                    local choice=button(results,"SelectGive_"..item.id,"",UDim2.fromOffset(0,y),UDim2.new(1,-8,0,58),function()
                         self.itemId=tonumber(item.id);self.itemName=item.name;self.query=search.Text;options.render()
-                    end,self.itemId==tonumber(item.id)and options.colors.edge or nil);y+=32
+                    end,self.itemId==tonumber(item.id)and options.colors.edge or nil)
+                    local icon=make("ImageLabel",choice,{Name="ItemIcon",Image=item.icon or "",BackgroundTransparency=1,Position=UDim2.fromOffset(5,5),Size=UDim2.fromOffset(48,48),ScaleType=Enum.ScaleType.Fit})
+                    if item.iconRectOffset then icon.ImageRectOffset=Vector2.new(table.unpack(item.iconRectOffset))end
+                    if item.iconRectSize then icon.ImageRectSize=Vector2.new(table.unpack(item.iconRectSize))end
+                    local caption=text(choice,"ItemName",item.name,UDim2.fromOffset(62,4),UDim2.new(1,-68,1,-8),12)
+                    caption.TextWrapped=true;caption.TextXAlignment=Enum.TextXAlignment.Left
+                    choice:SetAttribute("ItemId",tonumber(item.id));y+=64
                 end
             end end
             results.CanvasSize=UDim2.fromOffset(0,y)

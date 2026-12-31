@@ -41,6 +41,10 @@ return function(GivePanel)
     local controls={parent.OpenReceivedGifts,parent.ResetGiftHistory,parent.PendingCount,parent.GiveItemsTitle,parent.GiveItemSearch,parent.GiveItemResults,parent.CreateReceivedItem,parent.ReceivedGift_a,parent.ReceivedGift_b,parent.SentHistoryTitle}
     for i=2,#controls do assert(controls[i].Position.Y.Offset>=controls[i-1].Position.Y.Offset+controls[i-1].Size.Y.Offset,"Give sections must not overlap")end
     assert(not GivePanel.eligible({idType="Redeemable",name="Ultimate Bundle 2025"})and GivePanel.eligible({idType="Redeemable",name="Permanent Blade"}))
+    assert(not GivePanel.eligible({id="236",idType="Redeemable",name="Discounted Permanent Dragon"}),"Internal Dragon upgrade receipt is not a gift choice")
+    local first=parent.GiveItemResults:FindFirstChildWhichIsA("TextButton")
+    assert(first and first.ItemIcon.Image~=""and first.ItemName.Text~=""and first.Size.Y.Offset==58,"Every gift choice shows its catalog icon and name")
+    assert(first.ItemIcon.ImageRectSize.Magnitude>0,"Gift icons preserve the inventory atlas crop")
     callbacks.JoinGiftServer();assert(not panel.membership,"Unverified identity cannot join")
     parent.GiveSender.Text="sender_123";task.wait()
     callbacks.ResolveGiveSender()

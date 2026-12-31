@@ -23,9 +23,9 @@ return function(Gear)
             local before=guard.Position
             hip.CFrame+=Vector3.new(3,0,0);gear:sync()
             assert((guard.Position-before-Vector3.new(3,0,0)).Magnitude<.01,"The hip mount must follow the pelvis")
-            gear:close();gear=Gear.new(rig,nil,{sword="Dark Blade V1"},{singleSwordMount="Back"})
+            gear:close();gear=Gear.new(rig,nil,{sword="Dark Blade V3"})
             local single=rig.CloneEquipment.CompanionSword
-            assert(single:GetAttribute("PoseSource")=="Dark Blade back attachment","Trade's single Dark Blade must not use the Triple hip mount")
+            assert(single:GetAttribute("PoseSource")=="Dark Blade back attachment","Apply and Trade single Dark Blade must never use the Triple hip mount")
             local singleGuard=single.Right.DarkBlade:FindFirstChild("gold.002")
             local mounted
             for _,entry in ipairs(gear.entries)do if entry.part==singleGuard then mounted=entry.body end end

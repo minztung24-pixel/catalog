@@ -2,7 +2,6 @@ local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
-local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
@@ -561,7 +560,7 @@ local function createCloneSocialFeature(api)
         destroyActor(previous)
         if type(api.onActorModel)=="function" then
             local attached,attachError=pcall(api.onActorModel,index,model,shownName)
-            if not attached then report("Danh hiệu bạn "..index.." lỗi: "..tostring(attachError)) end
+            if not attached then report("Thông tin bạn "..index.." lỗi: "..tostring(attachError)) end
         end
         local build=api.getGear and api.getGear(index)or index==1 and {race="Cyborg",sword="Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}
         if build then
@@ -941,9 +940,17 @@ end
 
 local applyAvatarButton = makeButton("ApplyAvatar", 4, "Áp dụng avatar theo username", Color3.fromRGB(116, 69, 177))
 local placeButton = makeButton("Place", 5, "Đặt bản sao tại điểm chọn", Color3.fromRGB(83, 58, 139))
-local refreshButton = makeButton("Refresh", 6, "Làm mới ngoại hình và gậy", Color3.fromRGB(73, 83, 139))
+local refreshButton = makeButton("Refresh", 6, "Làm mới ngoại hình và trang bị", Color3.fromRGB(73, 83, 139))
 local viewButton = makeButton("View", 7, "Xem từ bản sao", Color3.fromRGB(80, 58, 124))
-local controlButton = makeButton("Control", 8, "Điều khiển bản sao: TẮT", Color3.fromRGB(118, 65, 149))
+local controlButton = makeButton("Control", 8, "Điều khiển: TẮT", Color3.fromRGB(118, 65, 149))
+local function actionPair(name,order,first,second)
+    local row=Instance.new("Frame",panel);row.Name=name;row.LayoutOrder=order;row.Size=UDim2.new(1,0,0,32);row.BackgroundTransparency=1
+    for i,b in ipairs({first,second})do b.Parent=row;b.Position=UDim2.fromScale((i-1)*.52,0);b.Size=UDim2.new(.48,0,1,0);b.TextSize=10 end
+    return row
+end
+placeButton.Text="Đặt bản sao";refreshButton.Text="Làm mới trang bị";viewButton.Text="Xem từ bản sao";controlButton.Text="Điều khiển: TẮT"
+local placementRow=actionPair("PlacementActions",5,placeButton,refreshButton)
+local cameraRow=actionPair("CameraActions",7,viewButton,controlButton)
 local function makeSocialNameBox(name, order, placeholder)
 	local box = Instance.new("TextBox")
 	box.Name = name
@@ -984,113 +991,6 @@ local function makeSocialActionRow(name, order, firstText, secondText)
 	return first,second
 end
 local socialApplyA,socialPackA=makeSocialActionRow("Friend1",10,"Apply bạn 1","Động tác 1: GỐC")
-local function companionDefaults()
-	return {mode="display",role="off",color="blue",roleColor="red",ownerShine="white",
-		adminShine="white",developerShine="white",creatorShine="white",
-		direction="right",height=0.75,size=1}
-end
-local companionStyles = {companionDefaults(),companionDefaults()}
-local hasCompanionTitles = type(integrationState)=="table"
-	and type(integrationState.SetDeveloperCompanionStyle)=="function"
-if hasCompanionTitles and type(integrationState.GetDeveloperCompanionStyle)=="function" then
-	for index=1,2 do
-		local saved=integrationState.GetDeveloperCompanionStyle(index)
-		if type(saved)=="table" then companionStyles[index]=table.clone(saved) end
-	end
-end
-local function makeCompanionTitleCard(index,order)
-	local card=Instance.new("Frame")
-	card.Name="Friend"..index.."TitleSettings"
-	card.LayoutOrder=order
-	card.Size=UDim2.new(1,0,0,32)
-	card.BackgroundTransparency=1
-	card.ClipsDescendants=true
-	card.Visible=hasCompanionTitles
-	card.Parent=panel
-	local header=Instance.new("TextButton")
-	header.Name="Toggle"
-	header.Size=UDim2.new(1,0,0,32)
-	header.BackgroundColor3=Color3.fromRGB(55,70,116)
-	header.BorderSizePixel=0
-	header.TextColor3=Color3.fromRGB(255,255,255)
-	header.TextSize=11
-	header.Font=Enum.Font.GothamBold
-	header.Parent=card
-	local rounded=Instance.new("UICorner"); rounded.CornerRadius=UDim.new(0,6); rounded.Parent=header
-	local content=Instance.new("Frame")
-	content.Name="Options"
-	content.Position=UDim2.fromOffset(0,34)
-		content.Size=UDim2.new(1,0,0,629)
-	content.BackgroundColor3=Color3.fromRGB(32,29,50)
-	content.BorderSizePixel=0
-	content.Visible=false
-	content.Parent=card
-	local bgCorner=Instance.new("UICorner"); bgCorner.CornerRadius=UDim.new(0,6); bgCorner.Parent=content
-	local groups={}
-	local function row(key,caption,y,choices)
-		local label=Instance.new("TextLabel")
-		label.BackgroundTransparency=1
-		label.Position=UDim2.fromOffset(8,y)
-		label.Size=UDim2.new(1,-16,0,14)
-		label.Text=caption
-		label.TextSize=10
-		label.TextColor3=Color3.fromRGB(178,167,206)
-		label.Font=Enum.Font.GothamMedium
-		label.TextXAlignment=Enum.TextXAlignment.Left
-		label.Parent=content
-		groups[key]={}
-		local count=#choices
-		local width=(282-(count-1)*4)/count
-		for choiceIndex,choice in ipairs(choices) do
-			local wrappedRow=count>=5
-			local topRow=not wrappedRow or choiceIndex<=3
-			local buttonWidth=wrappedRow and (topRow and 91 or count==5 and 139 or 91) or width
-			local buttonX=wrappedRow and (topRow and 8+(choiceIndex-1)*95
-				or 8+(choiceIndex-4)*(count==5 and 143 or 95)) or 8+(choiceIndex-1)*(width+4)
-			local button=Instance.new("TextButton")
-			button.Name=key.."_"..choice[1]
-			button.Position=UDim2.fromOffset(buttonX,y+16+(wrappedRow and not topRow and 31 or 0))
-			button.Size=UDim2.fromOffset(buttonWidth,27)
-			button.BackgroundColor3=Color3.fromRGB(47,48,69)
-			button.BorderSizePixel=0
-			button.Text=choice[2]
-			button.TextColor3=Color3.fromRGB(244,246,255)
-			button.TextSize=key=="color" and choice[1]=="navy" and 8
-				or wrappedRow and 9 or count==4 and 9 or 10
-			button.Font=Enum.Font.GothamMedium
-			button.Parent=content
-			local corner=Instance.new("UICorner"); corner.CornerRadius=UDim.new(0,5); corner.Parent=button
-			if key=="color" then
-				local border=Instance.new("UIStroke")
-				border.Name="SelectedBorder"
-				border.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-				border.Color=Color3.fromRGB(255,255,255)
-				border.Parent=button
-			end
-			groups[key][choice[1]]=button
-		end
-		return label
-	end
-	row("mode","DANH HIỆU / TÊN HIỂN THỊ",5,{{"off","TẮT"},{"developer","DEVELOPER"},
-		{"creator","CREATOR"},{"owner","OWNER"},{"admin","ADMIN"},{"display","TÊN HIỂN THỊ"}})
-	row("role","VAI TRÒ TRÊN TÊN",90,{{"off","KHÔNG"},{"owner","OWNER"},
-		{"admin","ADMIN"},{"developer","DEVELOPER"},{"creator","CREATOR"}})
-	local colorCaption=row("color","MÀU DANH HIỆU / VAI TRÒ",175,{{"blue","XANH SÁNG"},{"sky","XANH TRỜI"},{"navy","XANH DƯƠNG ĐẬM"},{"red","ĐỎ"},{"yellow","VÀNG"}})
-	row("ownerShine","VỆT SÁNG OWNER",260,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("adminShine","VỆT SÁNG ADMIN",310,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("developerShine","VỆT SÁNG DEVELOPER",360,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("creatorShine","VỆT SÁNG CREATOR",410,{{"white","TRẮNG"},{"yellow","VÀNG"},{"red","ĐỎ"}})
-	row("direction","HƯỚNG VỆT SÁNG",460,{{"right","TRÁI → PHẢI"},{"left","PHẢI → TRÁI"}})
-	local function stepper(key,caption,y)
-		row(key,caption,y,{{"down","−"},{"value",""},{"up","+"}})
-		groups[key].value.AutoButtonColor=false
-	end
-	stepper("height","ĐỘ CAO TRÊN ĐẦU",510)
-	stepper("size","CỠ CHỮ",560)
-	return {frame=card,header=header,content=content,groups=groups,
-		colorCaption=colorCaption,expanded=false,index=index}
-end
-local companionCards={makeCompanionTitleCard(1,11)}
 local socialNameB = makeSocialNameBox("SocialUsername2", 12, "@username bạn thứ hai")
 local socialApplyB,socialPackB=makeSocialActionRow("Friend2",13,"Apply bạn 2","Động tác 2: GỐC")
 local savedCompanionPacks={"default","default"}
@@ -1104,12 +1004,10 @@ if type(integrationState)=="table"
         end
     end
 end
-companionCards[2]=makeCompanionTitleCard(2,14)
 local socialButton = makeButton("Social", 15, "Nhân vật: TẮT", Color3.fromRGB(67, 102, 161))
 local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(95, 48, 87))
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
-local hint = makeLabel("Hint", 18, 34, "Nhập tên, Apply từng bạn • mở Danh hiệu bạn 1/2 để chỉnh riêng", Color3.fromRGB(158, 139, 178), 11)
-local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
+local hint = makeLabel("Hint", 18, 34, "Nhập username → Apply → chọn kiếm, phe và thông số từng bạn", Color3.fromRGB(158, 139, 178), 11)
 local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
 if hostPage then
     panel.Parent = hostPage
@@ -1178,8 +1076,9 @@ local social = createCloneSocialFeature({
 	getGear=function(index)
 		local profile=integrationState and integrationState.GetCompanionProfile and integrationState.GetCompanionProfile(index)or {}
 		local sword=profile.sword or selectedCompanionSwords[index]
-		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)"}end
-		if sword and sword~=""then return {sword=sword}end
+		local lightning=integrationState and integrationState.GetCompanionLightningSkin and integrationState.GetCompanionLightningSkin()
+		if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
+		if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
 	end,
 	onActorModel = function(index,model,shownName)
 		if type(integrationState) == "table"
@@ -1210,10 +1109,8 @@ local swordPickerApi={
 }
 local companionSwordCards={CompanionSwordPicker.mount(panel,swordPickerApi,1,12),CompanionSwordPicker.mount(panel,swordPickerApi,2,17)}
 socialNameA.LayoutOrder=10;socialApplyA.Parent.LayoutOrder=11
-companionCards[1].frame.LayoutOrder=13
 if companionProfileCards[1]then companionProfileCards[1].LayoutOrder=14 end
 socialNameB.LayoutOrder=15;socialApplyB.Parent.LayoutOrder=16
-companionCards[2].frame.LayoutOrder=18
 if companionProfileCards[2]then companionProfileCards[2].LayoutOrder=19 end
 socialButton.LayoutOrder=20;removeButton.LayoutOrder=21;closeButton.LayoutOrder=22;hint.LayoutOrder=23
 
@@ -1300,7 +1197,7 @@ local function stopControl()
 	displayedWalkSpeed = nil
 	planarVelocity = Vector3.zero
 	jumpRequested = false
-	controlButton.Text = "Điều khiển bản sao: TẮT"
+	controlButton.Text = "Điều khiển: TẮT"
 	controlButton.BackgroundColor3 = Color3.fromRGB(118, 65, 149)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -1331,7 +1228,7 @@ local function startControl()
 		cameraFollow.CFrame = CFrame.new(poseMirror.anchor.Position)
 	end
 	jumpRequested = false
-	controlButton.Text = "Điều khiển bản sao: BẬT"
+	controlButton.Text = "Điều khiển: BẬT"
 	controlButton.BackgroundColor3 = Color3.fromRGB(155, 81, 194)
 	ContextActionService:BindActionAtPriority(controlAction, function(_, inputState, input)
 		if not controllingClone then return Enum.ContextActionResult.Pass end
@@ -1405,7 +1302,7 @@ local function updateCloneMovement(dt)
 	local roundedSpeed = math.floor(speed * 10 + 0.5) / 10
 	if displayedWalkSpeed ~= roundedSpeed then
 		displayedWalkSpeed = roundedSpeed
-		controlButton.Text = ("Bản sao: %s %g | Ctrl đổi"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
+		controlButton.Text = ("%s %g | Ctrl"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
 	end
 	local parameters = RaycastParams.new()
 	parameters.FilterType = Enum.RaycastFilterType.Exclude
@@ -1576,7 +1473,6 @@ local function cleanup()
 		return
 	end
 	closed = true
-	if gameTitlePicker then gameTitlePicker:Destroy()end
 	clearWorld()
 	social:Destroy()
 	for _, connection in ipairs(connections) do
@@ -2278,13 +2174,13 @@ end
 connect(layout:GetPropertyChangedSignal("AbsoluteContentSize"), refreshClonePanelHeight)
 connect(collapseButton.MouseButton1Click, function()
 	collapsed = not collapsed
-	for _, item in ipairs({status, usernameBox, applyAvatarButton, placeButton, refreshButton,
+	for _, item in ipairs({status, usernameBox, applyAvatarButton, placementRow,cameraRow,placeButton, refreshButton,
 		viewButton, controlButton, socialNameA, socialNameB, socialApplyA.Parent,
 		socialApplyB.Parent, socialButton,
 		removeButton, closeButton, hint}) do
 		item.Visible = not collapsed
 	end
-	for _, card in ipairs(companionCards) do card.frame.Visible = not collapsed and hasCompanionTitles end
+	for _,card in ipairs(companionProfileCards)do card.Visible=not collapsed end
 	for _, card in ipairs(companionSwordCards)do card.Visible=not collapsed end
 	refreshClonePanelHeight()
 	collapseButton.Text = collapsed and "+" or "−"
@@ -2407,79 +2303,6 @@ connect(controlButton.MouseButton1Click, function()
 		startControl()
 	end
 end)
-local function paintCompanionCard(index)
-	local card=companionCards[index]
-	local style=companionStyles[index]
-	local colorChoices={
-		blue={"XANH SÁNG",Color3.fromRGB(0,140,235)},
-		sky={"XANH TRỜI",Color3.fromRGB(79,190,255)},
-		navy={"XANH DƯƠNG ĐẬM",Color3.fromRGB(32,122,248)},
-		red={"ĐỎ",Color3.fromRGB(231,72,83)},
-		yellow={"VÀNG",Color3.fromRGB(239,181,54)},
-	}
-	local title={off="TẮT",developer="DEVELOPER",creator="CREATOR",
-		owner="OWNER",admin="ADMIN",display="TÊN HIỂN THỊ"}
-	card.header.Text="Danh hiệu bạn "..index..": "..(title[style.mode] or "TẮT")
-		..(card.expanded and "  ▲" or "  ▼")
-	card.colorCaption.Text=style.mode=="display" and "MÀU VAI TRÒ"
-		or "MÀU DANH HIỆU"
-	for field,buttons in pairs(card.groups) do
-		if field~="height" and field~="size" then
-			for value,button in pairs(buttons) do
-				local selected=field=="color" and style.mode=="display"
-					and style.roleColor or style[field]
-				button.TextTransparency=0
-				if field=="color" then
-					local choice=colorChoices[value]
-					button.BackgroundColor3=choice[2]
-					button.Text=(selected==value and "✓ " or "")..choice[1]
-					button.TextColor3=(value=="sky" or value=="yellow")
-						and Color3.fromRGB(24,30,42) or Color3.fromRGB(255,255,255)
-					local border=button:FindFirstChild("SelectedBorder")
-					border.Thickness=selected==value and 2 or 1
-					border.Transparency=selected==value and 0 or 0.72
-				else
-					button.BackgroundColor3=selected==value and Color3.fromRGB(112,77,226)
-						or Color3.fromRGB(47,48,69)
-				end
-			end
-		end
-	end
-	card.groups.height.value.Text=string.format("+%.2f STUDS",style.height)
-	card.groups.size.value.Text=string.format("%d%%",math.floor(style.size*100+0.5))
-end
-for index,card in ipairs(companionCards) do
-	paintCompanionCard(index)
-	connect(card.header.MouseButton1Click,function()
-		card.expanded=not card.expanded
-		card.content.Visible=card.expanded
-		card.frame.Size=UDim2.new(1,0,0,card.expanded and 665 or 32)
-		paintCompanionCard(index)
-		refreshClonePanelHeight()
-	end)
-	for field,buttons in pairs(card.groups) do
-		for value,button in pairs(buttons) do
-			if value~="value" then
-				connect(button.MouseButton1Click,function()
-					local style=table.clone(companionStyles[index])
-					if field=="height" then
-						style.height=math.clamp(style.height+(value=="up" and 0.25 or -0.25),0,3)
-					elseif field=="size" then
-						style.size=math.clamp(math.floor((style.size+(value=="up" and 0.1 or -0.1))*10+0.5)/10,0.7,1.6)
-					elseif field=="color" and style.mode=="display" then
-						style.roleColor=value
-					else style[field]=value end
-					companionStyles[index]=style
-					integrationState.SetDeveloperCompanionStyle(index,style)
-					paintCompanionCard(index)
-					setStatus(field=="role" and style.mode~="display"
-						and "Vai trò chỉ hiện khi bạn "..index.." chọn TÊN HIỂN THỊ."
-						or "Đã chỉnh danh hiệu bạn "..index.." độc lập.")
-				end)
-			end
-		end
-	end
-end
 refreshClonePanelHeight()
 local socialPackKeys = {"default", "community", "aura"}
 local socialPackLabels = {"GỐC", "COMMUNITY", "AURA"}

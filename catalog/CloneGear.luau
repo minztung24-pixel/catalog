@@ -4,6 +4,7 @@ local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local NativeWeaponPoses = require(script.Parent.NativeWeaponPoses)
+local LightningPreview = require(script.Parent.LightningPreview)
 local Gear={}
 function Gear.startSwordIdle(model,tracks)
     -- Native DarkBlade/TripleDarkBlade Unequip uses these two continuous rig clips.
@@ -98,7 +99,7 @@ function Gear.new(model,random,build,options)
             local source=PortableModels.load(key)
             local itemId=key=="triple"and 1190 or key=="dual"and 1239 or 1250
             local weapon=key=="guitar"and FightingGunPreview.guitarModel(source)or DarkBladePreview.model(source,itemId)
-            local singleBack=key=="sword"and options and options.singleSwordMount=="Back"
+            local singleBack=key=="sword"
             source:Destroy();weapon.model.Parent=folder
             weapon.model.Name=key=="guitar"and "CompanionSkullGuitar"or "CompanionSword"
             if key=="sword"or key=="triple"then
@@ -164,6 +165,7 @@ function Gear.new(model,random,build,options)
             end
             model:SetAttribute("Accessory",choice.cape)
         end
+        if choice.lightningSkin then self.lightning=LightningPreview.companion(model,choice.lightningSkin);folder:SetAttribute("LightningSkinId",choice.lightningSkin)end
         local previous=model:FindFirstChild("CloneEquipment")
         if previous then previous:Destroy()end
         folder.Parent=model
@@ -179,7 +181,7 @@ function Gear.new(model,random,build,options)
             if not animated then folder:SetAttribute("AnimationWarning",tostring(animationError))end
         end
     end)
-    if not ok then folder:Destroy();error(message)end
+    if not ok then if self.lightning then self.lightning:close()end;folder:Destroy();error(message)end
     function self:refresh()end
     function self:sync()
         for _,entry in ipairs(self.entries)do if entry.part.Parent and entry.body.Parent then
@@ -190,6 +192,7 @@ function Gear.new(model,random,build,options)
         end end
     end
     function self:close()
+        if self.lightning then self.lightning:close();self.lightning=nil end
         for _,track in ipairs(self.tracks)do track:Stop(0);track:Destroy()end
         table.clear(self.tracks);folder:Destroy()
     end

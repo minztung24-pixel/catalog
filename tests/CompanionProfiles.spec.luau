@@ -27,7 +27,8 @@ return function(Profiles,Settings)
     local function click(name)
         for _,c in ipairs(getconnections(card[name].Activated))do if c.Function then c.Function()end end
     end
-    assert(card.RaceAngel.Position.Y.Offset<card.displayName.Position.Y.Offset and card.ApplyProfile.Position.Y.Offset<card.displayName.Position.Y.Offset)
+    assert(card.RaceAngel.Visible and card.ApplyProfile.Visible and card.honor.Visible)
+    assert(not card:FindFirstChild("title"),"The removed title editor cannot remain in companion settings")
     assert(not card:FindFirstChild("rank"),"Crew settings are not a rank editor")
     card.displayName.Text="Zenith_VFX";card.crewName.Text="VFX"
     for _,c in ipairs(getconnections(card.displayName.FocusLost))do if c.Function then c.Function(false)end end
@@ -36,7 +37,11 @@ return function(Profiles,Settings)
     click("Bounty40");assert(card.honor.Text=="40000000")
     click("Bounty50");card.crewName.Text="Saved Crew";card.crewImage.Text="3025004395";click("ApplyProfile")
     assert(applied and applied.honor==50000000 and applied.crewName=="Saved Crew"and applied.crewImage=="rbxassetid://3025004395"and applied.sword=="Triple Dark Blade")
-    click("Toggle");assert(card.Size.Y.Offset>=700)
+    local pirateHeight=card.Size.Y.Offset
+    click("CrewOptions");assert(card.Size.Y.Offset>pirateHeight)
+    click("Marines");assert(not card.CrewOptions.Visible and not card.crewName.Visible and card.Size.Y.Offset<pirateHeight,"Marines must not leave blank crew fields")
+    assert(card.Marines.BackgroundColor3==Profiles.teamColor("Marines"))
+    click("Pirates");assert(card.Pirates.BackgroundColor3==Profiles.teamColor("Pirates"))
     click("PeopleOptions");click("PeopleStar");click("RaceAngel");card.peopleName.Text="Star Name";card.crewBounty.Text="31234991671";click("ApplyProfile")
     assert(applied.peopleStar and applied.peopleName=="Star Name"and applied.crewBounty==31234991671 and applied.race=="Angel")
     click("CrewSuggestionChristmas");task.wait(.1)
