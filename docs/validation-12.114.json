@@ -1,0 +1,283 @@
+{
+  "version": "12.114",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "models": [
+      {
+        "coldLoad": true,
+        "id": "1746",
+        "restartCache": true,
+        "effectStates": 6
+      },
+      {
+        "coldLoad": true,
+        "id": "495",
+        "restartCache": true,
+        "effectStates": 12
+      },
+      {
+        "coldLoad": true,
+        "id": "1749",
+        "restartCache": true,
+        "effectStates": 13
+      },
+      {
+        "coldLoad": true,
+        "id": "1752",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1764",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1743",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1769",
+        "restartCache": true,
+        "effectStates": 26
+      },
+      {
+        "coldLoad": true,
+        "id": "1771",
+        "restartCache": true,
+        "effectStates": 16,
+        "staleCacheReplaced": true
+      },
+      {
+        "coldLoad": true,
+        "id": "1777",
+        "restartCache": true,
+        "effectStates": 19
+      }
+    ],
+    "suites": [
+      {
+        "ok": true,
+        "name": "TemplateFruitEffects",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "FruitVisuals",
+        "result": "Fruit archive metadata assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "SpinReveal",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "NativeGacha",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "FruitArchive",
+        "result": "Fruit archive persistence assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "FruitModels",
+        "result": "Fruit model assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "NorthFruitPortable",
+        "result": [
+          {
+            "restartCache": true,
+            "name": "Dragon (North)",
+            "id": "1777",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          },
+          {
+            "restartCache": true,
+            "name": "Frostbound",
+            "id": "1771",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "name": "DaydreamCacheMigration",
+        "result": {
+          "oldCaptureKept": true,
+          "restartCache": true,
+          "coldMigration": true,
+          "meshes": 5,
+          "size": "2.25, 2.25, 2.625"
+        }
+      },
+      {
+        "ok": true,
+        "name": "WinterFruitPortable",
+        "result": [
+          {
+            "coldLoad": true,
+            "id": "1746",
+            "restartCache": true,
+            "effectStates": 6
+          },
+          {
+            "coldLoad": true,
+            "id": "495",
+            "restartCache": true,
+            "effectStates": 12
+          },
+          {
+            "coldLoad": true,
+            "id": "1749",
+            "restartCache": true,
+            "effectStates": 13
+          },
+          {
+            "coldLoad": true,
+            "id": "1752",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1764",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1743",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1769",
+            "restartCache": true,
+            "effectStates": 26
+          },
+          {
+            "coldLoad": true,
+            "id": "1771",
+            "restartCache": true,
+            "effectStates": 16,
+            "staleCacheReplaced": true
+          },
+          {
+            "coldLoad": true,
+            "id": "1777",
+            "restartCache": true,
+            "effectStates": 19
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "name": "LightningCooldown",
+        "result": "Lightning cooldown gate, countdown labels, native row isolation and release locking passed"
+      },
+      {
+        "ok": true,
+        "name": "LightningLifecycle",
+        "result": "Lightning/Purple phase, payload, retarget, timeout, cancellation, worker and applied-source isolation assertions passed (fixture FX)"
+      },
+      {
+        "ok": true,
+        "name": "LightningMotion",
+        "result": "Lightning physical blink, timed dash and invalidated-cast cleanup passed"
+      }
+    ],
+    "ok": true
+  },
+  "nativeDaydreamReveal": {
+    "ok": true,
+    "path": "Workspace.Daydream Portal [PhysicalMoveset-1764]",
+    "visibleMeshes": 5,
+    "meshes": [
+      {
+        "onScreen": true,
+        "transparency": 0,
+        "name": "Outline",
+        "depth": 3.4825439453125,
+        "localTransparency": 0
+      },
+      {
+        "onScreen": true,
+        "transparency": 0,
+        "name": "Steam",
+        "depth": 3.23583984375,
+        "localTransparency": 0
+      },
+      {
+        "onScreen": true,
+        "transparency": 0,
+        "name": "face",
+        "depth": 2.96392822265625,
+        "localTransparency": 0
+      },
+      {
+        "onScreen": true,
+        "transparency": 0,
+        "name": "Cube",
+        "depth": 3.54473876953125,
+        "localTransparency": 0
+      },
+      {
+        "onScreen": true,
+        "transparency": 0,
+        "name": "Center",
+        "depth": 3.54473876953125,
+        "localTransparency": 0
+      }
+    ],
+    "oldCapture": {
+      "metadata": "blox-catalog-captured-fruit-1764-76B5FE5A3BE448578C0FC07FEF5555B3.json",
+      "file": "blox-catalog-captured-fruit-1764-76B5FE5A3BE448578C0FC07FEF5555B3.rbxm"
+    },
+    "time": 1798710183,
+    "animationStatus": "Ready",
+    "version": "12.114",
+    "tracks": [
+      {
+        "length": 1.6666666269302368,
+        "playing": true
+      }
+    ],
+    "size": "2.25, 2.25, 2.625"
+  },
+  "rewardSuppression": {
+    "models": [
+      {
+        "id": "495",
+        "rewardKept": true,
+        "modelNotLoaded": true,
+        "suppressed": true
+      },
+      {
+        "id": "1743",
+        "rewardKept": true,
+        "modelNotLoaded": true,
+        "suppressed": true
+      }
+    ],
+    "version": "12.114",
+    "ok": true
+  },
+  "scope": "Daydream cache migration; suppress unverified Requiem/Snow Leopard reward models; Lightning local cooldown gate and UI"
+}

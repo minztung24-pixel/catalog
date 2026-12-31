@@ -8,7 +8,7 @@ return {
     ["1746"]={modelSize=21492,metadataSize=30143,revision=113},
     ["1771"]={modelSize=22663,metadataSize=40308,revision=113},
     ["1777"]={modelSize=21106,metadataSize=43273,revision=113},
-    ["1764"]={modelSize=68166,metadataSize=18049},
+    ["1764"]={modelSize=68166,metadataSize=18057,revision=114},
     ["469"]={modelSize=17410,metadataSize=8754},
     ["814"]={modelSize=150454,metadataSize=15346},
     ["884"]={modelSize=240401,metadataSize=102436},

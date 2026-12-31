@@ -22246,6 +22246,41 @@ return Combat
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">LightningPreview</string><ProtectedString name="Source">local KitsunePreview = require(script.Parent.KitsunePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local Lightning={}
+-- The captured table reports zero for Z/F because their native release path
+-- supplies the cooldown. Local previews have no server release packet, so use
+-- bounded preview timings for these missing values rather than allowing spam.
+local previewCooldowns={Z=6,X=12,C=18,V=42.75,F=3,TAP=.15}
+function Lightning.cooldown(metadata,key,tool,character)
+    local tag=key=="M1"and "TAP"or key
+    local value=metadata and metadata.Cooldown and metadata.Cooldown[tag]
+    if type(value)=="function"then value=value(tool)end
+    local duration=type(value)=="number"and value==value and value&gt;0 and value&lt;math.huge and value*1.5 or previewCooldowns[tag]
+    assert(type(duration)=="number"and duration&gt;0,"Missing Lightning preview cooldown: "..tostring(key))
+    local reduction=character and ((character:GetAttribute("FruitCooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
+        +(character:GetAttribute("Fruit"..key.."Cooldown")or 0))or 0
+    local multiplier=tool and tool:GetAttribute("Cooldown"..key)or 1
+    if type(multiplier)~="number"or multiplier~=multiplier or multiplier&lt;=0 then multiplier=1 end
+    return duration*multiplier*math.clamp(1-reduction,0,1)
+end
+function Lightning.remaining(actor,key,now)
+    local deadline=actor.cooldowns[key]or 0
+    local duration=actor.durations[key]or 0
+    local charging=deadline==math.huge
+    local remaining=charging and duration or math.max(0,deadline-(now or os.clock()))
+    return remaining,charging and 1 or math.clamp(remaining/math.max(.001,duration),0,1),charging
+end
+function Lightning.skillRows(actor,binding,current,clock)
+    local rows={};clock=clock or os.clock
+    for _,row in ipairs(binding.Skills)do
+        local copy=table.clone(row);local key=row.Key
+        local remaining,_,charging=Lightning.remaining(actor,key,clock())
+        copy.KeyLabel=charging and key.." · Giữ"or remaining&gt;0 and ("%s · %.1fs"):format(key,remaining)or row.KeyLabel or key
+        copy.ReadCooldown=function()local _,alpha=Lightning.remaining(actor,key,clock());return alpha end
+        copy.OnActivated=function()if current()then return actor:cast(key,false)end end
+        table.insert(rows,copy)
+    end
+    return rows
+end
 function Lightning.motion(root,goal,duration,valid)
     local origin,parent,started=root.CFrame,root.Parent,os.clock()
     local motion={}
@@ -22377,7 +22412,25 @@ function Lightning.new(player,sourceFor,notify)
             and a.render:GetAttribute("BloxCatalogOwned")==true
     end
     function driver:animation(name)return name end
-    function driver:updateUI()end
+    function driver:updateUI(a,now)
+        if now&lt;(self.uiRefreshAt or 0)then return end
+        self.uiRefreshAt=now+.1
+        local controller=require(storage.Controllers.ToolSkills)
+        if not controller.IsInitialized or not controller:GetIfBound(a.tool)then return end
+        local binding=require(storage.Controllers.UI.Skills):GetBinding()
+        if not binding then return end
+        if not self.baseSkillBinding then self.baseSkillBinding=binding end
+        local rows=Lightning.skillRows(a,self.baseSkillBinding,function()
+            return not a.closed and a.tool and a.tool.Parent==player.Character
+        end)
+        local labels={};for _,row in ipairs(rows)do table.insert(labels,row.KeyLabel or row.Key or "")end
+        local signature=table.concat(labels,"\0")
+        if self.uiSignature==signature and self.skillOverride then return end
+        self.uiSignature=signature
+        self.uiController=controller
+        self.skillOverride={Title=self.baseSkillBinding.Title or "LIGHTNING",Skills=rows,Tap=self.baseSkillBinding.Tap}
+        controller:SetOverride(a.tool,self.skillOverride)
+    end
     function driver:move(a,skill,goal,duration)
         local character=player.Character
         local root=character and character:FindFirstChild("HumanoidRootPart")
@@ -22517,6 +22570,10 @@ function Lightning.new(player,sourceFor,notify)
     end
     function driver:stop(a)
         a=a or actor;self:finish(a)
+        if self.skillOverride then
+            if self.uiController and a.tool then self.uiController:SetOverride(a.tool,nil)end
+            self.skillOverride=nil;self.baseSkillBinding=nil;self.uiController=nil;self.uiRefreshAt=nil;self.uiSignature=nil
+        end
         for skill in pairs(self.scopes)do
             clearNamedFX(skill)
             for node in pairs(skill.resources)do removeResource(a,skill,node)end
@@ -22585,7 +22642,7 @@ function Lightning.new(player,sourceFor,notify)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
         local now=os.clock()
         if now&lt;(self.busyUntil or 0)or now&lt;(self.cooldowns[key]or 0)then return false end
-        local cooldown=self.metadata.Cooldown[key=="M1"and "TAP"or key]or 0
+        local cooldown=Lightning.cooldown(self.metadata,key,self.tool,player.Character)
         driver:finish(self)
         local skill={key=key,started=now,tracks={},resources={},workers={},fxNames={},fxNodes={},deadline=now+13.5}
         driver.skill=skill;driver.scopes[skill]=true
@@ -24821,7 +24878,7 @@ return {
     ["1746"]={modelSize=21492,metadataSize=30143,revision=113},
     ["1771"]={modelSize=22663,metadataSize=40308,revision=113},
     ["1777"]={modelSize=21106,metadataSize=43273,revision=113},
-    ["1764"]={modelSize=68166,metadataSize=18049},
+    ["1764"]={modelSize=68166,metadataSize=18057,revision=114},
     ["469"]={modelSize=17410,metadataSize=8754},
     ["814"]={modelSize=150454,metadataSize=15346},
     ["884"]={modelSize=240401,metadataSize=102436},
@@ -24892,7 +24949,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=113")end,
+        fetch=function(path,revision)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v="..tostring(revision or 113))end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path})
@@ -24974,7 +25031,7 @@ function FruitArchive.new(ops,onResult)
                 local cached=ops.exists(file)and ops.exists(entry.metadata)
                     and #ops.read(file)==bundle.modelSize and #ops.read(entry.metadata)==bundle.metadataSize
                 if not cached then
-                    local bytes=ops.fetch(item.id..".rbxm");local json=ops.fetch(item.id..".json")
+                    local bytes=ops.fetch(item.id..".rbxm",bundle.revision);local json=ops.fetch(item.id..".json",bundle.revision)
                     assert(type(bytes)=="string"and #bytes==bundle.modelSize and #bytes&lt;=8*1024*1024,"Portable fruit download incomplete")
                     assert(type(json)=="string"and #json==bundle.metadataSize and #json&lt;=2*1024*1024,"Portable fruit metadata incomplete")
                     assert(not self.closed,"Fruit archive closed")
@@ -26666,8 +26723,11 @@ local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local NativeShop = require(script.Parent.NativeShop)
 local Equipment = require(script.Parent.Equipment)
 local NativeGacha={}
+function NativeGacha.suppressRewardPreview(item)
+    return type(item)=="table"and (item.id=="495"or item.id=="1743")
+end
 function NativeGacha.shouldPreview(item)
-    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
+    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true and not NativeGacha.suppressRewardPreview(item)
 end
 function NativeGacha.summary(ids)
     local rows,byId={},{}
@@ -27184,9 +27244,16 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             local wrapper=function(config,...)
                 clearPreviewMotion()
                 self.lastPreviewedId=config and config.ItemId
+                local item=config and Catalog.byId[tostring(config.ItemId)]
+                if NativeGacha.suppressRewardPreview(item)then
+                    self.lastPreviewInstance=nil
+                    NativeShop.present(preview.Destroy)
+                    local supplied=config.Instance
+                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                    return function()end
+                end
                 local staged=config and preparedById[tostring(config.ItemId)]
                 local stateSource,fresh
-                local item=config and Catalog.byId[tostring(config.ItemId)]
                 if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
                     stateSource=sourceFor(item)
                     fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
@@ -37873,8 +37940,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.113", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.113");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.114", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.114");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

@@ -14,7 +14,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=113")end,
+        fetch=function(path,revision)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v="..tostring(revision or 113))end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path})
@@ -96,7 +96,7 @@ function FruitArchive.new(ops,onResult)
                 local cached=ops.exists(file)and ops.exists(entry.metadata)
                     and #ops.read(file)==bundle.modelSize and #ops.read(entry.metadata)==bundle.metadataSize
                 if not cached then
-                    local bytes=ops.fetch(item.id..".rbxm");local json=ops.fetch(item.id..".json")
+                    local bytes=ops.fetch(item.id..".rbxm",bundle.revision);local json=ops.fetch(item.id..".json",bundle.revision)
                     assert(type(bytes)=="string"and #bytes==bundle.modelSize and #bytes<=8*1024*1024,"Portable fruit download incomplete")
                     assert(type(json)=="string"and #json==bundle.metadataSize and #json<=2*1024*1024,"Portable fruit metadata incomplete")
                     assert(not self.closed,"Fruit archive closed")

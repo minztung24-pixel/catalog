@@ -1,6 +1,41 @@
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local Lightning={}
+-- The captured table reports zero for Z/F because their native release path
+-- supplies the cooldown. Local previews have no server release packet, so use
+-- bounded preview timings for these missing values rather than allowing spam.
+local previewCooldowns={Z=6,X=12,C=18,V=42.75,F=3,TAP=.15}
+function Lightning.cooldown(metadata,key,tool,character)
+    local tag=key=="M1"and "TAP"or key
+    local value=metadata and metadata.Cooldown and metadata.Cooldown[tag]
+    if type(value)=="function"then value=value(tool)end
+    local duration=type(value)=="number"and value==value and value>0 and value<math.huge and value*1.5 or previewCooldowns[tag]
+    assert(type(duration)=="number"and duration>0,"Missing Lightning preview cooldown: "..tostring(key))
+    local reduction=character and ((character:GetAttribute("FruitCooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
+        +(character:GetAttribute("Fruit"..key.."Cooldown")or 0))or 0
+    local multiplier=tool and tool:GetAttribute("Cooldown"..key)or 1
+    if type(multiplier)~="number"or multiplier~=multiplier or multiplier<=0 then multiplier=1 end
+    return duration*multiplier*math.clamp(1-reduction,0,1)
+end
+function Lightning.remaining(actor,key,now)
+    local deadline=actor.cooldowns[key]or 0
+    local duration=actor.durations[key]or 0
+    local charging=deadline==math.huge
+    local remaining=charging and duration or math.max(0,deadline-(now or os.clock()))
+    return remaining,charging and 1 or math.clamp(remaining/math.max(.001,duration),0,1),charging
+end
+function Lightning.skillRows(actor,binding,current,clock)
+    local rows={};clock=clock or os.clock
+    for _,row in ipairs(binding.Skills)do
+        local copy=table.clone(row);local key=row.Key
+        local remaining,_,charging=Lightning.remaining(actor,key,clock())
+        copy.KeyLabel=charging and key.." · Giữ"or remaining>0 and ("%s · %.1fs"):format(key,remaining)or row.KeyLabel or key
+        copy.ReadCooldown=function()local _,alpha=Lightning.remaining(actor,key,clock());return alpha end
+        copy.OnActivated=function()if current()then return actor:cast(key,false)end end
+        table.insert(rows,copy)
+    end
+    return rows
+end
 function Lightning.motion(root,goal,duration,valid)
     local origin,parent,started=root.CFrame,root.Parent,os.clock()
     local motion={}
@@ -132,7 +167,25 @@ function Lightning.new(player,sourceFor,notify)
             and a.render:GetAttribute("BloxCatalogOwned")==true
     end
     function driver:animation(name)return name end
-    function driver:updateUI()end
+    function driver:updateUI(a,now)
+        if now<(self.uiRefreshAt or 0)then return end
+        self.uiRefreshAt=now+.1
+        local controller=require(storage.Controllers.ToolSkills)
+        if not controller.IsInitialized or not controller:GetIfBound(a.tool)then return end
+        local binding=require(storage.Controllers.UI.Skills):GetBinding()
+        if not binding then return end
+        if not self.baseSkillBinding then self.baseSkillBinding=binding end
+        local rows=Lightning.skillRows(a,self.baseSkillBinding,function()
+            return not a.closed and a.tool and a.tool.Parent==player.Character
+        end)
+        local labels={};for _,row in ipairs(rows)do table.insert(labels,row.KeyLabel or row.Key or "")end
+        local signature=table.concat(labels,"\0")
+        if self.uiSignature==signature and self.skillOverride then return end
+        self.uiSignature=signature
+        self.uiController=controller
+        self.skillOverride={Title=self.baseSkillBinding.Title or "LIGHTNING",Skills=rows,Tap=self.baseSkillBinding.Tap}
+        controller:SetOverride(a.tool,self.skillOverride)
+    end
     function driver:move(a,skill,goal,duration)
         local character=player.Character
         local root=character and character:FindFirstChild("HumanoidRootPart")
@@ -272,6 +325,10 @@ function Lightning.new(player,sourceFor,notify)
     end
     function driver:stop(a)
         a=a or actor;self:finish(a)
+        if self.skillOverride then
+            if self.uiController and a.tool then self.uiController:SetOverride(a.tool,nil)end
+            self.skillOverride=nil;self.baseSkillBinding=nil;self.uiController=nil;self.uiRefreshAt=nil;self.uiSignature=nil
+        end
         for skill in pairs(self.scopes)do
             clearNamedFX(skill)
             for node in pairs(skill.resources)do removeResource(a,skill,node)end
@@ -340,7 +397,7 @@ function Lightning.new(player,sourceFor,notify)
         if not self.tool or self.tool.Parent~=player.Character or not driver.keys[key]then return false end
         local now=os.clock()
         if now<(self.busyUntil or 0)or now<(self.cooldowns[key]or 0)then return false end
-        local cooldown=self.metadata.Cooldown[key=="M1"and "TAP"or key]or 0
+        local cooldown=Lightning.cooldown(self.metadata,key,self.tool,player.Character)
         driver:finish(self)
         local skill={key=key,started=now,tracks={},resources={},workers={},fxNames={},fxNodes={},deadline=now+13.5}
         driver.skill=skill;driver.scopes[skill]=true

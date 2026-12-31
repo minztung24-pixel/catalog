@@ -4,8 +4,11 @@ local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local NativeShop = require(script.Parent.NativeShop)
 local Equipment = require(script.Parent.Equipment)
 local NativeGacha={}
+function NativeGacha.suppressRewardPreview(item)
+    return type(item)=="table"and (item.id=="495"or item.id=="1743")
+end
 function NativeGacha.shouldPreview(item)
-    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
+    return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true and not NativeGacha.suppressRewardPreview(item)
 end
 function NativeGacha.summary(ids)
     local rows,byId={},{}
@@ -522,9 +525,16 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             local wrapper=function(config,...)
                 clearPreviewMotion()
                 self.lastPreviewedId=config and config.ItemId
+                local item=config and Catalog.byId[tostring(config.ItemId)]
+                if NativeGacha.suppressRewardPreview(item)then
+                    self.lastPreviewInstance=nil
+                    NativeShop.present(preview.Destroy)
+                    local supplied=config.Instance
+                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                    return function()end
+                end
                 local staged=config and preparedById[tostring(config.ItemId)]
                 local stateSource,fresh
-                local item=config and Catalog.byId[tostring(config.ItemId)]
                 if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
                     stateSource=sourceFor(item)
                     fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
