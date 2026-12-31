@@ -1,6 +1,18 @@
 local CrewImages = require(script.Parent.CrewImages)
 local Catalog = require(script.Parent.Catalog)
 local Profiles={}
+function Profiles.fightingStyles()
+    local rows={}
+    for _,item in ipairs(Catalog.databases.Skills)do
+        if item.idType=="Moveset"and item.gameCategory=="Fighting Style"then table.insert(rows,item)end
+    end
+    table.sort(rows,function(a,b)return a.name<b.name end);return rows
+end
+function Profiles.fightingStyle(value)
+    if tonumber(value)==0 then return 0 end
+    for _,item in ipairs(Profiles.fightingStyles())do if tonumber(item.id)==tonumber(value)then return tonumber(item.id)end end
+    return 1108
+end
 function Profiles.showcaseItems()
     local rows={}
     for _,item in pairs(Catalog.byId)do
@@ -67,19 +79,24 @@ function Profiles.clean(value)
     local team=value.team=="Marines"and "Marines"or value.team=="Neutral"and "Neutral"or "Pirates"
     local honor=tonumber(value.honor)
     honor=honor and honor==honor and math.clamp(math.floor(honor),team=="Neutral"and -10 or 0,9007199254740991)or 2500000
-    local legacy=value.profileVersion~=2
+    local modern=(tonumber(value.profileVersion)or 0)>=3
+    local bounty=modern and whole(value.bounty,0,9007199254740991,2500000)or team=="Pirates"and honor or 0
+    local marineHonor=modern and whole(value.marineHonor,0,9007199254740991,0)or team=="Marines"and honor or 0
+    local neutralHonor=modern and whole(value.neutralHonor,-10,9007199254740991,-10)or team=="Neutral"and honor or -10
+    honor=team=="Pirates"and bounty or team=="Marines"and marineHonor or neutralHonor
+    local legacy=(tonumber(value.profileVersion)or 0)<2
     local crewName=caption(value.crewName,60,"")
     if legacy and team=="Pirates"and crewName==""then crewName=caption(value.rank,60,"")end
     local rank=caption(value.rank,60,"")
     if team~="Marines"then rank=""elseif rank==""or rank=="Sea Wanderers"then rank=honor>=2500000 and "Commander"or "Seaman Recruit"end
     local crewBounty=tonumber(value.crewBounty)
-    return {profileVersion=2,team=team,honor=honor,rank=rank,crewName=crewName,
+    return {profileVersion=3,team=team,honor=honor,bounty=bounty,marineHonor=marineHonor,neutralHonor=neutralHonor,rank=rank,crewName=crewName,
         crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
         crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
         peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,peopleVerified=value.peopleVerified==true,
         race=(value.race=="Draco"or value.race=="Angel")and "Draco"or "Cyborg",wingColor=value.wingColor=="Green"and "Green"or "Black",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
         level=whole(value.level,1,1000000,1),background=whole(value.background,0,1000000,0),
-        showcase=Profiles.showcase(value.showcase),
+        showcase=Profiles.showcase(value.showcase),fightingStyle=Profiles.fightingStyle(value.fightingStyle),raceVersion=4,
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -114,14 +131,17 @@ function Profiles.mount(parent,api,index,order)
         local b=button(entry[1],entry[2],1/3,(i-1)/3);teams[entry[1]]=b
         b.Activated:Connect(function()local previous=profile.team;profile.team=entry[1];if applyProfile and not applyProfile()then profile.team=previous end;reflow()end)
     end
-    local honor=input("honor","Bounty / Honor cá nhân")
+    local bounty=input("bounty","Bounty · Hải tặc")
+    local marineHonor=input("marineHonor","Honor · Hải quân")
+    local neutralHonor=input("neutralHonor","Chỉ số Trung lập")
+    for _,node in ipairs({bounty,marineHonor,neutralHonor})do node.FocusLost:Connect(function()if applyProfile then applyProfile()end end)end
     local presets={}
     for i,n in ipairs({10,20,30,40,50})do
         local b=button("Bounty"..n,n.."M"..(n>=40 and " Admin"or ""),.2,(i-1)*.2);presets[i]=b
-        b.Activated:Connect(function()honor.Text=tostring(n*1000000);applyProfile()end)
+        b.Activated:Connect(function()local node=profile.team=="Pirates"and bounty or profile.team=="Marines"and marineHonor or neutralHonor;node.Text=tostring(n*1000000);applyProfile()end)
     end
     local name=input("displayName","Tên hiển thị (trống = avatar)")
-    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Draco","Draco"}})do
+    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg · V4"},{"Draco","Draco · V4"}})do
         local b=button("Race"..entry[1],entry[2],.5,(i-1)*.5);raceButtons[entry[1]]=b
         b.Activated:Connect(function()local previous=profile.race;profile.race=entry[1];if not applyProfile()then profile.race=previous end;reflow()end)
     end end
@@ -185,6 +205,27 @@ function Profiles.mount(parent,api,index,order)
     star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
     verified.Activated:Connect(function()profile.peopleVerified=not profile.peopleVerified;applyProfile();reflow()end)
     local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index)
+    local styleToggle=button("FightingStyleOptions","")
+    local styleOpen=false
+    local styles=Profiles.fightingStyles()
+    local styleList=Instance.new("ScrollingFrame",card);styleList.Name="FightingStyleChoices";styleList.BackgroundTransparency=1
+    styleList.BorderSizePixel=0;styleList.Size=UDim2.new(1,-4,0,174);styleList.Active=true;styleList.ClipsDescendants=true;styleList.ScrollBarThickness=4
+    styleList.CanvasSize=UDim2.fromOffset(0,(#styles+1)*42)
+    local function chooseStyle(id)
+        local previous=profile.fightingStyle;profile.fightingStyle=id
+        if not applyProfile()then profile.fightingStyle=previous end;reflow()
+    end
+    local noStyle=button("FightingStyle0","Không trang bị fighting style");noStyle.Parent=styleList;noStyle.Size=UDim2.new(1,-8,0,36)
+    noStyle.Activated:Connect(function()chooseStyle(0)end)
+    for i,item in ipairs(styles)do
+        local b=button("FightingStyle"..item.id,"");b.Parent=styleList;b.Size=UDim2.new(1,-8,0,36);b.Position=UDim2.fromOffset(0,i*42)
+        local icon=Instance.new("ImageLabel",b);icon.Name="Icon";icon.BackgroundTransparency=1;icon.Size=UDim2.fromOffset(32,32);icon.Position=UDim2.fromOffset(2,2)
+        local asset=Catalog.iconFor(item);icon.Image=asset.icon;icon.ImageRectOffset=Vector2.new(table.unpack(asset.iconRectOffset or {0,0}));icon.ImageRectSize=Vector2.new(table.unpack(asset.iconRectSize or {0,0}))
+        local label=Instance.new("TextLabel",b);label.BackgroundTransparency=1;label.Position=UDim2.fromOffset(39,0);label.Size=UDim2.new(1,-43,1,0)
+        label.Text=item.name..(asset.icon==""and " · chưa có icon gốc"or "");label.Font=Enum.Font.Gotham;label.TextSize=10;label.TextWrapped=true;label.TextColor3=Color3.new(1,1,1)
+        b.Activated:Connect(function()chooseStyle(tonumber(item.id))end)
+    end
+    styleToggle.Activated:Connect(function()styleOpen=not styleOpen;reflow()end)
     local showcaseToggle=button("ShowcaseOptions","Profile Showcase · 6 ô [+]")
     local showcaseOpen,slotOpen=false,1;local slots={}
     local showcaseList=Instance.new("ScrollingFrame",card);showcaseList.Name="ShowcaseChoices";showcaseList.BackgroundTransparency=1
@@ -238,7 +279,9 @@ function Profiles.mount(parent,api,index,order)
                 b.TextColor3=profile.team==team and team~="Pirates"and Color3.fromRGB(20,24,34)or Color3.new(1,1,1)
                 b.Text=(profile.team==team and "✓ "or "")..({Pirates="Hải tặc",Marines="Hải quân",Neutral="Trung lập"})[team]
             end
-            row({honor},42);row(presets);row({name},42)
+            row({bounty},42);row({marineHonor},42)
+            if profile.team=="Neutral"then row({neutralHonor},42)end
+            row(presets);row({name},42)
             if index==1 then
                 row({raceButtons.Cyborg,raceButtons.Draco})
                 for race,b in pairs(raceButtons)do b.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
@@ -263,6 +306,9 @@ function Profiles.mount(parent,api,index,order)
                 backgroundButton.Text="Nền: "..selected..(backgroundOpen and " [-]"or " [+]");row({backgroundButton})
                 if backgroundOpen then row({backgroundList},154)end
             end
+            local style=Catalog.byId[tostring(profile.fightingStyle)]
+            styleToggle.Text="Skill hồ sơ: "..(style and style.name or "Tắt")..(styleOpen and " [-]"or " [+]");row({styleToggle})
+            if styleOpen then row({styleList},174)end
             showcaseToggle.Text="Profile Showcase · 6 ô "..(showcaseOpen and "[-]"or "[+]");row({showcaseToggle})
             if showcaseOpen then
                 for i,b in ipairs(slots)do local item=Catalog.byId[tostring(profile.showcase[i])];b.Text=i.." · "..(item and item.name or "Trống");b.BackgroundColor3=i==slotOpen and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end

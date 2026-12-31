@@ -563,8 +563,11 @@ state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
     local level=tonumber(profile.level or 1)
     if not level or level~=level or level%1~=0 or level<1 or level>1000000 then return false,"Level phải là số nguyên từ 1 đến 1000000"end
-    local number=tonumber(profile.honor)
-    if not number or number~=number or number<(profile.team=="Neutral"and -10 or 0)or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên hợp lệ (Neutral cho phép -10)"end
+    local fields=(tonumber(profile.profileVersion)or 0)>=3 and {"bounty","marineHonor","neutralHonor"}or {"honor"}
+    for _,key in ipairs(fields)do
+        local number=tonumber(profile[key]);local low=(key=="neutralHonor"or key=="honor"and profile.team=="Neutral")and -10 or 0
+        if not number or number~=number or number<low or number>9007199254740991 or number%1~=0 then return false,"Bounty / Honor phải là số nguyên hợp lệ (Trung lập cho phép -10)"end
+    end
     local crew=tonumber(profile.crewBounty)
     if crew and(crew~=crew or crew<0 or crew>9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]

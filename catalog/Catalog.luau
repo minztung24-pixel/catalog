@@ -49,4 +49,29 @@ function Catalog.search(query, category)
     end
     return result
 end
+local iconProviders
+function Catalog.iconFor(item)
+    if item.category~="Skills"then return item end
+    if not iconProviders then
+        local ok,value=pcall(function()return {config=require(game.ReplicatedStorage.ItemConfig),images=require(game.ReplicatedStorage.Modules.Asset.ImageUtil),sheets=require(game.ReplicatedStorage.Spritesheets)}end)
+        if ok then iconProviders=value end
+    end
+    if iconProviders then
+        local ok,result=pcall(function()
+            local native=iconProviders.config.tryGet(tonumber(item.id))
+            local sprite=native and native.Display and native.Display.Sprite
+            if not sprite then sprite=iconProviders.images.getImageFromItemId(tonumber(item.id))end
+            if not sprite then sprite=iconProviders.sheets.MAP[item.storageKey]end
+            if type(sprite)~="table"then return end
+            sprite=sprite.Icon or sprite.Sprite or sprite
+            if type(sprite.Image)~="string"or sprite.Image==""or sprite.Image:find("Block@",1,true)then return end
+            local row=table.clone(item);row.icon=sprite.Image
+            row.iconRectOffset=typeof(sprite.ImageRectOffset)=="Vector2"and {sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}or {0,0}
+            row.iconRectSize=typeof(sprite.ImageRectSize)=="Vector2"and {sprite.ImageRectSize.X,sprite.ImageRectSize.Y}or {0,0}
+            return row
+        end)
+        if ok and result then return result end
+    end
+    return item
+end
 return Catalog

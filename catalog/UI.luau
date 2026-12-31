@@ -117,8 +117,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.109", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.109");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.110", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.110");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -513,12 +513,13 @@ function UI.start()
         end
     end
     local function image(parent, item, position, size)
+        item=Catalog.iconFor(item)
         local label = make("ImageLabel", parent, {Name = "Icon", Image = item.icon, BackgroundTransparency = 1,
             Position = position, Size = size, ScaleType = Enum.ScaleType.Fit})
         if item.iconRectOffset then label.ImageRectOffset = Vector2.new(table.unpack(item.iconRectOffset)) end
         if item.iconRectSize then label.ImageRectSize = Vector2.new(table.unpack(item.iconRectSize)) end
         if item.icon == "" then
-            text(parent, "MissingIcon", "?", position, size, 28, true)
+            text(parent, "MissingIcon", item.category=="Skills"and "Chưa có\nicon gốc"or "?", position, size, item.category=="Skills"and 10 or 28, true)
         end
         return label
     end

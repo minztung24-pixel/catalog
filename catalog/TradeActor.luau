@@ -53,6 +53,7 @@ function Actor.attachInfo(model,template,profile,displayName)
     local shownName=profile.displayName~=""and profile.displayName or displayName or model:GetAttribute("DisplayName")or model.Name
     model:SetAttribute("DisplayName",shownName)
     model:SetAttribute("Team",profile.team);model:SetAttribute("BountyHonor",profile.honor)
+    model:SetAttribute("ProfileRaceVersion",profile.raceVersion);model:SetAttribute("FightingStyleId",profile.fightingStyle)
     model:SetAttribute("CrewName",profile.crewName);model:SetAttribute("CrewBounty",profile.crewBounty)
     model:SetAttribute("PeopleName",profile.peopleName~=""and profile.peopleName or shownName)
     model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
