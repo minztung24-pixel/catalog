@@ -10,7 +10,7 @@ local AvatarClones={}
 function AvatarClones.gearBuild(profile,index)
     local lightning=profile.lightningSkin~=0 and(profile.lightningSkin or 464)or nil
     local sword=profile.sword
-    if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
+    if index==1 then return {race=profile.race or "Cyborg",wingColor=profile.wingColor or "Black",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
     if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
 end
 function AvatarClones.start(resolveCatalogMotionPack)

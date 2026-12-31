@@ -88,7 +88,7 @@ class BuildCatalogTests(unittest.TestCase):
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
                    for name in ("PortableCyborg", "CyborgAttachments", "PortableDual", "PortableTriple", "GiftIndicators", "CrewImages", "CompanionProfiles", "ClonePeople", "AngelV4", "ReceivedGifts", "GiftRecipients", "GivePanel", "NativeCombatData", "NativeWeaponPoses", "SessionSettings", "Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "MagnetPreview", "DarkBladePreview", "FightingGunPreview", "LightningPreview", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "RaceV4", "AvatarBody", "RaceV4", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterControls", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
-        for name in ("GameTitleData", "GameTitles", "CloneTitlePicker", "CompanionSwordPicker", "TradeSeats"):
+        for name in ("GameTitleData", "GameTitles", "CloneTitlePicker", "CompanionSwordPicker", "CompanionProfileView", "TradeSeats"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         for name in ("VisualizerSettings", "PortableFruits", "PortableMidnight", "PortableShark", "SharkAttachments", "CloneGear", "PortableDraco", "PortableGuitar", "PortableSwordStart", "PortableSwordEnd", "PortableSword", "PortableModels"):
             sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")

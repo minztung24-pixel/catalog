@@ -1,5 +1,22 @@
 local CrewImages = require(script.Parent.CrewImages)
+local Catalog = require(script.Parent.Catalog)
 local Profiles={}
+function Profiles.showcaseItems()
+    local rows={}
+    for _,item in pairs(Catalog.byId)do
+        if not item.hiddenInCatalog and(item.rarity=="Mythical"or item.rarity=="Legendary")and
+            (item.category=="Swords"or item.category=="Guns"or item.isPhysicalFruit or item.category=="Wardrobe")then table.insert(rows,item)end
+    end
+    table.sort(rows,function(a,b)return a.category==b.category and a.name<b.name or a.category<b.category end)
+    return rows
+end
+function Profiles.showcase(value)
+    local source=type(value)=="table"and value or {1190,460,1771,1238,1239,1277}
+    local allowed={};for _,item in ipairs(Profiles.showcaseItems())do allowed[tonumber(item.id)]=true end
+    local rows,seen={},{}
+    for i=1,6 do local id=tonumber(source[i]);id=allowed[id]and not seen[id]and id or 0;rows[i]=id;if id~=0 then seen[id]=true end end
+    return rows
+end
 local function whole(value,low,high,fallback)
     local n=tonumber(value)
     return n and n==n and n>=low and n<=high and math.floor(n)or fallback
@@ -60,8 +77,9 @@ function Profiles.clean(value)
         crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
         crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
         peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,peopleVerified=value.peopleVerified==true,
-        race=value.race=="Angel"and "Angel"or "Cyborg",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
+        race=(value.race=="Draco"or value.race=="Angel")and "Draco"or "Cyborg",wingColor=value.wingColor=="Green"and "Green"or "Black",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
         level=whole(value.level,1,1000000,1),background=whole(value.background,0,1000000,0),
+        showcase=Profiles.showcase(value.showcase),
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -70,7 +88,7 @@ function Profiles.mount(parent,api,index,order)
     local card=Instance.new("Frame");card.Name="Friend"..index.."Profile";card.BackgroundTransparency=1
     card.LayoutOrder=order;card.ClipsDescendants=true;card.Parent=parent
     local expanded,crewOpen,peopleOpen=true,false,false
-    local inputs,raceButtons,lightningButtons={},{},{}
+    local inputs,raceButtons,lightningButtons,wingButtons={},{},{},{}
     local reflow,applyProfile
     local function button(name,label,width,x)
         local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Size=UDim2.new(width or 1,-4,0,32)
@@ -103,9 +121,13 @@ function Profiles.mount(parent,api,index,order)
         b.Activated:Connect(function()honor.Text=tostring(n*1000000);applyProfile()end)
     end
     local name=input("displayName","Tên hiển thị (trống = avatar)")
-    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
+    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Draco","Draco"}})do
         local b=button("Race"..entry[1],entry[2],.5,(i-1)*.5);raceButtons[entry[1]]=b
         b.Activated:Connect(function()local previous=profile.race;profile.race=entry[1];if not applyProfile()then profile.race=previous end;reflow()end)
+    end end
+    if index==1 then for i,entry in ipairs({{"Black","Vàng · viền đen"},{"Green","Vàng · viền xanh"}})do
+        local b=button("Wing"..entry[1],entry[2],.5,(i-1)*.5);wingButtons[entry[1]]=b
+        b.Activated:Connect(function()local previous=profile.wingColor;profile.wingColor=entry[1];if not applyProfile()then profile.wingColor=previous end;reflow()end)
     end end
     for i,entry in ipairs({{0,"Lightning: Tắt"},{461,"Lightning: Blue"},{464,"Lightning: Purple"}})do
         local b=button("Lightning"..entry[1],entry[2],1/3,(i-1)/3);b.TextSize=10;lightningButtons[entry[1]]=b
@@ -163,6 +185,31 @@ function Profiles.mount(parent,api,index,order)
     star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
     verified.Activated:Connect(function()profile.peopleVerified=not profile.peopleVerified;applyProfile();reflow()end)
     local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index)
+    local showcaseToggle=button("ShowcaseOptions","Profile Showcase · 6 ô [+]")
+    local showcaseOpen,slotOpen=false,1;local slots={}
+    local showcaseList=Instance.new("ScrollingFrame",card);showcaseList.Name="ShowcaseChoices";showcaseList.BackgroundTransparency=1
+    showcaseList.BorderSizePixel=0;showcaseList.Size=UDim2.new(1,-4,0,180);showcaseList.Active=true;showcaseList.ClipsDescendants=true;showcaseList.ScrollBarThickness=4
+    local choices=Profiles.showcaseItems();showcaseList.CanvasSize=UDim2.fromOffset(0,(#choices+1)*42)
+    for i=1,6 do
+        local b=button("ShowcaseSlot"..i,"",.5,(i-1)%2*.5);b.TextSize=10;b.TextWrapped=true;slots[i]=b
+        b.Activated:Connect(function()slotOpen=i;reflow()end)
+    end
+    local function choose(id)
+        local previous=table.clone(profile.showcase)
+        for i,current in ipairs(profile.showcase)do if id~=0 and i~=slotOpen and current==id then profile.showcase[i]=profile.showcase[slotOpen]end end
+        profile.showcase[slotOpen]=id
+        if not applyProfile()then profile.showcase=previous end;reflow()
+    end
+    local empty=button("ShowcaseEmpty","Bỏ món ở ô đang chọn");empty.Parent=showcaseList;empty.Size=UDim2.new(1,-8,0,36);empty.Activated:Connect(function()choose(0)end)
+    for i,item in ipairs(choices)do
+        local b=button("ShowcaseItem"..item.id,"");b.Parent=showcaseList;b.Size=UDim2.new(1,-8,0,36);b.Position=UDim2.fromOffset(0,i*42)
+        local icon=Instance.new("ImageLabel",b);icon.Name="Icon";icon.BackgroundTransparency=1;icon.Image=item.icon
+        icon.ImageRectOffset=Vector2.new(table.unpack(item.iconRectOffset or {0,0}));icon.ImageRectSize=Vector2.new(table.unpack(item.iconRectSize or {0,0}));icon.Size=UDim2.fromOffset(32,32);icon.Position=UDim2.fromOffset(2,2)
+        local name=Instance.new("TextLabel",b);name.BackgroundTransparency=1;name.Position=UDim2.fromOffset(39,0);name.Size=UDim2.new(1,-43,1,0)
+        name.Text=item.name;name.Font=Enum.Font.Gotham;name.TextSize=10;name.TextWrapped=true;name.TextColor3=Color3.new(1,1,1)
+        b.Activated:Connect(function()choose(tonumber(item.id))end)
+    end
+    showcaseToggle.Activated:Connect(function()showcaseOpen=not showcaseOpen;reflow()end)
     applyProfile=function()
         local raw=crewImage.Text:match("^%s*(.-)%s*$")
         if profile.team=="Pirates"and raw~=""and(Profiles.image(raw)==""or Profiles.imageAsset(raw)=="")then
@@ -193,8 +240,12 @@ function Profiles.mount(parent,api,index,order)
             end
             row({honor},42);row(presets);row({name},42)
             if index==1 then
-                row({raceButtons.Cyborg,raceButtons.Angel})
+                row({raceButtons.Cyborg,raceButtons.Draco})
                 for race,b in pairs(raceButtons)do b.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                if profile.race=="Draco"then
+                    row({wingButtons.Black,wingButtons.Green})
+                    for color,b in pairs(wingButtons)do b.BackgroundColor3=profile.wingColor==color and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                end
             end
             row({lightningButtons[0],lightningButtons[461],lightningButtons[464]})
             for skin,b in pairs(lightningButtons)do b.BackgroundColor3=profile.lightningSkin==skin and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
@@ -211,6 +262,12 @@ function Profiles.mount(parent,api,index,order)
                 local selected="Mặc định";for _,entry in ipairs(backgrounds)do if entry.id==profile.background then selected=entry.name end end
                 backgroundButton.Text="Nền: "..selected..(backgroundOpen and " [-]"or " [+]");row({backgroundButton})
                 if backgroundOpen then row({backgroundList},154)end
+            end
+            showcaseToggle.Text="Profile Showcase · 6 ô "..(showcaseOpen and "[-]"or "[+]");row({showcaseToggle})
+            if showcaseOpen then
+                for i,b in ipairs(slots)do local item=Catalog.byId[tostring(profile.showcase[i])];b.Text=i.." · "..(item and item.name or "Trống");b.BackgroundColor3=i==slotOpen and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                for i=1,6,2 do row({slots[i],slots[i+1]})end
+                row({showcaseList},180)
             end
             row({apply})
         end

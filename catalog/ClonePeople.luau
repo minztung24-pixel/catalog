@@ -89,6 +89,7 @@ function People.new(gui,targets,options)
   replace(ui,"_handleAction",function(original)return function(controller,action)
    local player=action.Player
    if type(player)=="table"and player.__companion then
+    if action.Type=="ViewProfile"and options.viewProfile then return options.viewProfile(player.__companion)end
     if action.Type=="ViewProfile"or action.Type=="Examine"then return original(controller,action)end
     if options.tell then options.tell("Bản sao chỉ hiển thị cục bộ. View Profile / Examine dùng đúng tài khoản đã xác minh.")end
     return

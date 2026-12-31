@@ -9,6 +9,7 @@ local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local TradeActor = require(script.Parent.TradeActor)
 local ClonePeople = require(script.Parent.ClonePeople)
 local NativeShop = require(script.Parent.NativeShop)
+local CompanionProfileView = require(script.Parent.CompanionProfileView)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
@@ -523,7 +524,21 @@ state.SetCloneGameTitle=function(key,id)
     persistSettings();return true
 end
 local companionModels={}
-local clonePeople=ClonePeople.new(playerGui,nil,{present=NativeShop.present,tell=setStatus})
+local companionProfileView=CompanionProfileView.new({present=NativeShop.present,profile=function(index)return settings.companionProfiles[index]end})
+local function openCompanionProfile(model)
+    local called,ok,why=pcall(companionProfileView.open,companionProfileView,model)
+    if not called or not ok then
+        why=called and why or ok;companionProfileView:close();setStatus(tostring(why));return false,why
+    end
+    return true
+end
+state.OpenCompanionProfile=function(index)
+    local model=state.GetCompanionModel and state.GetCompanionModel(index)
+    if not model then return false,"Hãy Apply bạn trước."end
+    return openCompanionProfile(model)
+end
+local clonePeople=ClonePeople.new(playerGui,nil,{present=NativeShop.present,tell=setStatus,viewProfile=openCompanionProfile})
+state.CompanionProfileView=companionProfileView
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
@@ -537,6 +552,7 @@ local function refreshCompanionProfile(index)
     profile.nameColor=CompanionProfiles.teamColor(profile.team)
     TradeActor.attachInfo(entry.model,template,profile,shownName)
     developerNameplate:Detach("friend"..index)
+    if companionProfileView.model==entry.model then companionProfileView:refresh()end
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
 state.GetCompanionLightningSkin=function(index)
@@ -554,7 +570,7 @@ state.SetCompanionProfile=function(index,profile)
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
     settings.companionProfiles[index].title=""
-    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
+    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.wingColor~=settings.companionProfiles[index].wingColor or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
@@ -2910,7 +2926,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
-    clonePeople:close()
+    companionProfileView:Destroy();clonePeople:close()
     cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()

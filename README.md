@@ -1,6 +1,6 @@
 # Catalog
 
-Bản **12.108** khôi phục bộ chọn 216 Titles trong Avatar → Bản sao, lưu riêng cho bản sao / bạn 1 / bạn 2. Giữ các sửa đổi Level, nền, tích xanh và Lightning của 12.107. [Chi tiết](docs/RELEASE-v12.108.md).
+Bản **12.109** thay Thiên thần V4 của bạn 1 bằng Draco hai màu cánh, đồng bộ View Profile gốc với bản sao và thêm sáu ô Showcase chọn đồ riêng. Giữ bộ chọn 216 Titles cùng các sửa đổi trước. [Chi tiết](docs/RELEASE-v12.109.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 

@@ -69,7 +69,7 @@ function Gear.new(model,random,build,options)
         AvatarWearables.stripRaceAccessories(model)
         model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil)
         local race=choice.race=="Angel"and AngelV4.build()or PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
-        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or nil)
+        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or 3)
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
             if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end

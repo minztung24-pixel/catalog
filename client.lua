@@ -1,4 +1,4 @@
--- Catalog v12.108 simulator. Snapshot place version 478.
+-- Catalog v12.109 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -1132,7 +1132,24 @@ return Images
 end)()
 local CompanionProfiles = (function()
 local CrewImages = CrewImages
+local Catalog = Catalog
 local Profiles={}
+function Profiles.showcaseItems()
+    local rows={}
+    for _,item in pairs(Catalog.byId)do
+        if not item.hiddenInCatalog and(item.rarity=="Mythical"or item.rarity=="Legendary")and
+            (item.category=="Swords"or item.category=="Guns"or item.isPhysicalFruit or item.category=="Wardrobe")then table.insert(rows,item)end
+    end
+    table.sort(rows,function(a,b)return a.category==b.category and a.name<b.name or a.category<b.category end)
+    return rows
+end
+function Profiles.showcase(value)
+    local source=type(value)=="table"and value or {1190,460,1771,1238,1239,1277}
+    local allowed={};for _,item in ipairs(Profiles.showcaseItems())do allowed[tonumber(item.id)]=true end
+    local rows,seen={},{}
+    for i=1,6 do local id=tonumber(source[i]);id=allowed[id]and not seen[id]and id or 0;rows[i]=id;if id~=0 then seen[id]=true end end
+    return rows
+end
 local function whole(value,low,high,fallback)
     local n=tonumber(value)
     return n and n==n and n>=low and n<=high and math.floor(n)or fallback
@@ -1193,8 +1210,9 @@ function Profiles.clean(value)
         crewBounty=crewBounty and crewBounty==crewBounty and math.clamp(math.floor(crewBounty),0,9007199254740991)or math.max(0,honor),
         crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
         peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,peopleVerified=value.peopleVerified==true,
-        race=value.race=="Angel"and "Angel"or "Cyborg",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
+        race=(value.race=="Draco"or value.race=="Angel")and "Draco"or "Cyborg",wingColor=value.wingColor=="Green"and "Green"or "Black",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
         level=whole(value.level,1,1000000,1),background=whole(value.background,0,1000000,0),
+        showcase=Profiles.showcase(value.showcase),
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
 end
 function Profiles.mount(parent,api,index,order)
@@ -1203,7 +1221,7 @@ function Profiles.mount(parent,api,index,order)
     local card=Instance.new("Frame");card.Name="Friend"..index.."Profile";card.BackgroundTransparency=1
     card.LayoutOrder=order;card.ClipsDescendants=true;card.Parent=parent
     local expanded,crewOpen,peopleOpen=true,false,false
-    local inputs,raceButtons,lightningButtons={},{},{}
+    local inputs,raceButtons,lightningButtons,wingButtons={},{},{},{}
     local reflow,applyProfile
     local function button(name,label,width,x)
         local b=Instance.new("TextButton");b.Name=name;b.Text=label;b.Size=UDim2.new(width or 1,-4,0,32)
@@ -1236,9 +1254,13 @@ function Profiles.mount(parent,api,index,order)
         b.Activated:Connect(function()honor.Text=tostring(n*1000000);applyProfile()end)
     end
     local name=input("displayName","Tên hiển thị (trống = avatar)")
-    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Angel","Thiên thần V4"}})do
+    if index==1 then for i,entry in ipairs({{"Cyborg","Cyborg"},{"Draco","Draco"}})do
         local b=button("Race"..entry[1],entry[2],.5,(i-1)*.5);raceButtons[entry[1]]=b
         b.Activated:Connect(function()local previous=profile.race;profile.race=entry[1];if not applyProfile()then profile.race=previous end;reflow()end)
+    end end
+    if index==1 then for i,entry in ipairs({{"Black","Vàng · viền đen"},{"Green","Vàng · viền xanh"}})do
+        local b=button("Wing"..entry[1],entry[2],.5,(i-1)*.5);wingButtons[entry[1]]=b
+        b.Activated:Connect(function()local previous=profile.wingColor;profile.wingColor=entry[1];if not applyProfile()then profile.wingColor=previous end;reflow()end)
     end end
     for i,entry in ipairs({{0,"Lightning: Tắt"},{461,"Lightning: Blue"},{464,"Lightning: Purple"}})do
         local b=button("Lightning"..entry[1],entry[2],1/3,(i-1)/3);b.TextSize=10;lightningButtons[entry[1]]=b
@@ -1296,6 +1318,31 @@ function Profiles.mount(parent,api,index,order)
     star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
     verified.Activated:Connect(function()profile.peopleVerified=not profile.peopleVerified;applyProfile();reflow()end)
     local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index)
+    local showcaseToggle=button("ShowcaseOptions","Profile Showcase · 6 ô [+]")
+    local showcaseOpen,slotOpen=false,1;local slots={}
+    local showcaseList=Instance.new("ScrollingFrame",card);showcaseList.Name="ShowcaseChoices";showcaseList.BackgroundTransparency=1
+    showcaseList.BorderSizePixel=0;showcaseList.Size=UDim2.new(1,-4,0,180);showcaseList.Active=true;showcaseList.ClipsDescendants=true;showcaseList.ScrollBarThickness=4
+    local choices=Profiles.showcaseItems();showcaseList.CanvasSize=UDim2.fromOffset(0,(#choices+1)*42)
+    for i=1,6 do
+        local b=button("ShowcaseSlot"..i,"",.5,(i-1)%2*.5);b.TextSize=10;b.TextWrapped=true;slots[i]=b
+        b.Activated:Connect(function()slotOpen=i;reflow()end)
+    end
+    local function choose(id)
+        local previous=table.clone(profile.showcase)
+        for i,current in ipairs(profile.showcase)do if id~=0 and i~=slotOpen and current==id then profile.showcase[i]=profile.showcase[slotOpen]end end
+        profile.showcase[slotOpen]=id
+        if not applyProfile()then profile.showcase=previous end;reflow()
+    end
+    local empty=button("ShowcaseEmpty","Bỏ món ở ô đang chọn");empty.Parent=showcaseList;empty.Size=UDim2.new(1,-8,0,36);empty.Activated:Connect(function()choose(0)end)
+    for i,item in ipairs(choices)do
+        local b=button("ShowcaseItem"..item.id,"");b.Parent=showcaseList;b.Size=UDim2.new(1,-8,0,36);b.Position=UDim2.fromOffset(0,i*42)
+        local icon=Instance.new("ImageLabel",b);icon.Name="Icon";icon.BackgroundTransparency=1;icon.Image=item.icon
+        icon.ImageRectOffset=Vector2.new(table.unpack(item.iconRectOffset or {0,0}));icon.ImageRectSize=Vector2.new(table.unpack(item.iconRectSize or {0,0}));icon.Size=UDim2.fromOffset(32,32);icon.Position=UDim2.fromOffset(2,2)
+        local name=Instance.new("TextLabel",b);name.BackgroundTransparency=1;name.Position=UDim2.fromOffset(39,0);name.Size=UDim2.new(1,-43,1,0)
+        name.Text=item.name;name.Font=Enum.Font.Gotham;name.TextSize=10;name.TextWrapped=true;name.TextColor3=Color3.new(1,1,1)
+        b.Activated:Connect(function()choose(tonumber(item.id))end)
+    end
+    showcaseToggle.Activated:Connect(function()showcaseOpen=not showcaseOpen;reflow()end)
     applyProfile=function()
         local raw=crewImage.Text:match("^%s*(.-)%s*$")
         if profile.team=="Pirates"and raw~=""and(Profiles.image(raw)==""or Profiles.imageAsset(raw)=="")then
@@ -1326,8 +1373,12 @@ function Profiles.mount(parent,api,index,order)
             end
             row({honor},42);row(presets);row({name},42)
             if index==1 then
-                row({raceButtons.Cyborg,raceButtons.Angel})
+                row({raceButtons.Cyborg,raceButtons.Draco})
                 for race,b in pairs(raceButtons)do b.BackgroundColor3=profile.race==race and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                if profile.race=="Draco"then
+                    row({wingButtons.Black,wingButtons.Green})
+                    for color,b in pairs(wingButtons)do b.BackgroundColor3=profile.wingColor==color and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                end
             end
             row({lightningButtons[0],lightningButtons[461],lightningButtons[464]})
             for skin,b in pairs(lightningButtons)do b.BackgroundColor3=profile.lightningSkin==skin and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
@@ -1345,6 +1396,12 @@ function Profiles.mount(parent,api,index,order)
                 backgroundButton.Text="Nền: "..selected..(backgroundOpen and " [-]"or " [+]");row({backgroundButton})
                 if backgroundOpen then row({backgroundList},154)end
             end
+            showcaseToggle.Text="Profile Showcase · 6 ô "..(showcaseOpen and "[-]"or "[+]");row({showcaseToggle})
+            if showcaseOpen then
+                for i,b in ipairs(slots)do local item=Catalog.byId[tostring(profile.showcase[i])];b.Text=i.." · "..(item and item.name or "Trống");b.BackgroundColor3=i==slotOpen and Color3.fromRGB(115,78,220)or Color3.fromRGB(46,44,68)end
+                for i=1,6,2 do row({slots[i],slots[i+1]})end
+                row({showcaseList},180)
+            end
             row({apply})
         end
         card.Size=UDim2.new(1,0,0,y-8)
@@ -1352,6 +1409,127 @@ function Profiles.mount(parent,api,index,order)
     reflow();updateImage();return card
 end
 return Profiles
+
+end)()
+local CompanionProfileView = (function()
+local Catalog = Catalog
+local CompanionProfiles = CompanionProfiles
+local Profiles=CompanionProfiles
+local View={}
+local function copy(value)
+ if type(value)~="table"then return value end
+ local out={};for k,v in pairs(value)do out[k]=copy(v)end;return out
+end
+function View.build(model,profile,defaults,statNames)
+ profile=Profiles.clean(profile)
+ local data=copy(defaults)
+ data.Level=profile.level;data.BackgroundIndex=profile.background;data.Verified=profile.peopleVerified;data.IsStarCreator=profile.peopleStar;data.IsDeveloper=false
+ data.CrewName=profile.team=="Pirates"and profile.crewName or "";data.IsInCrew=data.CrewName~=""
+ data.TitleText=model:GetAttribute("GameTitleText")or "";data.TitleColor=model:GetAttribute("GameTitleColor")or Color3.new(1,1,1)
+ data.Race=model:GetAttribute("Race")or "Human";data.RaceLevel=math.max(0,(model:GetAttribute("RaceVersion")or 1)-1)
+ data.StatusId=0;data.SubStatusId=0;data.Online=false;data.LastLocation=0
+ for key in pairs(data.Settings)do data.Settings[key]="Nobody"end
+ for _,key in ipairs({"AccessoriesVisible","CombatToolsVisible","CrewVisible","LevelVisible","RaceVisible","ShowcaseVisible"})do data.Settings[key]="Everyone"end
+ local sword=model:GetAttribute("Sword")or profile.sword
+ data.EquippedSword=sword=="Triple Dark Blade"and 1190 or sword:match("^Dark Blade")and 1250 or 0
+ data.EquippedGun=model:GetAttribute("Gun")=="Skull Guitar"and 1238 or 0
+ data.EquippedAccessory=model:GetAttribute("Accessory")=="Hunter Cape (Red)"and 1215 or 0
+ data.EquippedFruit=profile.lightningSkin==464 and 460 or profile.lightningSkin==461 and 1427 or 0
+ data.EquippedFightingStyle=0
+ local owned={}
+ local function own(id)if id and id~=0 and Catalog.byId[tostring(id)]then owned[id]=true end end
+ for i,id in ipairs(profile.showcase)do
+  data["ShowcaseSlot"..i.."Id"]=id;data["ShowcaseSlot"..i.."Quantity"]=id~=0 and 1 or 0
+  local item=Catalog.byId[tostring(id)];data["ShowcaseSlot"..i.."Rarity"]=item and ({Common=1,Uncommon=2,Rare=3,Legendary=4,Mythical=5})[item.rarity]or 0;own(id)
+ end
+ for _,key in ipairs({"EquippedSword","EquippedGun","EquippedAccessory","EquippedFruit"})do own(data[key])end
+ local counts={Swords=0,Guns=0};local totals={Swords=0,Guns=0}
+ for _,item in pairs(Catalog.byId)do if totals[item.category]then totals[item.category]+=1;if owned[tonumber(item.id)]then counts[item.category]+=1 end end end
+ local specs={{"Bounty",profile.team=="Pirates"and profile.honor or 0},{"Honor",profile.team=="Marines"and profile.honor or 0},{"Swords Unlocked",counts.Swords,totals.Swords},{"Guns Unlocked",counts.Guns,totals.Guns}}
+ local ids={};for id,name in pairs(statNames)do ids[name]=id-1 end
+ for i,s in ipairs(specs)do
+  local n=math.clamp(s[2],0,4294967295)
+  data["Stat"..i]={StatId=ids[s[1]]or 0,Progression=s[3]and n or n%65536,MaxProgression=s[3]or math.floor(n/65536)}
+ end
+ local items={};for id in pairs(owned)do table.insert(items,{ItemId=id})end;table.sort(items,function(a,b)return a.ItemId<b.ItemId end)
+ return {UserId=model:GetAttribute("UserId"),IsLocalPlayer=false,IsPreviewMode=true,OwnedBackgrounds={},NewBackgrounds={},FishIndex=nil,ProfileData=data},items
+end
+-- Locate the native loader's existing React setters. No profile remote is replaced or invoked.
+function View.binding(page)
+ if type(debug.getupvalues)~="function"then return end
+ local seen={}
+ local function find(fn,depth)
+  if depth>5 or seen[fn]then return end;seen[fn]=true
+  local ok,values=pcall(debug.getupvalues,fn);if not ok then return end
+  if typeof(values[11])=="Instance"and values[11].Name=="GetPlayerProfileData"and type(values[8])=="table"and values[8].DEFAULT_LOADED_PLAYER
+   and type(values[4])=="function"and type(values[6])=="function"and type(values[9])=="function"and type(values[5])=="table"and type(values[5].current)=="number"then
+   return {loaded=values[4],opened=values[6],loading=values[9],token=values[5],defaults=values[8].DEFAULT_PROFILE_DATA}
+  end
+  for _,value in pairs(values)do if type(value)=="function"then local result=find(value,depth+1);if result then return result end end end
+ end
+ return find(page.open,0)
+end
+local function escape(value)return value:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;")end
+function View.new(options)
+ local self={};options=options or {}
+ local function present(fn,...)if options.present then return options.present(fn,...)end;return fn(...)end
+ local function restoreName()
+  if self.cache and self.cache[self.userId]==self.userInfo then self.cache[self.userId]=self.previousInfo end
+  self.cache=nil;self.previousInfo=nil;self.userInfo=nil
+ end
+ function self:close(keepNative)
+  self.generation=(self.generation or 0)+1
+  if self.connection then self.connection:Disconnect();self.connection=nil end
+  if self.attributes then self.attributes:Disconnect();self.attributes=nil end
+  if self.destroying then self.destroying:Disconnect();self.destroying=nil end
+  if self.model and self.page and not keepNative then present(self.page.close)end
+  self.model=nil;self.update=nil;restoreName()
+ end
+ function self:refresh()if self.update then self.update()end end
+ function self:Destroy()
+  self:close()
+ end
+ function self:open(model)
+  self:close()
+  local generation=self.generation
+  local rs=game.ReplicatedStorage;local hud=require(rs.Controllers.UI.HUD)
+  self.page=hud:GetPageControllerAsync("PlayerProfile")
+  local binding=View.binding(self.page)
+  if not binding then return false,"Bộ nhận dữ liệu Profile gốc đã thay đổi; chưa mở hồ sơ bản sao."end
+  local component=require(rs.React.Components.PlayerProfile.Content.ProfileContentFrame)
+  local cacheFunction=debug.getupvalues(component)[1];local cache=type(cacheFunction)=="function"and debug.getupvalues(cacheFunction)[1]
+  if type(cache)~="table"then return false,"Chưa nối được tên hồ sơ gốc."end
+  self.names=self.names or rs.Remotes.GetPlayerStatDisplayNames:InvokeServer()
+  if self.generation~=generation or not model.Parent then return false,"Đã hủy mở hồ sơ bản sao cũ."end
+  present(hud.CloseOthers,hud,"PlayerProfile")
+  self.model=model;self.userId=model:GetAttribute("UserId");self.cache=cache;self.previousInfo=cache[self.userId]
+  local function update()
+   if self.model~=model or not model.Parent then return end
+   local index=model:GetAttribute("CompanionIndex")
+   local profile=options.profile and options.profile(index)or {}
+   local loaded,items=View.build(model,profile,binding.defaults,self.names)
+   self.userInfo={Username=model:GetAttribute("Username"),DisplayName=escape(model:GetAttribute("PeopleName")or model:GetAttribute("DisplayName")or model.Name),IsVerified=profile.peopleVerified==true,IsFriend=false}
+   cache[self.userId]=self.userInfo;self.loaded=loaded;self.items=items
+   binding.token.current+=1
+   self.expectedToken=binding.token.current
+   present(binding.loaded,loaded);present(binding.loading,false);present(binding.opened,true)
+  end
+  self.update=update;update()
+  self.attributes=model.AttributeChanged:Connect(function()
+   if self.pending then return end;self.pending=true
+   task.defer(function()self.pending=false;if self.model==model then update()end end)
+  end)
+  self.destroying=model.Destroying:Connect(function()self:close()end)
+  local elapsed=0
+  self.connection=game.RunService.Heartbeat:Connect(function(dt)
+   elapsed+=dt;if elapsed<.25 then return end;elapsed=0
+   if not self.page.isOpen()or binding.token.current~=self.expectedToken then self:close(true)end
+  end)
+  return true
+ end
+ return self
+end
+return View
 
 end)()
 local ClonePeople = (function()
@@ -1446,6 +1624,7 @@ function People.new(gui,targets,options)
   replace(ui,"_handleAction",function(original)return function(controller,action)
    local player=action.Player
    if type(player)=="table"and player.__companion then
+    if action.Type=="ViewProfile"and options.viewProfile then return options.viewProfile(player.__companion)end
     if action.Type=="ViewProfile"or action.Type=="Examine"then return original(controller,action)end
     if options.tell then options.tell("Bản sao chỉ hiển thị cục bộ. View Profile / Examine dùng đúng tài khoản đã xác minh.")end
     return
@@ -30692,7 +30871,7 @@ function Gear.new(model,random,build,options)
         AvatarWearables.stripRaceAccessories(model)
         model:SetAttribute("Race",choice.race);model:SetAttribute("DracoColor",choice.race=="Draco"and choice.wingColor or nil)
         local race=choice.race=="Angel"and AngelV4.build()or PortableModels.load(({Shark="shark",Draco="draco",Cyborg="cyborg"})[choice.race])
-        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or nil)
+        model:SetAttribute("RaceVersion",choice.race=="Angel"and 4 or 3)
         race.Parent=folder
         for _,item in ipairs(race:GetChildren())do
             if choice.race=="Draco"and item.Name=="WingV2"then PortableModels.colorDraco(item,require(game.ReplicatedStorage.Assets.SkinnedRigs.Wings.DracoWings)[choice.wingColor])end
@@ -31204,7 +31383,7 @@ local AvatarClones={}
 function AvatarClones.gearBuild(profile,index)
     local lightning=profile.lightningSkin~=0 and(profile.lightningSkin or 464)or nil
     local sword=profile.sword
-    if index==1 then return {race=profile.race or "Cyborg",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
+    if index==1 then return {race=profile.race or "Cyborg",wingColor=profile.wingColor or "Black",sword=sword and sword~=""and sword or "Dark Blade V3",gun="Skull Guitar",cape="Hunter Cape (Red)",lightningSkin=lightning}end
     if sword and sword~=""or lightning then return {sword=sword~=""and sword or nil,lightningSkin=lightning}end
 end
 function AvatarClones.start(resolveCatalogMotionPack)
@@ -34441,6 +34620,7 @@ local CompanionProfiles = CompanionProfiles
 local TradeActor = TradeActor
 local ClonePeople = ClonePeople
 local NativeShop = NativeShop
+local CompanionProfileView = CompanionProfileView
 local VisualWeapons = VisualWeapons
 local AvatarClones = AvatarClones
 local CharacterStates = CharacterStates
@@ -34955,7 +35135,21 @@ state.SetCloneGameTitle=function(key,id)
     persistSettings();return true
 end
 local companionModels={}
-local clonePeople=ClonePeople.new(playerGui,nil,{present=NativeShop.present,tell=setStatus})
+local companionProfileView=CompanionProfileView.new({present=NativeShop.present,profile=function(index)return settings.companionProfiles[index]end})
+local function openCompanionProfile(model)
+    local called,ok,why=pcall(companionProfileView.open,companionProfileView,model)
+    if not called or not ok then
+        why=called and why or ok;companionProfileView:close();setStatus(tostring(why));return false,why
+    end
+    return true
+end
+state.OpenCompanionProfile=function(index)
+    local model=state.GetCompanionModel and state.GetCompanionModel(index)
+    if not model then return false,"Hãy Apply bạn trước."end
+    return openCompanionProfile(model)
+end
+local clonePeople=ClonePeople.new(playerGui,nil,{present=NativeShop.present,tell=setStatus,viewProfile=openCompanionProfile})
+state.CompanionProfileView=companionProfileView
 local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
@@ -34969,6 +35163,7 @@ local function refreshCompanionProfile(index)
     profile.nameColor=CompanionProfiles.teamColor(profile.team)
     TradeActor.attachInfo(entry.model,template,profile,shownName)
     developerNameplate:Detach("friend"..index)
+    if companionProfileView.model==entry.model then companionProfileView:refresh()end
 end
 state.GetCompanionProfile=function(index)return settings.companionProfiles[index]end
 state.GetCompanionLightningSkin=function(index)
@@ -34986,7 +35181,7 @@ state.SetCompanionProfile=function(index,profile)
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
     settings.companionProfiles[index].title=""
-    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
+    if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.wingColor~=settings.companionProfiles[index].wingColor or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
@@ -37342,7 +37537,7 @@ function state.stop(keepGiftHidden)
     state.alive = false
     restoreDefaultNames()
     developerNameplate:Destroy()
-    clonePeople:close()
+    companionProfileView:Destroy();clonePeople:close()
     cloneGameTitles:Destroy()
     weaponPicker:Destroy()
     weaponVisual:Destroy()
@@ -37529,8 +37724,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.108", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.108");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.109", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.109");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
