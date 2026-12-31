@@ -13,9 +13,9 @@ function View.build(model,profile,defaults,statNames)
  data.CrewName=profile.team=="Pirates"and profile.crewName or "";data.IsInCrew=data.CrewName~=""
  data.TitleText=model:GetAttribute("GameTitleText")or "";data.TitleColor=model:GetAttribute("GameTitleColor")or Color3.new(1,1,1)
  data.Race=model:GetAttribute("Race")or "Human";data.RaceLevel=data.Race~="Human"and profile.raceVersion-1 or 0
- data.StatusId=0;data.SubStatusId=0;data.Online=false;data.LastLocation=0
+ data.StatusId=0;data.SubStatusId=0;data.Online=false;data.LastLocation=profile.lastSeenLocation
  for key in pairs(data.Settings)do data.Settings[key]="Nobody"end
- for _,key in ipairs({"AccessoriesVisible","CombatToolsVisible","CrewVisible","LevelVisible","RaceVisible","ShowcaseVisible"})do data.Settings[key]="Everyone"end
+ for _,key in ipairs({"AccessoriesVisible","CombatToolsVisible","CrewVisible","LevelVisible","RaceVisible","ShowcaseVisible","LocationVisible"})do data.Settings[key]="Everyone"end
  local sword=model:GetAttribute("Sword")or profile.sword
  data.EquippedSword=sword=="Triple Dark Blade"and 1190 or sword:match("^Dark Blade")and 1250 or 0
  data.EquippedGun=model:GetAttribute("Gun")=="Skull Guitar"and 1238 or 0

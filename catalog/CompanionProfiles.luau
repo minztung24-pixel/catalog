@@ -1,5 +1,6 @@
 local CrewImages = require(script.Parent.CrewImages)
 local Catalog = require(script.Parent.Catalog)
+local ProfileLocations = require(script.Parent.ProfileLocations)
 local Profiles={}
 function Profiles.fightingStyles()
     local rows={}
@@ -95,6 +96,7 @@ function Profiles.clean(value)
         crewImage=Profiles.image(value.crewImage),displayName=caption(value.displayName,60,""),title=caption(value.title,80,""),
         peopleName=caption(value.peopleName,60,""),peopleVisible=value.peopleVisible~=false,peopleStar=value.peopleStar==true,peopleVerified=value.peopleVerified==true,
         race=(value.race=="Draco"or value.race=="Angel")and "Draco"or "Cyborg",wingColor=value.wingColor=="Green"and "Green"or "Black",lightningSkin=value.lightningSkin==0 and 0 or value.lightningSkin==461 and 461 or 464,
+        lastSeenLocation=ProfileLocations.clean(value.lastSeenLocation),
         level=whole(value.level,1,1000000,1),background=whole(value.background,0,1000000,0),
         showcase=Profiles.showcase(value.showcase),fightingStyle=Profiles.fightingStyle(value.fightingStyle),raceVersion=4,
         sword=(value.sword=="Dark Blade V3"or value.sword=="Triple Dark Blade")and value.sword or ""}
@@ -205,6 +207,13 @@ function Profiles.mount(parent,api,index,order)
     star.Activated:Connect(function()profile.peopleStar=not profile.peopleStar;applyProfile();reflow()end)
     verified.Activated:Connect(function()profile.peopleVerified=not profile.peopleVerified;applyProfile();reflow()end)
     local apply=button("ApplyProfile","Lưu & áp dụng bạn "..index)
+    local lastSeen=button("LastSeenOptions","")
+    local locationPicker=ProfileLocations.mount(card,{index=index,get=function()return profile.lastSeenLocation end,set=function(id)
+        local previous=profile.lastSeenLocation;profile.lastSeenLocation=id
+        if not applyProfile()then profile.lastSeenLocation=previous;return false end
+        reflow();return true
+    end})
+    lastSeen.Activated:Connect(function()locationPicker:open()end)
     local styleToggle=button("FightingStyleOptions","")
     local styleOpen=false
     local styles=Profiles.fightingStyles()
@@ -306,6 +315,7 @@ function Profiles.mount(parent,api,index,order)
                 backgroundButton.Text="Nền: "..selected..(backgroundOpen and " [-]"or " [+]");row({backgroundButton})
                 if backgroundOpen then row({backgroundList},154)end
             end
+            lastSeen.Text="Last Seen: "..ProfileLocations.name(profile.lastSeenLocation).." · Chọn [+]";row({lastSeen})
             local style=Catalog.byId[tostring(profile.fightingStyle)]
             styleToggle.Text="Skill hồ sơ: "..(style and style.name or "Tắt")..(styleOpen and " [-]"or " [+]");row({styleToggle})
             if styleOpen then row({styleList},174)end

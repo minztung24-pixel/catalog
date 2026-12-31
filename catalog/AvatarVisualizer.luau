@@ -5,6 +5,7 @@ local MotionPacks = require(script.Parent.MotionPacks)
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
 local GameTitles = require(script.Parent.GameTitles)
+local ProfileLocations = require(script.Parent.ProfileLocations)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local TradeActor = require(script.Parent.TradeActor)
 local ClonePeople = require(script.Parent.ClonePeople)
@@ -561,6 +562,7 @@ state.GetCompanionLightningSkin=function(index)
 end
 state.SetCompanionProfile=function(index,profile)
     if index~=1 and index~=2 then return false,"Chọn bạn 1 hoặc 2"end
+    if profile.lastSeenLocation~=nil and not ProfileLocations.valid(tonumber(profile.lastSeenLocation))then return false,"Chọn Last Seen từ danh sách địa điểm gốc."end
     local level=tonumber(profile.level or 1)
     if not level or level~=level or level%1~=0 or level<1 or level>1000000 then return false,"Level phải là số nguyên từ 1 đến 1000000"end
     local fields=(tonumber(profile.profileVersion)or 0)>=3 and {"bounty","marineHonor","neutralHonor"}or {"honor"}

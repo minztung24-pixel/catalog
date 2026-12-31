@@ -1,6 +1,6 @@
 # Catalog
 
-Bản **12.110** dùng loading Profile gốc, hiển thị V4, đủ 14/14 súng và 42/42 kiếm, thêm chọn fighting style hồ sơ và lưu Bounty/Honor riêng. Giữ 216 Titles và các sửa đổi trước. [Chi tiết](docs/RELEASE-v12.110.md).
+Bản **12.111** thêm bộ chọn Last Seen có phân nhóm, tìm kiếm và phân trang như Titles; lưu riêng bạn 1/2 và chỉ hiện trong Player Profile gốc. Giữ các sửa đổi của 12.110. [Chi tiết](docs/RELEASE-v12.111.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 
