@@ -18,7 +18,7 @@ function People.identity(model)
 end
 function People.profile(model)
  local crew=model:GetAttribute("Team")=="Pirates"and(model:GetAttribute("CrewName")or "")or ""
- return {TitleText="",Level=model:GetAttribute("PeopleLevel")or 1,BackgroundIndex=model:GetAttribute("PeopleBackground"),Settings={LevelVisible="Everyone",CrewVisible="Everyone"},IsInCrew=crew~="",CrewName=crew,Verified=model:GetAttribute("PeopleVerified")==true}
+ return {TitleText=model:GetAttribute("GameTitleText")or "",TitleColor=model:GetAttribute("GameTitleColor"),Level=model:GetAttribute("PeopleLevel")or 1,BackgroundIndex=model:GetAttribute("PeopleBackground"),Settings={LevelVisible="Everyone",CrewVisible="Everyone"},IsInCrew=crew~="",CrewName=crew,Verified=model:GetAttribute("PeopleVerified")==true}
 end
 function People.badge(row,enabled)
  local container=row:FindFirstChild("PlayerName",true)
@@ -109,7 +109,7 @@ function People.new(gui,targets,options)
      local player=self.models[model]or People.identity(model)
      if player then
       entries[id]=player;models[model]=player
-      table.insert(signature,table.concat({id,player.DisplayName,model:GetAttribute("Team")or "",model:GetAttribute("BountyHonor")or 0,model:GetAttribute("CrewName")or "",tostring(model:GetAttribute("PeopleStar")),tostring(model:GetAttribute("PeopleVerified")),model:GetAttribute("PeopleLevel")or 1,model:GetAttribute("PeopleBackground")or 0},"|"))
+      table.insert(signature,table.concat({id,player.DisplayName,model:GetAttribute("Team")or "",model:GetAttribute("BountyHonor")or 0,model:GetAttribute("CrewName")or "",tostring(model:GetAttribute("PeopleStar")),tostring(model:GetAttribute("PeopleVerified")),model:GetAttribute("PeopleLevel")or 1,model:GetAttribute("PeopleBackground")or 0,model:GetAttribute("GameTitleText")or ""},"|"))
      end
     end
    end

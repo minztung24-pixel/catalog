@@ -58,6 +58,7 @@ function Actor.attachInfo(model,template,profile,displayName)
     model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
     model:SetAttribute("PeopleVerified",profile.peopleVerified)
     model:SetAttribute("PeopleLevel",profile.level);model:SetAttribute("PeopleBackground",profile.background)
+    model:SetAttribute("GameTitleText",profile.title:gsub("^%[(.*)%]$","%1"));model:SetAttribute("GameTitleColor",titleColor)
     game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
     local hasCrew=profile.team=="Pirates"and profile.crewName~=""
     local root=model.HumanoidRootPart

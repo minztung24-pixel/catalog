@@ -1,4 +1,4 @@
--- Catalog v12.107 simulator. Snapshot place version 478.
+-- Catalog v12.108 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -1375,7 +1375,7 @@ function People.identity(model)
 end
 function People.profile(model)
  local crew=model:GetAttribute("Team")=="Pirates"and(model:GetAttribute("CrewName")or "")or ""
- return {TitleText="",Level=model:GetAttribute("PeopleLevel")or 1,BackgroundIndex=model:GetAttribute("PeopleBackground"),Settings={LevelVisible="Everyone",CrewVisible="Everyone"},IsInCrew=crew~="",CrewName=crew,Verified=model:GetAttribute("PeopleVerified")==true}
+ return {TitleText=model:GetAttribute("GameTitleText")or "",TitleColor=model:GetAttribute("GameTitleColor"),Level=model:GetAttribute("PeopleLevel")or 1,BackgroundIndex=model:GetAttribute("PeopleBackground"),Settings={LevelVisible="Everyone",CrewVisible="Everyone"},IsInCrew=crew~="",CrewName=crew,Verified=model:GetAttribute("PeopleVerified")==true}
 end
 function People.badge(row,enabled)
  local container=row:FindFirstChild("PlayerName",true)
@@ -1466,7 +1466,7 @@ function People.new(gui,targets,options)
      local player=self.models[model]or People.identity(model)
      if player then
       entries[id]=player;models[model]=player
-      table.insert(signature,table.concat({id,player.DisplayName,model:GetAttribute("Team")or "",model:GetAttribute("BountyHonor")or 0,model:GetAttribute("CrewName")or "",tostring(model:GetAttribute("PeopleStar")),tostring(model:GetAttribute("PeopleVerified")),model:GetAttribute("PeopleLevel")or 1,model:GetAttribute("PeopleBackground")or 0},"|"))
+      table.insert(signature,table.concat({id,player.DisplayName,model:GetAttribute("Team")or "",model:GetAttribute("BountyHonor")or 0,model:GetAttribute("CrewName")or "",tostring(model:GetAttribute("PeopleStar")),tostring(model:GetAttribute("PeopleVerified")),model:GetAttribute("PeopleLevel")or 1,model:GetAttribute("PeopleBackground")or 0,model:GetAttribute("GameTitleText")or ""},"|"))
      end
     end
    end
@@ -30886,6 +30886,7 @@ function Actor.attachInfo(model,template,profile,displayName)
     model:SetAttribute("PeopleVisible",profile.peopleVisible);model:SetAttribute("PeopleStar",profile.peopleStar)
     model:SetAttribute("PeopleVerified",profile.peopleVerified)
     model:SetAttribute("PeopleLevel",profile.level);model:SetAttribute("PeopleBackground",profile.background)
+    model:SetAttribute("GameTitleText",profile.title:gsub("^%[(.*)%]$","%1"));model:SetAttribute("GameTitleColor",titleColor)
     game:GetService("CollectionService"):AddTag(model,"BloxCatalogPeopleEntry")
     local hasCrew=profile.team=="Pirates"and profile.crewName~=""
     local root=model.HumanoidRootPart
@@ -31195,6 +31196,7 @@ local AvatarBody = AvatarBody
 local AvatarWearables = AvatarWearables
 local TradeActor = TradeActor
 local CloneMovement = CloneMovement
+local CloneTitlePicker = CloneTitlePicker
 local CompanionProfiles = CompanionProfiles
 local CompanionSwordPicker = CompanionSwordPicker
 local CloneGear = CloneGear
@@ -32222,6 +32224,7 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập username → Apply → chọn kiếm, phe và thông số từng bạn", Color3.fromRGB(158, 139, 178), 11)
 local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
+local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
 if hostPage then
     panel.Parent = hostPage
     panel.ZIndex=23
@@ -34957,6 +34960,8 @@ local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
     profile.title=""
+    local title=GameTitles.byId[settings.companionGameTitles[index]]
+    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
     local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
     entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
     local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
@@ -34980,11 +34985,11 @@ state.SetCompanionProfile=function(index,profile)
     if crew and(crew~=crew or crew<0 or crew>9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    settings.companionProfiles[index].title=""
     if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
-    if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
     refreshCompanionProfile(index);persistSettings();return true
 end
   state.SetCompanionSword=function(index,sword)
@@ -37524,8 +37529,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.107", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.107");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.108", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.108");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

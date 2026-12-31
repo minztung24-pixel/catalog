@@ -528,6 +528,8 @@ local function refreshCompanionProfile(index)
     local entry=companionModels[index];if not entry or not entry.model.Parent then return end
     local profile=CompanionProfiles.clean(settings.companionProfiles[index])
     profile.title=""
+    local title=GameTitles.byId[settings.companionGameTitles[index]]
+    if title then profile.title="["..title.name.."]";profile.titleColor=Color3.fromRGB(table.unpack(title.color))end
     local old=entry.model:FindFirstChild("InfoBBG",true);if old then old:Destroy()end
     entry.model:SetAttribute("Team",profile.team);entry.model:SetAttribute("BountyHonor",profile.honor)
     local template=game.ReplicatedStorage:FindFirstChild("InfoBBG",true)
@@ -551,11 +553,11 @@ state.SetCompanionProfile=function(index,profile)
     if crew and(crew~=crew or crew<0 or crew>9007199254740991 or crew%1~=0)then return false,"Crew Bounty phải là số nguyên không âm"end
     local previous=settings.companionProfiles[index]
     settings.companionProfiles[index]=CompanionProfiles.clean(profile)
+    settings.companionProfiles[index].title=""
     if (previous.sword~=settings.companionProfiles[index].sword or previous.race~=settings.companionProfiles[index].race or previous.lightningSkin~=settings.companionProfiles[index].lightningSkin)and state.RefreshCompanionGear then
         local ok,why=state.RefreshCompanionGear(index)
         if not ok then settings.companionProfiles[index]=previous;return false,why end
     end
-    if profile.title~=""then settings.companionGameTitles[index]="";cloneGameTitles:Set("friend"..index,"")end
     refreshCompanionProfile(index);persistSettings();return true
 end
   state.SetCompanionSword=function(index,sword)

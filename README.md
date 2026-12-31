@@ -1,6 +1,6 @@
 # Catalog
 
-Bản **12.107** dùng hàng People và popup hồ sơ gốc, thêm Level thủ công, chọn nền có sẵn trong game, tích xanh cục bộ, Lightning riêng và Xóa riêng bạn 1/2. [Chi tiết](docs/RELEASE-v12.107.md).
+Bản **12.108** khôi phục bộ chọn 216 Titles trong Avatar → Bản sao, lưu riêng cho bản sao / bạn 1 / bạn 2. Giữ các sửa đổi Level, nền, tích xanh và Lightning của 12.107. [Chi tiết](docs/RELEASE-v12.108.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 

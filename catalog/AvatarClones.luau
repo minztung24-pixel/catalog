@@ -2,6 +2,7 @@ local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
 local CloneMovement = require(script.Parent.CloneMovement)
+local CloneTitlePicker = require(script.Parent.CloneTitlePicker)
 local CompanionProfiles = require(script.Parent.CompanionProfiles)
 local CompanionSwordPicker = require(script.Parent.CompanionSwordPicker)
 local CloneGear = require(script.Parent.CloneGear)
@@ -1029,6 +1030,7 @@ local removeButton = makeButton("Remove", 16, "Xóa bản sao", Color3.fromRGB(9
 local closeButton = makeButton("Close", 17, "Đóng bảng và xóa", Color3.fromRGB(62, 50, 82))
 local hint = makeLabel("Hint", 18, 34, "Nhập username → Apply → chọn kiếm, phe và thông số từng bạn", Color3.fromRGB(158, 139, 178), 11)
 local companionProfileCards={CompanionProfiles.mount(panel,integrationState,1,11),CompanionProfiles.mount(panel,integrationState,2,14)}
+local gameTitlePicker=CloneTitlePicker.mount(panel,integrationState)
 if hostPage then
     panel.Parent = hostPage
     panel.ZIndex=23

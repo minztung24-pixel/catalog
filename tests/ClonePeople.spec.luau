@@ -19,6 +19,8 @@ return function(People,Actor)
  assert(player.DisplayName=="Zenith_VFX"and player.Name=="Preview_Friend")
  local profile=native._profiles:Get(player.UserId);assert(profile.CrewName=="VFX"and profile.IsInCrew)
  assert(profile.Level==2810 and profile.BackgroundIndex==22 and profile.Verified and profile.Settings.LevelVisible=="Everyone")
+ model:SetAttribute("GameTitleText","Equal to the Heavens");model:SetAttribute("GameTitleColor",Color3.new(1,1,0));manager:step()
+ assert(native._profiles:Get(player.UserId).TitleText=="Equal to the Heavens"and native._profiles:Get(player.UserId).TitleColor==Color3.new(1,1,0))
  local row=Instance.new("Frame");local holder=Instance.new("Frame",row);holder.Name="PlayerName"
  local label=Instance.new("TextLabel",holder);label.Name="PlayerName";label.Text="Zenith_VFX"
  People.badge(row,true);assert(holder.BloxCatalogVerifiedBadge.Image=="rbxasset://textures/ui/VerifiedBadgeNameIcon.png")
