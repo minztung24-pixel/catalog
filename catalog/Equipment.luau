@@ -226,6 +226,34 @@ function Equipment.magnetBoneBinding(tool)
     return binding
 end
 
+-- Downloaded templates pause their authored effects while in storage. Only
+-- restore explicitly recorded states on owned visual copies; disabled bursts
+-- without a state flag must remain controlled by their animation markers.
+function Equipment.fruitEffects(root)
+    local states={}
+    if root:GetAttribute("BloxCatalogOwned")then
+        for _,node in ipairs(root:GetDescendants())do
+            if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then
+                local enabled=node:GetAttribute("BloxCatalogEffectEnabled")
+                if enabled==nil then enabled=node:GetAttribute("HybridTemplateEffectEnabled")end
+                if type(enabled)=="boolean"then table.insert(states,{node=node,enabled=enabled,original=node.Enabled})end
+            end
+        end
+    end
+    local binding={}
+    function binding:setActive(active)
+        if self.closed then return end
+        for _,state in ipairs(states)do if state.node.Parent then
+            if active then state.node.Enabled=state.enabled else state.node.Enabled=state.original end
+        end end
+    end
+    function binding:close()
+        if self.closed then return end
+        self:setActive(false);self.closed=true
+    end
+    return binding
+end
+
 function Equipment.nativeFruitMotion(tool,notify,play,kind)
     local fruit=tool:FindFirstChild("Fruit")
     local id=tostring(tool:GetAttribute("ItemId"))
@@ -236,7 +264,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     elseif id~="1409"or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
     local label=magnet and "Magnet"or "Control"
     local group=magnet and "Magnet"or "ControlRework"
-    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool)}
+    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool),effects=Equipment.fruitEffects(tool)}
     local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
     local function fail(message,epoch)
         if not active(epoch)then return end
@@ -247,6 +275,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     function motion:setActive(held)
         if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
         self.held=held;self.epoch+=1
+        self.effects:setActive(held)
         tool:SetAttribute("BloxCatalogAnimationStatus",held and "Loading"or "Stopped")
         tool:SetAttribute("BloxCatalogAnimationError",nil)
         if not held then return end
@@ -283,6 +312,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     end
     function motion:close()
         self.closed=true;self.held=false;self.epoch+=1
+        self.effects:close()
         if self.bones then self.bones:close();self.bones=nil end
     end
     return motion
@@ -307,7 +337,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
             end
         end
     end
-    local motion={closed=false}
+    local motion={closed=false,effects=Equipment.fruitEffects(tool)}
     local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace),motion.epoch end
     local function update()
         if motion.closed then return end
@@ -328,6 +358,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
         if self.closed or self.held==held then return end
         if held and not tool:IsDescendantOf(workspace) then return end
         self.held=held
+        self.effects:setActive(held)
         self.epoch=(self.epoch or 0)+1
         if not held then
             for _,rig in ipairs(rigs) do if rig.track then
@@ -386,6 +417,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
     function motion:close()
         if self.closed then return end
         self.closed=true
+        self.effects:close()
         for _,rig in ipairs(rigs) do
             if rig.worker then pcall(task.cancel,rig.worker) end
             if rig.closeFX then rig.closeFX()end

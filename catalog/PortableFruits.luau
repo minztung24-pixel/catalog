@@ -1,7 +1,13 @@
 -- Validated physical Fruit and Skin snapshots; downloaded per item.
 return {
-    ["1771"]={modelSize=22625,metadataSize=39846},
-    ["1777"]={modelSize=21068,metadataSize=42730},
+    ["1769"]={modelSize=22702,metadataSize=53398,revision=113},
+    ["1743"]={modelSize=13664,metadataSize=15513,revision=113},
+    ["1752"]={modelSize=14469,metadataSize=15321,revision=113},
+    ["1749"]={modelSize=14975,metadataSize=20185,revision=113},
+    ["495"]={modelSize=19362,metadataSize=40796,revision=113},
+    ["1746"]={modelSize=21492,metadataSize=30143,revision=113},
+    ["1771"]={modelSize=22663,metadataSize=40308,revision=113},
+    ["1777"]={modelSize=21106,metadataSize=43273,revision=113},
     ["1764"]={modelSize=68166,metadataSize=18049},
     ["469"]={modelSize=17410,metadataSize=8754},
     ["814"]={modelSize=150454,metadataSize=15346},

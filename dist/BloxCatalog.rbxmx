@@ -24095,6 +24095,34 @@ function Equipment.magnetBoneBinding(tool)
     return binding
 end
 
+-- Downloaded templates pause their authored effects while in storage. Only
+-- restore explicitly recorded states on owned visual copies; disabled bursts
+-- without a state flag must remain controlled by their animation markers.
+function Equipment.fruitEffects(root)
+    local states={}
+    if root:GetAttribute("BloxCatalogOwned")then
+        for _,node in ipairs(root:GetDescendants())do
+            if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then
+                local enabled=node:GetAttribute("BloxCatalogEffectEnabled")
+                if enabled==nil then enabled=node:GetAttribute("HybridTemplateEffectEnabled")end
+                if type(enabled)=="boolean"then table.insert(states,{node=node,enabled=enabled,original=node.Enabled})end
+            end
+        end
+    end
+    local binding={}
+    function binding:setActive(active)
+        if self.closed then return end
+        for _,state in ipairs(states)do if state.node.Parent then
+            if active then state.node.Enabled=state.enabled else state.node.Enabled=state.original end
+        end end
+    end
+    function binding:close()
+        if self.closed then return end
+        self:setActive(false);self.closed=true
+    end
+    return binding
+end
+
 function Equipment.nativeFruitMotion(tool,notify,play,kind)
     local fruit=tool:FindFirstChild("Fruit")
     local id=tostring(tool:GetAttribute("ItemId"))
@@ -24105,7 +24133,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     elseif id~="1409"or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
     local label=magnet and "Magnet"or "Control"
     local group=magnet and "Magnet"or "ControlRework"
-    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool)}
+    local motion={closed=false,epoch=0,bones=magnet and Equipment.magnetBoneBinding(tool),effects=Equipment.fruitEffects(tool)}
     local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
     local function fail(message,epoch)
         if not active(epoch)then return end
@@ -24116,6 +24144,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     function motion:setActive(held)
         if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
         self.held=held;self.epoch+=1
+        self.effects:setActive(held)
         tool:SetAttribute("BloxCatalogAnimationStatus",held and "Loading"or "Stopped")
         tool:SetAttribute("BloxCatalogAnimationError",nil)
         if not held then return end
@@ -24152,6 +24181,7 @@ function Equipment.nativeFruitMotion(tool,notify,play,kind)
     end
     function motion:close()
         self.closed=true;self.held=false;self.epoch+=1
+        self.effects:close()
         if self.bones then self.bones:close();self.bones=nil end
     end
     return motion
@@ -24176,7 +24206,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
             end
         end
     end
-    local motion={closed=false}
+    local motion={closed=false,effects=Equipment.fruitEffects(tool)}
     local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace),motion.epoch end
     local function update()
         if motion.closed then return end
@@ -24197,6 +24227,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
         if self.closed or self.held==held then return end
         if held and not tool:IsDescendantOf(workspace) then return end
         self.held=held
+        self.effects:setActive(held)
         self.epoch=(self.epoch or 0)+1
         if not held then
             for _,rig in ipairs(rigs) do if rig.track then
@@ -24255,6 +24286,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEff
     function motion:close()
         if self.closed then return end
         self.closed=true
+        self.effects:close()
         for _,rig in ipairs(rigs) do
             if rig.worker then pcall(task.cancel,rig.worker) end
             if rig.closeFX then rig.closeFX()end
@@ -24658,11 +24690,16 @@ local function encode(value,indices)
 end
 local function read(root)
     local all=nodes(root)
-    local indices,shape,values,overrides,emitterAttributes={},{},{},{},{}
+    local indices,shape,values,overrides,emitterAttributes,effectStates={},{},{},{},{},{}
     for i,node in ipairs(all)do indices[node]=i end
     for i,node in ipairs(all)do shape[i]={class=node.ClassName,name=node.Name,parent=indices[node.Parent]or 0}end
     for i,node in ipairs(all)do
         values[i]={}
+        if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then
+            local enabled=node:GetAttribute("BloxCatalogEffectEnabled")
+            if enabled==nil then enabled=node:GetAttribute("HybridTemplateEffectEnabled")end
+            if type(enabled)=="boolean"then table.insert(effectStates,{node=i,enabled=enabled})end
+        end
         if node:IsA("ParticleEmitter")then
             local attributes={}
             for key,limit in pairs(burstLimits)do
@@ -24685,7 +24722,7 @@ local function read(root)
             end
         end end
     end
-    return {shape=shape,values=values},overrides,emitterAttributes
+    return {shape=shape,values=values},overrides,emitterAttributes,effectStates
 end
 local function equivalent(a,b)
     if type(a)~=type(b)then return false end
@@ -24700,14 +24737,14 @@ function FruitVisuals.differences(a,b)
     return equivalent(a,b)and {}or {"Archive visual/rig properties differ"}
 end
 function FruitVisuals.metadata(root)
-    local expected,overrides,emitterAttributes=read(root)
+    local expected,overrides,emitterAttributes,effectStates=read(root)
     local id=tostring(root:GetAttribute("ItemId")or "")
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
-    return {schemaVersion=1,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
+    return {schemaVersion=1,visualRevision=113,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes,effectStates=effectStates}
 end
 function FruitVisuals.describe(root,key)
-    local expected,overrides,emitterAttributes=read(root)
-    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
+    local expected,overrides,emitterAttributes,effectStates=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes,effectStates=effectStates}
 end
 function FruitVisuals.restoreVisual(root,meta)
     assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
@@ -24719,6 +24756,15 @@ function FruitVisuals.restoreVisual(root,meta)
         local shape=meta.expected.shape[i]
         assert(type(shape)=="table"and shape.class==node.ClassName and shape.name==node.Name
             and shape.parent==(indices[node.Parent]or 0),"Archive hierarchy/identity differs")
+    end
+    if meta.effectStates then
+        assert(type(meta.effectStates)=="table"and #meta.effectStates&lt;=3000,"Invalid effect states")
+        for _,entry in ipairs(meta.effectStates)do
+            local node=all[entry.node]
+            assert(node and (node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light"))
+                and type(entry.enabled)=="boolean","Invalid effect state target")
+            node:SetAttribute("BloxCatalogEffectEnabled",entry.enabled)
+        end
     end
     if meta.emitterAttributes then
         assert(type(meta.emitterAttributes)=="table"and #meta.emitterAttributes&lt;=3000,"Invalid emitter attributes")
@@ -24767,8 +24813,14 @@ end
 return FruitVisuals
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">PortableFruits</string><ProtectedString name="Source">-- Validated physical Fruit and Skin snapshots; downloaded per item.
 return {
-    ["1771"]={modelSize=22625,metadataSize=39846},
-    ["1777"]={modelSize=21068,metadataSize=42730},
+    ["1769"]={modelSize=22702,metadataSize=53398,revision=113},
+    ["1743"]={modelSize=13664,metadataSize=15513,revision=113},
+    ["1752"]={modelSize=14469,metadataSize=15321,revision=113},
+    ["1749"]={modelSize=14975,metadataSize=20185,revision=113},
+    ["495"]={modelSize=19362,metadataSize=40796,revision=113},
+    ["1746"]={modelSize=21492,metadataSize=30143,revision=113},
+    ["1771"]={modelSize=22663,metadataSize=40308,revision=113},
+    ["1777"]={modelSize=21106,metadataSize=43273,revision=113},
     ["1764"]={modelSize=68166,metadataSize=18049},
     ["469"]={modelSize=17410,metadataSize=8754},
     ["814"]={modelSize=150454,metadataSize=15346},
@@ -24840,7 +24892,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=78")end,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=113")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path})
@@ -24904,12 +24956,19 @@ function FruitArchive.new(ops,onResult)
     function archive:load(item)
         if not self:available(item)then return nil end
         local entry=self.entries[item.id]
+        local bundle=PortableFruits[item.id]
         local checked,present=pcall(function()return entry and validEntry(item.id,entry)and ops.exists(entry.file)and ops.exists(entry.metadata)end)
         if not checked then return nil,tostring(present)end
+        if present and bundle and bundle.revision then
+            local current,revision=pcall(function()
+                local json=ops.read(entry.metadata);assert(#json&lt;=2*1024*1024)
+                return Http:JSONDecode(json).visualRevision
+            end)
+            if not current or revision~=bundle.revision then present=false end
+        end
         if not present then
-            local bundle=PortableFruits[item.id]
             if not bundle then return nil end
-            local file="blox-catalog-captured-fruit-"..item.id.."-78.rbxm"
+            local file="blox-catalog-captured-fruit-"..item.id.."-"..tostring(bundle.revision or 78)..".rbxm"
             entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
             local ok,message=pcall(function()
                 local cached=ops.exists(file)and ops.exists(entry.metadata)
@@ -26605,6 +26664,7 @@ return NativeShop
 local Inventory = require(script.Parent.Inventory)
 local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local NativeShop = require(script.Parent.NativeShop)
+local Equipment = require(script.Parent.Equipment)
 local NativeGacha={}
 function NativeGacha.shouldPreview(item)
     return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
@@ -26617,6 +26677,64 @@ function NativeGacha.summary(ids)
         row.count+=1
     end
     return rows
+end
+function NativeGacha.solvePreviewPose(model,root)
+    local links={}
+    local function add(a,b,c0,c1)
+        if not(a and b and a:IsDescendantOf(model)and b:IsDescendantOf(model))then return end
+        links[a]=links[a]or {};links[b]=links[b]or {}
+        table.insert(links[a],{part=b,offset=c0*c1:Inverse()})
+        table.insert(links[b],{part=a,offset=c1*c0:Inverse()})
+    end
+    for _,node in ipairs(model:GetDescendants())do
+        if node:IsA("JointInstance")then
+            add(node.Part0,node.Part1,node.C0*(node:IsA("Motor6D")and node.Transform or CFrame.new()),node.C1)
+        elseif node:IsA("WeldConstraint")then
+            if node.Part0 and node.Part1 then add(node.Part0,node.Part1,CFrame.new(),node.Part1.CFrame:ToObjectSpace(node.Part0.CFrame))end
+        elseif node:IsA("RigidConstraint")and node.Attachment0 and node.Attachment1 then
+            local a0,a1=node.Attachment0,node.Attachment1
+            local p0,p1=a0:FindFirstAncestorWhichIsA("BasePart"),a1:FindFirstAncestorWhichIsA("BasePart")
+            if p0 and p1 then
+                local f0=a0:IsA("Bone")and a0.TransformedWorldCFrame or a0.WorldCFrame
+                local f1=a1:IsA("Bone")and a1.TransformedWorldCFrame or a1.WorldCFrame
+                add(p0,p1,p0.CFrame:ToObjectSpace(f0),p1.CFrame:ToObjectSpace(f1))
+            end
+        end
+    end
+    local seen={[root]=true};local queue={root};local i=1
+    while i&lt;=#queue do
+        local part=queue[i];i+=1
+        for _,link in ipairs(links[part]or {})do if not seen[link.part]then
+            seen[link.part]=true;link.part.CFrame=part.CFrame*link.offset;table.insert(queue,link.part)
+        end end
+    end
+    return seen
+end
+function NativeGacha.restorePreviewEffects(model,source)
+    if not(model:GetAttribute("BloxCatalogOwned")and source:GetAttribute("BloxCatalogOwned"))then return false end
+    local states={}
+    local function visit(a,b,isRoot)
+        if a.ClassName~=b.ClassName and not(isRoot and a:IsA("Tool")and b:IsA("Model"))then return false end
+        local enabled=a:GetAttribute("BloxCatalogEffectEnabled")
+        if enabled~=nil then
+            if type(enabled)~="boolean"or not(a:IsA("ParticleEmitter")or a:IsA("Beam")or a:IsA("Trail")or a:IsA("Light"))then return false end
+            table.insert(states,{node=b,enabled=enabled})
+        end
+        local occurrences={}
+        for _,child in ipairs(a:GetChildren())do
+            local key=child.ClassName.."\0"..child.Name
+            occurrences[key]=(occurrences[key]or 0)+1
+            local count,found=0,nil
+            for _,candidate in ipairs(b:GetChildren())do if candidate.ClassName==child.ClassName and candidate.Name==child.Name then
+                count+=1;if count==occurrences[key]then found=candidate;break end
+            end end
+            if not found or not visit(child,found)then return false end
+        end
+        return true
+    end
+    if not visit(source,model,true)then return false end
+    for _,state in ipairs(states)do state.node:SetAttribute("BloxCatalogEffectEnabled",state.enabled)end
+    return true
 end
 function NativeGacha.previewModel(source,item,name)
     if typeof(source)~="Instance"or not(source:IsA("Tool")or source:IsA("Model"))or #source:GetDescendants()&gt;3000 then return nil end
@@ -26640,16 +26758,29 @@ function NativeGacha.previewModel(source,item,name)
             or node:IsA("BindableEvent")or node:IsA("BindableFunction")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")or node:IsA("Sound")then node:Destroy()
         elseif node:IsA("BasePart")then node.Anchored=true;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false end
     end
-    local part=model:FindFirstChildWhichIsA("BasePart",true)
+    local fruit=model:FindFirstChild("Fruit")
+    local part=model:FindFirstChild("Handle")or fruit and fruit:FindFirstChild("RootPart")or model:FindFirstChildWhichIsA("BasePart",true)
     if not part then model:Destroy();return nil end
     -- Native Replicator and PreviewModel require a Model, PrimaryPart and __Size.
+    -- Templates may have been captured while held/rotated in the world. Align
+    -- their authored rig axes before measuring, rather than baking that pose
+    -- into the reward camera's size and facing direction.
+    local axis=fruit and fruit:FindFirstChild("RootPart")or part
+    local connected=NativeGacha.solvePreviewPose(model,axis)
+    if axis and axis:IsA("BasePart")then
+        model.PrimaryPart=axis;model:PivotTo(CFrame.new())
+    end
     model.PrimaryPart=nil
     local center,size=model:GetBoundingBox()
     model.WorldPivot=center;model:PivotTo(CFrame.new())
     part.PivotOffset=part.CFrame:ToObjectSpace(model:GetPivot())
     model.PrimaryPart=part
+    -- One anchored assembly root lets Motor6Ds continue animating the rig.
+    -- Anchoring every mesh freezes wing/body motion in the reward preview.
+    for _,node in ipairs(model:GetDescendants())do if node:IsA("BasePart")then node.Anchored=node==part or not connected[node]end end
     model:SetAttribute("__Size",Vector3.new(math.max(size.X,.1),math.max(size.Y,.1),math.max(size.Z,.1)))
     model:SetAttribute("ItemId",tonumber(item.id));model:SetAttribute("BloxCatalogOwned",true)
+    model:SetAttribute("BloxCatalogRollPreview",true)
     model.Name=name
     return model
 end
@@ -26864,15 +26995,23 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     local rs=game:GetService("ReplicatedStorage")
     local purchaseItems
     local restorePreviewRenderer
-    local previewCopies,previewHolder={},nil
+    local previewMotion,previewDestroyed
+    local function clearPreviewMotion()
+        if previewDestroyed then previewDestroyed:Disconnect();previewDestroyed=nil end
+        if previewMotion then previewMotion:close();previewMotion=nil end
+    end
+    local previewCopies,preparedById,previewHolder={},{},nil
     local function clearPreviews()
         for _,model in ipairs(previewCopies)do model:Destroy()end
         table.clear(previewCopies)
+        table.clear(preparedById)
         if previewHolder and previewHolder.Parent and #previewHolder:GetChildren()==0 then previewHolder:Destroy()end
         previewHolder=nil
     end
     local function clearSpinnerOwner()
         self.ownsSpinner=nil
+        self.lastPreviewInstance=nil
+        clearPreviewMotion()
         if self.spinnerClose then self.spinnerClose:Disconnect();self.spinnerClose=nil end
         if restorePreviewRenderer then restorePreviewRenderer();restorePreviewRenderer=nil end
     end
@@ -26887,11 +27026,14 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         for _,id in ipairs(ids)do if not seen[id]and NativeGacha.shouldPreview(Catalog.byId[id])then
             seen[id]=true
             local definition=config.tryGet(tonumber(id));local name=definition and definition.Index.DebugLabel
-            if name and not holder:FindFirstChild(name)then
+            if name then
                 local source=sourceFor(Catalog.byId[id])
                 if self.closed then return end
                 local model=source and NativeGacha.previewModel(source,Catalog.byId[id],name)
-                if model then table.insert(previewCopies,model);model.Parent=holder else table.insert(missing,id)end
+                if model then
+                    table.insert(previewCopies,model);preparedById[id]=model
+                    if not holder:FindFirstChild(name)then model.Parent=holder end
+                else table.insert(missing,id)end
             elseif not name then
                 table.insert(missing,id)
             end
@@ -27040,8 +27182,33 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             local original=preview.new
             local originalFind=preview.TryFindById
             local wrapper=function(config,...)
+                clearPreviewMotion()
                 self.lastPreviewedId=config and config.ItemId
-                return NativeShop.present(original,config,...)
+                local staged=config and preparedById[tostring(config.ItemId)]
+                local stateSource,fresh
+                local item=config and Catalog.byId[tostring(config.ItemId)]
+                if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
+                    stateSource=sourceFor(item)
+                    fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
+                    if fresh then staged=fresh end
+                end
+                if staged then
+                    local supplied=config.Instance
+                    config=table.clone(config);config.Instance=fresh or staged:Clone()
+                    -- The native replicator can reuse an older scene copy.
+                    -- Render this roll's validated model and its effect flags.
+                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                end
+                local result=table.pack(NativeShop.present(original,config,...))
+                local model=config and config.Instance
+                if typeof(model)=="Instance"and model:GetAttribute("BloxCatalogOwned")and model:IsDescendantOf(workspace)then
+                    self.lastPreviewInstance=model
+                    if stateSource or staged then NativeGacha.restorePreviewEffects(model,stateSource or staged)end
+                    previewMotion=Equipment.fruitMotion(model,function()end)
+                    previewDestroyed=model.Destroying:Connect(clearPreviewMotion)
+                    previewMotion:setActive(true)
+                end
+                return table.unpack(result,1,result.n)
             end
             local findWrapper=function(holder,id)
                 local item=Catalog.byId[tostring(id)]
@@ -37706,8 +37873,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.112", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.112");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.113", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.113");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})

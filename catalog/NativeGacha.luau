@@ -2,6 +2,7 @@ local Catalog = require(script.Parent.Catalog)
 local Inventory = require(script.Parent.Inventory)
 local RobloxPrompt = require(script.Parent.RobloxPrompt)
 local NativeShop = require(script.Parent.NativeShop)
+local Equipment = require(script.Parent.Equipment)
 local NativeGacha={}
 function NativeGacha.shouldPreview(item)
     return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true
@@ -14,6 +15,64 @@ function NativeGacha.summary(ids)
         row.count+=1
     end
     return rows
+end
+function NativeGacha.solvePreviewPose(model,root)
+    local links={}
+    local function add(a,b,c0,c1)
+        if not(a and b and a:IsDescendantOf(model)and b:IsDescendantOf(model))then return end
+        links[a]=links[a]or {};links[b]=links[b]or {}
+        table.insert(links[a],{part=b,offset=c0*c1:Inverse()})
+        table.insert(links[b],{part=a,offset=c1*c0:Inverse()})
+    end
+    for _,node in ipairs(model:GetDescendants())do
+        if node:IsA("JointInstance")then
+            add(node.Part0,node.Part1,node.C0*(node:IsA("Motor6D")and node.Transform or CFrame.new()),node.C1)
+        elseif node:IsA("WeldConstraint")then
+            if node.Part0 and node.Part1 then add(node.Part0,node.Part1,CFrame.new(),node.Part1.CFrame:ToObjectSpace(node.Part0.CFrame))end
+        elseif node:IsA("RigidConstraint")and node.Attachment0 and node.Attachment1 then
+            local a0,a1=node.Attachment0,node.Attachment1
+            local p0,p1=a0:FindFirstAncestorWhichIsA("BasePart"),a1:FindFirstAncestorWhichIsA("BasePart")
+            if p0 and p1 then
+                local f0=a0:IsA("Bone")and a0.TransformedWorldCFrame or a0.WorldCFrame
+                local f1=a1:IsA("Bone")and a1.TransformedWorldCFrame or a1.WorldCFrame
+                add(p0,p1,p0.CFrame:ToObjectSpace(f0),p1.CFrame:ToObjectSpace(f1))
+            end
+        end
+    end
+    local seen={[root]=true};local queue={root};local i=1
+    while i<=#queue do
+        local part=queue[i];i+=1
+        for _,link in ipairs(links[part]or {})do if not seen[link.part]then
+            seen[link.part]=true;link.part.CFrame=part.CFrame*link.offset;table.insert(queue,link.part)
+        end end
+    end
+    return seen
+end
+function NativeGacha.restorePreviewEffects(model,source)
+    if not(model:GetAttribute("BloxCatalogOwned")and source:GetAttribute("BloxCatalogOwned"))then return false end
+    local states={}
+    local function visit(a,b,isRoot)
+        if a.ClassName~=b.ClassName and not(isRoot and a:IsA("Tool")and b:IsA("Model"))then return false end
+        local enabled=a:GetAttribute("BloxCatalogEffectEnabled")
+        if enabled~=nil then
+            if type(enabled)~="boolean"or not(a:IsA("ParticleEmitter")or a:IsA("Beam")or a:IsA("Trail")or a:IsA("Light"))then return false end
+            table.insert(states,{node=b,enabled=enabled})
+        end
+        local occurrences={}
+        for _,child in ipairs(a:GetChildren())do
+            local key=child.ClassName.."\0"..child.Name
+            occurrences[key]=(occurrences[key]or 0)+1
+            local count,found=0,nil
+            for _,candidate in ipairs(b:GetChildren())do if candidate.ClassName==child.ClassName and candidate.Name==child.Name then
+                count+=1;if count==occurrences[key]then found=candidate;break end
+            end end
+            if not found or not visit(child,found)then return false end
+        end
+        return true
+    end
+    if not visit(source,model,true)then return false end
+    for _,state in ipairs(states)do state.node:SetAttribute("BloxCatalogEffectEnabled",state.enabled)end
+    return true
 end
 function NativeGacha.previewModel(source,item,name)
     if typeof(source)~="Instance"or not(source:IsA("Tool")or source:IsA("Model"))or #source:GetDescendants()>3000 then return nil end
@@ -37,16 +96,29 @@ function NativeGacha.previewModel(source,item,name)
             or node:IsA("BindableEvent")or node:IsA("BindableFunction")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")or node:IsA("Sound")then node:Destroy()
         elseif node:IsA("BasePart")then node.Anchored=true;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false end
     end
-    local part=model:FindFirstChildWhichIsA("BasePart",true)
+    local fruit=model:FindFirstChild("Fruit")
+    local part=model:FindFirstChild("Handle")or fruit and fruit:FindFirstChild("RootPart")or model:FindFirstChildWhichIsA("BasePart",true)
     if not part then model:Destroy();return nil end
     -- Native Replicator and PreviewModel require a Model, PrimaryPart and __Size.
+    -- Templates may have been captured while held/rotated in the world. Align
+    -- their authored rig axes before measuring, rather than baking that pose
+    -- into the reward camera's size and facing direction.
+    local axis=fruit and fruit:FindFirstChild("RootPart")or part
+    local connected=NativeGacha.solvePreviewPose(model,axis)
+    if axis and axis:IsA("BasePart")then
+        model.PrimaryPart=axis;model:PivotTo(CFrame.new())
+    end
     model.PrimaryPart=nil
     local center,size=model:GetBoundingBox()
     model.WorldPivot=center;model:PivotTo(CFrame.new())
     part.PivotOffset=part.CFrame:ToObjectSpace(model:GetPivot())
     model.PrimaryPart=part
+    -- One anchored assembly root lets Motor6Ds continue animating the rig.
+    -- Anchoring every mesh freezes wing/body motion in the reward preview.
+    for _,node in ipairs(model:GetDescendants())do if node:IsA("BasePart")then node.Anchored=node==part or not connected[node]end end
     model:SetAttribute("__Size",Vector3.new(math.max(size.X,.1),math.max(size.Y,.1),math.max(size.Z,.1)))
     model:SetAttribute("ItemId",tonumber(item.id));model:SetAttribute("BloxCatalogOwned",true)
+    model:SetAttribute("BloxCatalogRollPreview",true)
     model.Name=name
     return model
 end
@@ -261,15 +333,23 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     local rs=game:GetService("ReplicatedStorage")
     local purchaseItems
     local restorePreviewRenderer
-    local previewCopies,previewHolder={},nil
+    local previewMotion,previewDestroyed
+    local function clearPreviewMotion()
+        if previewDestroyed then previewDestroyed:Disconnect();previewDestroyed=nil end
+        if previewMotion then previewMotion:close();previewMotion=nil end
+    end
+    local previewCopies,preparedById,previewHolder={},{},nil
     local function clearPreviews()
         for _,model in ipairs(previewCopies)do model:Destroy()end
         table.clear(previewCopies)
+        table.clear(preparedById)
         if previewHolder and previewHolder.Parent and #previewHolder:GetChildren()==0 then previewHolder:Destroy()end
         previewHolder=nil
     end
     local function clearSpinnerOwner()
         self.ownsSpinner=nil
+        self.lastPreviewInstance=nil
+        clearPreviewMotion()
         if self.spinnerClose then self.spinnerClose:Disconnect();self.spinnerClose=nil end
         if restorePreviewRenderer then restorePreviewRenderer();restorePreviewRenderer=nil end
     end
@@ -284,11 +364,14 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         for _,id in ipairs(ids)do if not seen[id]and NativeGacha.shouldPreview(Catalog.byId[id])then
             seen[id]=true
             local definition=config.tryGet(tonumber(id));local name=definition and definition.Index.DebugLabel
-            if name and not holder:FindFirstChild(name)then
+            if name then
                 local source=sourceFor(Catalog.byId[id])
                 if self.closed then return end
                 local model=source and NativeGacha.previewModel(source,Catalog.byId[id],name)
-                if model then table.insert(previewCopies,model);model.Parent=holder else table.insert(missing,id)end
+                if model then
+                    table.insert(previewCopies,model);preparedById[id]=model
+                    if not holder:FindFirstChild(name)then model.Parent=holder end
+                else table.insert(missing,id)end
             elseif not name then
                 table.insert(missing,id)
             end
@@ -437,8 +520,33 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             local original=preview.new
             local originalFind=preview.TryFindById
             local wrapper=function(config,...)
+                clearPreviewMotion()
                 self.lastPreviewedId=config and config.ItemId
-                return NativeShop.present(original,config,...)
+                local staged=config and preparedById[tostring(config.ItemId)]
+                local stateSource,fresh
+                local item=config and Catalog.byId[tostring(config.ItemId)]
+                if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
+                    stateSource=sourceFor(item)
+                    fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
+                    if fresh then staged=fresh end
+                end
+                if staged then
+                    local supplied=config.Instance
+                    config=table.clone(config);config.Instance=fresh or staged:Clone()
+                    -- The native replicator can reuse an older scene copy.
+                    -- Render this roll's validated model and its effect flags.
+                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                end
+                local result=table.pack(NativeShop.present(original,config,...))
+                local model=config and config.Instance
+                if typeof(model)=="Instance"and model:GetAttribute("BloxCatalogOwned")and model:IsDescendantOf(workspace)then
+                    self.lastPreviewInstance=model
+                    if stateSource or staged then NativeGacha.restorePreviewEffects(model,stateSource or staged)end
+                    previewMotion=Equipment.fruitMotion(model,function()end)
+                    previewDestroyed=model.Destroying:Connect(clearPreviewMotion)
+                    previewMotion:setActive(true)
+                end
+                return table.unpack(result,1,result.n)
             end
             local findWrapper=function(holder,id)
                 local item=Catalog.byId[tostring(id)]

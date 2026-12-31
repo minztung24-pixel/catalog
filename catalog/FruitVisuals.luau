@@ -48,11 +48,16 @@ local function encode(value,indices)
 end
 local function read(root)
     local all=nodes(root)
-    local indices,shape,values,overrides,emitterAttributes={},{},{},{},{}
+    local indices,shape,values,overrides,emitterAttributes,effectStates={},{},{},{},{},{}
     for i,node in ipairs(all)do indices[node]=i end
     for i,node in ipairs(all)do shape[i]={class=node.ClassName,name=node.Name,parent=indices[node.Parent]or 0}end
     for i,node in ipairs(all)do
         values[i]={}
+        if node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then
+            local enabled=node:GetAttribute("BloxCatalogEffectEnabled")
+            if enabled==nil then enabled=node:GetAttribute("HybridTemplateEffectEnabled")end
+            if type(enabled)=="boolean"then table.insert(effectStates,{node=i,enabled=enabled})end
+        end
         if node:IsA("ParticleEmitter")then
             local attributes={}
             for key,limit in pairs(burstLimits)do
@@ -75,7 +80,7 @@ local function read(root)
             end
         end end
     end
-    return {shape=shape,values=values},overrides,emitterAttributes
+    return {shape=shape,values=values},overrides,emitterAttributes,effectStates
 end
 local function equivalent(a,b)
     if type(a)~=type(b)then return false end
@@ -90,14 +95,14 @@ function FruitVisuals.differences(a,b)
     return equivalent(a,b)and {}or {"Archive visual/rig properties differ"}
 end
 function FruitVisuals.metadata(root)
-    local expected,overrides,emitterAttributes=read(root)
+    local expected,overrides,emitterAttributes,effectStates=read(root)
     local id=tostring(root:GetAttribute("ItemId")or "")
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
-    return {schemaVersion=1,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
+    return {schemaVersion=1,visualRevision=113,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes,effectStates=effectStates}
 end
 function FruitVisuals.describe(root,key)
-    local expected,overrides,emitterAttributes=read(root)
-    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
+    local expected,overrides,emitterAttributes,effectStates=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes,effectStates=effectStates}
 end
 function FruitVisuals.restoreVisual(root,meta)
     assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
@@ -109,6 +114,15 @@ function FruitVisuals.restoreVisual(root,meta)
         local shape=meta.expected.shape[i]
         assert(type(shape)=="table"and shape.class==node.ClassName and shape.name==node.Name
             and shape.parent==(indices[node.Parent]or 0),"Archive hierarchy/identity differs")
+    end
+    if meta.effectStates then
+        assert(type(meta.effectStates)=="table"and #meta.effectStates<=3000,"Invalid effect states")
+        for _,entry in ipairs(meta.effectStates)do
+            local node=all[entry.node]
+            assert(node and (node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light"))
+                and type(entry.enabled)=="boolean","Invalid effect state target")
+            node:SetAttribute("BloxCatalogEffectEnabled",entry.enabled)
+        end
     end
     if meta.emitterAttributes then
         assert(type(meta.emitterAttributes)=="table"and #meta.emitterAttributes<=3000,"Invalid emitter attributes")

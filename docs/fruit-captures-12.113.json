@@ -1,0 +1,130 @@
+{
+  "time": 1798707087,
+  "models": [
+    {
+      "metadataSize": 30143,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Bluesteel Rocket Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1746-6772D5F62B864A51A49C468BD6B7760F.json",
+        "file": "blox-catalog-captured-fruit-1746-6772D5F62B864A51A49C468BD6B7760F.rbxm"
+      },
+      "modelSize": 21492,
+      "id": "1746",
+      "name": "Bluesteel Rocket",
+      "effectStates": 6
+    },
+    {
+      "metadataSize": 40796,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Requiem Eagle Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-495-8EFC12F27DB647A8BB7F2F22288B5811.json",
+        "file": "blox-catalog-captured-fruit-495-8EFC12F27DB647A8BB7F2F22288B5811.rbxm"
+      },
+      "modelSize": 19362,
+      "id": "495",
+      "name": "Requiem Eagle",
+      "effectStates": 12
+    },
+    {
+      "metadataSize": 20185,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Moonstone Ice Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1749-714F63F681F64AD097C19906BB3F9D27.json",
+        "file": "blox-catalog-captured-fruit-1749-714F63F681F64AD097C19906BB3F9D27.rbxm"
+      },
+      "modelSize": 14975,
+      "id": "1749",
+      "name": "Moonstone Ice",
+      "effectStates": 13
+    },
+    {
+      "metadataSize": 15321,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Sundown Dark Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1752-C8995E80235848CBA460C950ED376D83.json",
+        "file": "blox-catalog-captured-fruit-1752-C8995E80235848CBA460C950ED376D83.rbxm"
+      },
+      "modelSize": 14469,
+      "id": "1752",
+      "name": "Sundown Dark",
+      "effectStates": 0
+    },
+    {
+      "metadataSize": 19401,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Daydream Portal Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1764-76B5FE5A3BE448578C0FC07FEF5555B3.json",
+        "file": "blox-catalog-captured-fruit-1764-76B5FE5A3BE448578C0FC07FEF5555B3.rbxm"
+      },
+      "modelSize": 17454,
+      "id": "1764",
+      "name": "Daydream Portal"
+    },
+    {
+      "metadataSize": 15513,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Snow Leopard Tiger Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1743-9CCAC2E2FD3C4808B869202F449C626F.json",
+        "file": "blox-catalog-captured-fruit-1743-9CCAC2E2FD3C4808B869202F449C626F.rbxm"
+      },
+      "modelSize": 13664,
+      "id": "1743",
+      "name": "Snow Leopard Tiger",
+      "effectStates": 0
+    },
+    {
+      "metadataSize": 53398,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Ravenous Venom Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1769-23FD19DE18E44AD882EA3A79C1E50123.json",
+        "file": "blox-catalog-captured-fruit-1769-23FD19DE18E44AD882EA3A79C1E50123.rbxm"
+      },
+      "modelSize": 22702,
+      "id": "1769",
+      "name": "Ravenous Venom",
+      "effectStates": 26
+    },
+    {
+      "metadataSize": 40308,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Frostbound Dragon (North) Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1771-6211441609AF44E5BBF6BAC60944B5B5.json",
+        "file": "blox-catalog-captured-fruit-1771-6211441609AF44E5BBF6BAC60944B5B5.rbxm"
+      },
+      "modelSize": 22663,
+      "id": "1771",
+      "name": "Frostbound",
+      "effectStates": 16
+    },
+    {
+      "metadataSize": 43273,
+      "ok": true,
+      "source": "ReplicatedStorage.HybridDownloadedFruitTemplates.Dragon (North)-Dragon (North) Fruit",
+      "differences": [],
+      "entry": {
+        "metadata": "blox-catalog-captured-fruit-1777-02BB7210E31140BEAF80A366534B8563.json",
+        "file": "blox-catalog-captured-fruit-1777-02BB7210E31140BEAF80A366534B8563.rbxm"
+      },
+      "modelSize": 21106,
+      "id": "1777",
+      "name": "Dragon (North)",
+      "effectStates": 19
+    }
+  ]
+}

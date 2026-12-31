@@ -16,7 +16,7 @@ return function(FruitArchive,FruitModels,FruitVisuals,Catalog,readBundle,getBund
     return readBundle(path)
    end,
    objects=function(path)
-    assert(path=='blox-catalog-captured-fruit-'..id..'-78.rbxm')
+    assert(path=='blox-catalog-captured-fruit-'..id..'-113.rbxm')
     objectReads+=1
     return getBundleObjects(id..'.rbxm')
    end,

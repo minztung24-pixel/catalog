@@ -1,0 +1,307 @@
+{
+  "version": "12.113",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "models": [
+      {
+        "coldLoad": true,
+        "id": "1746",
+        "restartCache": true,
+        "effectStates": 6
+      },
+      {
+        "coldLoad": true,
+        "id": "495",
+        "restartCache": true,
+        "effectStates": 12
+      },
+      {
+        "coldLoad": true,
+        "id": "1749",
+        "restartCache": true,
+        "effectStates": 13
+      },
+      {
+        "coldLoad": true,
+        "id": "1752",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1764",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1743",
+        "restartCache": true,
+        "effectStates": 0
+      },
+      {
+        "coldLoad": true,
+        "id": "1769",
+        "restartCache": true,
+        "effectStates": 26
+      },
+      {
+        "coldLoad": true,
+        "id": "1771",
+        "restartCache": true,
+        "effectStates": 16,
+        "staleCacheReplaced": true
+      },
+      {
+        "coldLoad": true,
+        "id": "1777",
+        "restartCache": true,
+        "effectStates": 19
+      }
+    ],
+    "suites": [
+      {
+        "ok": true,
+        "name": "TemplateFruitEffects",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "FruitVisuals",
+        "result": "Fruit archive metadata assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "SpinReveal",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "NativeGacha",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "FruitArchive",
+        "result": "Fruit archive persistence assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "FruitModels",
+        "result": "Fruit model assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "NorthFruitPortable",
+        "result": [
+          {
+            "restartCache": true,
+            "name": "Dragon (North)",
+            "id": "1777",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          },
+          {
+            "restartCache": true,
+            "name": "Frostbound",
+            "id": "1771",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "name": "WinterFruitPortable",
+        "result": [
+          {
+            "coldLoad": true,
+            "id": "1746",
+            "restartCache": true,
+            "effectStates": 6
+          },
+          {
+            "coldLoad": true,
+            "id": "495",
+            "restartCache": true,
+            "effectStates": 12
+          },
+          {
+            "coldLoad": true,
+            "id": "1749",
+            "restartCache": true,
+            "effectStates": 13
+          },
+          {
+            "coldLoad": true,
+            "id": "1752",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1764",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1743",
+            "restartCache": true,
+            "effectStates": 0
+          },
+          {
+            "coldLoad": true,
+            "id": "1769",
+            "restartCache": true,
+            "effectStates": 26
+          },
+          {
+            "coldLoad": true,
+            "id": "1771",
+            "restartCache": true,
+            "effectStates": 16,
+            "staleCacheReplaced": true
+          },
+          {
+            "coldLoad": true,
+            "id": "1777",
+            "restartCache": true,
+            "effectStates": 19
+          }
+        ]
+      }
+    ],
+    "ok": true
+  },
+  "nativeReveals": {
+    "models": [
+      {
+        "ok": true,
+        "activeEffects": 0,
+        "expectedEffects": 0,
+        "recordedEffects": 6,
+        "id": "1746",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 5,
+        "name": "Bluesteel Rocket",
+        "size": "2.250000476837158, 2.250000238418579, 2.7184906005859375"
+      },
+      {
+        "ok": true,
+        "activeEffects": 0,
+        "expectedEffects": 0,
+        "recordedEffects": 12,
+        "id": "495",
+        "tracks": 0,
+        "missing": [],
+        "animationStatus": "Missing",
+        "meshes": 3,
+        "name": "Requiem Eagle",
+        "size": "3.3589792251586914, 2.25, 3.1999998092651367"
+      },
+      {
+        "ok": true,
+        "activeEffects": 13,
+        "expectedEffects": 13,
+        "recordedEffects": 13,
+        "id": "1749",
+        "tracks": 0,
+        "missing": [],
+        "animationStatus": "Missing",
+        "meshes": 4,
+        "name": "Moonstone Ice",
+        "size": "2.25, 2.25, 2.8123779296875"
+      },
+      {
+        "ok": true,
+        "activeEffects": 0,
+        "expectedEffects": 0,
+        "recordedEffects": 0,
+        "id": "1752",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 6,
+        "name": "Sundown Dark",
+        "size": "4.632904052734375, 2.25, 2.8048858642578125"
+      },
+      {
+        "ok": true,
+        "activeEffects": 0,
+        "expectedEffects": 0,
+        "recordedEffects": 0,
+        "id": "1764",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 5,
+        "name": "Daydream Portal",
+        "size": "2.25, 2.25, 2.625"
+      },
+      {
+        "ok": true,
+        "activeEffects": 0,
+        "expectedEffects": 0,
+        "recordedEffects": 0,
+        "id": "1743",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 6,
+        "name": "Snow Leopard Tiger",
+        "size": "2.8055713176727295, 2.457780361175537, 4.916404724121094"
+      },
+      {
+        "ok": true,
+        "activeEffects": 26,
+        "expectedEffects": 26,
+        "recordedEffects": 26,
+        "id": "1769",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 4,
+        "name": "Ravenous Venom",
+        "size": "3.0208282470703125, 2.5327987670898438, 2.7313232421875"
+      },
+      {
+        "ok": true,
+        "activeEffects": 16,
+        "expectedEffects": 16,
+        "recordedEffects": 16,
+        "id": "1771",
+        "tracks": 1,
+        "missing": [],
+        "animationStatus": "Ready",
+        "meshes": 7,
+        "name": "Frostbound",
+        "size": "5.223456859588623, 3.6095988750457764, 5.000012397766113"
+      }
+    ],
+    "finished": 1798708589,
+    "time": 1798708507,
+    "ok": true
+  },
+  "studio": {
+    "suitesPassed": 3,
+    "poseAndRotationAssertions": true,
+    "frostboundEffectStates": 16,
+    "frostboundBeams": 12,
+    "cleaned": true
+  },
+  "limitations": {
+    "north": "Supplied orange variant",
+    "idleMissingInSource": [
+      "1749",
+      "495"
+    ]
+  }
+}

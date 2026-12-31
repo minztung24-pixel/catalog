@@ -14,7 +14,7 @@ local function validEntry(id,entry)
 end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
-        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=78")end,
+        fetch=function(path)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v=113")end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
             saveinstance(root,{FileName=path})
@@ -78,12 +78,19 @@ function FruitArchive.new(ops,onResult)
     function archive:load(item)
         if not self:available(item)then return nil end
         local entry=self.entries[item.id]
+        local bundle=PortableFruits[item.id]
         local checked,present=pcall(function()return entry and validEntry(item.id,entry)and ops.exists(entry.file)and ops.exists(entry.metadata)end)
         if not checked then return nil,tostring(present)end
+        if present and bundle and bundle.revision then
+            local current,revision=pcall(function()
+                local json=ops.read(entry.metadata);assert(#json<=2*1024*1024)
+                return Http:JSONDecode(json).visualRevision
+            end)
+            if not current or revision~=bundle.revision then present=false end
+        end
         if not present then
-            local bundle=PortableFruits[item.id]
             if not bundle then return nil end
-            local file="blox-catalog-captured-fruit-"..item.id.."-78.rbxm"
+            local file="blox-catalog-captured-fruit-"..item.id.."-"..tostring(bundle.revision or 78)..".rbxm"
             entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
             local ok,message=pcall(function()
                 local cached=ops.exists(file)and ops.exists(entry.metadata)
