@@ -1,0 +1,159 @@
+{
+  "version": "12.112",
+  "models": [
+    {
+      "id": "1777",
+      "name": "Dragon (North)",
+      "modelSize": 21068,
+      "metadataSize": 42730,
+      "rbxmSha256": "f12320d619a4f0517e6cb9f80e9da7e0f21af9da343f60b157ec7d23ef217ffe",
+      "jsonSha256": "8aa36110a72c8822fcc74c38a413f4bd8ed0b85e5a7252265b7cfc6e86b903d6",
+      "loadedCounts": {
+        "AnimationController": 1,
+        "ParticleEmitter": 19,
+        "Part": 5,
+        "MeshPart": 7,
+        "Animation": 1,
+        "Folder": 2,
+        "Beam": 12,
+        "Weld": 4,
+        "Model": 1,
+        "Animator": 1,
+        "Attachment": 10,
+        "Bone": 16,
+        "Motor6D": 7
+      },
+      "differences": [],
+      "source": "User-provided running local model template",
+      "sourceAppearance": "orange North variant",
+      "nativeAppearanceVerified": false,
+      "held": {
+        "meshes": 7,
+        "messages": [
+          "Fruit animation ready: Dragon (North)"
+        ],
+        "id": "1777",
+        "gripped": true,
+        "beams": 12,
+        "distanceToHand": 0.1807776838541031,
+        "name": "Dragon (North)",
+        "animationStatus": "Ready",
+        "tracks": [
+          {
+            "id": "rbxassetid://96835061819522",
+            "length": 4,
+            "time": 0.13750000298023224,
+            "playing": true
+          }
+        ],
+        "emitters": 19,
+        "equipped": true
+      }
+    },
+    {
+      "id": "1771",
+      "name": "Frostbound",
+      "modelSize": 22625,
+      "metadataSize": 39846,
+      "rbxmSha256": "428634a698af9a68016ca32f652e610dd488ca0f37921ac024e1d17428c23666",
+      "jsonSha256": "4ab09f7d5c1fbdea7a8ef759b7d6b770409bc6adeaf5f1acd667bf525c8a8d20",
+      "loadedCounts": {
+        "AnimationController": 1,
+        "ParticleEmitter": 16,
+        "SurfaceAppearance": 7,
+        "MeshPart": 7,
+        "Animation": 1,
+        "Beam": 12,
+        "Folder": 2,
+        "Bone": 16,
+        "Weld": 4,
+        "Model": 1,
+        "Animator": 1,
+        "Attachment": 10,
+        "Motor6D": 7,
+        "Part": 5
+      },
+      "differences": [],
+      "source": "User-provided running local model template",
+      "sourceAppearance": "frost blue",
+      "nativeAppearanceVerified": null,
+      "held": {
+        "meshes": 7,
+        "messages": [
+          "Fruit animation ready: Frostbound"
+        ],
+        "id": "1771",
+        "gripped": true,
+        "beams": 12,
+        "distanceToHand": 0.18081599473953247,
+        "name": "Frostbound",
+        "animationStatus": "Ready",
+        "tracks": [
+          {
+            "id": "rbxassetid://96835061819522",
+            "length": 4,
+            "time": 0.125,
+            "playing": true
+          }
+        ],
+        "emitters": 16,
+        "equipped": true
+      }
+    }
+  ],
+  "tests": {
+    "models": [
+      {
+        "restartCache": true,
+        "name": "Dragon (North)",
+        "id": "1777",
+        "truncatedDownloadRejected": true,
+        "visualParity": true,
+        "coldDownload": true
+      },
+      {
+        "restartCache": true,
+        "name": "Frostbound",
+        "id": "1771",
+        "truncatedDownloadRejected": true,
+        "visualParity": true,
+        "coldDownload": true
+      }
+    ],
+    "suites": [
+      {
+        "ok": true,
+        "name": "FruitArchive",
+        "result": "Fruit archive persistence assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "FruitModels",
+        "result": "Fruit model assertions passed"
+      },
+      {
+        "ok": true,
+        "name": "NorthFruitPortable",
+        "result": [
+          {
+            "restartCache": true,
+            "name": "Dragon (North)",
+            "id": "1777",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          },
+          {
+            "restartCache": true,
+            "name": "Frostbound",
+            "id": "1771",
+            "truncatedDownloadRejected": true,
+            "visualParity": true,
+            "coldDownload": true
+          }
+        ]
+      }
+    ],
+    "ok": true
+  }
+}

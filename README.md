@@ -1,6 +1,6 @@
 # Catalog
 
-Bản **12.111** thêm bộ chọn Last Seen có phân nhóm, tìm kiếm và phân trang như Titles; lưu riêng bạn 1/2 và chỉ hiện trong Player Profile gốc. Giữ các sửa đổi của 12.110. [Chi tiết](docs/RELEASE-v12.111.md).
+Bản **12.112** lưu và bổ sung hai model cầm tay từ phiên người dùng cung cấp: Frostbound và Dragon (North). Có tải model tự động qua Catalog, giữ rig/hiệu ứng và chuyển động. Dragon (North) giữ nguyên bản màu cam của script nguồn; chưa phải mẫu xanh-vàng trong icon. Giữ các tính năng 12.111. [Chi tiết](docs/RELEASE-v12.112.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 

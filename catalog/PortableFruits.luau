@@ -1,5 +1,7 @@
 -- Validated physical Fruit and Skin snapshots; downloaded per item.
 return {
+    ["1771"]={modelSize=22625,metadataSize=39846},
+    ["1777"]={modelSize=21068,metadataSize=42730},
     ["1764"]={modelSize=68166,metadataSize=18049},
     ["469"]={modelSize=17410,metadataSize=8754},
     ["814"]={modelSize=150454,metadataSize=15346},
