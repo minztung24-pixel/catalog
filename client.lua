@@ -1,4 +1,4 @@
--- Catalog v12.116 simulator. Snapshot place version 478.
+-- Catalog v12.117 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -2554,7 +2554,7 @@ function Settings.new(api)
                 data.developerHeight=math.clamp(value.developerHeight,0,3) end
             if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
                 data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
+            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"or value.page=="chat"then data.page=value.page end
             if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
             if type(value.race)=="string"and ({Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true})[value.race]then data.race=value.race end
             if value.dracoColor=="Black"or value.dracoColor=="Green"then data.dracoColor=value.dracoColor end
@@ -31302,6 +31302,183 @@ end
 return Chat
 
 end)()
+local ChatVisibility = (function()
+local ChatVisibility={}
+local function inWindow(node)
+    local parent=node.Parent
+    while parent do
+        if parent.Name=="chatWindow"then return true end
+        if parent.Name=="ExperienceChat"then break end
+        parent=parent.Parent
+    end
+    return false
+end
+function ChatVisibility.sender(node)
+    if node:IsA("BillboardGui")and node.Parent and node.Parent.Name=="bubbleChat"then
+        return tonumber(node.Name:match("^BubbleChat_(%d+)$")),"Enabled"
+    end
+    if node:IsA("GuiObject")and node.Parent and node.Parent.Name=="scrollView"and inWindow(node)then
+        return tonumber(node.Name:match("^(%d+)%-{%x[%x%-]*}$")),"Visible"
+    end
+end
+function ChatVisibility.new(player,core)
+    core=core or game:GetService("CoreGui")
+    local self={enabled=false,records={},roots={},hiddenCount=0}
+    local function restore(node,record)
+        if record.hidden then
+            record.hidden=false;self.hiddenCount-=1
+            if node.Parent then node[record.property]=record.baseline end
+        end
+    end
+    local function sync(node,record)
+        local id,property=ChatVisibility.sender(node)
+        local hide=self.enabled and id and id>0 and id~=player.UserId
+        if hide then
+            record.property=property
+            if not record.hidden then record.baseline=node[property];record.hidden=true;self.hiddenCount+=1 end
+            if node[property]then node[property]=false end
+        else restore(node,record)end
+    end
+    local function observe(node)
+        if self.records[node]then return end
+        local _,property=ChatVisibility.sender(node)
+        if not property then return end
+        local record={property=property};self.records[node]=record
+        record.changed=node:GetPropertyChangedSignal(property):Connect(function()sync(node,record)end)
+        record.name=node:GetPropertyChangedSignal("Name"):Connect(function()sync(node,record)end)
+        record.removed=node.Destroying:Connect(function()
+            if record.hidden then self.hiddenCount-=1 end
+            self.records[node]=nil;record.changed:Disconnect();record.name:Disconnect();record.removed:Disconnect()
+        end)
+        sync(node,record)
+    end
+    local function attach(root)
+        if root.Name~="ExperienceChat"or self.roots[root]then return end
+        self.roots[root]=root.DescendantAdded:Connect(function(node)
+            observe(node)
+            task.defer(function()if not self.closed and node.Parent then observe(node)end end)
+        end)
+        for _,node in ipairs(root:GetDescendants())do observe(node)end
+    end
+    self.added=core.ChildAdded:Connect(attach)
+    for _,root in ipairs(core:GetChildren())do attach(root)end
+    function self:setEnabled(value)
+        assert(not self.closed,"Chat visibility closed")
+        self.enabled=value==true;self.dirty=true
+        return self.enabled
+    end
+    local function finish()
+        if self.closed then return end
+        self.enabled=false
+        for node,record in pairs(self.records)do
+            record.changed:Disconnect();record.name:Disconnect();record.removed:Disconnect();restore(node,record)
+        end
+        for _,connection in pairs(self.roots)do connection:Disconnect()end
+        self.added:Disconnect();table.clear(self.records);table.clear(self.roots);self.closed=true
+    end
+    function self:close()self.closing=true;self.enabled=false end
+    -- Native UI callbacks run with game identity. Keep CoreGui access in the
+    -- script-created worker; toggles and cleanup only queue a state change.
+    task.spawn(function()
+        while not self.closed do
+            if self.closing then finish()
+            elseif self.dirty then
+                self.dirty=false
+                for node,record in pairs(self.records)do sync(node,record)end
+            end
+            task.wait()
+        end
+    end)
+    return self
+end
+return ChatVisibility
+
+end)()
+local TargetChat = (function()
+local CloneChat = CloneChat
+local TargetChat={}
+function TargetChat.escape(text)
+    return text:gsub('&','&amp;'):gsub('<','&lt;'):gsub('>','&gt;'):gsub('"','&quot;')
+end
+function TargetChat.new(player,api)
+    api=api or {}
+    local players=api.players or game:GetService('Players')
+    local input=api.input or game:GetService('UserInputService')
+    local self={last=-math.huge,token=0,bubbles={}}
+    local function display(actor,text)
+        if api.display then return api.display(actor,text)end
+        local target=actor.player
+        local head=assert(actor.model:FindFirstChild('Head')or actor.model:FindFirstChild('HumanoidRootPart'),'Chờ nhân vật đối phương tải xong')
+        local channel=game:GetService('TextChatService').TextChannels:FindFirstChild('RBXGeneral')
+        assert(channel,'Chưa có kênh chat Here')
+        channel:DisplaySystemMessage('<font color="#FF5252">'..TargetChat.escape(target.DisplayName)..':</font> '..TargetChat.escape(text),'BloxCatalogLocalPreview')
+        local old=self.bubbles[target.UserId];if old then old:Destroy()end
+        local bubble=Instance.new('BillboardGui');bubble.Name='CatalogLocalChatBubble';bubble:SetAttribute('BloxCatalogOwned',true)
+        bubble.Adornee=head;bubble.AlwaysOnTop=true;bubble.MaxDistance=100
+        local length=utf8.len(text)or #text
+        bubble.Size=UDim2.fromOffset(math.clamp(length*7+24,70,260),math.clamp(math.ceil(length/32)*20+14,34,154))
+        bubble.StudsOffsetWorldSpace=Vector3.new(0,head.Size.Y/2+2,0)
+        local label=Instance.new('TextLabel');label.Size=UDim2.fromScale(1,1);label.BorderSizePixel=0
+        label.BackgroundColor3=Color3.fromRGB(250,250,250);label.TextColor3=Color3.fromRGB(45,45,45)
+        label.TextSize=14;label.Font=Enum.Font.Gotham;label.TextWrapped=true;label.RichText=false;label.Text=text;label.Parent=bubble
+        local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(0,12);corner.Parent=label
+        bubble.Parent=player:FindFirstChildOfClass('PlayerGui');self.bubbles[target.UserId]=bubble
+        task.delay(6,function()if self.bubbles[target.UserId]==bubble then self.bubbles[target.UserId]=nil end;bubble:Destroy()end)
+    end
+    self.sequence=CloneChat.new({http=api.http or game.HttpService,read=api.read or readfile,write=api.write or writefile,
+        path=api.path or 'BloxCatalog_LocalChat_'..game.GameId..'_'..player.UserId..'.json',display=display})
+    function self:select(userId)
+        local target=players:GetPlayerByUserId(userId)
+        assert(target and target~=player,'Chọn một người chơi khác')
+        self.targetId=target.UserId;return target
+    end
+    function self:target()return self.targetId and players:GetPlayerByUserId(self.targetId)end
+    local function actor()
+        if self.closed then return nil end
+        local target=self:target()
+        if not(target and target.Character and target.Character.Parent)then return nil end
+        return {model=target.Character,player=target}
+    end
+    function self:manual(text)
+        local target=actor();if not target then return false,'Chọn đối phương đang có trong server trước' end
+        return self.sequence:say(target,text)
+    end
+    function self:save(text)
+        local ok,why=self.sequence:save(text)
+        if ok then self.finished=false;self.last=-math.huge;if self.onChanged then self.onChanged()end end
+        return ok,why
+    end
+    function self:reset()return self:save(table.concat(self.sequence.lines,'\n'))end
+    function self:next()
+        local target=actor();if not target then return false,'Chọn đối phương đang có trong server trước'end
+        if #self.sequence.lines==0 then return false,'Lưu danh sách câu chat trước'end
+        if self.finished and not self.loop then return false,'Đã hết danh sách; bấm Reset về câu 1'end
+        local now=(api.clock or os.clock)();if now-self.last<.3 then return false,'Chờ một chút'end
+        self.token+=1
+        local index=self.sequence.nextIndex
+        local ok,why=self.sequence:afterTrade(target,self.token)
+        if ok then
+            self.last=now;self.finished=index==#self.sequence.lines and not self.loop
+            if self.onChanged then self.onChanged()end
+        end
+        return ok,why
+    end
+    if api.bindInput~=false then
+        self.key=input.InputBegan:Connect(function(key,processed)
+            if self.hotkeyEnabled==false or processed or input:GetFocusedTextBox()or key.KeyCode~=Enum.KeyCode.L then return end
+            local ok,why=self:next()
+            if api.notify then api.notify(ok and 'Đã hiện câu chat tiếp theo · chỉ máy bạn'or why)end
+        end)
+    end
+    function self:close()
+        self.closed=true;if self.key then self.key:Disconnect()end
+        for _,bubble in pairs(self.bubbles)do bubble:Destroy()end;table.clear(self.bubbles)
+    end
+    return self
+end
+return TargetChat
+
+end)()
 local CloneGear = (function()
 local PortableModels = PortableModels
 local AngelV4 = AngelV4
@@ -35327,16 +35504,19 @@ local function showMenuPage(id)
         tab.TextColor3=key==id and theme.text or theme.muted
     end
 end
-for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"}}) do
+state.ShowChat=function()
+    showMenuPage("chat");settings.page="chat";persistSettings()
+end
+for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"},{"chat","CHAT"}}) do
     local id=entry[1]
     local tab=makeButton(body,entry[2],10+(index-1)*68,8,64,31,theme.card)
     tab.Name="Tab_"..id; tab.TextSize=10; tabs[id]=tab
     if id=="weapons"then tab.Visible=false
     else
-        local order=({avatar=0,effects=1,clone=2,states=3})[id]
-        tab.Position=UDim2.fromOffset(10+order*85,8);tab.Size=UDim2.fromOffset(81,31)
+        local order=({avatar=0,effects=1,clone=2,states=3,chat=4})[id]
+        tab.Position=UDim2.fromOffset(10+order*69,8);tab.Size=UDim2.fromOffset(64,31)
     end
-    local page=Instance.new((id=="effects" or id=="clone"or id=="states") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -35344,10 +35524,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
-    elseif id=="clone"or id=="states" then
+    elseif id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 646 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -35359,6 +35539,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
 end
 local avatarPage,effectsPage,weaponPage=pages.avatar,pages.effects,pages.weapons
 state.CloneHostPage=pages.clone
+if options.renderChat then options.renderChat(pages.chat)end
 local function section(parent,label,y)
     local accent=Instance.new("Frame"); accent.BorderSizePixel=0
     accent.BackgroundColor3=theme.purple; accent.Position=UDim2.fromOffset(0,y+3)
@@ -38138,6 +38319,8 @@ local NativeTrade = NativeTrade
 local TradeIdentity = TradeIdentity
 local TradeLayout = TradeLayout
 local CloneChat = CloneChat
+local ChatVisibility = ChatVisibility
+local TargetChat = TargetChat
 local NativeDialogue = NativeDialogue
 local Equipment = Equipment
 local FruitModels = FruitModels
@@ -38172,7 +38355,7 @@ function UI.start()
         if not stopped then warn("[Blox Catalog] Previous visualizer cleanup: " .. tostring(why)) end
     end
     local previous = env.__catalogActiveUI or playerGui:FindFirstChild("BloxCatalogSim")
-    if previous then previous:Destroy() end
+    if previous then previous:Destroy();task.wait() end
     local colors = {
         background = Color3.fromRGB(20, 22, 31), surface = Color3.fromRGB(35, 38, 52),
         edge = Color3.fromRGB(115, 86, 255), text = Color3.fromRGB(241, 241, 250),
@@ -38186,10 +38369,12 @@ function UI.start()
     local state = Inventory.new()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
-    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true}
+    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true}
     local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
         env=env,readfile=readfile,writefile=writefile})
     local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
+    local chatVisibility=ChatVisibility.new(player)
+    chatVisibility:setEnabled(flags["Hide Other Chat"])
     local restoring=#pendingRestore>0
     local restoreSession,restoreBusy
     local function saveSession()
@@ -38244,8 +38429,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.116", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.116");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.117", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.117");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -38302,6 +38487,8 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
+    local targetChat=TargetChat.new(player,{notify=tell})
+    targetChat.hotkeyEnabled=flags["Target Chat L"]
     frostbound=FrostboundPreview.new(player,tell,function(active)
         if not alive then return end
         gui:SetAttribute("FrostboundPreviewActive",active)
@@ -38688,20 +38875,98 @@ function UI.start()
         end
         tell("Viewing: " .. item.name)
     end
+    local openChatComposer
+    openChatComposer=function(host)
+        local body=host or openModal("Soạn chat đối phương · chỉ máy bạn")
+        local manual,editor
+        local target=targetChat:target()
+        text(body,"LocalChatNotice","Mô phỏng cục bộ, không gửi từ tài khoản đối phương.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,38),12,true)
+        local targetButton
+        targetButton=button(body,"SelectChatTarget",target and (target.DisplayName.." @"..target.Name)or "Chọn đối phương",UDim2.fromOffset(4,44),UDim2.new(1,-8,0,38),function()
+            local manualDraft,sequenceDraft=manual.Text,editor.Text
+            local picker=openModal("Chọn người hiện chat")
+            local index=0
+            for _,other in ipairs(Players:GetPlayers())do if other~=player then
+                local chosen=other
+                button(picker,"ChatTarget_"..other.UserId,other.DisplayName.." @"..other.Name,UDim2.fromOffset(4,index*44),UDim2.new(1,-8,0,38),function()
+                    targetChat:select(chosen.UserId)
+                    if host then
+                        closeModal();targetButton.Text=chosen.DisplayName.." @"..chosen.Name
+                    else
+                        openChatComposer()
+                        modal:FindFirstChild("ManualChat",true).Text=manualDraft
+                        modal:FindFirstChild("ChatSequence",true).Text=sequenceDraft
+                    end
+                end)
+                index+=1
+            end end
+        end)
+        manual=box(body,"ManualChat","Nhập một câu...",UDim2.fromOffset(4,94),UDim2.new(1,-8,0,48))
+        button(body,"ShowManualChat","Hiện câu thủ công",UDim2.fromOffset(4,148),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:manual(manual.Text);tell(ok and "Đã hiện câu chat · chỉ máy bạn"or why)
+        end)
+        local counter=text(body,"NextChatLine","Phím L: câu "..targetChat.sequence.nextIndex.." / "..#targetChat.sequence.lines,UDim2.fromOffset(4,200),UDim2.new(1,-8,0,28),12,true)
+        editor=box(body,"ChatSequence","Mỗi dòng là một câu, hiện lần lượt bằng phím L",UDim2.fromOffset(4,234),UDim2.new(1,-8,0,160))
+        editor.MultiLine=true;editor.TextWrapped=true;editor.TextYAlignment=Enum.TextYAlignment.Top;editor.Text=table.concat(targetChat.sequence.lines,"\n")
+        local function updateCounter()
+            if not counter.Parent then return end
+            local index=targetChat.sequence.nextIndex
+            counter.Text=targetChat.finished and not targetChat.loop and "Đã hết danh sách · Reset để bắt đầu lại"or
+                "Phím L: câu "..index.." / "..#targetChat.sequence.lines.." · "..(targetChat.sequence.lines[index]or "Chưa có câu")
+        end
+        targetChat.onChanged=updateCounter;updateCounter()
+        button(body,"SaveChatSequence","Lưu danh sách / về câu 1",UDim2.fromOffset(4,404),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:save(editor.Text);updateCounter();tell(ok and "Đã lưu danh sách chat trên máy"or why)
+        end)
+        button(body,"NextChatSequence","Hiện câu tiếp theo · L",UDim2.fromOffset(4,450),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:next();updateCounter();tell(ok and "Đã hiện câu tiếp theo · chỉ máy bạn"or why)
+        end)
+        button(body,"ResetChatSequence","Reset về câu 1",UDim2.fromOffset(4,496),UDim2.new(.5,-6,0,38),function()
+            local ok,why=targetChat:reset();tell(ok and "Đã reset về câu 1, giữ nguyên danh sách"or why)
+        end)
+        local loopButton
+        loopButton=button(body,"LoopChatSequence","Lặp: "..(targetChat.loop and "ON"or "OFF"),UDim2.new(.5,2,0,496),UDim2.new(.5,-6,0,38),function()
+            targetChat.loop=not targetChat.loop;loopButton.Text="Lặp: "..(targetChat.loop and "ON"or "OFF");updateCounter()
+        end)
+        local hotkey
+        hotkey=button(body,"ToggleChatHotkey","Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF"),UDim2.fromOffset(4,542),UDim2.new(1,-8,0,38),function()
+            flags["Target Chat L"]=not flags["Target Chat L"];targetChat.hotkeyEnabled=flags["Target Chat L"]
+            hotkey.Text="Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF")
+        end)
+        if host then
+            for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")then
+                node.Position+=UDim2.fromOffset(0,54)
+            end end
+            local hide
+            hide=button(body,"AvatarHideOtherChat","Ẩn chat người khác: "..(flags["Hide Other Chat"]and "ON"or "OFF"),UDim2.fromOffset(4,4),UDim2.new(1,-8,0,40),function()
+                flags["Hide Other Chat"]=not flags["Hide Other Chat"]
+                chatVisibility:setEnabled(flags["Hide Other Chat"])
+                gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
+                hide.Text="Ẩn chat người khác: "..(flags["Hide Other Chat"]and "ON"or "OFF")
+            end)
+        end
+    end
     local function settings()
         local body = openModal("Utilities")
-        for index, key in ipairs({"Visual", "Balance", "Shop Spin", "Icons", "Preview3D"}) do
+        for index, key in ipairs({"Visual", "Balance", "Shop Spin", "Icons", "Preview3D","Hide Other Chat"}) do
             local control
-            control = button(body, "Toggle" .. key, key .. ": " .. (flags[key] and "ON" or "OFF"),
+            local label=key=="Hide Other Chat"and "Ẩn chat người khác"or key
+            control = button(body, "Toggle" .. key, label .. ": " .. (flags[key] and "ON" or "OFF"),
                 UDim2.fromOffset(4, (index - 1) * 52), UDim2.new(1, -8, 0, 44), function()
                     flags[key] = not flags[key]
-                    control.Text = key .. ": " .. (flags[key] and "ON" or "OFF")
+                    control.Text = label .. ": " .. (flags[key] and "ON" or "OFF")
+                    chatVisibility:setEnabled(flags["Hide Other Chat"])
                     gui:SetAttribute("Enabled" .. key:gsub(" ", ""), flags[key])
                     shopGifts:refresh()
                     if tab == key and not flags[key] then tab = "Inventory"; category = "Fruits" end
                     render()
                 end)
         end
+        button(body,"OpenTargetChat","Soạn chat đối phương · phím L",UDim2.fromOffset(4,316),UDim2.new(1,-8,0,44),function()
+            if visualizer and visualizer.ShowChat then
+                closeModal();tab="Avatar";render();visualizer.ShowChat()
+            else tell("Avatar đang tải, vui lòng mở lại mục Chat.")end
+        end)
     end
     button(panel, "Settings", "Tools", UDim2.new(1, -158, 0, 4), UDim2.fromOffset(48, 34), settings)
     local layoutToggle
@@ -39401,6 +39666,8 @@ function UI.start()
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
     gui.Destroying:Connect(function()
         saveSession()
+        chatVisibility:close()
+        targetChat:close()
         alive = false
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
@@ -39453,7 +39720,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

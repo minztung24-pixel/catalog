@@ -1,0 +1,13 @@
+# Catalog 12.117
+
+- Add Avatar → CHAT beside TỘC / Ô. The inline scrollable page contains chat visibility, target selection, manual chat, the ordered list, Reset, looping and the L switch. Tools also links to this page. The Avatar subtab is remembered across restarts.
+- Add Avatar → CHAT → Ẩn chat người khác (ON/OFF). Enabled by default for this update; the preference is saved with other session settings.
+- Hide other users' rows in the native Here/Global chat window and their overhead bubbles locally. Own chat, system messages, input controls and sending remain unchanged.
+- Identify native message rows and bubble billboards by their sender UserId in the current ExperienceChat UI. No message text is read or stored; no chat callbacks, delivery hooks, mute/block settings or server state are modified.
+- Observe incoming rows, new bubble containers and native visibility updates. Turning the switch off or closing Catalog restores the original UI visibility.
+- CoreGui changes run in a script-created worker, so native UI callbacks can safely queue toggle/cleanup changes.
+- This adapter targets the inspected current Roblox ExperienceChat layout. It leaves unknown rows/layouts unchanged instead of guessing sender identity.
+- Add Tools → Soạn chat đối phương: choose a player explicitly, display a manual sentence, or save one sentence per line and press L to step through the list. Show the next sentence, Reset to sentence 1 without deleting text, optional looping, and an L enable switch. Manual sentences do not consume the list. L ignores processed input and focused text boxes and has a short debounce. Missing/departed targets fail without switching to another player.
+- Scripted sentences are local previews: a local system line under the selected display name and a local white bubble. They remain visible while actual incoming chat is hidden. No SendAsync, remote message, or attempt to send as another account is used. The editor explicitly labels this as a local simulation. Preset lines and progress are stored only on the user's device; target selection is session-only.
+
+Validation: the user confirmed the live hide-chat test. Both Luau suites passed, covering visibility restoration and the sequence/manual/reset/loop/persistence/input guards. Actual UI buttons were exercised at game identity, including OFF/ON and the composer/picker. Local system-line and bubble rendering were exercised at UI identity using a temporary target fixture because the adjacent account had left; the fixture and bubble were then removed. All 9 Python build checks passed. Public validation includes only aggregate counts and test booleans, without user names, IDs or message contents.

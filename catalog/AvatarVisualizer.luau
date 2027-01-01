@@ -204,16 +204,19 @@ local function showMenuPage(id)
         tab.TextColor3=key==id and theme.text or theme.muted
     end
 end
-for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"}}) do
+state.ShowChat=function()
+    showMenuPage("chat");settings.page="chat";persistSettings()
+end
+for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"},{"chat","CHAT"}}) do
     local id=entry[1]
     local tab=makeButton(body,entry[2],10+(index-1)*68,8,64,31,theme.card)
     tab.Name="Tab_"..id; tab.TextSize=10; tabs[id]=tab
     if id=="weapons"then tab.Visible=false
     else
-        local order=({avatar=0,effects=1,clone=2,states=3})[id]
-        tab.Position=UDim2.fromOffset(10+order*85,8);tab.Size=UDim2.fromOffset(81,31)
+        local order=({avatar=0,effects=1,clone=2,states=3,chat=4})[id]
+        tab.Position=UDim2.fromOffset(10+order*69,8);tab.Size=UDim2.fromOffset(64,31)
     end
-    local page=Instance.new((id=="effects" or id=="clone"or id=="states") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -221,10 +224,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
-    elseif id=="clone"or id=="states" then
+    elseif id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 646 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -236,6 +239,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
 end
 local avatarPage,effectsPage,weaponPage=pages.avatar,pages.effects,pages.weapons
 state.CloneHostPage=pages.clone
+if options.renderChat then options.renderChat(pages.chat)end
 local function section(parent,label,y)
     local accent=Instance.new("Frame"); accent.BorderSizePixel=0
     accent.BackgroundColor3=theme.purple; accent.Position=UDim2.fromOffset(0,y+3)

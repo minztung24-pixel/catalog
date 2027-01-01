@@ -11,6 +11,8 @@ local NativeTrade = require(script.Parent.NativeTrade)
 local TradeIdentity = require(script.Parent.TradeIdentity)
 local TradeLayout = require(script.Parent.TradeLayout)
 local CloneChat = require(script.Parent.CloneChat)
+local ChatVisibility = require(script.Parent.ChatVisibility)
+local TargetChat = require(script.Parent.TargetChat)
 local NativeDialogue = require(script.Parent.NativeDialogue)
 local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
@@ -45,7 +47,7 @@ function UI.start()
         if not stopped then warn("[Blox Catalog] Previous visualizer cleanup: " .. tostring(why)) end
     end
     local previous = env.__catalogActiveUI or playerGui:FindFirstChild("BloxCatalogSim")
-    if previous then previous:Destroy() end
+    if previous then previous:Destroy();task.wait() end
     local colors = {
         background = Color3.fromRGB(20, 22, 31), surface = Color3.fromRGB(35, 38, 52),
         edge = Color3.fromRGB(115, 86, 255), text = Color3.fromRGB(241, 241, 250),
@@ -59,10 +61,12 @@ function UI.start()
     local state = Inventory.new()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
-    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true}
+    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true}
     local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
         env=env,readfile=readfile,writefile=writefile})
     local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
+    local chatVisibility=ChatVisibility.new(player)
+    chatVisibility:setEnabled(flags["Hide Other Chat"])
     local restoring=#pendingRestore>0
     local restoreSession,restoreBusy
     local function saveSession()
@@ -117,8 +121,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.116", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.116");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.117", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.117");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -175,6 +179,8 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
+    local targetChat=TargetChat.new(player,{notify=tell})
+    targetChat.hotkeyEnabled=flags["Target Chat L"]
     frostbound=FrostboundPreview.new(player,tell,function(active)
         if not alive then return end
         gui:SetAttribute("FrostboundPreviewActive",active)
@@ -561,20 +567,98 @@ function UI.start()
         end
         tell("Viewing: " .. item.name)
     end
+    local openChatComposer
+    openChatComposer=function(host)
+        local body=host or openModal("Soạn chat đối phương · chỉ máy bạn")
+        local manual,editor
+        local target=targetChat:target()
+        text(body,"LocalChatNotice","Mô phỏng cục bộ, không gửi từ tài khoản đối phương.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,38),12,true)
+        local targetButton
+        targetButton=button(body,"SelectChatTarget",target and (target.DisplayName.." @"..target.Name)or "Chọn đối phương",UDim2.fromOffset(4,44),UDim2.new(1,-8,0,38),function()
+            local manualDraft,sequenceDraft=manual.Text,editor.Text
+            local picker=openModal("Chọn người hiện chat")
+            local index=0
+            for _,other in ipairs(Players:GetPlayers())do if other~=player then
+                local chosen=other
+                button(picker,"ChatTarget_"..other.UserId,other.DisplayName.." @"..other.Name,UDim2.fromOffset(4,index*44),UDim2.new(1,-8,0,38),function()
+                    targetChat:select(chosen.UserId)
+                    if host then
+                        closeModal();targetButton.Text=chosen.DisplayName.." @"..chosen.Name
+                    else
+                        openChatComposer()
+                        modal:FindFirstChild("ManualChat",true).Text=manualDraft
+                        modal:FindFirstChild("ChatSequence",true).Text=sequenceDraft
+                    end
+                end)
+                index+=1
+            end end
+        end)
+        manual=box(body,"ManualChat","Nhập một câu...",UDim2.fromOffset(4,94),UDim2.new(1,-8,0,48))
+        button(body,"ShowManualChat","Hiện câu thủ công",UDim2.fromOffset(4,148),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:manual(manual.Text);tell(ok and "Đã hiện câu chat · chỉ máy bạn"or why)
+        end)
+        local counter=text(body,"NextChatLine","Phím L: câu "..targetChat.sequence.nextIndex.." / "..#targetChat.sequence.lines,UDim2.fromOffset(4,200),UDim2.new(1,-8,0,28),12,true)
+        editor=box(body,"ChatSequence","Mỗi dòng là một câu, hiện lần lượt bằng phím L",UDim2.fromOffset(4,234),UDim2.new(1,-8,0,160))
+        editor.MultiLine=true;editor.TextWrapped=true;editor.TextYAlignment=Enum.TextYAlignment.Top;editor.Text=table.concat(targetChat.sequence.lines,"\n")
+        local function updateCounter()
+            if not counter.Parent then return end
+            local index=targetChat.sequence.nextIndex
+            counter.Text=targetChat.finished and not targetChat.loop and "Đã hết danh sách · Reset để bắt đầu lại"or
+                "Phím L: câu "..index.." / "..#targetChat.sequence.lines.." · "..(targetChat.sequence.lines[index]or "Chưa có câu")
+        end
+        targetChat.onChanged=updateCounter;updateCounter()
+        button(body,"SaveChatSequence","Lưu danh sách / về câu 1",UDim2.fromOffset(4,404),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:save(editor.Text);updateCounter();tell(ok and "Đã lưu danh sách chat trên máy"or why)
+        end)
+        button(body,"NextChatSequence","Hiện câu tiếp theo · L",UDim2.fromOffset(4,450),UDim2.new(1,-8,0,38),function()
+            local ok,why=targetChat:next();updateCounter();tell(ok and "Đã hiện câu tiếp theo · chỉ máy bạn"or why)
+        end)
+        button(body,"ResetChatSequence","Reset về câu 1",UDim2.fromOffset(4,496),UDim2.new(.5,-6,0,38),function()
+            local ok,why=targetChat:reset();tell(ok and "Đã reset về câu 1, giữ nguyên danh sách"or why)
+        end)
+        local loopButton
+        loopButton=button(body,"LoopChatSequence","Lặp: "..(targetChat.loop and "ON"or "OFF"),UDim2.new(.5,2,0,496),UDim2.new(.5,-6,0,38),function()
+            targetChat.loop=not targetChat.loop;loopButton.Text="Lặp: "..(targetChat.loop and "ON"or "OFF");updateCounter()
+        end)
+        local hotkey
+        hotkey=button(body,"ToggleChatHotkey","Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF"),UDim2.fromOffset(4,542),UDim2.new(1,-8,0,38),function()
+            flags["Target Chat L"]=not flags["Target Chat L"];targetChat.hotkeyEnabled=flags["Target Chat L"]
+            hotkey.Text="Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF")
+        end)
+        if host then
+            for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")then
+                node.Position+=UDim2.fromOffset(0,54)
+            end end
+            local hide
+            hide=button(body,"AvatarHideOtherChat","Ẩn chat người khác: "..(flags["Hide Other Chat"]and "ON"or "OFF"),UDim2.fromOffset(4,4),UDim2.new(1,-8,0,40),function()
+                flags["Hide Other Chat"]=not flags["Hide Other Chat"]
+                chatVisibility:setEnabled(flags["Hide Other Chat"])
+                gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
+                hide.Text="Ẩn chat người khác: "..(flags["Hide Other Chat"]and "ON"or "OFF")
+            end)
+        end
+    end
     local function settings()
         local body = openModal("Utilities")
-        for index, key in ipairs({"Visual", "Balance", "Shop Spin", "Icons", "Preview3D"}) do
+        for index, key in ipairs({"Visual", "Balance", "Shop Spin", "Icons", "Preview3D","Hide Other Chat"}) do
             local control
-            control = button(body, "Toggle" .. key, key .. ": " .. (flags[key] and "ON" or "OFF"),
+            local label=key=="Hide Other Chat"and "Ẩn chat người khác"or key
+            control = button(body, "Toggle" .. key, label .. ": " .. (flags[key] and "ON" or "OFF"),
                 UDim2.fromOffset(4, (index - 1) * 52), UDim2.new(1, -8, 0, 44), function()
                     flags[key] = not flags[key]
-                    control.Text = key .. ": " .. (flags[key] and "ON" or "OFF")
+                    control.Text = label .. ": " .. (flags[key] and "ON" or "OFF")
+                    chatVisibility:setEnabled(flags["Hide Other Chat"])
                     gui:SetAttribute("Enabled" .. key:gsub(" ", ""), flags[key])
                     shopGifts:refresh()
                     if tab == key and not flags[key] then tab = "Inventory"; category = "Fruits" end
                     render()
                 end)
         end
+        button(body,"OpenTargetChat","Soạn chat đối phương · phím L",UDim2.fromOffset(4,316),UDim2.new(1,-8,0,44),function()
+            if visualizer and visualizer.ShowChat then
+                closeModal();tab="Avatar";render();visualizer.ShowChat()
+            else tell("Avatar đang tải, vui lòng mở lại mục Chat.")end
+        end)
     end
     button(panel, "Settings", "Tools", UDim2.new(1, -158, 0, 4), UDim2.fromOffset(48, 34), settings)
     local layoutToggle
@@ -1274,6 +1358,8 @@ function UI.start()
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
     gui.Destroying:Connect(function()
         saveSession()
+        chatVisibility:close()
+        targetChat:close()
         alive = false
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
@@ -1326,7 +1412,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

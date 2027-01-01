@@ -159,7 +159,7 @@ function Settings.new(api)
                 data.developerHeight=math.clamp(value.developerHeight,0,3) end
             if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
                 data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
+            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"or value.page=="chat"then data.page=value.page end
             if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
             if type(value.race)=="string"and ({Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true})[value.race]then data.race=value.race end
             if value.dracoColor=="Black"or value.dracoColor=="Green"then data.dracoColor=value.dracoColor end

@@ -1,0 +1,59 @@
+{
+  "version": "12.117",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "suites": [
+      {
+        "ok": true,
+        "name": "ChatVisibility",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "TargetChat",
+        "result": true
+      }
+    ]
+  },
+  "live": {
+    "enabled": true,
+    "ownVisible": 2,
+    "otherVisible": 0,
+    "otherHidden": 8
+  },
+  "ui": {
+    "ok": true,
+    "targetSelected": false,
+    "version": "12.117",
+    "targetPicker": true,
+    "reset": true,
+    "toggleOffOn": true,
+    "composer": true
+  },
+  "avatarChat": {
+    "ok": true,
+    "version": "12.117",
+    "inlineAvatarTab": true,
+    "targetPicker": true,
+    "hideOffOn": true,
+    "reset": true,
+    "tabFits": true,
+    "composer": true
+  },
+  "render": {
+    "ok": true,
+    "fixtureTarget": true,
+    "bubbleVisible": true,
+    "uiIdentity": true,
+    "localOnly": true
+  },
+  "uiIdentity": {
+    "ok": true,
+    "hidden": 9,
+    "enabled": true
+  }
+}
