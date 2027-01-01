@@ -26,5 +26,18 @@ return function(Chat)
     hot.hotkeyEnabled=false;listener({KeyCode=Enum.KeyCode.L},false);assert(#shown==before)
     hot.hotkeyEnabled=true;now=6;listener({KeyCode=Enum.KeyCode.L},false);assert(#shown==before+1)
     hot:close();assert(listener==nil)
+    local myModel=Instance.new('Model',core);local myRoot=Instance.new('Part',myModel);myRoot.Name='HumanoidRootPart';myRoot.Position=Vector3.new(0,0,0)
+    me.Character=myModel
+    local root=Instance.new('Part',character);root.Name='HumanoidRootPart';root.Position=Vector3.new(10,0,0)
+    local secondModel=Instance.new('Model',core);local secondRoot=Instance.new('Part',secondModel);secondRoot.Name='HumanoidRootPart';secondRoot.Position=Vector3.new(5,0,0)
+    local second={UserId=789,Character=secondModel}
+    api.players.GetPlayers=function()return {me,other,second}end
+    other.Character=character;chat.autoNearest=true
+    assert(chat:target()==second,'Automatically pick nearest other player')
+    secondRoot.Position=Vector3.new(20,0,0);assert(chat:target()==other,'Re-evaluate nearest player before every display')
+    root.Position=Vector3.new(20,0,0);assert(chat:target()==other,'Ties resolve by stable user id')
+    local humanoid=Instance.new('Humanoid',character);humanoid.Health=0;assert(chat:target()==second,'Skip dead characters')
+    second.Character=nil;assert(chat:target()==nil,'No valid nearby player produces no target')
+    chat.autoNearest=false;assert(chat:target()==other,'Manual target selection is retained when automatic mode turns off')
     chat:close();restored:close();core:Destroy();return true
 end

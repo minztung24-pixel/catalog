@@ -1,12 +1,12 @@
-local path="blox-catalog-client-12.117.lua"
+local path="blox-catalog-client-12.118.lua"
 local source,chunk
 if type(readfile)=="function"then
     local ok,value=pcall(readfile,path)
-    if ok and type(value)=="string"then source=value;chunk=loadstring(source,"Catalog v12.117")end
+    if ok and type(value)=="string"then source=value;chunk=loadstring(source,"Catalog v12.118")end
 end
 if not chunk then
-    source=game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua?v=12.117")
-    chunk=assert(loadstring(source,"Catalog v12.117"))
+    source=game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua?v=12.118")
+    chunk=assert(loadstring(source,"Catalog v12.118"))
     if type(writefile)=="function"then pcall(writefile,path,source)end
 end
 return chunk()

@@ -61,7 +61,7 @@ function UI.start()
     local state = Inventory.new()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
-    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true}
+    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true,["Nearest Chat Target"]=true}
     local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
         env=env,readfile=readfile,writefile=writefile})
     local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
@@ -121,8 +121,10 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.117", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.117");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.118", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.118");gui:SetAttribute("LayoutMode","Compact")
+    gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
+    gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -179,8 +181,9 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
-    local targetChat=TargetChat.new(player,{notify=tell})
+    local targetChat=TargetChat.new(player,{notify=tell,visibility=chatVisibility})
     targetChat.hotkeyEnabled=flags["Target Chat L"]
+    targetChat.autoNearest=flags["Nearest Chat Target"]
     frostbound=FrostboundPreview.new(player,tell,function(active)
         if not alive then return end
         gui:SetAttribute("FrostboundPreviewActive",active)
@@ -573,7 +576,7 @@ function UI.start()
         local manual,editor
         local target=targetChat:target()
         text(body,"LocalChatNotice","Mô phỏng cục bộ, không gửi từ tài khoản đối phương.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,38),12,true)
-        local targetButton
+        local targetButton,nearestButton
         targetButton=button(body,"SelectChatTarget",target and (target.DisplayName.." @"..target.Name)or "Chọn đối phương",UDim2.fromOffset(4,44),UDim2.new(1,-8,0,38),function()
             local manualDraft,sequenceDraft=manual.Text,editor.Text
             local picker=openModal("Chọn người hiện chat")
@@ -582,6 +585,8 @@ function UI.start()
                 local chosen=other
                 button(picker,"ChatTarget_"..other.UserId,other.DisplayName.." @"..other.Name,UDim2.fromOffset(4,index*44),UDim2.new(1,-8,0,38),function()
                     targetChat:select(chosen.UserId)
+                    flags["Nearest Chat Target"]=false;targetChat.autoNearest=false
+                    if nearestButton then nearestButton.Text="Tự chọn người gần nhất: OFF"end
                     if host then
                         closeModal();targetButton.Text=chosen.DisplayName.." @"..chosen.Name
                     else
@@ -624,6 +629,25 @@ function UI.start()
         hotkey=button(body,"ToggleChatHotkey","Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF"),UDim2.fromOffset(4,542),UDim2.new(1,-8,0,38),function()
             flags["Target Chat L"]=not flags["Target Chat L"];targetChat.hotkeyEnabled=flags["Target Chat L"]
             hotkey.Text="Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF")
+        end)
+        for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")and node.Position.Y.Offset>=44 then
+            node.Position+=UDim2.fromOffset(0,50)
+        end end
+        nearestButton=button(body,"AutoNearestChatTarget","Tự chọn người gần nhất: "..(targetChat.autoNearest and "ON"or "OFF"),UDim2.fromOffset(4,44),UDim2.new(1,-8,0,40),function()
+            flags["Nearest Chat Target"]=not flags["Nearest Chat Target"]
+            targetChat.autoNearest=flags["Nearest Chat Target"]
+            nearestButton.Text="Tự chọn người gần nhất: "..(targetChat.autoNearest and "ON"or "OFF")
+            local current=targetChat:target()
+            targetButton.Text=current and (current.DisplayName.." @"..current.Name)or "Chọn đối phương"
+        end)
+        task.spawn(function()
+            while alive and targetButton.Parent do
+                if targetChat.autoNearest then
+                    local current=targetChat:target()
+                    targetButton.Text=current and ("Gần nhất: "..current.DisplayName.." @"..current.Name)or "Chưa có người chơi để chọn"
+                end
+                task.wait(.5)
+            end
         end)
         if host then
             for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")then

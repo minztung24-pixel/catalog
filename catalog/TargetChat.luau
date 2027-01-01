@@ -7,26 +7,43 @@ function TargetChat.new(player,api)
     api=api or {}
     local players=api.players or game:GetService('Players')
     local input=api.input or game:GetService('UserInputService')
-    local self={last=-math.huge,token=0,bubbles={}}
+    local self={last=-math.huge,token=0,nativeIds={},pendingDisplays=setmetatable({},{__mode='k'})}
+    local service=api.display and nil or game:GetService('TextChatService')
+    if service then
+        self.displayed=service.BubbleDisplayed:Connect(function(adornee,message)
+            local pending=self.pendingDisplays[adornee]
+            while pending and pending[1]and pending[1].expires<=os.clock()do table.remove(pending,1)end
+            local request=pending and table.remove(pending,1)
+            if request then
+                local id='Bubble'..message.MessageId;self.nativeIds[id]=true
+                local config=service:FindFirstChildOfClass('BubbleChatConfiguration')
+                if api.visibility then api.visibility:allowLocalBubble(request.userId,message.MessageId,config and config.BubbleDuration or 15)end
+                task.delay((config and config.BubbleDuration or 15)+2,function()self.nativeIds[id]=nil end)
+            end
+        end)
+        task.spawn(function()
+            repeat task.wait(.1)until self.closed
+            local root=game:GetService('CoreGui'):FindFirstChild('ExperienceChat')
+            if root then for _,node in ipairs(root:GetDescendants())do
+                if self.nativeIds[node.Name]and node:IsA('GuiObject')and node.Parent.Name=='BubbleChatList'then node.Visible=false end
+            end end
+        end)
+    end
     local function display(actor,text)
         if api.display then return api.display(actor,text)end
         local target=actor.player
-        local head=assert(actor.model:FindFirstChild('Head')or actor.model:FindFirstChild('HumanoidRootPart'),'Chờ nhân vật đối phương tải xong')
+        assert(actor.model:FindFirstChild('Head'),'Chờ nhân vật đối phương tải xong')
         local channel=game:GetService('TextChatService').TextChannels:FindFirstChild('RBXGeneral')
         assert(channel,'Chưa có kênh chat Here')
+        local pending=self.pendingDisplays[actor.model]or {};self.pendingDisplays[actor.model]=pending
+        local request={userId=target.UserId,expires=os.clock()+2};table.insert(pending,request)
+        local function removePending()
+            for index,value in ipairs(pending)do if value==request then table.remove(pending,index);break end end
+        end
+        local ok,why=pcall(service.DisplayBubble,service,actor.model,text)
+        if not ok then removePending();error(why)end
+        task.delay(2,removePending)
         channel:DisplaySystemMessage('<font color="#FF5252">'..TargetChat.escape(target.DisplayName)..':</font> '..TargetChat.escape(text),'BloxCatalogLocalPreview')
-        local old=self.bubbles[target.UserId];if old then old:Destroy()end
-        local bubble=Instance.new('BillboardGui');bubble.Name='CatalogLocalChatBubble';bubble:SetAttribute('BloxCatalogOwned',true)
-        bubble.Adornee=head;bubble.AlwaysOnTop=true;bubble.MaxDistance=100
-        local length=utf8.len(text)or #text
-        bubble.Size=UDim2.fromOffset(math.clamp(length*7+24,70,260),math.clamp(math.ceil(length/32)*20+14,34,154))
-        bubble.StudsOffsetWorldSpace=Vector3.new(0,head.Size.Y/2+2,0)
-        local label=Instance.new('TextLabel');label.Size=UDim2.fromScale(1,1);label.BorderSizePixel=0
-        label.BackgroundColor3=Color3.fromRGB(250,250,250);label.TextColor3=Color3.fromRGB(45,45,45)
-        label.TextSize=14;label.Font=Enum.Font.Gotham;label.TextWrapped=true;label.RichText=false;label.Text=text;label.Parent=bubble
-        local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(0,12);corner.Parent=label
-        bubble.Parent=player:FindFirstChildOfClass('PlayerGui');self.bubbles[target.UserId]=bubble
-        task.delay(6,function()if self.bubbles[target.UserId]==bubble then self.bubbles[target.UserId]=nil end;bubble:Destroy()end)
     end
     self.sequence=CloneChat.new({http=api.http or game.HttpService,read=api.read or readfile,write=api.write or writefile,
         path=api.path or 'BloxCatalog_LocalChat_'..game.GameId..'_'..player.UserId..'.json',display=display})
@@ -35,7 +52,26 @@ function TargetChat.new(player,api)
         assert(target and target~=player,'Chọn một người chơi khác')
         self.targetId=target.UserId;return target
     end
-    function self:target()return self.targetId and players:GetPlayerByUserId(self.targetId)end
+    function self:nearest()
+        local character=player.Character
+        local origin=character and character:FindFirstChild('HumanoidRootPart')
+        if not origin then return nil end
+        local nearest,distance
+        for _,candidate in ipairs(players:GetPlayers())do if candidate~=player then
+            local model=candidate.Character
+            local root=model and model.Parent and model:FindFirstChild('HumanoidRootPart')
+            local humanoid=model and model:FindFirstChildOfClass('Humanoid')
+            if root and(not humanoid or humanoid.Health>0)then
+                local delta=(root.Position-origin.Position).Magnitude
+                if not distance or delta<distance or delta==distance and candidate.UserId<nearest.UserId then nearest,distance=candidate,delta end
+            end
+        end end
+        return nearest
+    end
+    function self:target()
+        if self.autoNearest then return self:nearest()end
+        return self.targetId and players:GetPlayerByUserId(self.targetId)
+    end
     local function actor()
         if self.closed then return nil end
         local target=self:target()
@@ -75,7 +111,8 @@ function TargetChat.new(player,api)
     end
     function self:close()
         self.closed=true;if self.key then self.key:Disconnect()end
-        for _,bubble in pairs(self.bubbles)do bubble:Destroy()end;table.clear(self.bubbles)
+        if self.displayed then self.displayed:Disconnect()end
+        table.clear(self.pendingDisplays)
     end
     return self
 end

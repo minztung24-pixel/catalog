@@ -1,0 +1,36 @@
+{
+  "version": "12.118",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "suites": [
+      {
+        "ok": true,
+        "name": "ChatVisibility",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "TargetChat",
+        "result": true
+      }
+    ]
+  },
+  "distance": {
+    "ok": true,
+    "cameraRestored": true,
+    "hideEnabled": true,
+    "nativeCaret": true,
+    "farEllipsis": true,
+    "sameMessage": true,
+    "nearText": true,
+    "localOnly": true,
+    "foreignBubblesHidden": true,
+    "returnNearText": true
+  },
+  "userConfirmed": true,
+  "publicationRequested": true
+}

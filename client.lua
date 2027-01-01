@@ -1,4 +1,4 @@
--- Catalog v12.117 simulator. Snapshot place version 478.
+-- Catalog v12.118 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -31313,9 +31313,30 @@ local function inWindow(node)
     end
     return false
 end
+local function bubbleOwner(node)
+    local list=node.Parent
+    local billboard=list and list.Name=="BubbleChatList"and list.Parent
+    if billboard and billboard:IsA("BillboardGui")and billboard.Parent and billboard.Parent.Name=="bubbleChat"then
+        return tonumber(billboard.Name:match("^BubbleChat_(%d+)$"))
+    end
+end
+local function hasLocalBubble(billboard)
+    local list=billboard:FindFirstChild("BubbleChatList")
+    if not list then return false end
+    for _,node in ipairs(list:GetChildren())do
+        if node:IsA("GuiObject")and node.Name:match("^Bubble0%-{%x[%x%-]*}$")then return true end
+    end
+    return false
+end
 function ChatVisibility.sender(node)
     if node:IsA("BillboardGui")and node.Parent and node.Parent.Name=="bubbleChat"then
         return tonumber(node.Name:match("^BubbleChat_(%d+)$")),"Enabled"
+    end
+    if node:IsA("GuiObject")then
+        local owner=bubbleOwner(node)
+        if owner then
+            return node.Name:match("^Bubble0%-{%x[%x%-]*}$")and 0 or owner,"Visible"
+        end
     end
     if node:IsA("GuiObject")and node.Parent and node.Parent.Name=="scrollView"and inWindow(node)then
         return tonumber(node.Name:match("^(%d+)%-{%x[%x%-]*}$")),"Visible"
@@ -31323,7 +31344,14 @@ function ChatVisibility.sender(node)
 end
 function ChatVisibility.new(player,core)
     core=core or game:GetService("CoreGui")
-    local self={enabled=false,records={},roots={},hiddenCount=0}
+    local self={enabled=false,records={},roots={},removing={},localBubbles={},hiddenCount=0}
+    local function activeLocalBubble(userId)
+        local messages=self.localBubbles[userId]
+        if not messages then return false end
+        local now=os.clock()
+        for _,expires in pairs(messages)do if expires>now then return true end end
+        return false
+    end
     local function restore(node,record)
         if record.hidden then
             record.hidden=false;self.hiddenCount-=1
@@ -31333,6 +31361,7 @@ function ChatVisibility.new(player,core)
     local function sync(node,record)
         local id,property=ChatVisibility.sender(node)
         local hide=self.enabled and id and id>0 and id~=player.UserId
+        if hide and property=="Enabled"and(hasLocalBubble(node)or activeLocalBubble(id))then hide=false end
         if hide then
             record.property=property
             if not record.hidden then record.baseline=node[property];record.hidden=true;self.hiddenCount+=1 end
@@ -31356,8 +31385,10 @@ function ChatVisibility.new(player,core)
         if root.Name~="ExperienceChat"or self.roots[root]then return end
         self.roots[root]=root.DescendantAdded:Connect(function(node)
             observe(node)
+            self.dirty=true
             task.defer(function()if not self.closed and node.Parent then observe(node)end end)
         end)
+        self.removing[root]=root.DescendantRemoving:Connect(function()self.dirty=true end)
         for _,node in ipairs(root:GetDescendants())do observe(node)end
     end
     self.added=core.ChildAdded:Connect(attach)
@@ -31367,6 +31398,13 @@ function ChatVisibility.new(player,core)
         self.enabled=value==true;self.dirty=true
         return self.enabled
     end
+    function self:allowLocalBubble(userId,messageId,duration)
+        if self.closed or self.closing or type(userId)~="number"or type(messageId)~="string"
+            or not messageId:match("^0%-{%x[%x%-]*}$")then return false end
+        local messages=self.localBubbles[userId]or {};self.localBubbles[userId]=messages
+        messages[messageId]=os.clock()+math.max(0,duration or 15)
+        self.dirty=true;return true
+    end
     local function finish()
         if self.closed then return end
         self.enabled=false
@@ -31374,13 +31412,19 @@ function ChatVisibility.new(player,core)
             record.changed:Disconnect();record.name:Disconnect();record.removed:Disconnect();restore(node,record)
         end
         for _,connection in pairs(self.roots)do connection:Disconnect()end
-        self.added:Disconnect();table.clear(self.records);table.clear(self.roots);self.closed=true
+        for _,connection in pairs(self.removing)do connection:Disconnect()end
+        self.added:Disconnect();table.clear(self.records);table.clear(self.roots);table.clear(self.removing);table.clear(self.localBubbles);self.closed=true
     end
     function self:close()self.closing=true;self.enabled=false end
     -- Native UI callbacks run with game identity. Keep CoreGui access in the
     -- script-created worker; toggles and cleanup only queue a state change.
     task.spawn(function()
         while not self.closed do
+            local now=os.clock()
+            for userId,messages in pairs(self.localBubbles)do
+                for id,expires in pairs(messages)do if expires<=now then messages[id]=nil;self.dirty=true end end
+                if not next(messages)then self.localBubbles[userId]=nil end
+            end
             if self.closing then finish()
             elseif self.dirty then
                 self.dirty=false
@@ -31404,26 +31448,43 @@ function TargetChat.new(player,api)
     api=api or {}
     local players=api.players or game:GetService('Players')
     local input=api.input or game:GetService('UserInputService')
-    local self={last=-math.huge,token=0,bubbles={}}
+    local self={last=-math.huge,token=0,nativeIds={},pendingDisplays=setmetatable({},{__mode='k'})}
+    local service=api.display and nil or game:GetService('TextChatService')
+    if service then
+        self.displayed=service.BubbleDisplayed:Connect(function(adornee,message)
+            local pending=self.pendingDisplays[adornee]
+            while pending and pending[1]and pending[1].expires<=os.clock()do table.remove(pending,1)end
+            local request=pending and table.remove(pending,1)
+            if request then
+                local id='Bubble'..message.MessageId;self.nativeIds[id]=true
+                local config=service:FindFirstChildOfClass('BubbleChatConfiguration')
+                if api.visibility then api.visibility:allowLocalBubble(request.userId,message.MessageId,config and config.BubbleDuration or 15)end
+                task.delay((config and config.BubbleDuration or 15)+2,function()self.nativeIds[id]=nil end)
+            end
+        end)
+        task.spawn(function()
+            repeat task.wait(.1)until self.closed
+            local root=game:GetService('CoreGui'):FindFirstChild('ExperienceChat')
+            if root then for _,node in ipairs(root:GetDescendants())do
+                if self.nativeIds[node.Name]and node:IsA('GuiObject')and node.Parent.Name=='BubbleChatList'then node.Visible=false end
+            end end
+        end)
+    end
     local function display(actor,text)
         if api.display then return api.display(actor,text)end
         local target=actor.player
-        local head=assert(actor.model:FindFirstChild('Head')or actor.model:FindFirstChild('HumanoidRootPart'),'Chờ nhân vật đối phương tải xong')
+        assert(actor.model:FindFirstChild('Head'),'Chờ nhân vật đối phương tải xong')
         local channel=game:GetService('TextChatService').TextChannels:FindFirstChild('RBXGeneral')
         assert(channel,'Chưa có kênh chat Here')
+        local pending=self.pendingDisplays[actor.model]or {};self.pendingDisplays[actor.model]=pending
+        local request={userId=target.UserId,expires=os.clock()+2};table.insert(pending,request)
+        local function removePending()
+            for index,value in ipairs(pending)do if value==request then table.remove(pending,index);break end end
+        end
+        local ok,why=pcall(service.DisplayBubble,service,actor.model,text)
+        if not ok then removePending();error(why)end
+        task.delay(2,removePending)
         channel:DisplaySystemMessage('<font color="#FF5252">'..TargetChat.escape(target.DisplayName)..':</font> '..TargetChat.escape(text),'BloxCatalogLocalPreview')
-        local old=self.bubbles[target.UserId];if old then old:Destroy()end
-        local bubble=Instance.new('BillboardGui');bubble.Name='CatalogLocalChatBubble';bubble:SetAttribute('BloxCatalogOwned',true)
-        bubble.Adornee=head;bubble.AlwaysOnTop=true;bubble.MaxDistance=100
-        local length=utf8.len(text)or #text
-        bubble.Size=UDim2.fromOffset(math.clamp(length*7+24,70,260),math.clamp(math.ceil(length/32)*20+14,34,154))
-        bubble.StudsOffsetWorldSpace=Vector3.new(0,head.Size.Y/2+2,0)
-        local label=Instance.new('TextLabel');label.Size=UDim2.fromScale(1,1);label.BorderSizePixel=0
-        label.BackgroundColor3=Color3.fromRGB(250,250,250);label.TextColor3=Color3.fromRGB(45,45,45)
-        label.TextSize=14;label.Font=Enum.Font.Gotham;label.TextWrapped=true;label.RichText=false;label.Text=text;label.Parent=bubble
-        local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(0,12);corner.Parent=label
-        bubble.Parent=player:FindFirstChildOfClass('PlayerGui');self.bubbles[target.UserId]=bubble
-        task.delay(6,function()if self.bubbles[target.UserId]==bubble then self.bubbles[target.UserId]=nil end;bubble:Destroy()end)
     end
     self.sequence=CloneChat.new({http=api.http or game.HttpService,read=api.read or readfile,write=api.write or writefile,
         path=api.path or 'BloxCatalog_LocalChat_'..game.GameId..'_'..player.UserId..'.json',display=display})
@@ -31432,7 +31493,26 @@ function TargetChat.new(player,api)
         assert(target and target~=player,'Chọn một người chơi khác')
         self.targetId=target.UserId;return target
     end
-    function self:target()return self.targetId and players:GetPlayerByUserId(self.targetId)end
+    function self:nearest()
+        local character=player.Character
+        local origin=character and character:FindFirstChild('HumanoidRootPart')
+        if not origin then return nil end
+        local nearest,distance
+        for _,candidate in ipairs(players:GetPlayers())do if candidate~=player then
+            local model=candidate.Character
+            local root=model and model.Parent and model:FindFirstChild('HumanoidRootPart')
+            local humanoid=model and model:FindFirstChildOfClass('Humanoid')
+            if root and(not humanoid or humanoid.Health>0)then
+                local delta=(root.Position-origin.Position).Magnitude
+                if not distance or delta<distance or delta==distance and candidate.UserId<nearest.UserId then nearest,distance=candidate,delta end
+            end
+        end end
+        return nearest
+    end
+    function self:target()
+        if self.autoNearest then return self:nearest()end
+        return self.targetId and players:GetPlayerByUserId(self.targetId)
+    end
     local function actor()
         if self.closed then return nil end
         local target=self:target()
@@ -31472,7 +31552,8 @@ function TargetChat.new(player,api)
     end
     function self:close()
         self.closed=true;if self.key then self.key:Disconnect()end
-        for _,bubble in pairs(self.bubbles)do bubble:Destroy()end;table.clear(self.bubbles)
+        if self.displayed then self.displayed:Disconnect()end
+        table.clear(self.pendingDisplays)
     end
     return self
 end
@@ -35527,7 +35608,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     elseif id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 646 or id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 696 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -38369,7 +38450,7 @@ function UI.start()
     local state = Inventory.new()
     local tab, category, query, page = "Trade", "Fruits", "", 1
     local fullLayout,lastFullTab=false,"Inventory"
-    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true}
+    local flags = {Visual = true, Balance = true, ["Shop Spin"] = true, Icons = true, Preview3D = true,["Hide Other Chat"]=true,["Target Chat L"]=true,["Nearest Chat Target"]=true}
     local session=SessionSettings.new({gameId=game.GameId,userId=player.UserId,http=game.HttpService,
         env=env,readfile=readfile,writefile=writefile})
     local pendingRestore=SessionSettings.restore(session:load(),state,Catalog.byId,flags)
@@ -38429,8 +38510,10 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.117", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.117");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.118", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.118");gui:SetAttribute("LayoutMode","Compact")
+    gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
+    gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
@@ -38487,8 +38570,9 @@ function UI.start()
         status.Text=value
         if native then displayNotification(value,"FruitNotificationStatus")end
     end
-    local targetChat=TargetChat.new(player,{notify=tell})
+    local targetChat=TargetChat.new(player,{notify=tell,visibility=chatVisibility})
     targetChat.hotkeyEnabled=flags["Target Chat L"]
+    targetChat.autoNearest=flags["Nearest Chat Target"]
     frostbound=FrostboundPreview.new(player,tell,function(active)
         if not alive then return end
         gui:SetAttribute("FrostboundPreviewActive",active)
@@ -38881,7 +38965,7 @@ function UI.start()
         local manual,editor
         local target=targetChat:target()
         text(body,"LocalChatNotice","Mô phỏng cục bộ, không gửi từ tài khoản đối phương.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,38),12,true)
-        local targetButton
+        local targetButton,nearestButton
         targetButton=button(body,"SelectChatTarget",target and (target.DisplayName.." @"..target.Name)or "Chọn đối phương",UDim2.fromOffset(4,44),UDim2.new(1,-8,0,38),function()
             local manualDraft,sequenceDraft=manual.Text,editor.Text
             local picker=openModal("Chọn người hiện chat")
@@ -38890,6 +38974,8 @@ function UI.start()
                 local chosen=other
                 button(picker,"ChatTarget_"..other.UserId,other.DisplayName.." @"..other.Name,UDim2.fromOffset(4,index*44),UDim2.new(1,-8,0,38),function()
                     targetChat:select(chosen.UserId)
+                    flags["Nearest Chat Target"]=false;targetChat.autoNearest=false
+                    if nearestButton then nearestButton.Text="Tự chọn người gần nhất: OFF"end
                     if host then
                         closeModal();targetButton.Text=chosen.DisplayName.." @"..chosen.Name
                     else
@@ -38932,6 +39018,25 @@ function UI.start()
         hotkey=button(body,"ToggleChatHotkey","Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF"),UDim2.fromOffset(4,542),UDim2.new(1,-8,0,38),function()
             flags["Target Chat L"]=not flags["Target Chat L"];targetChat.hotkeyEnabled=flags["Target Chat L"]
             hotkey.Text="Phím L: "..(targetChat.hotkeyEnabled and "ON"or "OFF")
+        end)
+        for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")and node.Position.Y.Offset>=44 then
+            node.Position+=UDim2.fromOffset(0,50)
+        end end
+        nearestButton=button(body,"AutoNearestChatTarget","Tự chọn người gần nhất: "..(targetChat.autoNearest and "ON"or "OFF"),UDim2.fromOffset(4,44),UDim2.new(1,-8,0,40),function()
+            flags["Nearest Chat Target"]=not flags["Nearest Chat Target"]
+            targetChat.autoNearest=flags["Nearest Chat Target"]
+            nearestButton.Text="Tự chọn người gần nhất: "..(targetChat.autoNearest and "ON"or "OFF")
+            local current=targetChat:target()
+            targetButton.Text=current and (current.DisplayName.." @"..current.Name)or "Chọn đối phương"
+        end)
+        task.spawn(function()
+            while alive and targetButton.Parent do
+                if targetChat.autoNearest then
+                    local current=targetChat:target()
+                    targetButton.Text=current and ("Gần nhất: "..current.DisplayName.." @"..current.Name)or "Chưa có người chơi để chọn"
+                end
+                task.wait(.5)
+            end
         end)
         if host then
             for _,node in ipairs(body:GetChildren())do if node:IsA("GuiObject")then
