@@ -121,9 +121,10 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.118", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.118");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.119", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.119");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
+    gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
@@ -368,11 +369,11 @@ function UI.start()
         end,guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
         onChange=function(message)balanceChanged(message,nil,true)end,spin=function(quantity,commit)
             local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
-            local wasOpen=controller:IsOpen()
-            if wasOpen then NativeShop.present(controller.Close,controller)end
-            local ok,why=rolls:spinGift(quantity,commit)
-            if not ok and wasOpen then openReceivedGifts()end
-            return ok,why
+            if not controller:IsOpen()then
+                if giftHistory then giftHistory:refresh()end
+                NativeShop.present(controller.Open,controller)
+            end
+            return rolls:spinGift(quantity,commit)
         end})
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)

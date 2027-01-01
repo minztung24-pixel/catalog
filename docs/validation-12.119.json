@@ -1,0 +1,78 @@
+{
+  "version": "12.119",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "suites": [
+      {
+        "ok": true,
+        "name": "GiftSpinSession",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "ReceivedGifts",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "NativeGacha",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "NativeGachaCheckout",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "GiftHistory",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "SpinProgress",
+        "result": true
+      }
+    ]
+  },
+  "native": {
+    "ok": true,
+    "claims": [
+      {
+        "giftOpen": true,
+        "quantity": 1,
+        "sameSession": true,
+        "pending": 2,
+        "giftInFront": true,
+        "history": 1
+      },
+      {
+        "giftOpen": true,
+        "quantity": 3,
+        "sameSession": true,
+        "pending": 1,
+        "giftInFront": true,
+        "history": 2
+      },
+      {
+        "giftOpen": true,
+        "quantity": 10,
+        "sameSession": true,
+        "pending": 0,
+        "giftInFront": true,
+        "history": 3
+      }
+    ],
+    "giftsStillOpen": true,
+    "totalAwarded": 16,
+    "localOnly": true,
+    "layerRestored": true,
+    "rolls": 14
+  },
+  "userApproved": true,
+  "publicationRequested": true
+}

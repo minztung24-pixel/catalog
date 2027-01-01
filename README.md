@@ -1,16 +1,16 @@
 # Catalog
 
-Bản **12.118** sửa **Avatar → CHAT**: dùng bong bóng Roblox gốc, giữ dấu **…** khi đi xa với ẩn chat ON, thêm **tự chọn người gần nhất**. [Chi tiết](docs/RELEASE-v12.118.md).
+Bản **12.119** sửa **Give / Gifts**: giữ bảng Gifts ở trước khi hiện thưởng, nhận box tiếp theo trong cùng phiên quay và giữ đủ kết quả cộng dồn. [Chi tiết](docs/RELEASE-v12.119.md).
 
 Giao diện quản lý danh mục và xem trước hiển thị trên client.
 
-## Chạy bản 12.118
+## Chạy bản 12.119
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua?v=12.118"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua?v=12.119"))()
 ```
 
-Loader lấy bản 12.118 từ GitHub và lưu cache riêng theo phiên bản khi trình chạy hỗ trợ đọc/ghi file. Có thể chạy trực tiếp `client.lua`.
+Loader lấy bản 12.119 từ GitHub và lưu cache riêng theo phiên bản khi trình chạy hỗ trợ đọc/ghi file. Có thể chạy trực tiếp `client.lua`.
 
 P hoặc Hide · P ẩn hoàn toàn giao diện Catalog, không để lại nút nổi. Nhấn P lần nữa để hiện bảng. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
 
@@ -25,7 +25,7 @@ python tools/build_catalog.py
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`client.lua` là bản chạy độc lập. `load.lua` tải bản 12.118 từ GitHub hoặc dùng cache cùng phiên bản. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Thêm Treasure Trade ở 12.37: dấu + hiện fruit đang có trong kho; đối phương điều khiển từ tab Trade. Bản 12.38 sửa nền ngoài, nhạc và viền theo nhạc; hiện danh sách fruit để Add vào offer trước khi Accept. Bản 12.39 tách Fruits/Skins, thêm Remove, đề xuất chỉ fruit thường, thông báo và bộ đếm lượt mô phỏng. Bản 12.40 đề xuất tổ hợp fruit thấp, thêm từng trái cách 0,75 giây, đồng bộ đồ mặc của bản sao và sửa body bạn 1/2. Bản 12.41 giữ Catalog hiện cạnh Trade, dùng đúng Display Name và thêm Clone Spawn chạy đến ghế đối diện rồi ngồi xuống trước khi mở Trade. Bản 12.42 mặc định giao diện gọn với nút Full/Mini và phím P; Cancel chỉ bỏ Ready, Hủy Trade riêng; clone đúng avatar, hiện thông tin và rời ghế sau khi trade xong. Bản 12.43 thêm đi lòng vòng sau trade, thông tin hai phe và chat cục bộ: mỗi trade thành công dùng đúng một dòng lưu theo thứ tự. Bản 12.44 sửa khoảng cách bảng tên, Display Name bị che và đoạn tới ghế/ngồi của clone. Bản 12.45 thêm Permanent/Premium vào Trade, tách quyền Permanent thật khỏi số lượng kho và giữ Tool/skill gốc. Chi tiết và giới hạn: [12.45](docs/RELEASE-v12.45.md).
+`client.lua` là bản chạy độc lập. `load.lua` tải bản 12.119 từ GitHub hoặc dùng cache cùng phiên bản. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Thêm Treasure Trade ở 12.37: dấu + hiện fruit đang có trong kho; đối phương điều khiển từ tab Trade. Bản 12.38 sửa nền ngoài, nhạc và viền theo nhạc; hiện danh sách fruit để Add vào offer trước khi Accept. Bản 12.39 tách Fruits/Skins, thêm Remove, đề xuất chỉ fruit thường, thông báo và bộ đếm lượt mô phỏng. Bản 12.40 đề xuất tổ hợp fruit thấp, thêm từng trái cách 0,75 giây, đồng bộ đồ mặc của bản sao và sửa body bạn 1/2. Bản 12.41 giữ Catalog hiện cạnh Trade, dùng đúng Display Name và thêm Clone Spawn chạy đến ghế đối diện rồi ngồi xuống trước khi mở Trade. Bản 12.42 mặc định giao diện gọn với nút Full/Mini và phím P; Cancel chỉ bỏ Ready, Hủy Trade riêng; clone đúng avatar, hiện thông tin và rời ghế sau khi trade xong. Bản 12.43 thêm đi lòng vòng sau trade, thông tin hai phe và chat cục bộ: mỗi trade thành công dùng đúng một dòng lưu theo thứ tự. Bản 12.44 sửa khoảng cách bảng tên, Display Name bị che và đoạn tới ghế/ngồi của clone. Bản 12.45 thêm Permanent/Premium vào Trade, tách quyền Permanent thật khỏi số lượng kho và giữ Tool/skill gốc. Chi tiết và giới hạn: [12.45](docs/RELEASE-v12.45.md).
 
 
 Bản cục bộ 12.51 căn chân sau Apply và rig cáo Kitsune, gắn đuôi theo thân hiển thị và sửa camera physical Buddha/Kitsune. Mẫu tộc đã quét được giữ qua reload; chưa đủ model V4 của bảy tộc. Cách chạy, kiểm chứng và giới hạn: [12.51](docs/RELEASE-v12.51.md).
@@ -36,7 +36,7 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.118**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.119**. Link `load.lua` ở trên tải bản này.
 
 Bản **12.81** thay Gift thường/Plus bằng renderer từ Catalog Pixel Legends và thêm tổng kết nhận skin sau khi quay. Shop Spin giữ đúng pool tám skin Winter, x1/x3/x10 và mốc thưởng của 12.80. Renderer 3D đã chạy với skin có nguồn; **năm skin Winter Rare trở lên vẫn thiếu model vật lý**, chưa hoàn tất màn 3D tương ứng. [Kiểm chứng và phần còn thiếu](docs/RELEASE-v12.81.md).
 

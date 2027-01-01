@@ -27107,20 +27107,25 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
     end
     local function clearSpinnerOwner()
         self.ownsSpinner=nil
+        self.spinSession=nil
+        if self.giftLayer then
+            local layer=self.giftLayer;self.giftLayer=nil
+            if layer.root.Parent and layer.root.DisplayOrder==layer.applied then layer.root.DisplayOrder=layer.original end
+        end
         self.lastPreviewInstance=nil
         clearPreviewMotion()
         if self.spinnerClose then self.spinnerClose:Disconnect();self.spinnerClose=nil end
         if restorePreviewRenderer then restorePreviewRenderer();restorePreviewRenderer=nil end
     end
     local function active()return not self.closed and enabled()and state.balance.applied end
-    local function preparePreviews(ids)
-        clearPreviews()
+    local function preparePreviews(ids,append)
+        if not append then clearPreviews()end
         if not sourceFor then return end
         local holder=playerGui:FindFirstChild("__ReplicatedSpinnerInstances")
         if not holder then holder=Instance.new("Folder");holder.Name="__ReplicatedSpinnerInstances";holder.Parent=playerGui;previewHolder=holder end
         local config=require(rs.ItemConfig)
         local seen,missing={},{}
-        for _,id in ipairs(ids)do if not seen[id]and NativeGacha.shouldPreview(Catalog.byId[id])then
+        for _,id in ipairs(ids)do if not seen[id]and not preparedById[id]and NativeGacha.shouldPreview(Catalog.byId[id])then
             seen[id]=true
             local definition=config.tryGet(tonumber(id));local name=definition and definition.Index.DebugLabel
             if name then
@@ -27241,10 +27246,12 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
         local valid,why=NativeGacha.validate(self.rows);if not valid then return false,why end
         if self.preparing then return false,"Preparing the current roll."end
         self.preparing=true
-        local session={}
+        local session,append,presentationTouched,committed
         local ok,err=xpcall(function()
             local spinner=require(rs.Controllers.UI.Spinner)
-            assert(not spinner:IsOpen(),"Finish the current spin first.")
+            append=spinner:IsOpen()and gift and self.ownsSpinner and self.spinSession and self.spinSession.gift
+            assert(not spinner:IsOpen()or append,"Finish the current spin first.")
+            session=append and self.spinSession or {gift=gift==true,grants={}}
             local rarity=require(rs.Modules.Asset.RarityUtil)
             local pool,winners,awards={},{},{}
             local nextProgress,bonusAwards=NativeGacha.advanceProgress(state.rollProgress,quantity)
@@ -27268,83 +27275,99 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             -- Leave the Gacha scene before the native world-space reward
             -- preview starts, so its dragon backdrop/title cannot overlap it.
             NativeGacha.closeShop()
-            preparePreviews(grants)
+            preparePreviews(grants,append)
             assert(available(),"Roll cancelled while preparing models.")
-            assert(not spinner:IsOpen(),"Finish the current spin first.")
+            assert(append and spinner:IsOpen()and self.ownsSpinner and self.spinSession==session
+                or not append and not spinner:IsOpen(),"The current spin changed while preparing this gift.")
             -- Only the existing presentation controller runs. No purchase or
             -- gacha remotes, receipt signals, or server rewards are invoked.
-            clearSpinnerOwner()
-            self.ownsSpinner=true
-            local preview=require(rs.Controllers.UI.Spinner.Components.PreviewModel)
-            local original=preview.new
-            local originalFind=preview.TryFindById
-            local wrapper=function(config,...)
-                clearPreviewMotion()
-                self.lastPreviewedId=config and config.ItemId
-                local item=config and Catalog.byId[tostring(config.ItemId)]
-                if NativeGacha.suppressRewardPreview(item)then
-                    self.lastPreviewInstance=nil
-                    NativeShop.present(preview.Destroy)
-                    local supplied=config.Instance
-                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
-                    return function()end
+            if not append then
+                clearSpinnerOwner()
+                self.ownsSpinner=true
+                self.spinSession=session
+                local preview=require(rs.Controllers.UI.Spinner.Components.PreviewModel)
+                local original=preview.new
+                local originalFind=preview.TryFindById
+                local wrapper=function(config,...)
+                    clearPreviewMotion()
+                    self.lastPreviewedId=config and config.ItemId
+                    local item=config and Catalog.byId[tostring(config.ItemId)]
+                    if NativeGacha.suppressRewardPreview(item)then
+                        self.lastPreviewInstance=nil
+                        NativeShop.present(preview.Destroy)
+                        local supplied=config.Instance
+                        if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                        return function()end
+                    end
+                    local staged=config and preparedById[tostring(config.ItemId)]
+                    local stateSource,fresh
+                    if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
+                        stateSource=sourceFor(item)
+                        fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
+                        if fresh then staged=fresh end
+                    end
+                    if staged then
+                        local supplied=config.Instance
+                        config=table.clone(config);config.Instance=fresh or staged:Clone()
+                        -- The native replicator can reuse an older scene copy.
+                        -- Render this roll's validated model and its effect flags.
+                        if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                    end
+                    local result=table.pack(NativeShop.present(original,config,...))
+                    local model=config and config.Instance
+                    if typeof(model)=="Instance"and model:GetAttribute("BloxCatalogOwned")and model:IsDescendantOf(workspace)then
+                        self.lastPreviewInstance=model
+                        if stateSource or staged then NativeGacha.restorePreviewEffects(model,stateSource or staged)end
+                        previewMotion=Equipment.fruitMotion(model,function()end)
+                        previewDestroyed=model.Destroying:Connect(clearPreviewMotion)
+                        previewMotion:setActive(true)
+                    end
+                    return table.unpack(result,1,result.n)
                 end
-                local staged=config and preparedById[tostring(config.ItemId)]
-                local stateSource,fresh
-                if item and sourceFor and NativeGacha.shouldPreview(item)and not self.closed then
-                    stateSource=sourceFor(item)
-                    fresh=stateSource and NativeGacha.previewModel(stateSource,item,staged and staged.Name or stateSource.Name)
-                    if fresh then staged=fresh end
+                local findWrapper=function(holder,id)
+                    local item=Catalog.byId[tostring(id)]
+                    if item and not NativeGacha.shouldPreview(item)then return nil end
+                    return originalFind(holder,id)
                 end
-                if staged then
-                    local supplied=config.Instance
-                    config=table.clone(config);config.Instance=fresh or staged:Clone()
-                    -- The native replicator can reuse an older scene copy.
-                    -- Render this roll's validated model and its effect flags.
-                    if typeof(supplied)=="Instance"and supplied.Parent==nil then supplied:Destroy()end
+                preview.new=wrapper
+                preview.TryFindById=findWrapper
+                restorePreviewRenderer=function()
+                    if preview.new==wrapper then preview.new=original end
+                    if preview.TryFindById==findWrapper then preview.TryFindById=originalFind end
                 end
-                local result=table.pack(NativeShop.present(original,config,...))
-                local model=config and config.Instance
-                if typeof(model)=="Instance"and model:GetAttribute("BloxCatalogOwned")and model:IsDescendantOf(workspace)then
-                    self.lastPreviewInstance=model
-                    if stateSource or staged then NativeGacha.restorePreviewEffects(model,stateSource or staged)end
-                    previewMotion=Equipment.fruitMotion(model,function()end)
-                    previewDestroyed=model.Destroying:Connect(clearPreviewMotion)
-                    previewMotion:setActive(true)
-                end
-                return table.unpack(result,1,result.n)
-            end
-            local findWrapper=function(holder,id)
-                local item=Catalog.byId[tostring(id)]
-                if item and not NativeGacha.shouldPreview(item)then return nil end
-                return originalFind(holder,id)
-            end
-            preview.new=wrapper
-            preview.TryFindById=findWrapper
-            restorePreviewRenderer=function()
-                if preview.new==wrapper then preview.new=original end
-                if preview.TryFindById==findWrapper then preview.TryFindById=originalFind end
-            end
-            self.spinnerClose=spinner.OnClose(function()
-                clearSpinnerOwner();clearPreviews()
-                task.defer(function()
-                    if not session.committed or session.notified or not available()then return end
-                    session.notified=true
-                    self.lastSummary=NativeGacha.summary(grants)
-                    NativeShop.notify("Congratulations! You unboxed...")
-                    for _,row in ipairs(self.lastSummary)do NativeShop.notify("&lt;Color=Green&gt;&lt;"..row.name.."&gt;&lt;Color=/&gt; &lt;Color=White&gt;("..row.count.."x)&lt;Color=/&gt;")end
-                    onChange("Roll rewards received: "..#grants.." item(s).")
+                self.spinnerClose=spinner.OnClose(function()
+                    clearSpinnerOwner();clearPreviews()
+                    task.defer(function()
+                        if not session.committed or session.notified or not available()then return end
+                        session.notified=true
+                        self.lastSummary=NativeGacha.summary(session.grants)
+                        NativeShop.notify("Congratulations! You unboxed...")
+                        for _,row in ipairs(self.lastSummary)do NativeShop.notify("&lt;Color=Green&gt;&lt;"..row.name.."&gt;&lt;Color=/&gt; &lt;Color=White&gt;("..row.count.."x)&lt;Color=/&gt;")end
+                        onChange("Roll rewards received: "..#session.grants.." item(s).")
+                    end)
                 end)
-            end)
+            end
             local character=game:GetService("Players").LocalPlayer.Character
             local tool=character and character:FindFirstChildOfClass("Tool")
             if tool and tool:GetAttribute("BloxCatalogOwned")then character.Humanoid:UnequipTools()end
+            presentationTouched=true
             NativeGacha.present(spinner,winners,pool,"PremiumChromaticWinterGacha26")
             assert(spinner:IsOpen(),"Native Spinner could not open.")
+            if gift then
+                local root=playerGui:FindFirstChild("GiftClaimRoot")
+                local reward=playerGui:FindFirstChild("SpinnerWindow")
+                if root and reward and root:IsA("ScreenGui")and reward:IsA("ScreenGui")then
+                    local layer=self.giftLayer
+                    if not layer then layer={root=root,original=root.DisplayOrder};self.giftLayer=layer end
+                    layer.applied=math.max(layer.original,reward.DisplayOrder+1);root.DisplayOrder=layer.applied
+                end
+            end
             local added,message=NativeGacha.award(state,grants);assert(added,message)
             state.rollProgress=nextProgress;self.lastBonusAwards=bonusAwards
             self.lastAwards=awards
             session.committed=true
+            committed=true
+            for _,id in ipairs(grants)do table.insert(session.grants,id)end
             if gift then self.giftProgress=true end
             if onCommit then onCommit()end
             local names={};for _,id in ipairs(bonusAwards)do table.insert(names,Catalog.byId[id].name)end
@@ -27355,13 +27378,13 @@ function NativeGacha.new(playerGui,state,onChange,enabled,sourceFor,mountChoice)
             playerGui:SetAttribute("BloxCatalogLastRollCount",quantity)
         end,debug.traceback)
         self.preparing=false
-        if not ok and self.ownsSpinner then
+        if not ok and session and self.ownsSpinner and self.spinSession==session and(not append or presentationTouched)then
             local loaded,spinner=pcall(require,rs.Controllers.UI.Spinner)
             if loaded then pcall(spinner.Close,spinner)end
             clearSpinnerOwner()
         end
-        if not ok then clearPreviews()end
-        return ok or session.committed,not ok and tostring(err)or nil
+        if not ok and(not append or self.spinSession~=session)then clearPreviews()end
+        return ok or committed==true,not ok and tostring(err)or nil
     end
     function self:checkout(quantity,price,item)
         if not active()then return false,"Apply visual balance first."end
@@ -38248,9 +38271,10 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.118", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.118");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.119", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.119");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
+    gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("EnabledHideOtherChat",flags["Hide Other Chat"])
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
@@ -38495,11 +38519,11 @@ function UI.start()
         end,guid=function()return game.HttpService:GenerateGUID(false)end,now=os.time,
         onChange=function(message)balanceChanged(message,nil,true)end,spin=function(quantity,commit)
             local controller=require(game.ReplicatedStorage.Controllers.UI.GiftClaimWindow)
-            local wasOpen=controller:IsOpen()
-            if wasOpen then NativeShop.present(controller.Close,controller)end
-            local ok,why=rolls:spinGift(quantity,commit)
-            if not ok and wasOpen then openReceivedGifts()end
-            return ok,why
+            if not controller:IsOpen()then
+                if giftHistory then giftHistory:refresh()end
+                NativeShop.present(controller.Open,controller)
+            end
+            return rolls:spinGift(quantity,commit)
         end})
     for _,row in ipairs(state.receivedGifts)do if row.claimedAt then rolls.giftProgress=true;break end end
     giftHistory=NativeShop.history(playerGui,state,balanceChanged,function()return true end,received)
