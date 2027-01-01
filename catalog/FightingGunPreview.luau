@@ -326,6 +326,124 @@ end
 
 local gunGrip=CFrame.new(-1.5285577774,-.8353595734,-.2120666504,-.1632519513,-.9730014801,.1631472558,.9860206246,-.1553221792,.0603208244,-.033351928,.1707140505,.9847560525)
 local gunBack=CFrame.new(-.2449951172,.1090087891,.6269989014,-.7071342468,-.7070792913,0,-.7070792913,.7071342468,0,0,0,-1)
+-- Captured from the currently owned TAP/Z/X Shared modules; presentation only.
+Combat.guitarConfig=table.freeze({speed=300,lifetime=3,spawnOffset=Vector3.new(0,0,-5),charge=.1,impactDelay=.15,radialTail=.05,
+    zRange=1000,zDiameter=24,zExtend=1,zDissipate=2,zEndLag=.25,xCharge=.7,xAnimationDelay=1,xDuration=5,xEndLag=.4,xGroundDistance=40})
+function Combat.guitarDefinition(native)
+    local definition=type(native)=='table'and table.clone(native)or {WeaponType='Gun'}
+    definition.Moveset=type(definition.Moveset)=='table'and table.clone(definition.Moveset)or {}
+    for name,id in pairs({OffensiveIdle='130371931911016',Shoot='80658570637808'})do
+        local value=definition.Moveset[name]
+        local clip=type(value)=='table'and type(value.AnimationId)=='string'and value.AnimationId:match('^%s*(.-)%s*$')
+        local valid=clip and(clip:match('^rbxassetid://%d+$')or clip:match('^%d+$'))
+        local copy=type(value)=='table'and table.clone(value)or {}
+        copy.AnimationId=valid and(clip:match('^%d+$')and 'rbxassetid://'..clip or clip)or 'rbxassetid://'..id
+        definition.Moveset[name]=copy
+    end
+    return definition
+end
+local function guitarCurrent(actor,request)
+    return not actor.closed and actor.epoch==request.epoch and actor.tool==request.tool
+        and request.tool and request.tool.Parent==request.character
+end
+local function guitarPlay(actor,name,looped)
+    local track=actor:playVisual(name,looped);track.Priority=Enum.AnimationPriority.Action4
+    return track
+end
+function Combat.guitarShot(actor,request,root,goal,player,api)
+    local config=Combat.guitarConfig
+    if not guitarCurrent(actor,request)then return false end
+    local delta=goal-root.Position
+    local direction=delta.Magnitude>.001 and delta.Unit or root.CFrame.LookVector
+    local origin=root.Position
+    local spawn=origin+direction*(-config.spawnOffset.Z)
+    local projectile=Instance.new('Part');projectile.Name='BloxCatalogGuitarProjectile'
+    projectile.Size=Vector3.one;projectile.Transparency=1;projectile.Anchored=true
+    projectile.CanCollide=false;projectile.CanTouch=false;projectile.CanQuery=false
+    projectile:SetAttribute('BloxCatalogOwned',true)
+    projectile.CFrame=CFrame.lookAt(spawn,spawn+direction);projectile.Parent=api.projectileParent or workspace.CurrentCamera
+    actor.proxies[projectile]=true
+    local function destroy()
+        actor.proxies[projectile]=nil;projectile:Destroy()
+    end
+    local ok,why=pcall(api.effect,'SoulGuitar.LeftClick',{player=player,projectilePart=projectile})
+    if not ok then destroy();error(why)end
+    if not guitarCurrent(actor,request)then destroy();return false end
+    -- The effect has now installed its Fired listener, including a yielding first require.
+    actor:deferVisual(config.charge,function()
+        if not guitarCurrent(actor,request)or not projectile.Parent then destroy();return end
+        projectile:SetAttribute('Fired',true)
+        actor:workVisual(function()
+            local elapsed,position=0,spawn
+            local hit=api.raycast(origin,spawn-origin)
+            while not hit and elapsed<config.lifetime and guitarCurrent(actor,request)and projectile.Parent do
+                local dt=math.min(api.waitStep(),config.lifetime-elapsed)
+                if not guitarCurrent(actor,request)or not projectile.Parent then destroy();return end
+                local step=direction*config.speed*dt
+                hit=api.raycast(position,step)
+                position=hit and hit.Position or position+step
+                projectile.CFrame=CFrame.lookAt(position,position+direction);elapsed+=dt
+            end
+            if not guitarCurrent(actor,request)or not projectile.Parent then destroy();return end
+            if hit then
+                projectile.CFrame=CFrame.lookAt(hit.Position,hit.Position+direction)
+                local emitted,message=pcall(api.effect,'SoulGuitar.LeftClickImpact',{player=player,hitPos=hit.Position})
+                if not emitted then destroy();error(message)end
+                actor:deferVisual(config.impactDelay,destroy)
+            else destroy()end
+        end)
+    end)
+    return projectile
+end
+function Combat.guitarSkill(actor,request,root,player,api)
+    local config=Combat.guitarConfig;local key=request.key
+    if not guitarCurrent(actor,request)then return false end
+    local function current()return guitarCurrent(actor,request)and actor.guitarRequest==request end
+    local function release()
+        if not current()or request.released then return end
+        request.released=true
+        local now=(api.clock or os.clock)()
+        if key=='Z'then
+            actor.busyUntil=now+config.zExtend+config.zDissipate+config.zEndLag;actor.activeUntil=actor.busyUntil+.2
+            guitarPlay(actor,'GuitarZFire')
+            local delta=actor.aimGoal-root.Position
+            local direction=delta.Magnitude>.001 and delta.Unit or root.CFrame.LookVector
+            api.effect('SoulGuitar.Z',{player=player,origin=root.Position,goalPos=root.Position+direction*config.zRange,
+                beamDissipateAfter=config.zDissipate,beamExtendsForTime=config.zExtend,beamDiameter=config.zDiameter})
+        else
+            actor.busyUntil=now+config.xDuration+config.xEndLag;actor.activeUntil=actor.busyUntil+.2
+            -- El Diablo is centered on the caster's ground, not the mouse cursor.
+            local hit=api.raycast(root.Position,Vector3.new(0,-config.xGroundDistance,0))
+            local origin=hit and hit.Position or root.Position
+            api.effect('SoulGuitar.XBeam',{player=player,origin=origin,lastsFor=config.xDuration})
+        end
+        actor.activeUntil=actor.busyUntil+.2
+    end
+    local ok,why=xpcall(function()
+        guitarPlay(actor,'Guitar'..key..'Charge',true)
+        if key=='X'then
+            api.effect('SoulGuitar.XChargeUp',{player=player,origin=root.Position,hrp=root,chargeUpFor=config.xCharge})
+            if not current()then return end
+        end
+        actor:chargeVisual(key,key=='Z'and request.held,key=='X'and config.xCharge or 0,release)
+        request.ready=true
+        if key=='X'then
+            -- InputEnd never shortens X. Force the native fixed windup even while X is held.
+            actor:deferVisual(config.xCharge,function()if current()then api.release('X')end end)
+            actor:deferVisual(config.xAnimationDelay,function()if current()then guitarPlay(actor,'GuitarXFire')end end)
+        elseif request.ended or request.held and actor.inputHeld.Z~=true then
+            actor:workVisual(function()if current()then actor:releaseCharge('Z')end end)
+        end
+    end,debug.traceback)
+    if not ok then
+        if current()then
+            actor.charge=nil;actor.guitarRequest=nil;actor.busyUntil=0;actor.activeUntil=0
+            actor.cooldowns[key]=(api.clock or os.clock)()+(actor.durations[key]or 0)
+        end
+        error(why)
+    end
+    return true
+end
 function Combat.guitarModel(source)
     local weapon=Sword.model(source)
     for _,node in ipairs(weapon.model:GetDescendants())do
@@ -347,9 +465,15 @@ function Combat.guitarFrame(body,motor)
     return body.CFrame*motor.C0*motor.Transform*motor.C1:Inverse()
 end
 function Combat.guitarReload(container,tool,controller,duration)
+    if type(controller)=='table'and type(controller.set)=='function'and type(controller.read)=='function'then
+        -- Modern ToolBackpack renders its own native two-gradient radial from this shared state.
+        -- Owned-reference hotbar sweep lasts 1.55s for a 1.5s shot lock.
+        task.defer(function()if tool.Parent then controller.set(tool.Name,1,duration+Combat.guitarConfig.radialTail)end end)
+        return true
+    end
     if not container then return false end
     for _,slot in ipairs(container:GetChildren())do
-        if slot:GetAttribute("ItemName")==tool.Name then
+        if slot:GetAttribute("ItemName")==tool.Name or slot.Name=='Slot_'..tool.Name then
             task.defer(function()
                 if slot.Parent then
                     if type(controller.PlayCooldownAnimation)=="function"then controller:PlayCooldownAnimation(slot,tool.Name,"n/a",duration)
@@ -468,6 +592,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         self.sanguineRequest=nil
         self.sanguineCFrameRoot=nil
         if a then Combat.stopSanguine(a)end
+        if a then a.guitarRequest=nil end
         if a then a.sanguineAim=nil;a.sanguineDirection=nil end
         if self.motion then self.motion:close();self.motion=nil end
         if self.sanguineHold then self.sanguineHold:close();self.sanguineHold=nil end
@@ -527,6 +652,18 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         end)
         if cast and thread then cast.workers[thread]=true end
     end
+    local guitarApi={effect=function(path,payload)return driver:effect(path,payload)end,
+        waitStep=function()return run.Heartbeat:Wait()end,
+        release=function(key)return baseRelease(actor,key)end,
+        raycast=function(origin,delta)
+            local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+            local ignore={}
+            for _,node in pairs({player.Character,actor.render,actor.renderSource,workspace.CurrentCamera,workspace:FindFirstChild('_WorldOrigin')})do
+                if typeof(node)=='Instance'then table.insert(ignore,node)end
+            end
+            params.FilterDescendantsInstances=ignore
+            return workspace:Raycast(origin,delta,params)
+        end}
     local function gunSource()
         if not retained then retained=archive:loadAll()end
         local cache=player.PlayerGui:FindFirstChild("WeaponAssetCache")
@@ -626,6 +763,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         end
     end
     function actor:releaseCharge(key)
+        local guitar=driver.gun and self.guitarRequest
+        if guitar and guitar.key==key then
+            if not guitar.ready then guitar.ended=true;return true end
+            if key=='X'then return false end -- X's fixed windup releases through guitarApi.
+        end
         local request=driver.sanguine and driver.sanguineRequest
         if request and request.key==key and not request.ready then
             -- InputEnd can precede the deferred cast worker (or a yielding first-time FX require).
@@ -642,6 +784,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         driver.keys.C=not driver.gun
         local definitions=require(storage.Modules.WeaponData)
         driver.definition=definitions[driver.gun and "SkullGuitar"or driver.sanguine and "sanguineart"or "godhuman"]
+        if driver.gun then driver.definition=Combat.guitarDefinition(driver.definition)end
         if driver.sanguine then driver.definition=Combat.sanguineDefinition(driver.definition)end
         driver.gunNames={}
         for name,definition in pairs(definitions)do if type(name)=="string"and type(definition)=="table"and definition.WeaponType=="Gun"then driver.gunNames[name:gsub("%s",""):lower()]=true end end
@@ -674,6 +817,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if now<(self.busyUntil or 0)or now<(self.cooldowns[key]or 0)then return false end
         if driver.sanguine then Combat.stopSanguine(self)end
         local request
+        if driver.gun then
+            request={key=key,ready=key=='M1',held=held and self.inputHeld[key]==true,
+                epoch=self.epoch,tool=self.tool,character=player.Character}
+            if key~='M1'then self.guitarRequest=request end
+        end
         if driver.sanguine then
             request={key=key,ready=key=="M1",held=held and self.inputHeld[key]==true}
             driver.sanguineRequest=request
@@ -684,10 +832,12 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         self.busyUntil=now+(key=="M1"and .3 or .7);self.activeUntil=now+1
         local epoch,tool=self.epoch,self.tool
         self:workVisual(function()
+            if driver.gun and(not guitarCurrent(self,request)or key~='M1'and self.guitarRequest~=request)then return end
             if driver.sanguine and (self.epoch~=epoch or self.tool~=tool or tool.Parent~=player.Character
                 or driver.sanguineRequest~=request)then return end
             local model,root=self:visual()
-            self.aimRange=driver.gun and 400 or driver.sanguine and 120 or 60;self.aimPlanar=not driver.sanguine and key~="X"
+            self.aimRange=driver.gun and(key=='M1'and Combat.guitarConfig.speed*Combat.guitarConfig.lifetime or Combat.guitarConfig.zRange)or driver.sanguine and 120 or 60
+            self.aimPlanar=not driver.gun and not driver.sanguine and key~='X'
             local goal=self:aimAt(player:GetMouse().Hit.Position,self.aimRange,self.aimPlanar)
             local humanoid=player.Character.Humanoid
             if driver.sanguine and not driver.sanguineReady then
@@ -703,20 +853,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     local mobile=ui:FindFirstChild("MobileUIController")
                     local hud=ui:FindFirstChild("HUD")
                     local reload=mobile or hud and hud:FindFirstChild("ContextButtons")
+                    local modern=storage.Controllers:FindFirstChild('ToolBackpack')
+                    modern=modern and modern:FindFirstChild('Cooldowns')
+                    if modern then reload=modern end
                     if reload then Combat.guitarReload(hotbar and hotbar:FindFirstChild("Container"),self.tool,require(reload),cooldown)end
-                    local projectile=Instance.new("Part");projectile.Name="BloxCatalogGuitarProjectile"
-                    projectile.Size=Vector3.one;projectile.Transparency=1;projectile.Anchored=true
-                    projectile.CanCollide=false;projectile.CanTouch=false;projectile.CanQuery=false
-                    projectile.CFrame=CFrame.lookAt(root.Position,goal);projectile.Parent=workspace.CurrentCamera
-                    self.proxies[projectile]=true
-                    emit("SoulGuitar.LeftClick",{player=player,projectilePart=projectile})
-                    self:deferVisual(.03,function()if projectile.Parent then projectile:SetAttribute("Fired",true)end end)
-                    local duration=math.max(.05,(goal-root.Position).Magnitude/180)
-                    game.TweenService:Create(projectile,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=projectile.CFrame.Rotation+goal}):Play()
-                    self:deferVisual(duration,function()
-                        emit("SoulGuitar.LeftClickImpact",{player=player,hitPos=goal})
-                        projectile:Destroy();self.proxies[projectile]=nil
-                    end)
+                    Combat.guitarShot(self,request,root,goal,player,guitarApi)
                 elseif driver.sanguine then
                     Combat.sanguineM1(self,driver.definition,player.Character,
                         require(storage.Modules.FruitM1Speed).getWeaponCooldownScale(player.Character,"Melee"),emit,now)
@@ -735,14 +876,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     require(storage.Util.CameraShaker):Shake(require(storage.Util.CameraShaker.Main).Presets.CombatBump)
                 end
             elseif driver.gun then
-                self:playVisual("Guitar"..key.."Charge",true)
-                if key=="X"then emit("SoulGuitar.XChargeUp",{player=player,origin=root.Position,hrp=root,chargeUpFor=1})end
-                self:chargeVisual(key,held,key=="X"and 1 or .25,function()
-                    self:playVisual("Guitar"..key.."Fire")
-                    if key=="Z"then
-                        emit("SoulGuitar.Z",{player=player,origin=root.Position,goalPos=self.aimGoal,beamDissipateAfter=.5,beamExtendsForTime=.35,beamDiameter=8})
-                    else emit("SoulGuitar.XBeam",{player=player,origin=self.aimGoal,lastsFor=2})end
-                end)
+                Combat.guitarSkill(self,request,root,player,guitarApi)
             elseif driver.sanguine then
                 if driver.sanguineHold then driver.sanguineHold:close()end
                 local movement=Combat.sanguineHold(player.Character,key,driver.sanguineBodyMover or require(storage.Util.BodyMover))

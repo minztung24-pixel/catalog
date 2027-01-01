@@ -1,0 +1,73 @@
+{
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "revision": "native-m1-z-x-radial",
+    "suites": [
+      {
+        "ok": true,
+        "name": "SkullGuitarCombat",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "FightingGunPreview",
+        "result": true
+      },
+      {
+        "ok": true,
+        "name": "GuitarMotion",
+        "result": true
+      }
+    ]
+  },
+  "native": {
+    "ok": true,
+    "localOnly": true,
+    "originalToolRestored": true,
+    "fastZ": true,
+    "fired": true,
+    "fixedX": true,
+    "independentRig": true,
+    "noRemoteInstances": true,
+    "projectiles": 1,
+    "stages": [
+      {
+        "path": "SoulGuitar.LeftClick"
+      },
+      {
+        "path": "SoulGuitar.LeftClickImpact"
+      },
+      {
+        "path": "SoulGuitar.Z",
+        "diameter": 24
+      },
+      {
+        "path": "SoulGuitar.XChargeUp",
+        "charge": 0.7
+      },
+      {
+        "path": "SoulGuitar.XBeam",
+        "lastsFor": 5
+      }
+    ],
+    "xWindupSeconds": 0.714
+  },
+  "radial": {
+    "ok": true,
+    "radialRotated": true,
+    "originalToolRestored": true,
+    "repeatBlocked": true,
+    "radialExpired": true,
+    "nativeSweepSeconds": 1.55,
+    "fired": true,
+    "shotLockSeconds": 1.5,
+    "localOnly": true,
+    "radialVisible": true
+  },
+  "version": "12.120",
+  "publicationRequested": true
+}
