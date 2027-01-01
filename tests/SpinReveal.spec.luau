@@ -4,11 +4,12 @@ return function(Gacha)
         assert(Gacha.shouldPreview({rarity=rarity,category="Fruit Skins",isPhysicalFruit=true}))
     end
     assert(not Gacha.shouldPreview({rarity="Mythical",category="Fruit Skins",isPhysicalFruit=false}))
-    for _,id in ipairs({'495','1743'})do
+    for _,id in ipairs({'495'})do
         local item={id=id,category='Fruit Skins',isPhysicalFruit=true}
         assert(Gacha.suppressRewardPreview(item)and not Gacha.shouldPreview(item),'Do not display an unverified Requiem/Snow Leopard reward model')
         assert(Gacha.validate({{id=id,weight=100}}),'Suppression must not remove the item from the roll pool')
     end
+    assert(Gacha.shouldPreview({id='1743',category='Fruit Skins',isPhysicalFruit=true}),'The corrected Snow Leopard reward must be enabled')
     local rows=Gacha.summary({"1746","495","1746","1771"})
     assert(#rows==3 and rows[1].count==2 and rows[2].count==1 and rows[3].id=="1771")
     assert(#Gacha.summary({})==0)

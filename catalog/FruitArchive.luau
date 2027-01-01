@@ -12,12 +12,35 @@ local function validEntry(id,entry)
         and type(entry.file)=="string"and entry.file:match("^blox%-catalog%-captured%-fruit%-"..id.."%-%x+%.rbxm$")
         and entry.metadata==entry.file:gsub("%.rbxm$",".json")
 end
+-- A visual-content key excludes world poses and animated Transform values.
+-- It is only a cache key, not a security or authenticity check.
+function FruitArchive.captureKey(source)
+    local rows={}
+    for _,node in ipairs(source:GetDescendants())do
+        local row={node.ClassName,node.Name,node.Parent.Name}
+        if node:IsA("BasePart")then
+            table.insert(row,tostring(node.Size));table.insert(row,tostring(node.Color));table.insert(row,node.Transparency)
+        end
+        if node:IsA("MeshPart")then table.insert(row,tostring(node.MeshContent));table.insert(row,tostring(node.TextureContent))
+        elseif node:IsA("SurfaceAppearance")then
+            table.insert(row,tostring(node.ColorMapContent));table.insert(row,tostring(node.NormalMapContent))
+        elseif node:IsA("SpecialMesh")then
+            table.insert(row,node.MeshId);table.insert(row,node.TextureId);table.insert(row,tostring(node.Scale))
+        elseif node:IsA("Bone")then table.insert(row,tostring(node.CFrame))
+        elseif node:IsA("JointInstance")then table.insert(row,tostring(node.C0));table.insert(row,tostring(node.C1))
+        end
+        table.insert(rows,row)
+    end
+    local bytes=Http:JSONEncode(rows);local hash=5381
+    for i=1,#bytes do hash=(hash*33+string.byte(bytes,i))%4294967296 end
+    return string.format("%08x:%d",hash,#bytes)
+end
 function FruitArchive.new(ops,onResult)
     ops=ops or {exists=isfile,read=readfile,write=writefile,uri=getcustomasset,
         fetch=function(path,revision)return game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/assets/fruits/"..path.."?v="..tostring(revision or 113))end,
         objects=function(uri)return game:GetObjects(uri)end,
         export=typeof(saveinstance)=="function"and function(root,path)
-            saveinstance(root,{FileName=path})
+            saveinstance(root,{FileName=path,ShowStatus=false})
         end}
     local enabled=typeof(ops.exists)=="function"and typeof(ops.read)=="function"and typeof(ops.uri)=="function"and typeof(ops.objects)=="function"
     local archive={entries={},errors={},closed=false,pending={}}
@@ -115,6 +138,9 @@ function FruitArchive.new(ops,onResult)
         local ok,message=pcall(function()
             assert(source:IsA("Tool")and source:GetAttribute("BloxCatalogOwned")and tostring(source:GetAttribute("ItemId"))==item.id,"Export only a sanitized physical capture")
             assert(#source:GetDescendants()<=3000 and (source:FindFirstChildWhichIsA("MeshPart",true)or source:FindFirstChildWhichIsA("SpecialMesh",true)),"Capture has no mesh yet")
+            local key=FruitArchive.captureKey(source)
+            local previous=self.entries[item.id]
+            if previous and previous.captureKey==key and ops.exists(previous.file)and ops.exists(previous.metadata)then return end
             copy=source:Clone()
             local all={copy}
             for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
@@ -123,6 +149,8 @@ function FruitArchive.new(ops,onResult)
             end
             copy:SetAttribute("ItemId",tonumber(item.id));copy:SetAttribute("BloxCatalogOwned",true)
             local metadata=FruitVisuals.metadata(copy)
+            local bundle=PortableFruits[item.id]
+            if bundle and bundle.revision then metadata.visualRevision=bundle.revision end
             all={copy};for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
             for _,node in ipairs(all)do
                 for key in pairs(node:GetAttributes())do node:SetAttribute(key,nil)end
@@ -130,7 +158,7 @@ function FruitArchive.new(ops,onResult)
             FruitVisuals.restore(copy,metadata,item.id)
             local json=Http:JSONEncode(metadata);assert(#json<=2*1024*1024,"Capture metadata too large")
             local file="blox-catalog-captured-fruit-"..item.id.."-"..Http:GenerateGUID(false):gsub("-","")..".rbxm"
-            local entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
+            local entry={file=file,metadata=file:gsub("%.rbxm$",".json"),captureKey=key}
             assert(not ops.exists(entry.file)and not ops.exists(entry.metadata),"Capture already exists")
             ops.export(copy,entry.file)
             local deadline=os.clock()+10
@@ -156,6 +184,8 @@ function FruitArchive.new(ops,onResult)
     end
     function archive:enqueue(item,source)
         if self.closed or not enabled or typeof(ops.export)~="function"then return end
+        local saved=self.entries[item.id]
+        if saved and saved.captureKey==FruitArchive.captureKey(source)and ops.exists(saved.file)and ops.exists(saved.metadata)then return end
         local previous=self.pending[item.id]
         if previous then previous:Destroy()end
         self.pending[item.id]=source:Clone()

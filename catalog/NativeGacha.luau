@@ -5,7 +5,7 @@ local NativeShop = require(script.Parent.NativeShop)
 local Equipment = require(script.Parent.Equipment)
 local NativeGacha={}
 function NativeGacha.suppressRewardPreview(item)
-    return type(item)=="table"and (item.id=="495"or item.id=="1743")
+    return type(item)=="table"and item.id=="495"
 end
 function NativeGacha.shouldPreview(item)
     return type(item)=="table"and item.category=="Fruit Skins"and item.isPhysicalFruit==true and not NativeGacha.suppressRewardPreview(item)
