@@ -216,7 +216,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         local order=({avatar=0,effects=1,clone=2,states=3,chat=4})[id]
         tab.Position=UDim2.fromOffset(10+order*69,8);tab.Size=UDim2.fromOffset(64,31)
     end
-    local page=Instance.new((id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="avatar"or id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -224,10 +224,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
-    elseif id=="clone"or id=="states"or id=="chat" then
+    elseif id=="avatar"or id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 696 or id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 790 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -350,6 +350,7 @@ makeText(avatarPage,"Đọc lại các mẫu vũ khí và hiệu ứng đã tả
 for _,node in ipairs(avatarPage:GetChildren())do
     if node:IsA("GuiObject")and node.Position.Y.Offset>=262 then node.Visible=false end
 end
+if options.renderFarm then options.renderFarm(avatarPage)end
 section(effectsPage,"GÓI CHUYỂN ĐỘNG",0)
 local communityCard=surface(effectsPage,28,86)
 makeText(communityCard,"COMMUNITY",12,9,310,21,12,theme.text)

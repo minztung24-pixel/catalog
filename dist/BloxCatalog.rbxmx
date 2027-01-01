@@ -35277,6 +35277,542 @@ function States.new(player)
     return self
 end
 return States
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">FarmMastery</string><ProtectedString name="Source">local NativeCombatData = require(script.Parent.NativeCombatData)
+local Farm={};Farm.__index=Farm
+Farm.keys={"M1","Z","X","C","V","F"}
+local categories={Melee="Skills",["Blox Fruit"]="Permanent",Sword="Swords",Gun="Guns"}
+local function nativeKey(key)return key=="M1"and "TAP"or key end
+local function scalar(tool,name)
+    local value=tool:FindFirstChild(name)
+    return value and value:IsA("ValueBase")and tonumber(value.Value)or tonumber(tool:GetAttribute(name))
+end
+function Farm.isReal(tool)
+    return tool:IsA("Tool")and categories[tool.ToolTip]~=nil
+        and not tool:GetAttribute("BloxCatalogOwned")and not tool:GetAttribute("ClientCatalogOwned")
+        and not tool:GetAttribute("BloxCatalogVisualWeapon")and not tool:GetAttribute("BloxCatalogAbility")
+end
+function Farm.pick(rows,current,preferBoss,now,ignored)
+    local best,retained
+    for _,row in ipairs(rows)do
+        if row.health&gt;0 and not(ignored[row.model]and ignored[row.model]&gt;now)then
+            if row.model==current then retained=row end
+            if not best or preferBoss and row.boss and not best.boss
+                or (not preferBoss or row.boss==best.boss)and row.distance&lt;best.distance then best=row end
+        end
+    end
+    if retained and not(preferBoss and best and best.boss and not retained.boss)then return retained end
+    return best
+end
+function Farm.allowed(meta,key)
+    local k=nativeKey(key);local level=meta.combat.Lvl[k]
+    if key=="M1"and meta.kind~="Blox Fruit"then level=level or 1 end
+    return type(level)=="number"and meta.mastery&gt;=level,level
+end
+function Farm.cooldown(meta,key)
+    local k=nativeKey(key);local base=tonumber(meta.combat.Cooldown[k])or 0
+    if key=="M1"then
+        return math.max(base,meta.tapCooldown or(meta.kind=="Gun"and 1.5 or .45))+.08
+    end
+    -- Continuous skills are tapped, never held indefinitely. The native controller
+    -- still owns cooldown/energy validation; this is only a conservative scheduler.
+    return math.max(base,.8)+.35
+end
+function Farm.new(adapter)
+    return setmetatable({adapter=adapter,enabled=false,verified=false,skills={},preferences={},
+        ignored=setmetatable({},{__mode="k"}),last={},preferBoss=true,height=18,message="Chọn trang bị thật rồi bấm Xác minh.",
+        changed=function()end,nextScan=0,nextMetadata=0,nextAction=0,closed=false},Farm)
+end
+function Farm:notify(message)
+    if message then self.message=message end
+    self.changed(self)
+end
+function Farm:select(entry)
+    self:stop();self.selected=entry;self.verified=false;self.meta=nil;self.target=nil
+    self:notify(entry and "Đã chọn "..entry.name.." · cần xác minh."or "Chọn trang bị thật.")
+end
+function Farm:verify()
+    self:stop();self.verified=false
+    if not self.selected then self:notify("Chưa chọn trang bị.");return false end
+    local ok,meta=pcall(self.adapter.describe,self.adapter,self.selected)
+    if not ok then self:notify("Không xác minh được: "..tostring(meta));return false end
+    self.meta=meta;self.verified=true
+    local id=tostring(meta.id)
+    self.skills=self.preferences[id]or {M1=true,Z=true,X=true,C=true,V=false,F=false}
+    self.preferences[id]=self.skills
+    self:notify("Đã xác minh "..meta.name.." · Mastery "..meta.mastery)
+    return true
+end
+function Farm:toggleSkill(key)
+    if not table.find(Farm.keys,key)then return end
+    if self.meta and not Farm.allowed(self.meta,key)then return end
+    self.skills[key]=not self.skills[key]
+    if self.enabled then self.adapter:release()end
+    self:notify()
+end
+function Farm:start()
+    if self.closed or not self.verified or not self.meta then self:notify("Chọn và xác minh trang bị trước.");return false end
+    local any=false;for _,key in ipairs(Farm.keys)do if self.skills[key]and Farm.allowed(self.meta,key)then any=true end end
+    if not any then self:notify("Bật ít nhất một đòn đã mở khóa.");return false end
+    local ok,why=pcall(self.adapter.begin,self.adapter,self.meta)
+    if not ok then self:notify("Chưa bật farm: "..tostring(why));return false end
+    self.enabled=true;self.last={};self.nextScan=0;self.nextAction=0;self.target=nil
+    self:notify("Farm ON · đang tìm boss/quái đang sống.");return true
+end
+function Farm:stop()
+    self.enabled=false;self.target=nil
+    self.adapter:finish()
+    self:notify("Farm OFF · đã dừng bay và nhả phím.")
+end
+function Farm:update(now)
+    if self.closed or not self.enabled then return end
+    if not self.adapter:hasTool(self.meta)then
+        self:stop();self.verified=false;self:notify("Trang bị thật không còn trong túi. Chọn và xác minh lại.");return
+    end
+    if not self.adapter:alive()then
+        self:stop();self.verified=false;self:notify("Nhân vật đã chết. Xác minh rồi bật lại sau hồi sinh.");return
+    end
+    if now&gt;=self.nextMetadata then
+        self.nextMetadata=now+1
+        local ok,meta=pcall(self.adapter.describe,self.adapter,self.selected)
+        if ok then self.meta=meta end
+    end
+    if now&gt;=self.nextScan then
+        self.nextScan=now+.35
+        local row=Farm.pick(self.adapter:enemies(),self.target and self.target.model,self.preferBoss,now,self.ignored)
+        if not row or not self.target or row.model~=self.target.model then
+            self.adapter:release();self.target=row;self.damageAt=now;self.travelAt=now;self.health=row and row.health
+        else self.target=row end
+        if row then
+            if row.health&lt;(self.health or row.health)then self.damageAt=now;self.health=row.health end
+            self:notify((row.boss and "Boss: "or "Quái: ")..row.name.." · HP "..math.ceil(row.health).."/"..math.ceil(row.maxHealth))
+        else self:notify("Đang tìm boss/quái · chờ xuất hiện trong server.")end
+    end
+    if not self.target then self.adapter:patrol(now,self.preferBoss);return end
+    if self.adapter:blocked()then self.adapter:release();self.adapter:hold();self:notify("Tạm dừng đánh khi nhập chữ hoặc mở menu.");return end
+    local ready=self.adapter:approach(self.target,self.meta,self.height)
+    if not ready then
+        self.damageAt=now
+        if now-(self.travelAt or now)&gt;60 then self.ignored[self.target.model]=now+45;self.target=nil;self.nextScan=0 end
+        return
+    end
+    self.travelAt=now
+    if now-(self.damageAt or now)&gt;18 then
+        self.ignored[self.target.model]=now+25;self.target=nil;self.nextScan=0
+        self.adapter:release();self:notify("Không nhận sát thương · chuyển mục tiêu khác.");return
+    end
+    if now&lt;self.nextAction then return end
+    self.adapter:equip(self.meta)
+    -- Skills rotate fairly; M1 fills the time between native skill cooldowns.
+    for offset=1,#Farm.keys do
+        local index=((self.cursor or 0)+offset-1)%#Farm.keys+1;local key=Farm.keys[index]
+        if self.skills[key]and Farm.allowed(self.meta,key)and now&gt;=(self.last[key]or 0)
+            and self.adapter:ready(self.meta,key)then
+            local sent=self.adapter:press(self.meta,key,self.target)
+            if sent then
+                self.last[key]=now+Farm.cooldown(self.meta,key);self.cursor=index
+                self.nextAction=now+(key=="M1"and .55 or 1.25)
+            end
+            return
+        end
+    end
+end
+function Farm:close()
+    if self.closed then return end;self:stop();self.closed=true
+    if self.connection then self.connection:Disconnect()end
+    self.changed=function()end
+end
+
+function Farm.runtime(player,options)
+    options=options or {}
+    local rs=game:GetService("ReplicatedStorage");local ws=game:GetService("Workspace")
+    local uis=game:GetService("UserInputService");local pg=player:WaitForChild("PlayerGui")
+    local a={player=player,held={},epoch=0,patrolVisited=setmetatable({},{__mode="k"})}
+    local function module(name)return require(rs:WaitForChild(name,3))end
+    local function containers()return {player.Character,player:FindFirstChildOfClass("Backpack"),pg:FindFirstChild("BloxCatalogAbilityStash")}end
+    local function root()local c=player.Character;return c and c:FindFirstChild("HumanoidRootPart"),c and c:FindFirstChildOfClass("Humanoid")end
+    function a:listTools()
+        local out={};local seen={}
+        for _,container in pairs(containers())do for _,tool in ipairs(container:GetChildren())do
+            if Farm.isReal(tool)and not seen[tool]then seen[tool]=true;table.insert(out,{tool=tool,name=tool.Name,kind=tool.ToolTip,id=tool:GetAttribute("ItemId")})end
+        end end
+        table.sort(out,function(x,y)return x.kind==y.kind and x.name&lt;y.name or x.kind&lt;y.kind end);return out
+    end
+    function a:hasTool(meta)
+        if not meta or not meta.tool or not meta.tool.Parent or not Farm.isReal(meta.tool)then return false end
+        for _,container in pairs(containers())do if meta.tool.Parent==container then return true end end;return false
+    end
+    function a:describe(entry)
+        assert(self:hasTool(entry),"Không tìm thấy trang bị thật")
+        self.config=self.config or module("ItemConfig");self.service=self.service or module("ItemReplicationService")
+        local id=tonumber(entry.tool:GetAttribute("ItemId"));local config=id and self.config.tryGet(id)
+        assert(config and config.Index.IdType=="Moveset","Đây không phải trang bị chiến đấu thật")
+        local name=config.Index.StorageKey;local combat=self.service:ReadItem(self.service.KEYS.COMBAT_DATA,id,nil)
+        local folders=pg:FindFirstChild("MovesetModules");local folder=folders and folders:FindFirstChild(name)
+        local aggregate=folder and folder:FindFirstChild("LegacyDataAggregate")
+        if not combat and aggregate then combat=require(aggregate)end
+        combat=combat or NativeCombatData[name]
+        assert(type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table","Chưa tải dữ liệu chiêu. Cầm trang bị một lần rồi xác minh lại.")
+        local mastery=self.service:ReadItem(self.service.KEYS.MASTERY,id,nil)or scalar(entry.tool,"Level")
+        assert(type(mastery)=="number"and mastery&gt;=1 and mastery&lt;=600,"Mastery thật chưa sẵn sàng")
+        return {id=id,tool=entry.tool,name=name,kind=entry.tool.ToolTip,mastery=mastery,combat=combat,tapCooldown=scalar(entry.tool,"Cooldown")}
+    end
+    function a:alive()local r,h=root();return r~=nil and h~=nil and h.Health&gt;0 end
+    function a:equip(meta)
+        local _,hum=root();if meta.tool.Parent~=player.Character and hum then hum:EquipTool(meta.tool)end
+    end
+    function a:begin(meta)
+        assert(self:alive(),"Chờ nhân vật hồi sinh")
+        self.input=self.input or uis:CreateVirtualInput()
+        assert(self.input,"Môi trường này chưa hỗ trợ điều khiển tự động")
+        if options.prepare then options.prepare(categories[meta.kind])end
+        assert(self:hasTool(meta),"Trang bị đã thay đổi sau khi gỡ preview")
+        self.originalTool=player.Character:FindFirstChildOfClass("Tool")
+        self.began=true;self.sessionGeneration=(self.sessionGeneration or 0)+1;self.farmTool=meta.tool
+        self:equip(meta);self.epoch+=1
+    end
+    function a:release()
+        self.epoch+=1
+        for key,position in pairs(self.held)do
+            pcall(function()
+                if key=="M1"then self.input:SendMouseButton(position,Enum.UserInputType.MouseButton1,false)
+                else self.input:SendKey(false,Enum.KeyCode[key])end
+            end)
+        end
+        self.held={}
+    end
+    function a:clearMotion()
+        if self.position then self.position:Destroy();self.position=nil end
+        if self.orientation then self.orientation:Destroy();self.orientation=nil end
+        if self.attachment then self.attachment:Destroy();self.attachment=nil end
+        local r,h=root();if h and self.savedHumanoid==h then h.AutoRotate=self.autoRotate end
+        if r and self.motionRoot==r then r.AssemblyLinearVelocity=Vector3.zero;r.AssemblyAngularVelocity=Vector3.zero end
+        self.motionRoot=nil;self.savedHumanoid=nil
+        self.recovery=nil;self.progressAt=nil;self.escapeUntil=nil
+    end
+    function a:finish()
+        self:release();self:clearMotion()
+        local camera=ws.CurrentCamera
+        if self.camera==camera and self.savedCameraType then camera.CameraType=self.savedCameraType end
+        self.camera=nil;self.savedCameraType=nil
+        if self.began and h then
+            local original=self.originalTool;local farmTool=self.farmTool;local character=player.Character
+            local generation=self.sessionGeneration
+            local function restore()
+                if self.sessionGeneration~=generation or player.Character~=character or h.Health&lt;=0 then return true end
+                local current=character:FindFirstChildOfClass("Tool")
+                if current and current~=farmTool and current~=original then return true end
+                if original and original.Parent and Farm.isReal(original)then
+                    if current==original then return true end;h:EquipTool(original)
+                else
+                    if not current then return true end;h:UnequipTools()
+                end
+                return false
+            end
+            if not restore()then task.spawn(function()
+                -- A native cast may defer an equip until its animation ends.
+                -- Releasing farm input never cancels or fabricates that cast.
+                for _=1,25 do task.wait(.1);if restore()then break end end
+            end)end
+        end
+        self.began=false;self.originalTool=nil;self.patrolPoint=nil
+    end
+    function a:enemies()
+        local r=root();local folder=ws:FindFirstChild("Enemies");local out={}
+        if not r or not folder then return out end
+        for _,model in ipairs(folder:GetChildren())do
+            local h=model:FindFirstChildOfClass("Humanoid");local part=model:FindFirstChild("HumanoidRootPart")
+            if h and part and h.Health&gt;0 and not game.Players:GetPlayerFromCharacter(model)
+                and not model:GetAttribute("BloxCatalogOwned")and not model:GetAttribute("BloxCatalogClone")then
+                table.insert(out,{model=model,root=part,health=h.Health,maxHealth=h.MaxHealth,name=model.Name,
+                    boss=model:GetAttribute("IsBoss")==true or model.Name:find("[Boss]",1,true)~=nil,
+                    distance=(r.Position-part.Position).Magnitude})
+            end
+        end;return out
+    end
+    function a:blocked()
+        if uis:GetFocusedTextBox()or game:GetService("GuiService").MenuIsOpen then return true end
+        local main=pg:FindFirstChild("Main")
+        for _,name in ipairs({"Dialogue","Shop","Inventory","Gifts"})do
+            local node=main and main:FindFirstChild(name)
+            if node and node:IsA("GuiObject")and node.Visible then return true end
+        end
+        return false
+    end
+    function a:hold()local r=root();if r and self.position then self.position.Position=r.Position end end
+    function a:recover()
+        local r=root();if not r or self.recovery then return end
+        local ground=ws:Raycast(r.Position,Vector3.new(0,-300,0),self.ray)
+        if not ground then return end
+        local origin=ws:FindFirstChild("_WorldOrigin");local spawns=origin and origin:FindFirstChild("EnemySpawns")
+        local nearest,distance
+        for _,point in ipairs(spawns and spawns:GetChildren()or {})do
+            if point:IsA("BasePart")and point:GetAttribute("Active")~=false and not point.Name:find("[Boss]",1,true)then
+                local d=(point.Position-ground.Position).Magnitude
+                if d&lt;2800 and(not distance or d&lt;distance)then nearest=point;distance=d end
+            end
+        end
+        if nearest then self.recovery={phase="land",ground=ground.Position+Vector3.new(0,3,0),destination=nearest.Position,started=os.clock()}end
+    end
+    function a:move(goal)
+        local r,h=root();if not r or not h then return false end
+        if self.motionRoot~=r then
+            self:clearMotion();self.motionRoot=r;self.savedHumanoid=h;self.autoRotate=h.AutoRotate;h.AutoRotate=false
+            local attachment=Instance.new("Attachment");attachment.Name="CatalogFarmAttachment";attachment.Parent=r;self.attachment=attachment
+            local position=Instance.new("AlignPosition");position.Name="CatalogFarmPosition"
+            position.Mode=Enum.PositionAlignmentMode.OneAttachment;position.Attachment0=attachment
+            position.MaxForce=math.max(50000,r.AssemblyMass*ws.Gravity*8);position.MaxVelocity=65
+            position.Responsiveness=15;position.ApplyAtCenterOfMass=true;position.Position=r.Position;position.Parent=r;self.position=position
+            local orientation=Instance.new("AlignOrientation");orientation.Name="CatalogFarmOrientation"
+            orientation.Mode=Enum.OrientationAlignmentMode.OneAttachment;orientation.Attachment0=attachment
+            orientation.MaxTorque=math.max(50000,r.AssemblyMass*5000);orientation.Responsiveness=15;orientation.Parent=r;self.orientation=orientation
+        end
+        self.ray=self.ray or RaycastParams.new();self.ray.ExcludeInstances={player.Character,ws:FindFirstChild("Enemies")}
+        self.ray.RespectCanCollide=true
+        local delta=goal-r.Position
+        local now=os.clock()
+        if not self.progressAt then self.progressAt=now;self.progressPosition=r.Position end
+        if now-self.progressAt&gt;2 then
+            if(self.progressPosition-r.Position).Magnitude&lt;2 and delta.Magnitude&gt;8 then
+                self.escapeUntil=now+3;self.escapeAngle=((self.escapeAngle or -45)+45)%360
+                self:recover()
+            end
+            self.progressAt=now;self.progressPosition=r.Position
+        end
+        local recovery=self.recovery
+        if recovery then
+            self.position.MaxVelocity=25
+            if now-recovery.started&gt;45 then self.recovery=nil
+            elseif recovery.phase=="land"then
+                goal=recovery.ground
+                if(r.Position-goal).Magnitude&lt;4 then
+                    recovery.phase="waiting"
+                    task.spawn(function()
+                        local path=game:GetService("PathfindingService"):CreatePath({AgentRadius=2,AgentHeight=5,AgentCanJump=true,WaypointSpacing=6})
+                        local ok=pcall(path.ComputeAsync,path,recovery.ground,recovery.destination)
+                        if ok and path.Status==Enum.PathStatus.Success then recovery.points=path:GetWaypoints();recovery.index=2;recovery.phase="walk"
+                        else recovery.phase="failed"end
+                        path:Destroy()
+                    end)
+                end
+            elseif recovery.phase=="walk"then
+                local point=recovery.points[recovery.index]
+                if not point or recovery.index&gt;3 and not ws:Raycast(r.Position,Vector3.new(0,90,0),self.ray)then
+                    self.recovery=nil
+                else
+                    goal=point.Position+Vector3.new(0,3,0)
+                    if point.Action==Enum.PathWaypointAction.Jump then goal+=Vector3.new(0,4,0)end
+                    if(r.Position-goal).Magnitude&lt;3 then recovery.index+=1 end
+                end
+            elseif recovery.phase=="failed"then self.recovery=nil
+            else goal=r.Position end
+        else self.position.MaxVelocity=65 end
+        delta=goal-r.Position
+        if not recovery and delta.Magnitude&gt;8 then
+            local size=Vector3.new(3,4,3)
+            local function clear(step)return not ws:Blockcast(CFrame.new(r.Position),size,step,self.ray)end
+            if self.escapeUntil and now&lt;self.escapeUntil then
+                local flat=Vector3.new(delta.X,0,delta.Z)
+                flat=flat.Magnitude&gt;.1 and flat.Unit or Vector3.zAxis
+                local step=CFrame.Angles(0,math.rad(self.escapeAngle or 0),0):VectorToWorldSpace(flat)*22
+                goal=r.Position+step;delta=step
+            end
+            if not clear(delta.Unit*math.min(delta.Magnitude,26))then
+                -- Exit roofs horizontally before climbing; climb over walls only
+                -- when the space above is clear. Never disable map collisions.
+                local flat=Vector3.new(delta.X,0,delta.Z)
+                flat=flat.Magnitude&gt;.1 and flat.Unit or r.CFrame.LookVector
+                local candidates={Vector3.new(0,24,0),flat*24}
+                for _,angle in ipairs({45,-45,90,-90,180})do
+                    table.insert(candidates,CFrame.Angles(0,math.rad(angle),0):VectorToWorldSpace(flat)*24)
+                end
+                local chosen
+                for _,step in ipairs(candidates)do if clear(step)then chosen=step;break end end
+                goal=r.Position+(chosen or Vector3.zero)
+            end
+        end
+        self.position.Position=goal
+        return not recovery and(r.Position-goal).Magnitude&lt;7
+    end
+    function a:approach(target,meta,height)
+        if not target.root.Parent or target.health&lt;=0 then return false end
+        local r=root();if not r then return false end
+        local melee=meta.kind=="Melee"or meta.kind=="Sword"
+        local above=melee and 5 or height
+        local horizontal=Vector3.new(r.Position.X-target.root.Position.X,0,r.Position.Z-target.root.Position.Z).Magnitude
+        local y=horizontal&gt;65 and math.max(r.Position.Y,target.root.Position.Y+above+38)or target.root.Position.Y+above
+        local goal=Vector3.new(target.root.Position.X,y,target.root.Position.Z)+(melee and Vector3.new(0,0,2)or Vector3.new(0,0,4))
+        local arrived=self:move(goal)
+        local flat=Vector3.new(target.root.Position.X,r.Position.Y,target.root.Position.Z)
+        if self.orientation and(flat-r.Position).Magnitude&gt;.1 then self.orientation.CFrame=CFrame.lookAt(r.Position,flat)end
+        if not arrived then self:release()end
+        return arrived and horizontal&lt;12
+    end
+    function a:patrol(now,preferBoss)
+        local r=root();if not r or self:blocked()then self:hold();return end
+        if not self.patrolPoint or not self.patrolPoint.Parent then
+            local origin=ws:FindFirstChild("_WorldOrigin");local spawns=origin and origin:FindFirstChild("EnemySpawns")
+            local best,bestScore
+            for _,point in ipairs(spawns and spawns:GetChildren()or {})do if point:IsA("BasePart")and point:GetAttribute("Active")~=false then
+                local age=self.patrolVisited[point]
+                if not age or now-age&gt;45 then
+                    local distance=(point.Position-r.Position).Magnitude
+                    local boss=point.Name:find("[Boss]",1,true)~=nil
+                    local score=distance-(preferBoss and boss and 10000 or 0)
+                    if not bestScore or score&lt;bestScore then best=point;bestScore=score end
+                end
+            end end
+            self.patrolPoint=best;self.patrolStarted=now
+            self.patrolTimeout=best and math.clamp((best.Position-r.Position).Magnitude/45+12,18,150)or 18
+            if best and not self.streaming then self.streaming=true;task.spawn(function()
+                pcall(player.RequestStreamAroundAsync,player,best.Position,3);self.streaming=false
+            end)end
+        end
+        local point=self.patrolPoint
+        if point then
+            local goal=point.Position+Vector3.new(0,24,0)
+            if self:move(goal)or now-(self.patrolStarted or now)&gt;(self.patrolTimeout or 18)then self.patrolVisited[point]=now;self.patrolPoint=nil end
+        else self:hold()end
+    end
+    function a:ready(meta,key)
+        local energy=player.Character and player.Character:FindFirstChild("Energy")
+        local cost=meta.combat.Cost and tonumber(meta.combat.Cost[nativeKey(key)])or 0
+        if energy and energy:IsA("ValueBase")and energy.Value&lt;cost then return false end
+        if self.held.M1 or next(self.held)then return false end
+        local holding=meta.tool:FindFirstChild("Holding");if holding and holding.Value then return false end
+        return true
+    end
+    function a:press(meta,key,target)
+        if not self:hasTool(meta)or meta.tool.Parent~=player.Character or self:blocked()then return false end
+        local camera=ws.CurrentCamera;if not camera then return false end
+        if self.camera~=camera then self.camera=camera;self.savedCameraType=camera.CameraType end
+        camera.CameraType=Enum.CameraType.Scriptable
+        local aim=target.root.Position;local r=root();if not r then return false end
+        local from=r.Position+Vector3.new(0,3,16)
+        camera.CFrame=CFrame.lookAt(from,aim)
+        local point,visible=camera:WorldToScreenPoint(aim);if not visible then return false end
+        local position=Vector2.new(point.X,point.Y)
+        for _,node in ipairs(pg:GetGuiObjectsAtPosition(position.X,position.Y))do if node.Active then return false end end
+        self.input:SendMousePosition(position)
+        self.held[key]=position
+        local ok,why=pcall(function()
+            if key=="M1"then self.input:SendMouseButton(position,Enum.UserInputType.MouseButton1,true)
+            else self.input:SendKey(true,Enum.KeyCode[key])end
+        end)
+        if not ok then self:release();error(why)end
+        local epoch=self.epoch
+        task.delay(key=="M1"and .1 or .25,function()if self.epoch==epoch then self:release()end end)
+        return true
+    end
+    local farm=Farm.new(a);local elapsed=0
+    farm.connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
+        elapsed+=dt;if elapsed&lt;.1 then return end;elapsed=0
+        local ok,why=xpcall(function()farm:update(os.clock())end,debug.traceback)
+        if not ok then farm:stop();farm:notify("Farm đã dừng: "..tostring(why))end
+    end)
+    return farm
+end
+return Farm
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">FarmMasteryView</string><ProtectedString name="Source">local FarmMastery = require(script.Parent.FarmMastery)
+local View={}
+function View.mount(parent,farm)
+    local root=Instance.new("Frame");root.Name="FarmMastery";root.BackgroundTransparency=1
+    root.Position=UDim2.fromOffset(0,254);root.Size=UDim2.fromOffset(340,516);root.ZIndex=24;root.Parent=parent
+    local purple=Color3.fromRGB(121,79,255);local card=Color3.fromRGB(38,40,55)
+    local muted=Color3.fromRGB(163,164,186);local green=Color3.fromRGB(36,164,116)
+    local function label(name,text,y,height)
+        local node=Instance.new("TextLabel");node.Name=name;node.Text=text;node.Font=Enum.Font.Gotham
+        node.TextSize=11;node.TextColor3=muted;node.TextWrapped=true;node.TextXAlignment=Enum.TextXAlignment.Left
+        node.BackgroundTransparency=1;node.Position=UDim2.fromOffset(0,y);node.Size=UDim2.fromOffset(336,height)
+        node.ZIndex=root.ZIndex+1;node.Parent=root;return node
+    end
+    local function button(name,text,x,y,width,action)
+        local node=Instance.new("TextButton");node.Name=name;node.Text=text;node.Font=Enum.Font.GothamSemibold
+        node.TextSize=12;node.TextColor3=Color3.fromRGB(244,244,255);node.BackgroundColor3=card
+        node.BorderSizePixel=0;node.Position=UDim2.fromOffset(x,y);node.Size=UDim2.fromOffset(width,34)
+        node.ZIndex=root.ZIndex+2;node.Parent=root
+        local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,7);corner.Parent=node
+        node.Activated:Connect(action);return node
+    end
+    label("Title","▏ FARM MASTERY",0,20).TextColor3=Color3.fromRGB(177,154,255)
+    label("Hint","Chọn trang bị thật · xác minh trước khi bật farm.",23,30)
+    local picker;local menu;local refresh;local showMenu
+    picker=button("FarmToolPicker","Chọn trang bị ▾",0,60,340,function()
+        if farm.enabled then farm:stop()end
+        showMenu(not menu.Visible)
+    end)
+    menu=Instance.new("ScrollingFrame");menu.Name="FarmToolOptions";menu.BackgroundColor3=Color3.fromRGB(27,28,42)
+    menu.Position=UDim2.fromOffset(0,98);menu.Size=UDim2.fromOffset(340,154);menu.BorderSizePixel=0
+    menu.ScrollBarThickness=4;menu.Visible=false;menu.ZIndex=40;menu.Parent=root
+    refresh=function()
+        for _,node in ipairs(menu:GetChildren())do if node:IsA("GuiObject")then node:Destroy()end end
+        local rows=farm.adapter:listTools()
+        for i,entry in ipairs(rows)do
+            local row=button("FarmTool_"..tostring(entry.id or i),entry.name.." · "..entry.kind,4,(i-1)*37+4,324,function()
+                farm:select(entry);showMenu(false)
+            end)
+            row.Parent=menu;row.ZIndex=41
+        end
+        if #rows==0 then
+            local empty=label("NoRealTools","Chưa có trang bị thật trong túi.",8,34);empty.Parent=menu;empty.ZIndex=41
+        end
+        menu.CanvasSize=UDim2.fromOffset(0,math.max(45,#rows*37+8))
+    end
+    local verify=button("FarmVerify","Xác minh",0,103,164,function()showMenu(false);farm:verify()end)
+    local scan=button("FarmRescan","Quét trang bị",172,103,168,function()
+        if farm.enabled then farm:stop()end;showMenu(true)
+    end)
+    local mastery=label("FarmMasteryValue","Chưa xác minh",143,30)
+    local toggle=button("FarmToggle","Farm: OFF",0,181,340,function()
+        showMenu(false);if farm.enabled then farm:stop()else farm:start()end
+    end)
+    local boss=button("FarmBossPriority","Ưu tiên boss: ON",0,224,340,function()
+        farm.preferBoss=not farm.preferBoss;farm.nextScan=0;farm:notify()
+    end)
+    label("SkillTitle","CHIÊU ĐƯỢC PHÉP DÙNG",269,20)
+    local skillButtons={}
+    for i,key in ipairs(FarmMastery.keys)do
+        skillButtons[key]=button("FarmSkill_"..key,key..": OFF",(i-1)%2*172,295+math.floor((i-1)/2)*40,164,function()farm:toggleSkill(key)end)
+    end
+    local height=button("FarmHeight","Độ cao: 18 studs",0,420,340,function()
+        farm.height=farm.height==18 and 26 or farm.height==26 and 12 or 18;farm:notify()
+    end)
+    local status=label("FarmStatus","",461,54)
+    local positions={}
+    for _,node in ipairs(root:GetChildren())do
+        if node:IsA("GuiObject")and node~=menu and node.Position.Y.Offset&gt;=103 then positions[node]=node.Position end
+    end
+    showMenu=function(visible)
+        menu.Visible=visible
+        for node,position in pairs(positions)do node.Position=position+UDim2.fromOffset(0,visible and 160 or 0)end
+        root.Size=UDim2.fromOffset(340,visible and 676 or 516)
+        if parent:IsA("ScrollingFrame")then parent.CanvasSize=UDim2.fromOffset(0,visible and 950 or 790)end
+        if visible then refresh()end
+    end
+    local function update()
+        if not root.Parent then return end
+        picker.Text=farm.selected and(farm.selected.name.." ▾")or "Chọn trang bị ▾"
+        mastery.Text=farm.verified and farm.meta and("✓ "..farm.meta.name.." · Mastery "..farm.meta.mastery)or "Chưa xác minh"
+        mastery.TextColor3=farm.verified and Color3.fromRGB(113,226,175)or muted
+        toggle.Text=farm.enabled and "Farm: ON · Bấm để dừng"or "Farm: OFF"
+        toggle.BackgroundColor3=farm.enabled and green or purple
+        boss.Text="Ưu tiên boss: "..(farm.preferBoss and "ON"or "OFF")
+        height.Text="Độ cao: "..farm.height.." studs · cận chiến tự hạ tầm"
+        for key,node in pairs(skillButtons)do
+            local available,level=false,nil
+            if farm.meta then available,level=FarmMastery.allowed(farm.meta,key)end
+            node.Text=not farm.meta and key.." · chờ xác minh"or not available and(key..(level and " · Mas. "..level or " · không có"))
+                or key..": "..(farm.skills[key]and "ON"or "OFF")
+            node.BackgroundColor3=available and farm.skills[key]and green or card
+            node.TextColor3=available and Color3.fromRGB(244,244,255)or muted
+            node.AutoButtonColor=available
+        end
+        status.Text=farm.message
+    end
+    farm.changed=update;update()
+    root.Destroying:Connect(function()farm.changed=function()end;farm:stop()end)
+    return root
+end
+return View
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarVisualizer</string><ProtectedString name="Source">local VisualizerSettings = require(script.Parent.VisualizerSettings)
 -- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = require(script.Parent.GiftMask)
@@ -35495,7 +36031,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         local order=({avatar=0,effects=1,clone=2,states=3,chat=4})[id]
         tab.Position=UDim2.fromOffset(10+order*69,8);tab.Size=UDim2.fromOffset(64,31)
     end
-    local page=Instance.new((id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="avatar"or id=="effects" or id=="clone"or id=="states"or id=="chat") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -35503,10 +36039,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1570)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
-    elseif id=="clone"or id=="states"or id=="chat" then
+    elseif id=="avatar"or id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="chat"and 696 or id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 790 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -35629,6 +36165,7 @@ makeText(avatarPage,"Đọc lại các mẫu vũ khí và hiệu ứng đã tả
 for _,node in ipairs(avatarPage:GetChildren())do
     if node:IsA("GuiObject")and node.Position.Y.Offset&gt;=262 then node.Visible=false end
 end
+if options.renderFarm then options.renderFarm(avatarPage)end
 section(effectsPage,"GÓI CHUYỂN ĐỘNG",0)
 local communityCard=surface(effectsPage,28,86)
 makeText(communityCard,"COMMUNITY",12,9,310,21,12,theme.text)
@@ -38309,6 +38846,8 @@ local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local FarmMastery = require(script.Parent.FarmMastery)
+local FarmMasteryView = require(script.Parent.FarmMasteryView)
 local PortableModels = require(script.Parent.PortableModels)
 local WeaponArchive = require(script.Parent.WeaponArchive)
 local SessionSettings = require(script.Parent.SessionSettings)
@@ -38405,8 +38944,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.120", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.120");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.121", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.121");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
     gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("LocalGuitarRevision","native-m1-z-x-radial")
@@ -38518,6 +39057,11 @@ function UI.start()
         if body and body.sync then body.sync()end
     end)
     local abilities=NativeAbilities.new(state,player)
+    local farm=FarmMastery.runtime(player,{prepare=function(category)
+        abilities:removeCategory({category=category})
+    end})
+    gui:SetAttribute("LocalFarmRevision","real-tools-boss-priority")
+    state.farmMastery=farm
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
     state.previewStates.restoreSlots=function()abilities:restoreStatePositions()end
@@ -39670,6 +40214,7 @@ function UI.start()
         saveSession()
         chatVisibility:close()
         targetChat:close()
+        farm:close()
         alive = false
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
@@ -39722,7 +40267,9 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,
+            renderFarm=function(host)FarmMasteryView.mount(host,farm)end,onClose=function()end,
+            prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

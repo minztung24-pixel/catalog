@@ -98,12 +98,15 @@ class BuildCatalogTests(unittest.TestCase):
         sources["TargetChat"] = (folder / "TargetChat.luau").read_text(encoding="utf-8")
         sources["ChatVisibility"] = (folder / "ChatVisibility.luau").read_text(encoding="utf-8")
         sources["FrostboundPreview"] = (folder / "FrostboundPreview.luau").read_text(encoding="utf-8")
+        for name in ("FarmMastery", "FarmMasteryView"):
+            sources[name] = (folder / (name + ".luau")).read_text(encoding="utf-8")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
         self.assertIn("MagnetPreview", names)
         self.assertIn("ChatVisibility", names)
         self.assertIn("CompanionSwordPicker", names)
         self.assertIn("FrostboundPreview", names)
+        self.assertTrue({"FarmMastery", "FarmMasteryView"}.issubset(names))
         self.assertTrue({"GameTitleData", "GameTitles", "CloneTitlePicker"}.issubset(names))
         self.assertIn("FrostboundWorld", names)
         self.assertIn("PortableNorth", names)

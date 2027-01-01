@@ -1,0 +1,56 @@
+{
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "result": {
+      "passed": 26
+    }
+  },
+  "nativeAdapter": {
+    "ok": true,
+    "movers": true,
+    "cleaned": true,
+    "rotationRestored": true,
+    "cameraRestored": true,
+    "originalToolRestored": true
+  },
+  "realNPC": {
+    "ok": true,
+    "damageObserved": true,
+    "presses": 1,
+    "cleaned": true,
+    "restored": true,
+    "hpBefore": 7400,
+    "hpAfter": 7382,
+    "masteryBefore": 1,
+    "masteryAfter": 1
+  },
+  "nativeSkill": {
+    "ok": true,
+    "damageObserved": true,
+    "presses": 1,
+    "cleaned": true,
+    "restored": true,
+    "hpBefore": 7400,
+    "hpAfter": 6974.986328125
+  },
+  "view": {
+    "ok": true,
+    "masteryVerified": true,
+    "options": 4,
+    "m1Enabled": true,
+    "lockedZ": true,
+    "m1Toggled": true,
+    "selection": true,
+    "inlinePicker": true,
+    "lockedUnchanged": true,
+    "mastery": "✓ Skull Guitar · Mastery 1",
+    "pickerClosed": true,
+    "farmOff": true
+  },
+  "version": "12.121",
+  "publicationRequested": true
+}

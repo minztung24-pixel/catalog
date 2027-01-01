@@ -25,6 +25,8 @@ local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local FarmMastery = require(script.Parent.FarmMastery)
+local FarmMasteryView = require(script.Parent.FarmMasteryView)
 local PortableModels = require(script.Parent.PortableModels)
 local WeaponArchive = require(script.Parent.WeaponArchive)
 local SessionSettings = require(script.Parent.SessionSettings)
@@ -121,8 +123,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.120", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.120");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.121", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.121");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
     gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("LocalGuitarRevision","native-m1-z-x-radial")
@@ -234,6 +236,11 @@ function UI.start()
         if body and body.sync then body.sync()end
     end)
     local abilities=NativeAbilities.new(state,player)
+    local farm=FarmMastery.runtime(player,{prepare=function(category)
+        abilities:removeCategory({category=category})
+    end})
+    gui:SetAttribute("LocalFarmRevision","real-tools-boss-priority")
+    state.farmMastery=farm
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
     state.previewStates.restoreSlots=function()abilities:restoreStatePositions()end
@@ -1386,6 +1393,7 @@ function UI.start()
         saveSession()
         chatVisibility:close()
         targetChat:close()
+        farm:close()
         alive = false
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
@@ -1438,7 +1446,9 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,renderChat=openChatComposer,
+            renderFarm=function(host)FarmMasteryView.mount(host,farm)end,onClose=function()end,
+            prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end
