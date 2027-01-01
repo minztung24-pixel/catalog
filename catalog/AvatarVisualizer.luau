@@ -289,7 +289,10 @@ if options.states then
     for index,race in ipairs(CharacterStates.races)do
         local button=makeButton(page,race.name,(index-1)%2*172,240+math.floor((index-1)/2)*39,166,32,theme.card)
         button.Name="Race_"..race.name
-        on(button.MouseButton1Click,function()perform(function()controller:selectRace(race.name);return "Tộc hiển thị: "..race.name end)end)
+        on(button.MouseButton1Click,function()perform(function()
+            controller:selectRace(race.name)
+            return "Tộc hiển thị: "..race.name..(controller.selectedVersion==4 and " · V4"or " · mẫu thường, chưa có V4")
+        end)end)
     end
     local restore=makeButton(page,"Khôi phục tộc gốc",172,357,166,32,theme.card)
     restore.Name="RestoreRace"

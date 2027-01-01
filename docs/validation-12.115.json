@@ -1,0 +1,38 @@
+{
+  "version": "12.115",
+  "regressions": {
+    "ok": true,
+    "suites": [
+      "RaceAnimation",
+      "SpinReveal"
+    ],
+    "scope": "Native race idle playback; capture version ranking; reward suppression preserved"
+  },
+  "nativeMotion": {
+    "ok": true,
+    "models": [
+      {
+        "changedBones": 18,
+        "length": 2.9833333492279053,
+        "name": "AngelWingsV3",
+        "playing": true
+      },
+      {
+        "changedBones": 12,
+        "length": 9.960000038146973,
+        "name": "BunnyEars",
+        "playing": true
+      },
+      {
+        "changedBones": 6,
+        "length": 1.9833333492279053,
+        "name": "SharkTail",
+        "playing": true
+      }
+    ]
+  },
+  "pending": [
+    "verified four-wing Angel V4 source",
+    "correct Requiem Eagle and Snow Leopard Tiger face appearance"
+  ]
+}

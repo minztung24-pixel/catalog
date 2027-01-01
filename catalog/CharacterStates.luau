@@ -123,6 +123,10 @@ States.colorDraco=PortableModels.colorDraco
 function States.raceAnimation(copy)
     if copy.Name=="WingV2"then return copy:FindFirstChild("Idle",true)end
     if copy.Name=="CyborgWingsV3"then return copy:FindFirstChildWhichIsA("Animation",true)end
+    local names={AngelWingsV3="AngelWingsV3",SkypieaV2="AngelWingsV2",BunnyEars="BunnyEars",SharkTail="SharkmanIdle"}
+    local name=names[copy.Name]
+    if name then return copy:FindFirstChild(name,true)end
+    if copy:GetAttribute("RaceVersion")==4 then return copy:FindFirstChild("Idle",true)or copy:FindFirstChildWhichIsA("Animation",true)end
 end
 function States.playRaceIdle(copy)
     local idle=States.raceAnimation(copy)
@@ -390,6 +394,7 @@ function States.new(player)
         if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
+        self.selectedVersion=nil
         self.selectedProjection=nil
         if self.raceVisibility then self.raceVisibility:close();self.raceVisibility=nil end
         self.raceProjection=nil
@@ -495,8 +500,8 @@ function States.new(player)
             end
         end
         for name,items in pairs(groups)do
-            -- Equipped anatomy does not attest an active Awakening or its gear state.
-            local version=1
+            -- Only the source character's active transformation attests V4.
+            local version=RaceV4.captureVersion(character)
             local saved={}
             for _,item in ipairs(items)do
                 if not RaceV4.ready(item)then continue end
@@ -527,7 +532,7 @@ function States.new(player)
                     else entry.copy:Destroy()end
                 end
                 self.templates[name]=previous
-            elseif #saved==#items and #saved>0 and (#saved>#previous or #saved==#previous and version>=previousVersion)then
+            elseif #saved==#items and RaceV4.preferCapture(version,#saved,previousVersion,#previous)then
                 for _,old in ipairs(self.templates[name]or {})do old.copy:Destroy()end
                 for _,entry in ipairs(saved)do entry.copy.Parent=templateCache end
                 self.templates[name]=saved
@@ -552,7 +557,9 @@ function States.new(player)
             race.name=="Draco"and self.savedRaceError or "Chưa tải đủ ngoại hình tộc "..race.name..". Đứng gần người đang trang bị tộc đó rồi Quét mẫu.")
         self:restoreRace(true)
         local epoch=self.raceEpoch
-        if native and native.name==race.name and race.name~="Draco"then
+        local version=templates and templates[1]and templates[1].version or 1
+        if native and native.name==race.name and race.name~="Draco"and RaceV4.captureVersion(character)>=version then
+            self.selectedVersion=RaceV4.captureVersion(character)
             self.selected=race;self:hideRaceCopies();if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
@@ -591,6 +598,7 @@ function States.new(player)
             if track then self.raceTracks=self.raceTracks or {};table.insert(self.raceTracks,track)end
         end
         self.selected=race
+        self.selectedVersion=version
         self:hideRaceCopies()
         if actual and actual.Value~=race.legacy then
             -- Preview state must not trigger the game's real race accessory controller.

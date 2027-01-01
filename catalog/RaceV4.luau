@@ -3,8 +3,15 @@ local V4={}
 local hiddenNodes=setmetatable({},{__mode="k"})
 local anatomy={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
     GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco",WingV2="Draco",
-    SharkTail="Shark",BunnyEars="Rabbit",AngelWingsV3="Angel",CyborgWingsV3="Cyborg"}
+    SharkTail="Shark",BunnyEars="Rabbit",AngelWingsV3="Angel",SkypieaV2="Angel",CyborgWingsV3="Cyborg"}
 local races={Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true}
+function V4.captureVersion(character)
+    local active=character:FindFirstChild("RaceTransformed")
+    return active and active:IsA("BoolValue")and active.Value and 4 or 1
+end
+function V4.preferCapture(version,count,previousVersion,previousCount)
+    return count>0 and (version>previousVersion or version==previousVersion and count>=previousCount)
+end
 function V4.race(item)
     if not(item:IsA("Model")or item:IsA("Accoutrement")or item:IsA("Folder")or item:IsA("BasePart")or item:IsA("Attachment"))then return end
     local name=item:GetAttribute("BloxCatalogOwned")and item:GetAttribute("BloxCatalogRace")

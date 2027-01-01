@@ -19061,8 +19061,15 @@ local V4={}
 local hiddenNodes=setmetatable({},{__mode="k"})
 local anatomy={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
     GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco",WingV2="Draco",
-    SharkTail="Shark",BunnyEars="Rabbit",AngelWingsV3="Angel",CyborgWingsV3="Cyborg"}
+    SharkTail="Shark",BunnyEars="Rabbit",AngelWingsV3="Angel",SkypieaV2="Angel",CyborgWingsV3="Cyborg"}
 local races={Human=true,Rabbit=true,Shark=true,Angel=true,Ghoul=true,Cyborg=true,Draco=true}
+function V4.captureVersion(character)
+    local active=character:FindFirstChild("RaceTransformed")
+    return active and active:IsA("BoolValue")and active.Value and 4 or 1
+end
+function V4.preferCapture(version,count,previousVersion,previousCount)
+    return count&gt;0 and (version&gt;previousVersion or version==previousVersion and count&gt;=previousCount)
+end
 function V4.race(item)
     if not(item:IsA("Model")or item:IsA("Accoutrement")or item:IsA("Folder")or item:IsA("BasePart")or item:IsA("Attachment"))then return end
     local name=item:GetAttribute("BloxCatalogOwned")and item:GetAttribute("BloxCatalogRace")
@@ -34214,6 +34221,10 @@ States.colorDraco=PortableModels.colorDraco
 function States.raceAnimation(copy)
     if copy.Name=="WingV2"then return copy:FindFirstChild("Idle",true)end
     if copy.Name=="CyborgWingsV3"then return copy:FindFirstChildWhichIsA("Animation",true)end
+    local names={AngelWingsV3="AngelWingsV3",SkypieaV2="AngelWingsV2",BunnyEars="BunnyEars",SharkTail="SharkmanIdle"}
+    local name=names[copy.Name]
+    if name then return copy:FindFirstChild(name,true)end
+    if copy:GetAttribute("RaceVersion")==4 then return copy:FindFirstChild("Idle",true)or copy:FindFirstChildWhichIsA("Animation",true)end
 end
 function States.playRaceIdle(copy)
     local idle=States.raceAnimation(copy)
@@ -34481,6 +34492,7 @@ function States.new(player)
         if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
+        self.selectedVersion=nil
         self.selectedProjection=nil
         if self.raceVisibility then self.raceVisibility:close();self.raceVisibility=nil end
         self.raceProjection=nil
@@ -34586,8 +34598,8 @@ function States.new(player)
             end
         end
         for name,items in pairs(groups)do
-            -- Equipped anatomy does not attest an active Awakening or its gear state.
-            local version=1
+            -- Only the source character's active transformation attests V4.
+            local version=RaceV4.captureVersion(character)
             local saved={}
             for _,item in ipairs(items)do
                 if not RaceV4.ready(item)then continue end
@@ -34618,7 +34630,7 @@ function States.new(player)
                     else entry.copy:Destroy()end
                 end
                 self.templates[name]=previous
-            elseif #saved==#items and #saved&gt;0 and (#saved&gt;#previous or #saved==#previous and version&gt;=previousVersion)then
+            elseif #saved==#items and RaceV4.preferCapture(version,#saved,previousVersion,#previous)then
                 for _,old in ipairs(self.templates[name]or {})do old.copy:Destroy()end
                 for _,entry in ipairs(saved)do entry.copy.Parent=templateCache end
                 self.templates[name]=saved
@@ -34643,7 +34655,9 @@ function States.new(player)
             race.name=="Draco"and self.savedRaceError or "Chưa tải đủ ngoại hình tộc "..race.name..". Đứng gần người đang trang bị tộc đó rồi Quét mẫu.")
         self:restoreRace(true)
         local epoch=self.raceEpoch
-        if native and native.name==race.name and race.name~="Draco"then
+        local version=templates and templates[1]and templates[1].version or 1
+        if native and native.name==race.name and race.name~="Draco"and RaceV4.captureVersion(character)&gt;=version then
+            self.selectedVersion=RaceV4.captureVersion(character)
             self.selected=race;self:hideRaceCopies();if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
@@ -34682,6 +34696,7 @@ function States.new(player)
             if track then self.raceTracks=self.raceTracks or {};table.insert(self.raceTracks,track)end
         end
         self.selected=race
+        self.selectedVersion=version
         self:hideRaceCopies()
         if actual and actual.Value~=race.legacy then
             -- Preview state must not trigger the game's real race accessory controller.
@@ -35114,7 +35129,10 @@ if options.states then
     for index,race in ipairs(CharacterStates.races)do
         local button=makeButton(page,race.name,(index-1)%2*172,240+math.floor((index-1)/2)*39,166,32,theme.card)
         button.Name="Race_"..race.name
-        on(button.MouseButton1Click,function()perform(function()controller:selectRace(race.name);return "Tộc hiển thị: "..race.name end)end)
+        on(button.MouseButton1Click,function()perform(function()
+            controller:selectRace(race.name)
+            return "Tộc hiển thị: "..race.name..(controller.selectedVersion==4 and " · V4"or " · mẫu thường, chưa có V4")
+        end)end)
     end
     local restore=makeButton(page,"Khôi phục tộc gốc",172,357,166,32,theme.card)
     restore.Name="RestoreRace"
@@ -37940,8 +37958,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.114", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.114");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.115", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.115");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("Restoring",restoring)
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
