@@ -1,0 +1,55 @@
+{
+  "version": "12.122",
+  "publicationRequested": true,
+  "revision": "combo-native-busy-cooldowns",
+  "python": {
+    "passed": 9,
+    "failed": 0
+  },
+  "luau": {
+    "ok": true,
+    "revision": "follow-camera-contact-m1-boss-search",
+    "result": {
+      "passed": 42
+    }
+  },
+  "combo": {
+    "ok": true,
+    "returned": false,
+    "overlap": false,
+    "pausedCast": true,
+    "actions": [
+      "Z",
+      "X",
+      "M1",
+      "M1"
+    ],
+    "damage": true
+  },
+  "nativeM1": {
+    "ok": true,
+    "damageObserved": true,
+    "contactReached": true,
+    "cameraFollow": true,
+    "collisionRestored": true,
+    "cameraRestored": true,
+    "toolRestored": true,
+    "cleaned": true,
+    "presses": 1,
+    "hpBefore": 7400,
+    "hpAfter": 6932.89990234375
+  },
+  "nativeBoss": {
+    "ok": true,
+    "damageObserved": true,
+    "contactReached": true,
+    "cameraFollow": true,
+    "collisionRestored": true,
+    "cameraRestored": true,
+    "toolRestored": true,
+    "cleaned": true,
+    "presses": 3,
+    "hpBefore": 26000,
+    "hpAfter": 25532.900390625
+  }
+}

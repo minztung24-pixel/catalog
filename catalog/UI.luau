@@ -123,8 +123,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.121", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.121");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.122", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.122");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
     gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("LocalGuitarRevision","native-m1-z-x-radial")
@@ -239,7 +239,7 @@ function UI.start()
     local farm=FarmMastery.runtime(player,{prepare=function(category)
         abilities:removeCategory({category=category})
     end})
-    gui:SetAttribute("LocalFarmRevision","real-tools-boss-priority")
+    gui:SetAttribute("LocalFarmRevision","combo-native-busy-cooldowns")
     state.farmMastery=farm
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end

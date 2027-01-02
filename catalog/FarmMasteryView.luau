@@ -2,7 +2,7 @@ local FarmMastery = require(script.Parent.FarmMastery)
 local View={}
 function View.mount(parent,farm)
     local root=Instance.new("Frame");root.Name="FarmMastery";root.BackgroundTransparency=1
-    root.Position=UDim2.fromOffset(0,254);root.Size=UDim2.fromOffset(340,516);root.ZIndex=24;root.Parent=parent
+    root.Position=UDim2.fromOffset(0,254);root.Size=UDim2.fromOffset(340,596);root.ZIndex=24;root.Parent=parent
     local purple=Color3.fromRGB(121,79,255);local card=Color3.fromRGB(38,40,55)
     local muted=Color3.fromRGB(163,164,186);local green=Color3.fromRGB(36,164,116)
     local function label(name,text,y,height)
@@ -20,7 +20,7 @@ function View.mount(parent,farm)
         node.Activated:Connect(action);return node
     end
     label("Title","▏ FARM MASTERY",0,20).TextColor3=Color3.fromRGB(177,154,255)
-    label("Hint","Chọn trang bị thật · xác minh trước khi bật farm.",23,30)
+    label("Hint","Tự phối hợp chiêu · M1 xen kẽ · chờ chiêu đang dùng.",23,30)
     local picker;local menu;local refresh;local showMenu
     picker=button("FarmToolPicker","Chọn trang bị ▾",0,60,340,function()
         if farm.enabled then farm:stop()end
@@ -62,7 +62,15 @@ function View.mount(parent,farm)
     local height=button("FarmHeight","Độ cao: 18 studs",0,420,340,function()
         farm.height=farm.height==18 and 26 or farm.height==26 and 12 or 18;farm:notify()
     end)
-    local status=label("FarmStatus","",461,54)
+    local speed=button("FarmSpeed","",0,460,340,function()
+        farm.speed=farm.speed==180 and 240 or farm.speed==240 and 120 or 180;farm:notify()
+    end)
+    local noclip=button("FarmNoclip","",0,500,340,function()
+        farm.noclip=not farm.noclip
+        if farm.enabled then farm.adapter:setNoclip(farm.noclip)end
+        farm:notify()
+    end)
+    local status=label("FarmStatus","",541,54)
     local positions={}
     for _,node in ipairs(root:GetChildren())do
         if node:IsA("GuiObject")and node~=menu and node.Position.Y.Offset>=103 then positions[node]=node.Position end
@@ -70,8 +78,8 @@ function View.mount(parent,farm)
     showMenu=function(visible)
         menu.Visible=visible
         for node,position in pairs(positions)do node.Position=position+UDim2.fromOffset(0,visible and 160 or 0)end
-        root.Size=UDim2.fromOffset(340,visible and 676 or 516)
-        if parent:IsA("ScrollingFrame")then parent.CanvasSize=UDim2.fromOffset(0,visible and 950 or 790)end
+        root.Size=UDim2.fromOffset(340,visible and 756 or 596)
+        if parent:IsA("ScrollingFrame")then parent.CanvasSize=UDim2.fromOffset(0,visible and 1030 or 870)end
         if visible then refresh()end
     end
     local function update()
@@ -82,7 +90,10 @@ function View.mount(parent,farm)
         toggle.Text=farm.enabled and "Farm: ON · Bấm để dừng"or "Farm: OFF"
         toggle.BackgroundColor3=farm.enabled and green or purple
         boss.Text="Ưu tiên boss: "..(farm.preferBoss and "ON"or "OFF")
-        height.Text="Độ cao: "..farm.height.." studs · cận chiến tự hạ tầm"
+        height.Text="Né đòn: "..farm.height.." studs · M1 tự áp sát đúng tầm"
+        speed.Text="Tốc độ bay: "..farm.speed.." studs/s"
+        noclip.Text="Bay xuyên tường: "..(farm.noclip and "ON"or "OFF")
+        noclip.BackgroundColor3=farm.noclip and green or card
         for key,node in pairs(skillButtons)do
             local available,level=false,nil
             if farm.meta then available,level=FarmMastery.allowed(farm.meta,key)end

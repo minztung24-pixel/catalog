@@ -1,0 +1,11 @@
+# Catalog 12.122
+
+- Coordinate enabled, unlocked skills first; rotate available skills and use M1 between cooldowns. Prefer enabled M1 to finish targets at or below 12% health. Native mastery, energy and server damage checks remain authoritative.
+- Wait for native Holding/Busy/Stun and release movement constraints during casts so farm movement does not pull against skill movement. Keep input release available while typing or stopping. Preserve per-tool cooldown deadlines across OFF/ON and target changes.
+- Follow the character every frame instead of resetting the camera toward the enemy on each input. Restore camera mode/subject on stop.
+- Bring contact M1, including Gas, within a 2.5-stud vertical offset and a 5-stud rear approach; gun M1 retains elevated aiming. Temporarily retreat upward after taking damage. Short-range M1 still requires entering range; hovering/noclip does not provide immunity to ranged or area attacks.
+- Actively inspect active boss spawn points and stream/travel toward them before retaining ordinary mobs. Living boss models preempt the search. When a sweep finds no boss, allow mobs and repeat after 45 seconds. No server hopping or boss summoning.
+- Add reversible character-only noclip and travel choices 120/180/240 studs/s, default 180. Restore every saved part collision flag, character controls and equipment on stop. Retain obstacle/pathfinding behavior when noclip is OFF.
+- Keep existing weapon/skill selections and defaults; farm remains OFF after loading. Refresh the versioned loader cache.
+
+Validation: 42 Luau policy checks and 9 Python build tests passed. Real Gas M1 reduced Factory Staff HP from 7400 to approximately 6932.9. Boss discovery selected Don Swan and reduced HP from 26000 to approximately 25532.9. Native camera visibility, collision restoration, mover cleanup and equipment restoration passed. A bounded combo trial produced Z → X → M1 → M1 with damage and no overlapping cast input. This validates behavior, not a measured mastery-per-minute improvement across all weapons. The combo trial did not finish its automatic return to its starting position within the time limit; the loaded interface was verified OFF afterward.

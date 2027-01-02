@@ -1,4 +1,4 @@
--- Catalog v12.121 simulator. Snapshot place version 478.
+-- Catalog v12.122 simulator. Snapshot place version 478.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -35539,6 +35539,9 @@ local FarmMastery = (function()
 local NativeCombatData = NativeCombatData
 local Farm={};Farm.__index=Farm
 Farm.keys={"M1","Z","X","C","V","F"}
+function Farm.contact(meta,skills)
+    return meta.kind=="Melee"or meta.kind=="Sword"or meta.kind=="Blox Fruit"and skills and skills.M1==true
+end
 local categories={Melee="Skills",["Blox Fruit"]="Permanent",Sword="Swords",Gun="Guns"}
 local function nativeKey(key)return key=="M1"and "TAP"or key end
 local function scalar(tool,name)
@@ -35576,10 +35579,24 @@ function Farm.cooldown(meta,key)
     -- still owns cooldown/energy validation; this is only a conservative scheduler.
     return math.max(base,.8)+.35
 end
+function Farm:nextKey(now)
+    local function ready(key)
+        return self.skills[key]and Farm.allowed(self.meta,key)and now>=(self.last[key]or 0)
+            and self.adapter:ready(self.meta,key)
+    end
+    -- Finish low-health targets with M1 rather than spending another major skill.
+    if self.target and self.target.maxHealth>0 and self.target.health/self.target.maxHealth<=.12 and ready("M1")then return "M1"end
+    local skills={"Z","X","C","V","F"}
+    for offset=1,#skills do
+        local index=((self.skillCursor or 0)+offset-1)%#skills+1
+        if ready(skills[index])then return skills[index],index end
+    end
+    if ready("M1")then return "M1"end
+end
 function Farm.new(adapter)
     return setmetatable({adapter=adapter,enabled=false,verified=false,skills={},preferences={},
-        ignored=setmetatable({},{__mode="k"}),last={},preferBoss=true,height=18,message="Chọn trang bị thật rồi bấm Xác minh.",
-        changed=function()end,nextScan=0,nextMetadata=0,nextAction=0,closed=false},Farm)
+        ignored=setmetatable({},{__mode="k"}),last={},preferBoss=true,height=18,speed=180,noclip=true,message="Chọn trang bị thật rồi bấm Xác minh.",
+        cooldownsById={},changed=function()end,nextScan=0,nextMetadata=0,nextAction=0,closed=false},Farm)
 end
 function Farm:notify(message)
     if message then self.message=message end
@@ -35605,7 +35622,7 @@ function Farm:toggleSkill(key)
     if not table.find(Farm.keys,key)then return end
     if self.meta and not Farm.allowed(self.meta,key)then return end
     self.skills[key]=not self.skills[key]
-    if self.enabled then self.adapter:release()end
+    if self.enabled and not self.skills[key]and self.lastKey==key then self.adapter:release()end
     self:notify()
 end
 function Farm:start()
@@ -35614,7 +35631,9 @@ function Farm:start()
     if not any then self:notify("Bật ít nhất một đòn đã mở khóa.");return false end
     local ok,why=pcall(self.adapter.begin,self.adapter,self.meta)
     if not ok then self:notify("Chưa bật farm: "..tostring(why));return false end
-    self.enabled=true;self.last={};self.nextScan=0;self.nextAction=0;self.target=nil
+    local id=tostring(self.meta.id)
+    self.last=self.cooldownsById[id]or {};self.cooldownsById[id]=self.last
+    self.enabled=true;self.nextScan=0;self.nextAction=0;self.target=nil;self.skillCursor=0
     self:notify("Farm ON · đang tìm boss/quái đang sống.");return true
 end
 function Farm:stop()
@@ -35630,54 +35649,63 @@ function Farm:update(now)
     if not self.adapter:alive()then
         self:stop();self.verified=false;self:notify("Nhân vật đã chết. Xác minh rồi bật lại sau hồi sinh.");return
     end
+    if self.adapter:blocked()then self.adapter:release();self.adapter:hold();self:notify("Tạm dừng đánh khi nhập chữ hoặc mở menu.");return end
     if now>=self.nextMetadata then
         self.nextMetadata=now+1
         local ok,meta=pcall(self.adapter.describe,self.adapter,self.selected)
         if ok then self.meta=meta end
     end
+    if self.adapter.casting and self.adapter:casting()then
+        if self.adapter.castMotion then self.adapter:castMotion(true)end
+        self:notify("Đang dùng "..tostring(self.lastKey or "chiêu").." · chờ chiêu hoàn tất")
+        return
+    end
+    if self.adapter.castMotion then self.adapter:castMotion(false)end
     if now>=self.nextScan then
         self.nextScan=now+.35
         local row=Farm.pick(self.adapter:enemies(),self.target and self.target.model,self.preferBoss,now,self.ignored)
         if not row or not self.target or row.model~=self.target.model then
-            self.adapter:release();self.target=row;self.damageAt=now;self.travelAt=now;self.health=row and row.health
+            self.adapter:release();self.target=row;self.damageAt=now;self.engagedAt=nil;self.travelAt=now;self.health=row and row.health
         else self.target=row end
         if row then
             if row.health<(self.health or row.health)then self.damageAt=now;self.health=row.health end
             self:notify((row.boss and "Boss: "or "Quái: ")..row.name.." · HP "..math.ceil(row.health).."/"..math.ceil(row.maxHealth))
         else self:notify("Đang tìm boss/quái · chờ xuất hiện trong server.")end
     end
-    if not self.target then self.adapter:patrol(now,self.preferBoss);return end
-    if self.adapter:blocked()then self.adapter:release();self.adapter:hold();self:notify("Tạm dừng đánh khi nhập chữ hoặc mở menu.");return end
-    local ready=self.adapter:approach(self.target,self.meta,self.height)
+    if self.preferBoss and not(self.target and self.target.boss)and self.adapter.searchBoss then
+        local searching,name=self.adapter:searchBoss(now,self.speed,self.noclip)
+        if searching then
+            self.adapter:release();self.target=nil;self:notify("Đang tìm boss: "..tostring(name).." · kiểm tra spawn trong server")
+            return
+        end
+    end
+    if not self.target then self.adapter:patrol(now,self.adapter.searchBoss and false or self.preferBoss);return end
+    if self.engagedAt and now-(self.damageAt or now)>18 then
+        self.ignored[self.target.model]=now+25;self.target=nil;self.nextScan=0
+        self.adapter:release();self:notify("Không nhận sát thương · chuyển mục tiêu khác.");return
+    end
+    local ready=self.adapter:approach(self.target,self.meta,self.height,self.skills,self.speed,self.noclip)
     if not ready then
-        self.damageAt=now
+        if not self.engagedAt then self.damageAt=now end
         if now-(self.travelAt or now)>60 then self.ignored[self.target.model]=now+45;self.target=nil;self.nextScan=0 end
         return
     end
     self.travelAt=now
-    if now-(self.damageAt or now)>18 then
-        self.ignored[self.target.model]=now+25;self.target=nil;self.nextScan=0
-        self.adapter:release();self:notify("Không nhận sát thương · chuyển mục tiêu khác.");return
-    end
     if now<self.nextAction then return end
     self.adapter:equip(self.meta)
-    -- Skills rotate fairly; M1 fills the time between native skill cooldowns.
-    for offset=1,#Farm.keys do
-        local index=((self.cursor or 0)+offset-1)%#Farm.keys+1;local key=Farm.keys[index]
-        if self.skills[key]and Farm.allowed(self.meta,key)and now>=(self.last[key]or 0)
-            and self.adapter:ready(self.meta,key)then
-            local sent=self.adapter:press(self.meta,key,self.target)
-            if sent then
-                self.last[key]=now+Farm.cooldown(self.meta,key);self.cursor=index
-                self.nextAction=now+(key=="M1"and .55 or 1.25)
-            end
-            return
-        end
+    local key,index=self:nextKey(now)
+    if not key then self:notify("Đang chờ hồi chiêu / năng lượng · "..self.meta.name);return end
+    if self.adapter:press(self.meta,key,self.target)then
+        self.engagedAt=self.engagedAt or now;self.lastKey=key
+        self.last[key]=now+Farm.cooldown(self.meta,key)
+        if index then self.skillCursor=index end
+        self.nextAction=now+(key=="M1"and math.min(.65,Farm.cooldown(self.meta,key))or .4)
     end
 end
 function Farm:close()
     if self.closed then return end;self:stop();self.closed=true
     if self.connection then self.connection:Disconnect()end
+    if self.collisionConnection then self.collisionConnection:Disconnect()end
     self.changed=function()end
 end
 
@@ -35750,8 +35778,12 @@ function Farm.runtime(player,options)
     end
     function a:finish()
         self:release();self:clearMotion()
+        self:setNoclip(false)
+        local _,h=root()
         local camera=ws.CurrentCamera
-        if self.camera==camera and self.savedCameraType then camera.CameraType=self.savedCameraType end
+        if self.camera==camera and self.savedCameraType then
+            camera.CameraType=self.savedCameraType;camera.CameraSubject=self.savedCameraSubject
+        end
         self.camera=nil;self.savedCameraType=nil
         if self.began and h then
             local original=self.originalTool;local farmTool=self.farmTool;local character=player.Character
@@ -35798,6 +35830,65 @@ function Farm.runtime(player,options)
         return false
     end
     function a:hold()local r=root();if r and self.position then self.position.Position=r.Position end end
+    function a:setNoclip(enabled)
+        self.collisionSaved=self.collisionSaved or setmetatable({},{__mode="k"})
+        if enabled then
+            self.recovery=nil
+            local character=player.Character
+            for _,part in ipairs(character and character:GetDescendants()or {})do if part:IsA("BasePart")then
+                if self.collisionSaved[part]==nil then self.collisionSaved[part]=part.CanCollide end
+                part.CanCollide=false
+            end end
+        else
+            for part,value in pairs(self.collisionSaved)do if part.Parent then part.CanCollide=value end end
+            self.collisionSaved=setmetatable({},{__mode="k"})
+        end
+    end
+    function a:updateCamera(dt,target)
+        local camera=ws.CurrentCamera;local r,h=root();if not camera or not r then return end
+        if self.camera~=camera then
+            self.camera=camera;self.savedCameraType=camera.CameraType;self.savedCameraSubject=camera.CameraSubject
+            local back=camera.CFrame.Position-r.Position;back=Vector3.new(back.X,0,back.Z)
+            self.cameraBack=back.Magnitude>1 and back.Unit or Vector3.zAxis
+        end
+        local focus=r.Position+Vector3.new(0,1.5,0)
+        local distance=26
+        if target and target.root.Parent and(target.root.Position-r.Position).Magnitude<80 then
+            focus=focus:Lerp(target.root.Position,.3)
+            distance=math.clamp(26+(target.root.Position-r.Position).Magnitude*.25,26,42)
+        end
+        camera.CameraType=Enum.CameraType.Scriptable;camera.CameraSubject=h
+        local desired=CFrame.lookAt(focus+self.cameraBack*distance+Vector3.new(0,12,0),focus)
+        camera.CFrame=camera.CFrame:Lerp(desired,1-math.exp(-dt*12));camera.Focus=CFrame.new(focus)
+    end
+    function a:searchBoss(now,speed,noclip)
+        self.travelSpeed=speed;self.flyNoclip=noclip;self:setNoclip(noclip)
+        if self.nextBossSweep and now<self.nextBossSweep then return false end
+        local r=root();if not r then return false end
+        local origin=ws:FindFirstChild("_WorldOrigin");local folder=origin and origin:FindFirstChild("EnemySpawns")
+        self.bossVisited=self.bossVisited or setmetatable({},{__mode="k"})
+        local point=self.bossPoint
+        if point and(not point.Parent or(point.Position-r.Position).Magnitude<65 or now>(self.bossDeadline or now))then
+            self.bossVisited[point]=true;self.bossPoint=nil;point=nil
+        end
+        if not point then
+            local distance
+            for _,candidate in ipairs(folder and folder:GetChildren()or {})do
+                if candidate:IsA("BasePart")and candidate.Name:lower():find("boss",1,true)
+                    and candidate:GetAttribute("Active")~=false and not self.bossVisited[candidate]then
+                    local d=(candidate.Position-r.Position).Magnitude
+                    if not distance or d<distance then point=candidate;distance=d end
+                end
+            end
+            if not point then
+                self.nextBossSweep=now+45;self.bossVisited={};return false
+            end
+            self.bossPoint=point;self.bossDeadline=now+math.clamp((point.Position-r.Position).Magnitude/(speed or 180)+10,15,95)
+            task.spawn(function()pcall(player.RequestStreamAroundAsync,player,point.Position,3)end)
+        end
+        self:move(point.Position+Vector3.new(0,24,0))
+        return true,point.Name
+    end
     function a:recover()
         local r=root();if not r or self.recovery then return end
         local ground=ws:Raycast(r.Position,Vector3.new(0,-300,0),self.ray)
@@ -35819,7 +35910,7 @@ function Farm.runtime(player,options)
             local attachment=Instance.new("Attachment");attachment.Name="CatalogFarmAttachment";attachment.Parent=r;self.attachment=attachment
             local position=Instance.new("AlignPosition");position.Name="CatalogFarmPosition"
             position.Mode=Enum.PositionAlignmentMode.OneAttachment;position.Attachment0=attachment
-            position.MaxForce=math.max(50000,r.AssemblyMass*ws.Gravity*8);position.MaxVelocity=65
+            position.MaxForce=math.max(80000,r.AssemblyMass*ws.Gravity*12);position.MaxVelocity=self.travelSpeed or 180
             position.Responsiveness=15;position.ApplyAtCenterOfMass=true;position.Position=r.Position;position.Parent=r;self.position=position
             local orientation=Instance.new("AlignOrientation");orientation.Name="CatalogFarmOrientation"
             orientation.Mode=Enum.OrientationAlignmentMode.OneAttachment;orientation.Attachment0=attachment
@@ -35830,7 +35921,7 @@ function Farm.runtime(player,options)
         local delta=goal-r.Position
         local now=os.clock()
         if not self.progressAt then self.progressAt=now;self.progressPosition=r.Position end
-        if now-self.progressAt>2 then
+        if not self.flyNoclip and now-self.progressAt>2 then
             if(self.progressPosition-r.Position).Magnitude<2 and delta.Magnitude>8 then
                 self.escapeUntil=now+3;self.escapeAngle=((self.escapeAngle or -45)+45)%360
                 self:recover()
@@ -35864,9 +35955,9 @@ function Farm.runtime(player,options)
                 end
             elseif recovery.phase=="failed"then self.recovery=nil
             else goal=r.Position end
-        else self.position.MaxVelocity=65 end
+        else self.position.MaxVelocity=self.travelSpeed or 180 end
         delta=goal-r.Position
-        if not recovery and delta.Magnitude>8 then
+        if not recovery and not self.flyNoclip and delta.Magnitude>8 then
             local size=Vector3.new(3,4,3)
             local function clear(step)return not ws:Blockcast(CFrame.new(r.Position),size,step,self.ray)end
             if self.escapeUntil and now<self.escapeUntil then
@@ -35892,19 +35983,28 @@ function Farm.runtime(player,options)
         self.position.Position=goal
         return not recovery and(r.Position-goal).Magnitude<7
     end
-    function a:approach(target,meta,height)
+    function a:approach(target,meta,height,skills,speed,noclip)
         if not target.root.Parent or target.health<=0 then return false end
         local r=root();if not r then return false end
-        local melee=meta.kind=="Melee"or meta.kind=="Sword"
-        local above=melee and 5 or height
+        self.travelSpeed=speed or 180;self.flyNoclip=noclip==true;self:setNoclip(self.flyNoclip)
+        local contact=Farm.contact(meta,skills)
+        local above=contact and 2.5 or height
+        local _,hum=root();local now=os.clock()
+        if hum and self.lastHealth and hum.Health<self.lastHealth then self.dodgeUntil=now+.85 end
+        self.lastHealth=hum and hum.Health
+        local dodging=self.dodgeUntil and now<self.dodgeUntil
+        if dodging then above=height+14 end
         local horizontal=Vector3.new(r.Position.X-target.root.Position.X,0,r.Position.Z-target.root.Position.Z).Magnitude
-        local y=horizontal>65 and math.max(r.Position.Y,target.root.Position.Y+above+38)or target.root.Position.Y+above
-        local goal=Vector3.new(target.root.Position.X,y,target.root.Position.Z)+(melee and Vector3.new(0,0,2)or Vector3.new(0,0,4))
+        local y=horizontal>65 and math.max(r.Position.Y,target.root.Position.Y+above+25)or target.root.Position.Y+above
+        local behind=-target.root.CFrame.LookVector
+        behind=Vector3.new(behind.X,0,behind.Z);behind=behind.Magnitude>.1 and behind.Unit or Vector3.zAxis
+        local goal=Vector3.new(target.root.Position.X,y,target.root.Position.Z)+behind*(contact and 5 or 8)
         local arrived=self:move(goal)
         local flat=Vector3.new(target.root.Position.X,r.Position.Y,target.root.Position.Z)
         if self.orientation and(flat-r.Position).Magnitude>.1 then self.orientation.CFrame=CFrame.lookAt(r.Position,flat)end
         if not arrived then self:release()end
-        return arrived and horizontal<12
+        local vertical=math.abs(r.Position.Y-target.root.Position.Y)
+        return not dodging and arrived and horizontal<(contact and 8 or 14)and(not contact or vertical<4)
     end
     function a:patrol(now,preferBoss)
         local r=root();if not r or self:blocked()then self:hold();return end
@@ -35940,14 +36040,28 @@ function Farm.runtime(player,options)
         local holding=meta.tool:FindFirstChild("Holding");if holding and holding.Value then return false end
         return true
     end
+    function a:casting()
+        if next(self.held)then return true end
+        local character=player.Character
+        for _,name in ipairs({"Busy","Stun"})do
+            local node=character and character:FindFirstChild(name)
+            if node and node:IsA("ValueBase")and(node.Value==true or type(node.Value)=="number"and node.Value>0)then return true end
+        end
+        local tool=character and character:FindFirstChildOfClass("Tool")
+        local holding=tool and tool:FindFirstChild("Holding")
+        return holding and holding.Value==true or false
+    end
+    function a:castMotion(casting)
+        if self.position then
+            if not casting and not self.position.Enabled then local r=root();if r then self.position.Position=r.Position end end
+            self.position.Enabled=not casting
+        end
+        if self.orientation then self.orientation.Enabled=not casting end
+    end
     function a:press(meta,key,target)
         if not self:hasTool(meta)or meta.tool.Parent~=player.Character or self:blocked()then return false end
         local camera=ws.CurrentCamera;if not camera then return false end
-        if self.camera~=camera then self.camera=camera;self.savedCameraType=camera.CameraType end
-        camera.CameraType=Enum.CameraType.Scriptable
         local aim=target.root.Position;local r=root();if not r then return false end
-        local from=r.Position+Vector3.new(0,3,16)
-        camera.CFrame=CFrame.lookAt(from,aim)
         local point,visible=camera:WorldToScreenPoint(aim);if not visible then return false end
         local position=Vector2.new(point.X,point.Y)
         for _,node in ipairs(pg:GetGuiObjectsAtPosition(position.X,position.Y))do if node.Active then return false end end
@@ -35963,9 +36077,14 @@ function Farm.runtime(player,options)
         return true
     end
     local farm=Farm.new(a);local elapsed=0
-    farm.connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
-        elapsed+=dt;if elapsed<.1 then return end;elapsed=0
-        local ok,why=xpcall(function()farm:update(os.clock())end,debug.traceback)
+    local run=game:GetService("RunService")
+    farm.collisionConnection=run.PreSimulation:Connect(function()if farm.enabled then a:setNoclip(farm.noclip)end end)
+    farm.connection=run.Heartbeat:Connect(function(dt)
+        local ok,why=xpcall(function()
+            if farm.enabled then a:updateCamera(dt,farm.target);a.travelSpeed=farm.speed;a.flyNoclip=farm.noclip end
+            elapsed+=dt;if elapsed<.1 then return end;elapsed=0
+            farm:update(os.clock())
+        end,debug.traceback)
         if not ok then farm:stop();farm:notify("Farm đã dừng: "..tostring(why))end
     end)
     return farm
@@ -35978,7 +36097,7 @@ local FarmMastery = FarmMastery
 local View={}
 function View.mount(parent,farm)
     local root=Instance.new("Frame");root.Name="FarmMastery";root.BackgroundTransparency=1
-    root.Position=UDim2.fromOffset(0,254);root.Size=UDim2.fromOffset(340,516);root.ZIndex=24;root.Parent=parent
+    root.Position=UDim2.fromOffset(0,254);root.Size=UDim2.fromOffset(340,596);root.ZIndex=24;root.Parent=parent
     local purple=Color3.fromRGB(121,79,255);local card=Color3.fromRGB(38,40,55)
     local muted=Color3.fromRGB(163,164,186);local green=Color3.fromRGB(36,164,116)
     local function label(name,text,y,height)
@@ -35996,7 +36115,7 @@ function View.mount(parent,farm)
         node.Activated:Connect(action);return node
     end
     label("Title","▏ FARM MASTERY",0,20).TextColor3=Color3.fromRGB(177,154,255)
-    label("Hint","Chọn trang bị thật · xác minh trước khi bật farm.",23,30)
+    label("Hint","Tự phối hợp chiêu · M1 xen kẽ · chờ chiêu đang dùng.",23,30)
     local picker;local menu;local refresh;local showMenu
     picker=button("FarmToolPicker","Chọn trang bị ▾",0,60,340,function()
         if farm.enabled then farm:stop()end
@@ -36038,7 +36157,15 @@ function View.mount(parent,farm)
     local height=button("FarmHeight","Độ cao: 18 studs",0,420,340,function()
         farm.height=farm.height==18 and 26 or farm.height==26 and 12 or 18;farm:notify()
     end)
-    local status=label("FarmStatus","",461,54)
+    local speed=button("FarmSpeed","",0,460,340,function()
+        farm.speed=farm.speed==180 and 240 or farm.speed==240 and 120 or 180;farm:notify()
+    end)
+    local noclip=button("FarmNoclip","",0,500,340,function()
+        farm.noclip=not farm.noclip
+        if farm.enabled then farm.adapter:setNoclip(farm.noclip)end
+        farm:notify()
+    end)
+    local status=label("FarmStatus","",541,54)
     local positions={}
     for _,node in ipairs(root:GetChildren())do
         if node:IsA("GuiObject")and node~=menu and node.Position.Y.Offset>=103 then positions[node]=node.Position end
@@ -36046,8 +36173,8 @@ function View.mount(parent,farm)
     showMenu=function(visible)
         menu.Visible=visible
         for node,position in pairs(positions)do node.Position=position+UDim2.fromOffset(0,visible and 160 or 0)end
-        root.Size=UDim2.fromOffset(340,visible and 676 or 516)
-        if parent:IsA("ScrollingFrame")then parent.CanvasSize=UDim2.fromOffset(0,visible and 950 or 790)end
+        root.Size=UDim2.fromOffset(340,visible and 756 or 596)
+        if parent:IsA("ScrollingFrame")then parent.CanvasSize=UDim2.fromOffset(0,visible and 1030 or 870)end
         if visible then refresh()end
     end
     local function update()
@@ -36058,7 +36185,10 @@ function View.mount(parent,farm)
         toggle.Text=farm.enabled and "Farm: ON · Bấm để dừng"or "Farm: OFF"
         toggle.BackgroundColor3=farm.enabled and green or purple
         boss.Text="Ưu tiên boss: "..(farm.preferBoss and "ON"or "OFF")
-        height.Text="Độ cao: "..farm.height.." studs · cận chiến tự hạ tầm"
+        height.Text="Né đòn: "..farm.height.." studs · M1 tự áp sát đúng tầm"
+        speed.Text="Tốc độ bay: "..farm.speed.." studs/s"
+        noclip.Text="Bay xuyên tường: "..(farm.noclip and "ON"or "OFF")
+        noclip.BackgroundColor3=farm.noclip and green or card
         for key,node in pairs(skillButtons)do
             local available,level=false,nil
             if farm.meta then available,level=FarmMastery.allowed(farm.meta,key)end
@@ -36307,7 +36437,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     elseif id=="avatar"or id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 790 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 870 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()
@@ -39212,8 +39342,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.121", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.121");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.122", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.122");gui:SetAttribute("LayoutMode","Compact")
     gui:SetAttribute("LocalRevision","native-bubble-nearest-distance")
     gui:SetAttribute("LocalGiftRevision","keep-list-append-session")
     gui:SetAttribute("LocalGuitarRevision","native-m1-z-x-radial")
@@ -39328,7 +39458,7 @@ function UI.start()
     local farm=FarmMastery.runtime(player,{prepare=function(category)
         abilities:removeCategory({category=category})
     end})
-    gui:SetAttribute("LocalFarmRevision","real-tools-boss-priority")
+    gui:SetAttribute("LocalFarmRevision","combo-native-busy-cooldowns")
     state.farmMastery=farm
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end

@@ -227,7 +227,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     elseif id=="avatar"or id=="clone"or id=="states"or id=="chat" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 790 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="avatar"and(options.renderFarm and 870 or 394)or id=="chat"and 696 or id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y;page.Active=true;page.ScrollingEnabled=true
     end
     on(tab.MouseButton1Click,function()

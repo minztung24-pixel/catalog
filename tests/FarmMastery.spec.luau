@@ -52,5 +52,39 @@ return function(Farm)
     farm.skills={M1=true};farm:start();adapter.present=false;farm:update(20)
     check(not farm.enabled and not farm.verified,"Lost real tool stops farm")
     farm:close();check(farm.closed and adapter.finished>0 and adapter.released>0,"Close releases controls")
+    check(Farm.contact({kind="Blox Fruit"},{M1=true}),"Fruit M1 uses contact height")
+    check(not Farm.contact({kind="Blox Fruit"},{M1=false}),"Ranged fruit skills retain hover height")
+    check(not Farm.contact({kind="Gun"},{M1=true}),"Gun M1 can aim from height")
+    check(Farm.contact({kind="Sword"},{}),"Sword stays within melee range")
+    adapter.present=true;adapter.aliveValue=true;adapter.rows={mob};adapter.presses={}
+    local searches=0;function adapter:searchBoss()searches+=1;return true,"Unseen Boss"end
+    local second=Farm.new(adapter);second:select({name=meta.name});second:verify();second.skills={M1=true};second:start()
+    second:update(30);check(searches==1 and #adapter.presses==0 and not second.target,"Search unseen boss before retained mob")
+    adapter.rows={mob,boss};second:update(31)
+    check(second.target and second.target.boss and searches==1,"Loaded boss interrupts spawn search immediately")
+    second:stop();second.preferBoss=false;adapter.rows={mob};second:verify();second:start();second:update(32)
+    check(second.target and second.target.model==a and searches==1,"Boss priority OFF farms nearest NPC")
+    second:close()
+    local third=Farm.new(adapter);third.preferBoss=false;third:select({name=meta.name});third:verify();third.skills={M1=true};third:start()
+    third:update(40);function adapter:approach()return false end
+    third:update(59);check(not third.target and third.ignored[a]>59,"No-damage timer still expires while repositioning or dodging")
+    third:close()
+    local planner=Farm.new(adapter);planner.meta=meta;planner.skills={M1=true,Z=true,X=true};planner.target=mob
+    function adapter:approach()return true end
+    check(planner:nextKey(70)=="Z","Open with an available skill instead of unconditional M1")
+    planner.last.Z=80;check(planner:nextKey(70)=="X","Another enabled skill fills cooldown")
+    planner.last.X=80;check(planner:nextKey(70)=="M1","M1 fills gaps between skills")
+    planner.last={};planner.target={health=5,maxHealth=100};check(planner:nextKey(70)=="M1","Low-health finisher saves skill energy")
+    planner.skills.M1=false;check(planner:nextKey(70)=="Z","Finisher never enables a disabled M1")
+    adapter.rows={mob};adapter.presses={};planner:select({name=meta.name});planner:verify();planner.skills={M1=true};planner.preferBoss=false;planner:start();planner:update(70)
+    local cooldown=planner.last.M1;planner:stop();planner:start()
+    check(planner.last.M1==cooldown,"OFF/ON preserves the weapon cooldown")
+    local casts=0;function adapter:casting()return true end
+    function adapter:castMotion(paused)if paused then casts+=1 end end
+    local before=#adapter.presses;planner:update(73)
+    check(#adapter.presses==before and casts==1,"Busy cast suspends movement and further inputs")
+    adapter.blockedValue=true;local released=adapter.released;planner:update(74)
+    check(adapter.released>released,"Typing still releases input during cast")
+    adapter.blockedValue=false;adapter.casting=nil;adapter.castMotion=nil;planner:close()
     return {passed=count}
 end
